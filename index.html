@@ -258,6 +258,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="util"><button class="btn hot" id="fPlay">원곡처럼 64초 재생</button><button class="btn" id="fPlay2">곡 버전으로 계속 재생</button></div>
     <div class="seg" id="fMode"><button data-fmode="seq">순서대로 10단계</button><button data-fmode="free">골라서 동시에</button></div>
     <label class="chk"><input type="checkbox" id="fStack"> 순서대로 모드에서 지나간 수식도 작게 계속 깔기</label>
+    <label class="chk"><input type="checkbox" id="fKickChk"> 원곡 킥을 박마다 깔기 (순서대로 모드)</label>
     <div id="fVol"></div>
     <p style="margin:0;color:var(--dim);font-size:14px">"순서대로" 모드에서 멜트다운(자동)은 재생 시간을 10등분해 넘어가고, 루프 잼은 출력 레버 위치로 단계를 골라요. "골라서 동시에" 모드는 아래 스위치를 켠 수식이 16박마다 반복돼요.</p>
   </div>
@@ -383,7 +384,7 @@ const SPEC={dur:['길이 T',5,300,1,'초',0],growth:['폭주 정도 g',.5,12,.1,
  drive:['드라이브',1,12,.1,'',1],
  shepard:['볼륨',0,1,.01,'',2],shRate:['하강 속도 r',.02,1,.01,'옥/초',2],shBase:['바닥음 f₀',15,80,1,'Hz',0],
  whistle:['볼륨',0,1,.01,'',2],wTop:['시작음 f_top',500,6000,10,'Hz',0],wOct:['낙하 폭 n',.5,5,.1,'옥',1],wLen:['길이 d',.3,8,.1,'초',1],
- pump:['볼륨',0,1,.01,'',2],pumpF:['시작음 f₀',40,400,1,'Hz',0],pumpG:['처지는 정도 γ',.2,4,.1,'',1],vol:['전체 볼륨',0,1,.01,'',2],fv:['볼륨',0,1,.01,'',2],lo:['낮은 쪽 f_low',0,100,.5,'',0],hi:['높은 쪽 f_high',0,100,.5,'',0]};
+ pump:['볼륨',0,1,.01,'',2],pumpF:['시작음 f₀',40,400,1,'Hz',0],pumpG:['처지는 정도 γ',.2,4,.1,'',1],vol:['전체 볼륨',0,1,.01,'',2],fv:['볼륨',0,1,.01,'',2],fw:['무게감',0,1,.01,'',2],lo:['낮은 쪽 f_low',0,100,.5,'',0],hi:['높은 쪽 f_high',0,100,.5,'',0]};
 const LAYERS=['formula','drone','geiger','siren','steam','bass','drums','tension','shepard','whistle','pump'];
 const NAME={formula:'원곡 수식',drone:'드론',geiger:'가이거',siren:'사이렌',steam:'증기',bass:'베이스',drums:'드럼',tension:'라이저·롤',shepard:'셰퍼드',whistle:'휘파람',pump:'냉각 펌프',debris:'파편'};
 const SHAPES={exp:'지수',lin:'직선',s:'S자',wobble:'요동',draw:'그리기'};
@@ -395,10 +396,10 @@ const DP={'하드테크노':['x...x...x...x...','....x.......x...','..x...x...x.
 const BP={'롤링':[-1,0,0,0,-1,0,0,0,-1,0,0,0,-1,0,0,1],'애시드':[0,-1,0,3,-1,0,7,-1,0,1,-1,0,5,-1,3,-1],'원 노트':[0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]};
 const BASE={mode:'auto',dur:30,growth:6,lever:0,drone:.5,base:55,oct:2.5,droneWave:'sawtooth',geiger:.6,gRate:900,siren:.2,sirenAt:.4,sirenWave:'triangle',steam:.35,
  bass:.5,cut:600,res:8,bassWave:'sawtooth',root:0,drums:.8,react:.6,bpm:150,swing:0,dmix:.15,fb:.35,rmix:.15,drive:3,vol:.7,lo:0,hi:100,shape:'exp',pts:Array.from({length:33},(_,i)=>{const u=i/32;return +((Math.exp(6*u)-1)/(Math.exp(6)-1)).toFixed(4)}),tStart:.6,riser:.5,roll:.6,accel:15,sirenAcc:.5,gap:.5,shepard:.25,shRate:.15,shBase:27,whistle:.3,wTop:2600,wOct:3,wLen:2.4,pump:.3,pumpF:110,pumpG:1.5,
- D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
+ D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fw:.7,fKick:1,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
 const PRE={
- '원곡 수식 64초':{root:4,dur:64,bpm:150,growth:6,drone:.2,geiger:0,siren:0,steam:.15,bass:.3,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:.12,fv:.8,fMode:'seq',fStack:0,D:DP['하드테크노'].map(pd)},
- '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.15,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
+ '원곡 수식 64초':{root:4,dur:64,bpm:150,growth:6,drone:.2,geiger:0,siren:0,steam:.15,bass:.3,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:.12,fv:.8,fw:.75,fKick:1,fMode:'seq',fStack:0,D:[pd('................'),pd('....x.......x...'),pd('..x...x...x...x.'),pd('..............x.')],drums:.6},
+ '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.15,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fw:.8,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
  '노심 용융':{},
  '조용한 경보':{dur:40,growth:4,oct:1.5,geiger:.5,gRate:400,siren:.4,sirenAt:.2,steam:.2,drums:0,bass:0,drive:1.5,rmix:.35,droneWave:'triangle',roll:0,riser:.3,accel:0},
  '가이거만':{dur:20,growth:5,drone:0,gRate:1500,geiger:1,siren:0,steam:0,drums:0,bass:0,drive:1,dmix:0,rmix:0,riser:0,roll:0,shepard:0,whistle:0,pump:0},
@@ -423,7 +424,7 @@ function fmt(k){const v=S[k],s=SPEC[k];if(k=='lo')return v<=0?'끝까지':hz(pos
 const f2pos=f=>Math.log(Math.max(20,Math.min(20000,f))/20)/Math.log(1000)*100;
 const VIEW={lever:[v=>v*100,x=>x/100,0,100,.5,'%',1],lo:[pos2f,f2pos,20,20000,1,'Hz',0],hi:[pos2f,f2pos,20,20000,1,'Hz',0]};
 const nview=k=>VIEW[k]||[v=>v,x=>x,SPEC[k][1],SPEC[k][2],SPEC[k][3],SPEC[k][4],SPEC[k][5]];
-const BASIC=new Set(['fv','dur','lever','drone','geiger','siren','steam','bass','drums','riser','roll','gap','shepard','whistle','pump','debris','vol','rmix','dmix','bpm','lo','hi']);
+const BASIC=new Set(['fv','fw','dur','lever','drone','geiger','siren','steam','bass','drums','riser','roll','gap','shepard','whistle','pump','debris','vol','rmix','dmix','bpm','lo','hi']);
 const rng=k=>{const s=SPEC[k],w=nview(k);return `<div class="rng${BASIC.has(k)?'':' adv'}"><span id="l-${k}">${s[0]}</span><input type="range" id="r-${k}" data-k="${k}" min="${s[1]}" max="${s[2]}" step="${s[3]}" aria-labelledby="l-${k}">${k=='root'?`<output id="o-${k}"></output>`:`<span class="nv"><input type="number" class="nb" id="n-${k}" data-n="${k}" min="${w[2]}" max="${w[3]}" step="any" inputmode="decimal" aria-label="${s[0]} 숫자 입력"><i>${w[5]}</i></span>`}</div>`};
 const fillR=el=>el.style.setProperty('--f',((el.value-el.min)/(el.max-el.min)*100)+'%');
 function ui(k){if(k=='lever')document.querySelectorAll('.lv2').forEach(x=>{if(document.activeElement!==x){x.value=S.lever;fillR(x)}});const r=$('r-'+k);if(!r)return;r.value=S[k];fillR(r);if(k=='root'){$('o-root').textContent=fmt('root');return}const n=$('n-'+k);if(n&&document.activeElement!==n){const w=nview(k);n.value=+w[0](S[k]).toFixed(w[6])}}
@@ -703,25 +704,28 @@ const md=(a,b)=>((a%b)+b)%b,frc=v=>v-Math.floor(v);
 const critG=x=>{let g=0;while(g<20&&16*(1-2**(-(g+1)/3))<=x)g++;return g};
 const FY=[x=>12*Math.exp(-8*md(x,.5))-12,x=>36-12*Math.floor(4*md(x,1)),x=>24*(1-Math.exp(-md(Math.floor(x*4)/4,4)/1.2)),x=>8*frc(md(x,4)/1.5),x=>2*2**(x/4),
  x=>-Math.floor(2*md(x,2)**2),x=>2.5*(1+Math.sign(Math.sin(2*Math.PI*x))),x=>Math.floor(6*Math.sin((md(x,4)+2)**2)),critG,x=>12*Math.exp(-8*md(x,.5))-12,
- x=>{const tt=md(x,1)*60/S.bpm,f0=1,f=f0+(260/55-f0)*Math.exp(-tt/.016);return 12*Math.log2(f)},x=>ROOTS[Math.floor(md(x,16)/4)]-12+12*Math.exp(-6*d332(x)),
+ x=>{const tt=md(x,1)*60/S.bpm,f0=1,f=f0+(260/34.6-f0)*Math.exp(-tt/.016);return 12*Math.log2(f)},x=>ROOTS[Math.floor(md(x,16)/4)]-12+12*Math.exp(-6*d332(x)),
  x=>{const u=md(Math.floor(x*4)/4,8);return u<4?12*(1-Math.exp(-u/1.2)):12-12*((u-4)/4)**2},x=>0];
 const ROOTS=[0,2,5,4],d332=x=>{const b=md(x,4);return b<1.5?b:b<3?b-1.5:b-3};
 const splitTimes=()=>{const a=[0];let ph=0;for(let x=0;x<16&&a.length<12;x+=.01){ph+=.5*2**Math.floor(x/8)*.01;if(ph>=1){ph-=1;a.push(x)}}return a};
-const FVOX=[{type:'sawtooth',base:4,lp:2400,amp:x=>Math.exp(-6*md(x,.5))},{type:'square',base:2,lp:3000,amp:x=>Math.exp(-14*md(x,.25))},{type:'sawtooth',base:2,lp:1800,amp:()=>.8},
- {type:'triangle',base:4,lp:4000,amp:x=>.4+.6*frc(md(x,4)/1.5)},null,{type:'square',base:8,lp:2500,amp:x=>.15+.8*Math.exp(-10*md(x,.25))},{type:'square',base:8,lp:2200,amp:()=>.6},{type:'triangle',base:8,lp:5000,amp:()=>.8},null,null,null,{type:'sawtooth',base:4,lp:2400,amp:x=>Math.exp(-3*d332(x))},{type:'square',base:4,lp:2600,amp:()=>.55},null];
+const FVOX=[{type:'sawtooth',base:2,lp:1500,amp:x=>Math.exp(-6*md(x,.5))},{type:'square',base:1,lp:1800,amp:x=>Math.exp(-14*md(x,.25))},{type:'sawtooth',base:1,lp:1200,amp:()=>.8},
+ {type:'sawtooth',base:2,lp:1800,amp:x=>.4+.6*frc(md(x,4)/1.5)},null,{type:'square',base:4,lp:1600,amp:x=>.15+.8*Math.exp(-10*md(x,.25))},{type:'square',base:4,lp:1700,amp:()=>.6},{type:'sawtooth',base:4,lp:2200,amp:()=>.8},null,null,null,{type:'sawtooth',base:2,lp:1500,amp:x=>Math.exp(-3*d332(x))},{type:'square',base:2,lp:1600,amp:()=>.55},null];
 FVOX[6].off=4;
 const fOn=()=>E('formula')&&S.fv>0;
-function fStart(g){N.fmb=g(0);N.fmb.connect(N.pre);N.fHp=ctx.createBiquadFilter();N.fHp.type='highpass';N.fHp.frequency.value=2000;N.fHp.connect(N.fmb);
- N.fv=FVOX.map(v=>{if(!v)return null;const o=ctx.createOscillator();o.type=v.type;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=v.lp;const a=ctx.createGain();a.gain.value=0;o.connect(lp).connect(a).connect(N.fmb);o.start();return {o,a}});N.fT=0;N.fClick=0;N.critG=null;N.fCur=null}
+function fStart(g){N.fmb=g(0);N.fmb.connect(N.pre);N.fin=g(.7);N.fsh=ctx.createWaveShaper();N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls=ctx.createBiquadFilter();N.fls.type='lowshelf';N.fls.frequency.value=90;N.fls.gain.value=4+6*S.fw;N.fin.connect(N.fsh).connect(N.fls).connect(N.fmb);
+ N.fHp=ctx.createBiquadFilter();N.fHp.type='highpass';N.fHp.frequency.value=2000;N.fHp.connect(N.fmb);
+ N.fsub=[];N.fv=FVOX.map(v=>{if(!v)return null;const cs=ctx.createConstantSource();cs.offset.value=110;const o=ctx.createOscillator(),o2=ctx.createOscillator(),sb=ctx.createOscillator();o.type=o2.type=v.type;sb.type='sine';[o,o2,sb].forEach(x=>x.frequency.value=0);o2.detune.value=9;
+  cs.connect(o.frequency);cs.connect(o2.frequency);const hf=g(.5);cs.connect(hf).connect(sb.frequency);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=v.lp;lp.Q.value=2;const a=g(0),g2=g(.7),sg=g(.3+S.fw);N.fsub.push(sg);
+  o.connect(lp);o2.connect(g2).connect(lp);lp.connect(a);sb.connect(sg).connect(a);a.connect(N.fin);[cs,o,o2,sb].forEach(x=>x.start());return {o:{frequency:cs.offset},a}});N.fT=0;N.fClick=0;N.critG=null;N.fCur=null}
 function fActive(t){const bps=S.bpm/60,el=Math.max(0,t-t0),w=Array(14).fill(0);let x,cur;
  if(S.fMode=='free'){x=md(el*bps,16);S.FON.forEach((v,i)=>{if(v)w[i]=1});cur=S.FON.indexOf(1);if(cur<0)cur=null}
  else{let st;if(S.mode=='manual'){st=Math.min(9,Math.floor(S.lever*10));x=md(el*bps,16)}else{const seg=S.dur/10;st=Math.min(9,Math.floor(el/seg));x=(el-st*seg)*bps}
-  w[st]=1;if(S.fStack)for(let i=0;i<st;i++)w[i]=.4;cur=st}
+  w[st]=1;if(S.fStack)for(let i=0;i<st;i++)w[i]=.4;if(S.fKick)w[10]=1;cur=st}
  if(w[9]){w[0]=Math.max(w[0],w[9]);w[6]=Math.max(w[6],w[9])}return {w,x,cur}}
-function critBurst(t,g,R0,wc){const n=Math.min(2**g,24),sp=Math.min(24,4+g*3);for(let i=0;i<n;i++){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=R0*8*2**((((i+.5)/n)-.5)*sp/12);o.connect(env(t,.22*wc/Math.sqrt(n),.35)).connect(N.fmb);o.start(t);o.stop(t+.4)}}
-function fKick(t,R0,w){const n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=R0+(260-R0)*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/.22))*.9*w}
- const o=ctx.createOscillator(),a=ctx.createGain();a.gain.value=0;o.connect(a).connect(N.fmb);try{o.frequency.setValueCurveAtTime(fc,t,d);a.gain.setValueCurveAtTime(gc,t,d)}catch(e){}o.start(t);o.stop(t+d+.02)}
-function fTick(now,man,cut){const on=fOn();N.fmb.gain.setTargetAtTime(on?S.fv:0,now,.03);if(!on){N.fT=now;N.fCur=null;return}
+function critBurst(t,g,R0,wc){const n=Math.min(2**g,24),sp=Math.min(24,4+g*3);for(let i=0;i<n;i++){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=R0*4*2**((((i+.5)/n)-.5)*sp/12);o.connect(env(t,.22*wc/Math.sqrt(n),.45)).connect(N.fin);o.start(t);o.stop(t+.4)}}
+function fKick(t,R0,w){const n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=R0/2+(260-R0/2)*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/.22))*.9*w}
+ const o=ctx.createOscillator(),a=ctx.createGain();a.gain.value=0;o.connect(a).connect(N.fin);try{o.frequency.setValueCurveAtTime(fc,t,d);a.gain.setValueCurveAtTime(gc,t,d)}catch(e){}o.start(t);o.stop(t+d+.02)}
+function fTick(now,man,cut){const on=fOn();if(N.fshK!==S.fw){N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls.gain.setTargetAtTime(4+6*S.fw,now,.05);N.fsub.forEach(x=>x.gain.setTargetAtTime(.3+S.fw,now,.05))}N.fmb.gain.setTargetAtTime(on?S.fv:0,now,.03);if(!on){N.fT=now;N.fCur=null;return}
  if(N.fT<now)N.fT=now;const R0=55*2**(S.root/12),bps=S.bpm/60;
  while(N.fT<now+.1){const t=N.fT,hz=!man&&S.ON.tension&&t-t0>=cut,{w,x,cur}=fActive(t);
   FVOX.forEach((v,i)=>{if(!v)return;const nd=N.fv[i],wi=hz?0:w[i],y=FY[i](x),f=R0*v.base*2**((y+(v.off||0))/12);nd.o.frequency.linearRampToValueAtTime(f,t);nd.a.gain.linearRampToValueAtTime(wi*v.amp(x)*.13,t);if(i===cur||(cur===9&&i===0))N.pitch.formula=f});
@@ -746,11 +750,12 @@ function fPanelDraw(now){const on=N&&ctx&&fOn(),pn=$('fPanel');pn.hidden=!(fOn()
  if(cur==null||cur<0){$('fName').textContent='켜진 수식이 없어요';$('fFormula').textContent='';return}
  const q=FEQ[cur];$('fName').textContent=`${cur+1}. ${q.n} · ${q.e}`;$('fFormula').textContent=q.f;plotF($('fLive'),cur,on?N.fX||0:16,!!on);
  document.querySelectorAll('.fcard').forEach((c,i)=>c.classList.toggle('cur',!!on&&i===cur))}
-$('fVol').innerHTML=rng('fv');
+$('fVol').innerHTML=rng('fv')+rng('fw');
+$('fKickChk').addEventListener('change',e=>{S.fKick=e.target.checked?1:0;remember()});
 $('fCards').innerHTML=FEQ.map((q,i)=>`<div class="card fcard" id="fc-${i}"><div class="hd"><h3>${i+1}. ${q.n}<small>${q.e}</small></h3><div class="r"><button class="solo" data-fone="${i}">이것만 듣기</button><input type="checkbox" class="sw" data-fon="${i}" aria-label="${q.n} 켜기"></div></div><div class="fx2">${q.f}</div><p style="margin:0;color:var(--dim);font-size:14px">${q.d}</p><div class="fmini"><canvas data-fg="${i}"></canvas></div></div>`).join('');
 function drawMinis(){document.querySelectorAll('[data-fg]').forEach(c=>plotF(c,+c.dataset.fg,16,false))}
 new ResizeObserver(drawMinis).observe($('fCards'));
-function fSync(){document.querySelectorAll('#fMode button').forEach(b=>b.classList.toggle('on',S.fMode==b.dataset.fmode));$('fStack').checked=!!S.fStack;document.querySelectorAll('[data-fon]').forEach(c=>c.checked=!!S.FON[c.dataset.fon]);fPanelDraw(0)}
+function fSync(){document.querySelectorAll('#fMode button').forEach(b=>b.classList.toggle('on',S.fMode==b.dataset.fmode));$('fStack').checked=!!S.fStack;$('fKickChk').checked=!!S.fKick;document.querySelectorAll('[data-fon]').forEach(c=>c.checked=!!S.FON[c.dataset.fon]);fPanelDraw(0)}
 $('fMode').addEventListener('click',e=>{const m=e.target.dataset.fmode;if(m){S.fMode=m;if(S.fv==0)S.fv=.7;fSync();ui('fv');remember()}});
 $('fStack').addEventListener('change',e=>{S.fStack=e.target.checked?1:0;remember()});
 $('fCards').addEventListener('change',e=>{const i=e.target.dataset.fon;if(i!==undefined){S.FON[i]=e.target.checked?1:0;S.fMode='free';if(S.fv==0)S.fv=.7;fSync();ui('fv');remember()}});
@@ -916,7 +921,7 @@ $('specBox').addEventListener('pointermove',e=>{if(drag)setBand(drag,bx(e))});
 
 function clean(o){if(!o||typeof o!='object')return null;const s=clone(BASE);
  for(const k in SPEC)if(typeof o[k]=='number'&&isFinite(o[k]))s[k]=Math.max(SPEC[k][1],Math.min(SPEC[k][2],o[k]));
- for(const k of ['droneWave','sirenWave','bassWave'])if(o[k] in WAVES)s[k]=o[k];if(o.mode=='auto'||o.mode=='manual')s.mode=o.mode;if(o.shape in SHAPES)s.shape=o.shape;if(o.fMode=='seq'||o.fMode=='free')s.fMode=o.fMode;s.fStack=o.fStack?1:0;if(Array.isArray(o.FON)&&(o.FON.length==10||o.FON.length==14))s.FON=[...o.FON,0,0,0,0].slice(0,14).map(v=>v?1:0);
+ for(const k of ['droneWave','sirenWave','bassWave'])if(o[k] in WAVES)s[k]=o[k];if(o.mode=='auto'||o.mode=='manual')s.mode=o.mode;if(o.shape in SHAPES)s.shape=o.shape;if(o.fMode=='seq'||o.fMode=='free')s.fMode=o.fMode;s.fStack=o.fStack?1:0;if('fKick' in o)s.fKick=o.fKick?1:0;if(Array.isArray(o.FON)&&(o.FON.length==10||o.FON.length==14))s.FON=[...o.FON,0,0,0,0].slice(0,14).map(v=>v?1:0);
  if(Array.isArray(o.pts)&&o.pts.length==33&&o.pts.every(v=>typeof v=='number'&&isFinite(v)))s.pts=o.pts.map(v=>Math.max(0,Math.min(1,v)));
  if(Array.isArray(o.D)&&o.D.length==4&&o.D.every(r=>Array.isArray(r)&&r.length==16))s.D=o.D.map(r=>r.map(v=>v?1:0));
  if(Array.isArray(o.B)&&o.B.length==16)s.B=o.B.map(v=>Number.isInteger(v)&&v>=0&&v<=7?v:-1);

@@ -122,6 +122,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="m"><span>드론 음</span><b class="num" id="vF">— Hz</b></div>
     <div class="m"><span>가이거</span><b class="num" id="vG">0/초</b></div>
   </div>
+  <div class="fpanel" id="fPanel" hidden>
+    <div class="flights" id="fLights"></div>
+    <div class="fnow"><b id="fName"></b><span id="fFormula"></span></div>
+    <div class="flive"><canvas id="fLive"></canvas></div>
+  </div>
   <div class="play">
     <button class="go" id="go">▶ 재생</button>
     <div class="seg" id="mode"><button data-mode="auto">멜트다운 · 자동으로 폭발</button><button data-mode="manual">루프 잼 · 레버로 조절</button></div>
@@ -153,6 +158,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <nav class="tabs" role="tablist" id="tabs">
   <button role="tab" data-tab="quick" aria-selected="true">빠른 시작</button>
   <button role="tab" data-tab="play">연주하기</button>
+  <button role="tab" data-tab="formula">원곡 수식</button>
   <button role="tab" data-tab="beat">비트 만들기</button>
   <button role="tab" data-tab="sound">소리 하나씩 조절</button>
   <button role="tab" data-tab="filter">필터·이퀄라이저</button>
@@ -228,6 +234,34 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <label class="chk"><input type="checkbox" id="xyTone" checked> 세로 방향으로 밝기 조절</label></div>
     <div><h3 style="margin:0 0 10px;font-size:18px">효과음 패드</h3><div class="fxp" id="fxp"></div></div>
   </div>
+</section>
+
+<style>
+.fpanel{background:#020c12;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.fpanel[hidden]{display:none}
+.flights{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+@media(max-width:600px){.flights{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.flights span{font-size:11px;text-align:center;padding:3px 2px;border-radius:4px;background:#0c2533;color:#4d6f7e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flights span.done{background:#173d2c;color:#8fe0a8}.flights span.cur{background:var(--yel);color:#1a1400;font-weight:600}.flights span.on{background:#173d2c;color:#8fe0a8}
+.fnow{background:var(--yel);color:#1a1400;border-radius:8px;padding:6px 10px;display:grid;gap:2px}.fnow b{font-size:13px}.fnow span{font:600 16px/1.35 "Cambria Math","Times New Roman",serif;overflow-wrap:anywhere}
+.flive{position:relative;height:120px}.flive canvas,.fmini canvas{position:absolute;inset:0;width:100%;height:100%}
+.fopts{display:grid;gap:8px;margin-bottom:12px}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.fcard h3 small{font-size:12px;color:var(--dim);font-weight:400;margin-left:6px}
+.fcard .fx2{background:var(--yel);color:#1a1400;border-radius:8px;padding:8px 10px;margin:8px 0 6px;font:600 17px/1.35 "Cambria Math","Times New Roman",serif;overflow-wrap:anywhere}
+.fmini{position:relative;height:110px;background:#020c12;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.fcard.cur{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel) inset}
+</style>
+<section class="pane" id="p-formula" role="tabpanel" hidden>
+  <h2>원곡 쇼츠의 수식 14개</h2>
+  <p class="sub">처음 보신 쇼츠(@thelab.67, "How a reactor melts down: its last 64 seconds, as math")에 나온 수식 10개와, 후속 쇼츠 "The reactor meltdown, turned into a real song"의 곡 버전 수식 4개를 그대로 소리로 옮겼어요. x는 박자(4분음표) 단위, y는 반음 단위 음높이예요. 그래프에서 y가 올라가면 음도 올라가요. 원곡처럼 150BPM에서 16박마다 다음 수식으로 넘어가면 10단계가 딱 64초예요.</p>
+  <div class="card fopts">
+    <div class="util"><button class="btn hot" id="fPlay">원곡처럼 64초 재생</button><button class="btn" id="fPlay2">곡 버전으로 계속 재생</button></div>
+    <div class="seg" id="fMode"><button data-fmode="seq">순서대로 10단계</button><button data-fmode="free">골라서 동시에</button></div>
+    <label class="chk"><input type="checkbox" id="fStack"> 순서대로 모드에서 지나간 수식도 작게 계속 깔기</label>
+    <div id="fVol"></div>
+    <p style="margin:0;color:var(--dim);font-size:14px">"순서대로" 모드에서 멜트다운(자동)은 재생 시간을 10등분해 넘어가고, 루프 잼은 출력 레버 위치로 단계를 골라요. "골라서 동시에" 모드는 아래 스위치를 켠 수식이 16박마다 반복돼요.</p>
+  </div>
+  <div class="fcards" id="fCards"></div>
 </section>
 
 <section class="pane" id="p-beat" role="tabpanel" hidden>
@@ -349,9 +383,9 @@ const SPEC={dur:['길이 T',5,300,1,'초',0],growth:['폭주 정도 g',.5,12,.1,
  drive:['드라이브',1,12,.1,'',1],
  shepard:['볼륨',0,1,.01,'',2],shRate:['하강 속도 r',.02,1,.01,'옥/초',2],shBase:['바닥음 f₀',15,80,1,'Hz',0],
  whistle:['볼륨',0,1,.01,'',2],wTop:['시작음 f_top',500,6000,10,'Hz',0],wOct:['낙하 폭 n',.5,5,.1,'옥',1],wLen:['길이 d',.3,8,.1,'초',1],
- pump:['볼륨',0,1,.01,'',2],pumpF:['시작음 f₀',40,400,1,'Hz',0],pumpG:['처지는 정도 γ',.2,4,.1,'',1],vol:['전체 볼륨',0,1,.01,'',2],lo:['낮은 쪽 f_low',0,100,.5,'',0],hi:['높은 쪽 f_high',0,100,.5,'',0]};
-const LAYERS=['drone','geiger','siren','steam','bass','drums','tension','shepard','whistle','pump'];
-const NAME={drone:'드론',geiger:'가이거',siren:'사이렌',steam:'증기',bass:'베이스',drums:'드럼',tension:'라이저·롤',shepard:'셰퍼드',whistle:'휘파람',pump:'냉각 펌프',debris:'파편'};
+ pump:['볼륨',0,1,.01,'',2],pumpF:['시작음 f₀',40,400,1,'Hz',0],pumpG:['처지는 정도 γ',.2,4,.1,'',1],vol:['전체 볼륨',0,1,.01,'',2],fv:['볼륨',0,1,.01,'',2],lo:['낮은 쪽 f_low',0,100,.5,'',0],hi:['높은 쪽 f_high',0,100,.5,'',0]};
+const LAYERS=['formula','drone','geiger','siren','steam','bass','drums','tension','shepard','whistle','pump'];
+const NAME={formula:'원곡 수식',drone:'드론',geiger:'가이거',siren:'사이렌',steam:'증기',bass:'베이스',drums:'드럼',tension:'라이저·롤',shepard:'셰퍼드',whistle:'휘파람',pump:'냉각 펌프',debris:'파편'};
 const SHAPES={exp:'지수',lin:'직선',s:'S자',wobble:'요동',draw:'그리기'};
 const pd=s=>[...s].map(c=>c=='x'?1:0);
 const DP={'하드테크노':['x...x...x...x...','....x.......x...','..x...x...x...x.','..............x.'],
@@ -361,8 +395,10 @@ const DP={'하드테크노':['x...x...x...x...','....x.......x...','..x...x...x.
 const BP={'롤링':[-1,0,0,0,-1,0,0,0,-1,0,0,0,-1,0,0,1],'애시드':[0,-1,0,3,-1,0,7,-1,0,1,-1,0,5,-1,3,-1],'원 노트':[0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]};
 const BASE={mode:'auto',dur:30,growth:6,lever:0,drone:.5,base:55,oct:2.5,droneWave:'sawtooth',geiger:.6,gRate:900,siren:.2,sirenAt:.4,sirenWave:'triangle',steam:.35,
  bass:.5,cut:600,res:8,bassWave:'sawtooth',root:0,drums:.8,react:.6,bpm:150,swing:0,dmix:.15,fb:.35,rmix:.15,drive:3,vol:.7,lo:0,hi:100,shape:'exp',pts:Array.from({length:33},(_,i)=>{const u=i/32;return +((Math.exp(6*u)-1)/(Math.exp(6)-1)).toFixed(4)}),tStart:.6,riser:.5,roll:.6,accel:15,sirenAcc:.5,gap:.5,shepard:.25,shRate:.15,shBase:27,whistle:.3,wTop:2600,wOct:3,wLen:2.4,pump:.3,pumpF:110,pumpG:1.5,
- D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1},M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
+ D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
 const PRE={
+ '원곡 수식 64초':{root:4,dur:64,bpm:150,growth:6,drone:.2,geiger:0,siren:0,steam:.15,bass:.3,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:.12,fv:.8,fMode:'seq',fStack:0,D:DP['하드테크노'].map(pd)},
+ '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.15,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
  '노심 용융':{},
  '조용한 경보':{dur:40,growth:4,oct:1.5,geiger:.5,gRate:400,siren:.4,sirenAt:.2,steam:.2,drums:0,bass:0,drive:1.5,rmix:.35,droneWave:'triangle',roll:0,riser:.3,accel:0},
  '가이거만':{dur:20,growth:5,drone:0,gRate:1500,geiger:1,siren:0,steam:0,drums:0,bass:0,drive:1,dmix:0,rmix:0,riser:0,roll:0,shepard:0,whistle:0,pump:0},
@@ -387,7 +423,7 @@ function fmt(k){const v=S[k],s=SPEC[k];if(k=='lo')return v<=0?'끝까지':hz(pos
 const f2pos=f=>Math.log(Math.max(20,Math.min(20000,f))/20)/Math.log(1000)*100;
 const VIEW={lever:[v=>v*100,x=>x/100,0,100,.5,'%',1],lo:[pos2f,f2pos,20,20000,1,'Hz',0],hi:[pos2f,f2pos,20,20000,1,'Hz',0]};
 const nview=k=>VIEW[k]||[v=>v,x=>x,SPEC[k][1],SPEC[k][2],SPEC[k][3],SPEC[k][4],SPEC[k][5]];
-const BASIC=new Set(['dur','lever','drone','geiger','siren','steam','bass','drums','riser','roll','gap','shepard','whistle','pump','debris','vol','rmix','dmix','bpm','lo','hi']);
+const BASIC=new Set(['fv','dur','lever','drone','geiger','siren','steam','bass','drums','riser','roll','gap','shepard','whistle','pump','debris','vol','rmix','dmix','bpm','lo','hi']);
 const rng=k=>{const s=SPEC[k],w=nview(k);return `<div class="rng${BASIC.has(k)?'':' adv'}"><span id="l-${k}">${s[0]}</span><input type="range" id="r-${k}" data-k="${k}" min="${s[1]}" max="${s[2]}" step="${s[3]}" aria-labelledby="l-${k}">${k=='root'?`<output id="o-${k}"></output>`:`<span class="nv"><input type="number" class="nb" id="n-${k}" data-n="${k}" min="${w[2]}" max="${w[3]}" step="any" inputmode="decimal" aria-label="${s[0]} 숫자 입력"><i>${w[5]}</i></span>`}</div>`};
 const fillR=el=>el.style.setProperty('--f',((el.value-el.min)/(el.max-el.min)*100)+'%');
 function ui(k){if(k=='lever')document.querySelectorAll('.lv2').forEach(x=>{if(document.activeElement!==x){x.value=S.lever;fillR(x)}});const r=$('r-'+k);if(!r)return;r.value=S[k];fillR(r);if(k=='root'){$('o-root').textContent=fmt('root');return}const n=$('n-'+k);if(n&&document.activeElement!==n){const w=nview(k);n.value=+w[0](S[k]).toFixed(w[6])}}
@@ -409,13 +445,14 @@ const L=[
  {id:'shepard',dn:1,t:'셰퍼드 하강음',f:'f_i = f₀·2^{(i − r·t) mod 8},  a_i = e^{−((x_i − 4)/1.6)²}',d:'옥타브 간격 사인파 8개가 함께 내려가요. 바닥에 닿은 음은 소리 없이 꼭대기로 돌아가서, 끝없이 떨어지는 착시가 생겨요. 고조 구간에선 더 빨리 떨어져요.',k:['shepard','shRate','shBase']},
  {id:'whistle',dn:1,t:'낙하 휘파람',f:'f(τ) = f_top · 2^{−n·τ/d}',d:'폭탄이 떨어질 때 나는 "휘이이유—". 높은 음에서 n옥타브 아래로 지수적으로 미끄러지고, 출력이 높을수록 커져요.',k:['whistle','wTop','wOct','wLen']},
  {id:'pump',dn:1,t:'냉각 펌프 감속',f:'f = f₀ · (1 − 0.9·P(t))^γ',d:'원자로가 뜨거워질수록 냉각 펌프가 힘을 잃고 음이 축 처져요. 올라가는 소리들 밑에서 반대로 가라앉아요.',k:['pump','pumpF','pumpG']},
+ {id:'formula',t:'원곡 수식 10개',f:'x = 박자, y = 반음 (자세한 건 "원곡 수식 10개" 탭)',d:'처음 본 쇼츠에 나온 수식들을 그대로 음높이로 바꾼 소리예요.',k:['fv']},
  {id:'fx',t:'공간 이펙트',f:'딜레이 시간 = 0.75 · 60/BPM (점8분음표)',d:'딜레이는 메아리, 리버브는 넓은 공장 안에서 울리는 느낌을 더해요.',k:['dmix','fb','rmix']},
  {id:'master',t:'마스터',f:'출력 = tanh(드라이브 · 입력)',d:'tanh로 파형을 눌러 찌그러뜨리면 더 거칠고 위험한 소리가 나요.',k:['drive','vol']}];
 const UPS=['drone','siren','tension','geiger','steam'];
 const card=l=>`<div class="card" id="c-${l.id}">${LAYERS.includes(l.id)?`<span class="lvl" id="lv-${l.id}"></span>`:''}<div class="hd"><h3>${l.t}${l.dn?'<span class="tag d">▼ 내려감</span>':UPS.includes(l.id)?'<span class="tag u">▲ 올라감</span>':''}</h3>${LAYERS.includes(l.id)?`<div class="r"><button class="solo" data-solo="${l.id}" aria-pressed="false">솔로</button><input type="checkbox" class="sw" data-on="${l.id}" aria-label="${l.t} 켜기"></div>`:''}</div><p>${l.d}</p><code class="adv">${l.f}</code>${l.w?seg(l.w):''}${l.sh?segS():''}${l.k.map(rng).join('')}</div>`;
 $('grid').innerHTML=L.filter(l=>!l.dn).map(card).join('');$('grid2').innerHTML=L.filter(l=>l.dn).map(card).join('');
 $('mix').innerHTML=LAYERS.map(id=>`<div class="mc" id="mx-${id}"><span class="ar">·</span><div class="tr"><i></i></div><b>${NAME[id]}</b><small>—</small></div>`).join('');
-const PDESC={'노심 용융':'대표 사운드. 하드테크노 위로 원자로가 폭주하다 터져요.','조용한 경보':'비트 없이 경보와 드론만. 긴장된 배경음.','가이거만':'가이거 계수기 딸깍 소리만 따로 들어봐요.','추락':'셰퍼드 하강음·휘파람·펌프처럼 내려가는 소리 위주. 무너지는 느낌.','64초 레이브':'길고 거친 레이브 버전. 끝까지 조여와요.','애시드 브레이크':'흔들리는 브레이크비트와 꿱꿱대는 베이스.'};
+const PDESC={'곡 버전 잼':'곡 버전 수식(킥, 3+3+2 펄스, 테마 2, F↔B♭ 경보, 공명)이 계속 반복돼요.','원곡 수식 64초':'처음 본 쇼츠의 수식 10개가 16박마다 차례로 울려요. 64초 뒤 멜트다운.','노심 용융':'대표 사운드. 하드테크노 위로 원자로가 폭주하다 터져요.','조용한 경보':'비트 없이 경보와 드론만. 긴장된 배경음.','가이거만':'가이거 계수기 딸깍 소리만 따로 들어봐요.','추락':'셰퍼드 하강음·휘파람·펌프처럼 내려가는 소리 위주. 무너지는 느낌.','64초 레이브':'길고 거친 레이브 버전. 끝까지 조여와요.','애시드 브레이크':'흔들리는 브레이크비트와 꿱꿱대는 베이스.'};
 $('pre').innerHTML=Object.keys(PRE).map(n=>`<button class="pc" data-p="${n}"><b>${n}</b><span>${PDESC[n]||''}</span></button>`).join('');
 $('dpat').innerHTML=Object.keys(DP).map(n=>`<button data-dp="${n}">${n}</button>`).join('')+'<button data-dp="랜덤">랜덤</button><button data-dp="비우기">비우기</button>';
 $('bpat').innerHTML=Object.keys(BP).map(n=>`<button data-bp="${n}">${n}</button>`).join('')+'<button data-bp="랜덤">랜덤</button><button data-bp="비우기">비우기</button>';
@@ -426,7 +463,7 @@ function paintGrids(){document.querySelectorAll('#dg .cell').forEach(b=>b.classL
  document.querySelectorAll('#bg .cell').forEach(b=>b.classList.toggle('a',S.B[b.dataset.c]==b.dataset.b));
  document.querySelectorAll('#dg .rl').forEach(b=>b.classList.toggle('mute',!!S.DM[b.dataset.mute]))}
 
-function sync(){for(const k in SPEC)ui(k);syncMac();syncEq();
+function sync(){for(const k in SPEC)ui(k);syncMac();try{fSync()}catch(e){}syncEq();
  document.querySelectorAll('#shape button').forEach(b=>b.classList.toggle('on',S.shape==b.dataset.shape));
  document.querySelectorAll('[data-wk]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S[g.dataset.wk]==b.dataset.w)));
  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',S.mode==b.dataset.mode));$('dkM').textContent=S.mode=='auto'?'멜트다운':'루프 잼';
@@ -468,7 +505,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(d.tab){showTab(d.tab)}
  else if(d.lvl){setLvl(d.lvl)}});
 const UNDO=[];function snap(){UNDO.push(JSON.stringify(S));if(UNDO.length>30)UNDO.shift();$('undo').disabled=false}
-function showTab(id){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==id));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='p-'+id);try{localStorage.setItem('meltdown-tab',id)}catch(e){}if(id=='filter')requestAnimationFrame(drawSpec);if(id=='play')requestAnimationFrame(drawXY)}
+function showTab(id){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==id));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='p-'+id);try{localStorage.setItem('meltdown-tab',id)}catch(e){}if(id=='filter')requestAnimationFrame(drawSpec);if(id=='play')requestAnimationFrame(drawXY);if(id=='formula')requestAnimationFrame(drawMinis)}
 function setLvl(v){document.body.classList.toggle('easy',v=='easy');document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('on',b.dataset.lvl==v));try{localStorage.setItem('meltdown-lvl',v)}catch(e){}}
 const MAC={ten:['긴장감','편안하게','숨 막히게',v=>({riser:v,roll:v,accel:Math.round(v*40),sirenAcc:v,growth:+(2+v*8).toFixed(1),tStart:+(.75-v*.35).toFixed(2)})],
  tone:['밝기','낮고 어둡게','높고 날카롭게',v=>({base:Math.round(30+v*90),cut:Math.round(200+v*2200),wTop:Math.round(1200+v*3600),shBase:Math.round(18+v*30),pumpF:Math.round(60+v*140)})],
@@ -535,17 +572,17 @@ function start(){
  N.shg=g(0);N.shg.connect(N.pre);N.sho=[];N.sha=[];N.shX=[];N.shPh=0;for(let i=0;i<8;i++){const o=ctx.createOscillator(),a=g(0);o.connect(a).connect(N.shg);N.sho.push(o);N.sha.push(a)}
  N.wg=g(0);N.wg.connect(N.pre);N.wNext=0;N.wCur=null;
  N.po=ctx.createOscillator();N.po.type='triangle';N.po2=ctx.createOscillator();N.po2.type='square';N.plp=ctx.createBiquadFilter();N.plp.type='lowpass';N.plp.frequency.value=900;const p2=g(.25);N.po.connect(N.plp);N.po2.connect(p2).connect(N.plp);N.pg=g(0);N.plp.connect(N.pg).connect(N.pre);
- N.fxb=g(.9);N.fxb.connect(N.pre);N.dbg=g(0);N.dbg.connect(N.pre);N.dEv=[];N.bEv=[];N.pitch={};
+ N.fxb=g(.9);N.fxb.connect(N.pre);fStart(g);N.dbg=g(0);N.dbg.connect(N.pre);N.dEv=[];N.bEv=[];N.pitch={};
  N.nz=noiseBuf(1);N.tb=g(0);N.tb.connect(N.pre);N.kb=g(0);N.kb.connect(N.pre);N.bb=g(0);N.bb.connect(N.pre);
  const now=ctx.currentTime;[N.o1,N.o2,N.so,N.ns,N.rz,N.ro,N.po,N.po2,...N.sho].forEach(n=>n.start(now));
- const TAP={drone:[N.dg],geiger:[N.gg],siren:[N.sg],steam:[N.ng],bass:[N.bb],drums:[N.kb],tension:[N.tb,N.rg,N.rog],shepard:[N.shg],whistle:[N.wg],pump:[N.pg]};
+ const TAP={drone:[N.dg],geiger:[N.gg],siren:[N.sg],steam:[N.ng],bass:[N.bb],drums:[N.kb],tension:[N.tb,N.rg,N.rog],shepard:[N.shg],whistle:[N.wg],pump:[N.pg],formula:[N.fmb]};
  N.mon={};for(const id in TAP){const an=ctx.createAnalyser();an.fftSize=512;TAP[id].forEach(n=>n.connect(an));N.mon[id]={an,buf:new Float32Array(512),l:0,h:[]}}
  t0=now+.06;N.wNext=t0+.5;nextClick=t0;nextStep=t0;stepI=0;boomed=false;Q=[];
  timer=setInterval(tick,25);tick();loop();
  setGo(1);
 }
 function stop(){clearInterval(timer);cancelAnimationFrame(raf);try{KEEP&&KEEP.pause()}catch(e){}audioHint(false);if(REC.on)finishRec();if(VREC.on)finishVid();if(ctx){const c=ctx;N.out.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>c.close(),300)}ctx=null;N=null;U=S.mode=='manual'?Pinv(S.lever):0;
- drawCurve();drawSpec();markStep(-1);clearMeters();$('dkP').textContent='출력 0%';$('dkT').textContent='0.0초';ui('lever');setGo(0);$('vP').textContent='0%';$('mP').classList.remove('hot')}
+ drawCurve();drawSpec();markStep(-1);clearMeters();fPanelDraw(0);$('dkP').textContent='출력 0%';$('dkT').textContent='0.0초';ui('lever');setGo(0);$('vP').textContent='0%';$('mP').classList.remove('hot')}
 // ---------- 이퀄라이저
 const EQF=[50,120,300,700,1600,3500,8000,15000],EQN=['초저음','저음','중저음','중음','중고음','고음','치찰음','공기감'];
 const EQP={'평탄':[0,0,0,0,0,0,0,0],'저음 쿵쿵':[8,6,2,0,-1,0,1,2],'무전기':[-15,-12,-4,5,7,3,-10,-15],'어둡고 묵직하게':[4,3,1,0,-3,-6,-9,-12],'밝고 선명하게':[-2,-1,0,0,2,4,6,7],'V자':[6,4,0,-3,-3,0,4,6],'지하 벙커':[6,4,2,-2,-6,-10,-14,-15]};
@@ -616,6 +653,7 @@ function drawFrame(now,el,p){const g=VX,W=1080,H=1920,hot=Math.max(0,(p-.6)/.4),
  g.save();rr(g,48,600,W-96,520,28);g.clip();g.strokeStyle=p>.7?'#ff6a5c':'#5fd8ff';g.lineWidth=6;g.shadowColor=g.strokeStyle;g.shadowBlur=24;g.beginPath();
  if(buf){const n=buf.length;for(let i=0;i<n;i+=3){const x=48+i/n*(W-96),y=860-buf[i]*230;i?g.lineTo(x,y):g.moveTo(x,y)}}g.stroke();g.restore();g.shadowBlur=0;
  g.fillStyle='#8fb2c0';g.font=`500 32px ${F}`;g.textAlign='left';g.fillText('지금 나는 파형',80,650);
+ if(fOn()&&N.fCur!=null&&bt<0){const q=FEQ[N.fCur];rr(g,72,1010,W-144,84,14);g.fillStyle='#ffd84d';g.fill();g.fillStyle='#1a1400';g.font=`600 26px ${F}`;g.fillText(q.n+' · '+q.e,96,1046);let fs2=34;g.font=`600 ${fs2}px "Times New Roman",serif`;const fw=g.measureText(q.f).width;if(fw>W-200){fs2=Math.floor(fs2*(W-200)/fw);g.font=`600 ${fs2}px "Times New Roman",serif`}g.fillText(q.f,96,1082)}
  // 출력 곡선
  const cx=48,cy=1150,cw=W-96,ch=300;rr(g,cx,cy,cw,ch,28);g.fillStyle='#020c12';g.fill();g.strokeStyle='#1d4152';g.stroke();
  if(S.ON.tension){const tx=cx+S.tStart*cw,gr=g.createLinearGradient(tx,0,cx+cw,0);gr.addColorStop(0,'rgba(255,77,61,0)');gr.addColorStop(1,'rgba(255,77,61,.3)');g.fillStyle=gr;g.fillRect(tx,cy,cx+cw-tx,ch)}
@@ -645,6 +683,80 @@ function vidDone(){const type=VREC.mime.split(';')[0],ext=type.includes('mp4')?'
 async function saveBlob(blob,name,url){const msg=$('mp3msg');if(DL){try{await DL.save({filename:name,data:blob});msg.textContent='저장했어요.'}catch(err){msg.textContent=err&&err.code=='declined'?'저장을 취소했어요.':'여기서는 저장이 막혀 있어요. 사이트 주소로 열어서 해 보세요.'}return}
  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();msg.textContent='다운로드 폴더(아이폰은 파일 앱의 다운로드)를 확인해 보세요.'}
 let toastT=0;function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='ahint';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4500)}
+// ---------- 원곡 쇼츠의 수식 10개 (x = 박, y = 반음)
+const FEQ=[
+ {n:'중성자속',e:'NEUTRON FLUX',f:'φ(x) = 12·e^(−8·mod(x, 1/2)) − 12',d:'8분음표마다 지수 함수 하나. 음이 한 옥타브 아래로 "퓽" 떨어지는 펄스예요.'},
+ {n:'반감기',e:'HALF-LIFE',f:'N = N₀·2^(−t/t½)  ⇒  y = 36 − 12·⌊4·mod(x, 1)⌋',d:'16분음표마다 원자 절반이 사라져요. 그때마다 한 옥타브씩 아래로.'},
+ {n:'터빈',e:'TURBINE',f:'ω(x) = 24·(1 − e^(−mod(x, 4)/1.2))',d:'터빈이 돌기 시작해요. 처음엔 빠르게 오르다가 꼭대기로 천천히 기어올라요.'},
+ {n:'압력 밸브',e:'PRESS. VALVE',f:'p(x) = 8·{mod(x, 4)/1.5}',d:'압력이 차오르다 밸브가 펑 터져요. 소수 부분 { }이 만드는 톱니파.'},
+ {n:'가이거',e:'GEIGER',f:'λ(x) = 2·2^(x/4)  박당 클릭',d:'포아송: 짧은 순간 dt에 클릭이 날 확률이 λ·dt. λ는 한 마디마다 두 배.'},
+ {n:'제어봉 낙하',e:'ROD DROP',f:'s(t) = ½gt²  ⇒  y = −⌊2·mod(x, 2)²⌋',d:'자유 낙하: 제어봉이 떨어질수록 계단을 더 빨리 내려가요.'},
+ {n:'경고',e:'WARNING',f:'a(x) = 5/2·(1 + sgn sin 2πx)',d:'경보는 음높이의 사각파. 반 박마다 두 음을 오가요.'},
+ {n:'공명',e:'RESONANCE',f:'q(x) = ⌊6·sin((mod(x, 4) + 2)²)⌋',d:'sin(x²): x가 커질수록 흔들림이 점점 빨라져요.'},
+ {n:'임계',e:'CRITICALITY',f:'n = k^g,  k = 2 > 1,  x_g = 16·(1 − 2^(−g/3))',d:'k > 1: 중성자 하나가 둘을 낳아요. 세대가 갈수록 더 촘촘하게 두 배로 불어나요.'},
+ {n:'멜트다운',e:'MELTDOWN',f:'φ(x) + a(x)',d:'멜트다운: 중성자 펄스와 경보를 최대 출력으로 함께.'},
+ {n:'킥',e:'KICK · 곡 버전',f:'f(t) = f₀ + (260 − f₀)·e^(−t/0.016),  A(t) = e^(−(t − 0.06)/0.22)',d:'킥 드럼은 사인파 하나. 260Hz에서 루트음까지 순식간에 떨어지고, 소리는 천천히 사라져요.'},
+ {n:'3+3+2 펄스',e:'PULSE · 곡 버전',f:'φ(x) = r(x) − 12 + 12·e^(−6Δx),  Δx = 3+3+2 박자 이후 경과 박',d:'같은 중성자 펄스를 3+3+2 리듬으로 다시 쳐요. 마디마다 루트가 D♭, E♭, G♭, F로 바뀌어요.'},
+ {n:'테마 2',e:'THEME 2 · 곡 버전',f:'T(u) = 12·(1 − e^(−u/1.2)),  이후 12 − 12·((u − 4)/4)²',d:'터빈이 돌아 올라가고(앞 4박), 제어봉이 다시 떨어져요(뒤 4박).'},
+ {n:'분열률',e:'SPLIT RATE · 곡 버전',f:'n = k^g,  k = 2 > 1,  분열률 = ½·2^⌊x/8⌋ 박당',d:'임계의 곡 버전. 두 마디마다 분열 속도가 두 배가 돼요.'}];
+const md=(a,b)=>((a%b)+b)%b,frc=v=>v-Math.floor(v);
+const critG=x=>{let g=0;while(g<20&&16*(1-2**(-(g+1)/3))<=x)g++;return g};
+const FY=[x=>12*Math.exp(-8*md(x,.5))-12,x=>36-12*Math.floor(4*md(x,1)),x=>24*(1-Math.exp(-md(Math.floor(x*4)/4,4)/1.2)),x=>8*frc(md(x,4)/1.5),x=>2*2**(x/4),
+ x=>-Math.floor(2*md(x,2)**2),x=>2.5*(1+Math.sign(Math.sin(2*Math.PI*x))),x=>Math.floor(6*Math.sin((md(x,4)+2)**2)),critG,x=>12*Math.exp(-8*md(x,.5))-12,
+ x=>{const tt=md(x,1)*60/S.bpm,f0=1,f=f0+(260/55-f0)*Math.exp(-tt/.016);return 12*Math.log2(f)},x=>ROOTS[Math.floor(md(x,16)/4)]-12+12*Math.exp(-6*d332(x)),
+ x=>{const u=md(Math.floor(x*4)/4,8);return u<4?12*(1-Math.exp(-u/1.2)):12-12*((u-4)/4)**2},x=>0];
+const ROOTS=[0,2,5,4],d332=x=>{const b=md(x,4);return b<1.5?b:b<3?b-1.5:b-3};
+const splitTimes=()=>{const a=[0];let ph=0;for(let x=0;x<16&&a.length<12;x+=.01){ph+=.5*2**Math.floor(x/8)*.01;if(ph>=1){ph-=1;a.push(x)}}return a};
+const FVOX=[{type:'sawtooth',base:4,lp:2400,amp:x=>Math.exp(-6*md(x,.5))},{type:'square',base:2,lp:3000,amp:x=>Math.exp(-14*md(x,.25))},{type:'sawtooth',base:2,lp:1800,amp:()=>.8},
+ {type:'triangle',base:4,lp:4000,amp:x=>.4+.6*frc(md(x,4)/1.5)},null,{type:'square',base:8,lp:2500,amp:x=>.15+.8*Math.exp(-10*md(x,.25))},{type:'square',base:8,lp:2200,amp:()=>.6},{type:'triangle',base:8,lp:5000,amp:()=>.8},null,null,null,{type:'sawtooth',base:4,lp:2400,amp:x=>Math.exp(-3*d332(x))},{type:'square',base:4,lp:2600,amp:()=>.55},null];
+FVOX[6].off=4;
+const fOn=()=>E('formula')&&S.fv>0;
+function fStart(g){N.fmb=g(0);N.fmb.connect(N.pre);N.fHp=ctx.createBiquadFilter();N.fHp.type='highpass';N.fHp.frequency.value=2000;N.fHp.connect(N.fmb);
+ N.fv=FVOX.map(v=>{if(!v)return null;const o=ctx.createOscillator();o.type=v.type;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=v.lp;const a=ctx.createGain();a.gain.value=0;o.connect(lp).connect(a).connect(N.fmb);o.start();return {o,a}});N.fT=0;N.fClick=0;N.critG=null;N.fCur=null}
+function fActive(t){const bps=S.bpm/60,el=Math.max(0,t-t0),w=Array(14).fill(0);let x,cur;
+ if(S.fMode=='free'){x=md(el*bps,16);S.FON.forEach((v,i)=>{if(v)w[i]=1});cur=S.FON.indexOf(1);if(cur<0)cur=null}
+ else{let st;if(S.mode=='manual'){st=Math.min(9,Math.floor(S.lever*10));x=md(el*bps,16)}else{const seg=S.dur/10;st=Math.min(9,Math.floor(el/seg));x=(el-st*seg)*bps}
+  w[st]=1;if(S.fStack)for(let i=0;i<st;i++)w[i]=.4;cur=st}
+ if(w[9]){w[0]=Math.max(w[0],w[9]);w[6]=Math.max(w[6],w[9])}return {w,x,cur}}
+function critBurst(t,g,R0,wc){const n=Math.min(2**g,24),sp=Math.min(24,4+g*3);for(let i=0;i<n;i++){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=R0*8*2**((((i+.5)/n)-.5)*sp/12);o.connect(env(t,.22*wc/Math.sqrt(n),.35)).connect(N.fmb);o.start(t);o.stop(t+.4)}}
+function fKick(t,R0,w){const n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=R0+(260-R0)*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/.22))*.9*w}
+ const o=ctx.createOscillator(),a=ctx.createGain();a.gain.value=0;o.connect(a).connect(N.fmb);try{o.frequency.setValueCurveAtTime(fc,t,d);a.gain.setValueCurveAtTime(gc,t,d)}catch(e){}o.start(t);o.stop(t+d+.02)}
+function fTick(now,man,cut){const on=fOn();N.fmb.gain.setTargetAtTime(on?S.fv:0,now,.03);if(!on){N.fT=now;N.fCur=null;return}
+ if(N.fT<now)N.fT=now;const R0=55*2**(S.root/12),bps=S.bpm/60;
+ while(N.fT<now+.1){const t=N.fT,hz=!man&&S.ON.tension&&t-t0>=cut,{w,x,cur}=fActive(t);
+  FVOX.forEach((v,i)=>{if(!v)return;const nd=N.fv[i],wi=hz?0:w[i],y=FY[i](x),f=R0*v.base*2**((y+(v.off||0))/12);nd.o.frequency.linearRampToValueAtTime(f,t);nd.a.gain.linearRampToValueAtTime(wi*v.amp(x)*.13,t);if(i===cur||(cur===9&&i===0))N.pitch.formula=f});
+  const wg=hz?0:w[4];if(wg>0){const lam=Math.min(1500,2*2**(x/4)*bps);if(N.fClick<t)N.fClick=t;while(N.fClick<t+.004){const sN=ctx.createBufferSource();sN.buffer=N.click;const cg=ctx.createGain();cg.gain.value=(.5+Math.random()*.5)*wg;sN.connect(cg).connect(N.fHp);sN.start(N.fClick);N.fClick+=-Math.log(1-Math.random())/lam}}
+  const pxv=N.fPrevX==null?x:N.fPrevX;N.fPrevX=x;const wrap=x<pxv-.5;
+  const wk=hz?0:w[10];if(wk>0&&(Math.floor(x)!==Math.floor(pxv)||wrap||N.fKickFirst!==false)){N.fKickFirst=false;fKick(t,R0,wk)}
+  const ws=hz?0:w[13];if(ws>0){if(wrap||N.splitG==null){N.splitG=0;N.splitPh=0;critBurst(t,0,R0,ws)}N.splitPh+=.5*2**Math.floor(x/8)*.004*bps;if(N.splitPh>=1){N.splitPh-=1;N.splitG++;critBurst(t,Math.min(N.splitG,7),R0,ws)}}else N.splitG=null;
+  const wc=hz?0:w[8];if(wc>0){const gg=critG(x);if(N.critG==null||gg<N.critG)N.critG=-1;while(N.critG<gg){N.critG++;critBurst(t,N.critG,R0,wc)}}else N.critG=null;
+  N.fT+=.004}}
+// 계기판 패널 + 그래프
+$('fLights').innerHTML=FEQ.map((q,i)=>`<span data-fl="${i}" title="${q.n}">${q.n}</span>`).join('');
+function plotF(c,i,x,live){const W=c.clientWidth,H=c.clientHeight,dpr=devicePixelRatio||1;if(!W)return;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const pad=8,X=v=>pad+v/16*(W-2*pad);
+ const rng={0:[-13,1],1:[-2,38],2:[-2,26],3:[-1,9],4:[0,34],5:[-9,1],6:[-1,6],7:[-7,6],8:[-1,1],9:[-13,6],10:[-1,26],11:[-14,7],12:[-1,13],13:[-1,1]}[i],Yp=v=>H-pad-(v-rng[0])/(rng[1]-rng[0])*(H-2*pad);
+ g.strokeStyle='#123547';g.lineWidth=1;g.beginPath();g.moveTo(pad,Yp(0));g.lineTo(W-pad,Yp(0));for(let b=0;b<=16;b+=4){g.moveTo(X(b),pad);g.lineTo(X(b),H-pad)}g.stroke();
+ const col=[8,9,10,11,13].includes(i)?'#ff6a5c':i==6||i==7?'#ffd84d':'#7dffa8',end=live?Math.min(16,x):16;g.strokeStyle=col;g.lineWidth=2;g.shadowColor=col;g.shadowBlur=8;
+ if(i==8||i==13){const TT=i==8?Array.from({length:12},(_,k)=>16*(1-2**(-k/3))):splitTimes();for(let gn=0;gn<TT.length-1&&gn<9&&TT[gn]<=end;gn++){const x0=TT[gn],x1=Math.min(end,TT[gn+1]),n=2**gn;for(let k=0;k<n;k++){const y0=((k+.5)/n-.5)*1.8;g.beginPath();g.moveTo(X(x0),H/2-y0*(H/2-pad)/1);for(const s2 of [-1,1]){const y1=(((2*k+(s2>0?1:0))+.5)/(2*n)-.5)*1.8;g.moveTo(X(x0),H/2-y0*(H/2-pad));g.lineTo(X(x1),H/2-y1*(H/2-pad))}g.stroke()}}}
+ else{const fs=i==9?[FY[0],FY[6]]:[FY[i]];fs.forEach((fn,j)=>{if(i==9)g.strokeStyle=j?'#ffd84d':'#ff6a5c';g.beginPath();let first=true;for(let k=0;k<=400;k++){const xx=k/400*16;if(xx>end)break;let yy=fn(xx);if(i==9&&j==1)yy=yy-6;const px=X(xx),py=Yp(Math.max(rng[0],Math.min(rng[1],yy)));first?g.moveTo(px,py):g.lineTo(px,py);first=false}g.stroke()})}
+ g.shadowBlur=0;if(live){const tr=i==8||i==13,yy=tr?0:FY[i](Math.min(16,x));g.fillStyle='#fff';g.beginPath();g.arc(X(Math.min(16,x)),tr?H/2:Yp(Math.max(rng[0],Math.min(rng[1],yy))),4,0,7);g.fill()}}
+function fPanelDraw(now){const on=N&&ctx&&fOn(),pn=$('fPanel');pn.hidden=!(fOn());if(pn.hidden)return;if(on){const a=fActive(ctx.currentTime);N.fCur=a.cur;N.fX=a.x}const cur=on?N.fCur:(S.fMode=='seq'?0:S.FON.indexOf(1));
+ document.querySelectorAll('#fLights span').forEach((e2,i)=>{e2.classList.toggle('cur',i===cur);e2.classList.toggle('done',S.fMode=='seq'&&cur!=null&&i<cur);e2.classList.toggle('on',S.fMode=='free'&&!!S.FON[i]&&i!==cur)});
+ if(cur==null||cur<0){$('fName').textContent='켜진 수식이 없어요';$('fFormula').textContent='';return}
+ const q=FEQ[cur];$('fName').textContent=`${cur+1}. ${q.n} · ${q.e}`;$('fFormula').textContent=q.f;plotF($('fLive'),cur,on?N.fX||0:16,!!on);
+ document.querySelectorAll('.fcard').forEach((c,i)=>c.classList.toggle('cur',!!on&&i===cur))}
+$('fVol').innerHTML=rng('fv');
+$('fCards').innerHTML=FEQ.map((q,i)=>`<div class="card fcard" id="fc-${i}"><div class="hd"><h3>${i+1}. ${q.n}<small>${q.e}</small></h3><div class="r"><button class="solo" data-fone="${i}">이것만 듣기</button><input type="checkbox" class="sw" data-fon="${i}" aria-label="${q.n} 켜기"></div></div><div class="fx2">${q.f}</div><p style="margin:0;color:var(--dim);font-size:14px">${q.d}</p><div class="fmini"><canvas data-fg="${i}"></canvas></div></div>`).join('');
+function drawMinis(){document.querySelectorAll('[data-fg]').forEach(c=>plotF(c,+c.dataset.fg,16,false))}
+new ResizeObserver(drawMinis).observe($('fCards'));
+function fSync(){document.querySelectorAll('#fMode button').forEach(b=>b.classList.toggle('on',S.fMode==b.dataset.fmode));$('fStack').checked=!!S.fStack;document.querySelectorAll('[data-fon]').forEach(c=>c.checked=!!S.FON[c.dataset.fon]);fPanelDraw(0)}
+$('fMode').addEventListener('click',e=>{const m=e.target.dataset.fmode;if(m){S.fMode=m;if(S.fv==0)S.fv=.7;fSync();ui('fv');remember()}});
+$('fStack').addEventListener('change',e=>{S.fStack=e.target.checked?1:0;remember()});
+$('fCards').addEventListener('change',e=>{const i=e.target.dataset.fon;if(i!==undefined){S.FON[i]=e.target.checked?1:0;S.fMode='free';if(S.fv==0)S.fv=.7;fSync();ui('fv');remember()}});
+$('fCards').addEventListener('click',e=>{const i=e.target.dataset.fone;if(i===undefined)return;snap();S.fMode='free';S.FON=S.FON.map((_,j)=>j==i?1:0);S.ON.formula=1;if(S.fv==0)S.fv=.7;S.mode='manual';SOLO='formula';sync();refresh();if(!ctx)toggle();toast(`"${FEQ[i].n}" 수식만 들려줘요. 다른 소리도 같이 들으려면 '소리 하나씩 조절' 탭에서 솔로를 끄세요.`)});
+$('fPlay2').addEventListener('click',()=>{snap();S=Object.assign(clone(BASE),clone(PRE['곡 버전 잼']));SOLO=null;sync();refresh();document.querySelectorAll('.pc').forEach(b=>b.classList.toggle('on',b.dataset.p=='곡 버전 잼'));if(ctx)stop();toggle()});
+$('fPlay').addEventListener('click',()=>{snap();S=Object.assign(clone(BASE),clone(PRE['원곡 수식 64초']));S.lever=0;SOLO=null;sync();refresh();document.querySelectorAll('.pc').forEach(b=>b.classList.toggle('on',b.dataset.p=='원곡 수식 64초'));if(ctx)stop();toggle()});
 // ---------- 연주하기: 효과음 패드 + XY 패드
 function nzSrc(t,dur){const s=ctx.createBufferSource();s.buffer=N.nz;s.loop=true;s.start(t,Math.random()*.5);s.stop(t+dur+.05);return s}
 const osc=(type,t,dur)=>{const o=ctx.createOscillator();o.type=type;o.start(t);o.stop(t+dur);return o},bq=(type,f,q)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;return b};
@@ -722,7 +834,7 @@ function debrisAt(t){let f=R(1800,3600),d=R(.22,.4),a=1,tt=t;for(let n=0;n<14&&a
   const e=env(tt,a*.5,.09),e2=env(tt,a*.18,.05);o.connect(e).connect(N.dbg);o2.connect(e2).connect(N.dbg);o.start(tt);o2.start(tt);o.stop(tt+.1);o2.stop(tt+.1);N.dEv.push([tt,f]);tt+=d;d*=S.rest;f*=.88;a*=S.rest}}
 function boom(t){N.boomAt=t;const s=ctx.createBufferSource();s.buffer=noiseBuf(3.5);const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(4000,t);f.frequency.exponentialRampToValueAtTime(60,t+3);s.connect(f).connect(env(t,1.4,3.4)).connect(N.pre);s.start(t);
  const o=ctx.createOscillator();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(22,t+2);o.connect(env(t,1.2,2.5)).connect(N.pre);o.start(t);o.stop(t+2.6);
- [N.dg,N.sg,N.ng,N.gg,N.kb,N.bb,N.tb,N.rg,N.rog,N.shg,N.wg,N.pg,N.dbg].forEach(n=>n.gain.setTargetAtTime(0,t,.04))}
+ [N.dg,N.sg,N.ng,N.gg,N.kb,N.bb,N.tb,N.rg,N.rog,N.shg,N.wg,N.pg,N.dbg,N.fmb].forEach(n=>n.gain.setTargetAtTime(0,t,.04))}
 function tick(){
  if(!ctx)return;const now=ctx.currentTime,el=Math.max(0,now-t0),tc=.04,man=S.mode=='manual';
  const u=man?Pinv(S.lever):Math.min(el/S.dur,1),p=man?S.lever:P(u);U=u;N.curP=p;
@@ -750,6 +862,7 @@ function tick(){
  const pf=S.pumpF*Math.pow(Math.max(.02,1-.9*p),S.pumpG);N.po.frequency.setTargetAtTime(pf,now,tc);N.po2.frequency.setTargetAtTime(pf/2,now,tc);N.pg.gain.setTargetAtTime(H*E('pump')*S.pump*.3,now,htc);N.pitch.pump=pf;
  N.wg.gain.setTargetAtTime(H*E('whistle')*S.whistle*.13*(.3+.7*p),now,htc);
  if(E('whistle')&&S.whistle>0){if(N.wNext<now)N.wNext=now;while(N.wNext<now+.1&&(man||N.wNext+S.wLen<t0+cut)){whistleAt(N.wNext);N.wNext+=S.wLen+.2}if(!man&&N.wNext+S.wLen>=t0+cut)N.wNext=Infinity}else N.wNext=now+.2;
+ fTick(now,man,cut);
  const sd=60/(S.bpm*(1+(ton?S.accel/100*G:0)))/4;if(nextStep<now-.2)nextStep=now;
  while(nextStep<now+.1){if(!man&&nextStep>=t0+cut)break;const st=stepI%16,tt=nextStep+(st%2?S.swing*sd*.5:0);
   const D=S.D,M=S.DM;if(D[0][st]&&!M[0])kick(tt,1);if(D[1][st]&&!M[1])clap(tt,.7);if(D[2][st]&&!M[2])noiseHit(tt,.3,'highpass',7000,.7,.045);if(D[3][st]&&!M[3])noiseHit(tt,.25,'highpass',6000,.7,.28);
@@ -771,7 +884,7 @@ function loop(){raf=requestAnimationFrame(loop);if(!N)return;
  const el=Math.max(0,now-t0),p=N.curP||0;$('vP').textContent=boomed?'폭발':Math.round(p*100)+'%';$('mP').classList.toggle('hot',p>.7);
  $('vT').textContent=(S.mode=='auto'?Math.min(el,S.dur):el).toFixed(1)+'초';$('vF').textContent=boomed?'—':Math.round(N.curF||0)+' Hz';$('vG').textContent=(boomed?0:Math.round(clicksSec))+'/초';
  $('dkP').textContent='출력 '+(boomed?'폭발':Math.round(p*100)+'%');$('dkT').textContent=$('vT').textContent;if(S.mode=='auto'){const l=document.querySelector('.lv2');if(document.activeElement!==l){l.value=p;fillR(l)}}
- meters(now);if(VREC.on)drawFrame(now,el,p);if(!$('p-play').hidden)drawXY();drawCurve();drawSpec()}
+ meters(now);fPanelDraw(now);if(VREC.on)drawFrame(now,el,p);if(!$('p-play').hidden)drawXY();drawCurve();drawSpec()}
 const lastEv=(a,now)=>{let v=null;while(a.length>1&&a[1][0]<=now)a.shift();if(a.length&&a[0][0]<=now&&now-a[0][0]<.6)v=a[0][1];return v};
 function meters(now){for(const id of LAYERS){const m=N.mon[id];m.an.getFloatTimeDomainData(m.buf);let q=0;for(let i=0;i<m.buf.length;i++)q+=m.buf[i]*m.buf[i];
   const lv=Math.min(1,Math.sqrt(Math.sqrt(q/m.buf.length)*5));m.l=m.l*.75+lv*.25;
@@ -803,7 +916,7 @@ $('specBox').addEventListener('pointermove',e=>{if(drag)setBand(drag,bx(e))});
 
 function clean(o){if(!o||typeof o!='object')return null;const s=clone(BASE);
  for(const k in SPEC)if(typeof o[k]=='number'&&isFinite(o[k]))s[k]=Math.max(SPEC[k][1],Math.min(SPEC[k][2],o[k]));
- for(const k of ['droneWave','sirenWave','bassWave'])if(o[k] in WAVES)s[k]=o[k];if(o.mode=='auto'||o.mode=='manual')s.mode=o.mode;if(o.shape in SHAPES)s.shape=o.shape;
+ for(const k of ['droneWave','sirenWave','bassWave'])if(o[k] in WAVES)s[k]=o[k];if(o.mode=='auto'||o.mode=='manual')s.mode=o.mode;if(o.shape in SHAPES)s.shape=o.shape;if(o.fMode=='seq'||o.fMode=='free')s.fMode=o.fMode;s.fStack=o.fStack?1:0;if(Array.isArray(o.FON)&&(o.FON.length==10||o.FON.length==14))s.FON=[...o.FON,0,0,0,0].slice(0,14).map(v=>v?1:0);
  if(Array.isArray(o.pts)&&o.pts.length==33&&o.pts.every(v=>typeof v=='number'&&isFinite(v)))s.pts=o.pts.map(v=>Math.max(0,Math.min(1,v)));
  if(Array.isArray(o.D)&&o.D.length==4&&o.D.every(r=>Array.isArray(r)&&r.length==16))s.D=o.D.map(r=>r.map(v=>v?1:0));
  if(Array.isArray(o.B)&&o.B.length==16)s.B=o.B.map(v=>Number.isInteger(v)&&v>=0&&v<=7?v:-1);

@@ -399,8 +399,8 @@ const BASE={mode:'auto',dur:30,growth:6,lever:0,drone:.5,base:55,oct:2.5,droneWa
  bass:.5,cut:600,res:8,bassWave:'sawtooth',root:0,drums:.8,react:.6,bpm:150,swing:0,dmix:.15,fb:.35,rmix:.15,drive:3,vol:.7,lo:0,hi:100,shape:'exp',pts:Array.from({length:33},(_,i)=>{const u=i/32;return +((Math.exp(6*u)-1)/(Math.exp(6)-1)).toFixed(4)}),tStart:.6,riser:.5,roll:.6,accel:15,sirenAcc:.5,gap:.5,shepard:.25,shRate:.15,shBase:27,whistle:.3,wTop:2600,wOct:3,wLen:2.4,pump:.3,pumpF:110,pumpG:1.5,
  D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fw:.7,fe:.7,fTr:0,fKick:1,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
 const PRE={
- '원곡 수식 64초':{root:4,dur:64,bpm:150,growth:6,drone:.2,geiger:0,siren:0,steam:.15,bass:.3,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:.12,fv:.8,fw:.75,fe:.75,fKick:1,fMode:'seq',fStack:0,D:[pd('................'),pd('....x.......x...'),pd('..x...x...x...x.'),pd('..............x.')],drums:.6},
- '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.15,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fw:.8,fe:.8,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
+ '원곡 수식 64초':{root:4,dur:64,bpm:150,growth:6,drone:.06,geiger:0,siren:0,steam:.1,bass:.12,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:0,fv:.8,fw:.75,fe:.75,fKick:1,fMode:'seq',fStack:0,D:[pd('................'),pd('....x.......x...'),pd('..x...x...x...x.'),pd('..............x.')],drums:.6},
+ '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.05,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fw:.8,fe:.8,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
  '노심 용융':{},
  '조용한 경보':{dur:40,growth:4,oct:1.5,geiger:.5,gRate:400,siren:.4,sirenAt:.2,steam:.2,drums:0,bass:0,drive:1.5,rmix:.35,droneWave:'triangle',roll:0,riser:.3,accel:0},
  '가이거만':{dur:20,growth:5,drone:0,gRate:1500,geiger:1,siren:0,steam:0,drums:0,bass:0,drive:1,dmix:0,rmix:0,riser:0,roll:0,shepard:0,whistle:0,pump:0},
@@ -695,7 +695,7 @@ const FEQ=[
  {n:'제어봉 낙하',e:'ROD DROP',f:'s(t) = ½gt²  ⇒  y = −⌊2·mod(x, 2)²⌋',d:'자유 낙하: 제어봉이 떨어질수록 계단을 더 빨리 내려가요.'},
  {n:'경고',e:'WARNING',f:'a(x) = 5/2·(1 + sgn sin 2πx)',d:'경보는 음높이의 사각파. 반 박마다 두 음을 오가요.'},
  {n:'공명',e:'RESONANCE',f:'q(x) = ⌊6·sin((mod(x, 4) + 2)²)⌋',d:'sin(x²): x가 커질수록 흔들림이 점점 빨라져요.'},
- {n:'임계',e:'CRITICALITY',f:'n = k^g,  k = 2 > 1,  x_g = 16·(1 − 2^(−g/3))',d:'k > 1: 중성자 하나가 둘을 낳아요. 세대가 갈수록 더 촘촘하게 두 배로 불어나요.'},
+ {n:'임계',e:'CRITICALITY',f:'n = k^g,  k = 2 > 1,  x_g = 16·(1 − 2^(−g/3))',d:'k > 1: 중성자 하나가 둘을 낳아요. 길게 끄는 음이 그래프의 가지처럼 둘로 갈라지며 쭈우욱 미끄러져 퍼지고, 세대가 갈수록 더 촘촘해져요.'},
  {n:'멜트다운',e:'MELTDOWN',f:'φ(x) + a(x)',d:'멜트다운: 중성자 펄스와 경보를 최대 출력으로 함께.'},
  {n:'킥',e:'KICK · 곡 버전',f:'f(t) = f₀ + (260 − f₀)·e^(−t/0.016),  A(t) = e^(−(t − 0.06)/0.22)',d:'킥 드럼은 사인파 하나. 260Hz에서 루트음까지 순식간에 떨어지고, 소리는 천천히 사라져요.'},
  {n:'3+3+2 펄스',e:'PULSE · 곡 버전',f:'φ(x) = r(x) − 12 + 12·e^(−6Δx),  Δx = 3+3+2 박자 이후 경과 박',d:'같은 중성자 펄스를 3+3+2 리듬으로 다시 쳐요. 마디마다 루트가 D♭, E♭, G♭, F로 바뀌어요.'},
@@ -712,24 +712,32 @@ const splitTimes=()=>{const a=[0];let ph=0;for(let x=0;x<16&&a.length<12;x+=.01)
 const FVOX=[{type:'sawtooth',base:2,lp:1500,amp:x=>Math.exp(-6*md(x,.5))},{type:'square',base:1,lp:1800,amp:x=>Math.exp(-14*md(x,.25))},{type:'sawtooth',base:1,lp:1200,amp:()=>.8},
  {type:'sawtooth',base:2,lp:1800,amp:x=>.4+.6*frc(md(x,4)/1.5)},null,{type:'square',base:4,lp:1600,amp:x=>.15+.8*Math.exp(-10*md(x,.25))},{type:'square',base:4,lp:1700,amp:()=>.6},{type:'sawtooth',base:4,lp:2200,amp:()=>.8},null,null,null,{type:'sawtooth',base:2,lp:1500,amp:x=>Math.exp(-3*d332(x))},{type:'square',base:2,lp:1600,amp:()=>.55},null];
 FVOX[6].off=4;
+[[0,1,0,0],[1,0,120,-.35],[2,0,80,.3],[3,0,150,-.3],[5,0,200,.45],[6,0,250,-.45],[7,0,220,.5],[11,1,0,0],[12,0,120,-.2]].forEach(([i,sb,hp,pn])=>Object.assign(FVOX[i],{sub:sb,hp,pan:pn}));
 const fOn=()=>E('formula')&&S.fv>0;
-function fStart(g){N.fmb=g(0);N.fmb.connect(N.pre);N.fin=g(.7);N.fsh=ctx.createWaveShaper();N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls=ctx.createBiquadFilter();N.fls.type='lowshelf';N.fls.frequency.value=90;N.fls.gain.value=4+6*S.fw;N.fduck=g(1);N.fin.connect(N.fsh).connect(N.fls).connect(N.fduck).connect(N.fmb);
+function fStart(g){N.fmb=g(0);N.fmb.connect(N.pre);N.fin=g(.7);N.fsh=ctx.createWaveShaper();N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls=ctx.createBiquadFilter();N.fls.type='lowshelf';N.fls.frequency.value=90;N.fls.gain.value=2+5*S.fw;N.fduck=g(1);N.fin.connect(N.fsh).connect(N.fls).connect(N.fduck).connect(N.fmb);
  N.fcr=ctx.createWaveShaper();N.fcr.curve=(()=>{const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.round(x*7)/7}return c})();N.fcrG=g(.5*S.fe);N.fls.connect(N.fcr).connect(N.fcrG).connect(N.fduck);
- N.fdl=ctx.createDelay(2);N.fdl.delayTime.value=.75*60/S.bpm;N.fdlF=g(.35);N.fdlW=g(.22*S.fe);N.fduck.connect(N.fdl);N.fdl.connect(N.fdlF).connect(N.fdl);N.fdl.connect(N.fdlW).connect(N.fmb);
+ N.fdl=ctx.createDelay(2);N.fdl.delayTime.value=.75*60/S.bpm;N.fdlF=g(.35);N.fdlW=g(.22*S.fe);const fdh=ctx.createBiquadFilter();fdh.type='highpass';fdh.frequency.value=350;N.fduck.connect(fdh).connect(N.fdl);N.fdl.connect(N.fdlF).connect(N.fdl);N.fdl.connect(N.fdlW).connect(N.fmb);
  N.fkb=g(.75);N.fksh=ctx.createWaveShaper();N.fksh.curve=shaperCurve(2.2);N.fkb.connect(N.fksh).connect(N.fmb);N.feK=null;
  N.fHp=ctx.createBiquadFilter();N.fHp.type='highpass';N.fHp.frequency.value=2000;N.fHp.connect(N.fmb);
- N.fsub=[];N.fv=FVOX.map(v=>{if(!v)return null;const cs=ctx.createConstantSource();cs.offset.value=110;const o=ctx.createOscillator(),o2=ctx.createOscillator(),sb=ctx.createOscillator();const o3=ctx.createOscillator();o.type=o2.type=o3.type=v.type;sb.type='sine';[o,o2,o3,sb].forEach(x=>x.frequency.value=0);o2.detune.value=9;o3.detune.value=-9;cs.connect(o3.frequency);
-  cs.connect(o.frequency);cs.connect(o2.frequency);const hf=g(.5);cs.connect(hf).connect(sb.frequency);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=v.lp;lp.Q.value=2;const a=g(0),g2=g(.7),sg=g(.3+S.fw);N.fsub.push(sg);
-  const g3=g(.6);o.connect(lp);o2.connect(g2).connect(lp);o3.connect(g3).connect(lp);lp.connect(a);sb.connect(sg).connect(a);a.connect(N.fin);[cs,o,o2,o3,sb].forEach(x=>x.start());return {o:{frequency:cs.offset},a,lp,o2,o3,base:v.lp}});N.fT=0;N.fClick=0;N.critG=null;N.fCur=null}
+ critPool(g);N.fsub=[];N.fv=FVOX.map(v=>{if(!v)return null;const cs=ctx.createConstantSource();cs.offset.value=110;const o=ctx.createOscillator(),o2=ctx.createOscillator(),sb=ctx.createOscillator();const o3=ctx.createOscillator();o.type=o2.type=o3.type=v.type;sb.type='sine';[o,o2,o3,sb].forEach(x=>x.frequency.value=0);o2.detune.value=9;o3.detune.value=-9;cs.connect(o3.frequency);
+  cs.connect(o.frequency);cs.connect(o2.frequency);const hf=g(.5);cs.connect(hf).connect(sb.frequency);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=v.lp;lp.Q.value=2;const a=g(0),g2=g(.7),sg=g(v.sub?.3+S.fw:0);if(v.sub)N.fsub.push(sg);const hpf=ctx.createBiquadFilter();hpf.type='highpass';hpf.frequency.value=v.hp||20;const pnr=ctx.createStereoPanner?ctx.createStereoPanner():null;if(pnr)pnr.pan.value=v.pan||0;
+  const g3=g(.6);o.connect(lp);o2.connect(g2).connect(lp);o3.connect(g3).connect(lp);lp.connect(hpf).connect(a);if(v.sub)sb.connect(sg).connect(a);if(pnr){a.connect(pnr).connect(N.fin)}else a.connect(N.fin);[cs,o,o2,o3,sb].forEach(x=>x.start());return {o:{frequency:cs.offset},a,lp,o2,o3,base:v.lp}});N.fT=0;N.fClick=0;N.critG=null;N.fCur=null}
 function fActive(t){const bps=S.bpm/60,el=Math.max(0,t-t0),w=Array(14).fill(0);let x,cur;
  if(S.fMode=='free'){x=md(el*bps,16);S.FON.forEach((v,i)=>{if(v)w[i]=1});cur=S.FON.indexOf(1);if(cur<0)cur=null}
  else{let st;if(S.mode=='manual'){st=Math.min(9,Math.floor(S.lever*10));x=md(el*bps,16)}else{const seg=S.dur/10;st=Math.min(9,Math.floor(el/seg));x=(el-st*seg)*bps}
   w[st]=1;if(S.fStack)for(let i=0;i<st;i++)w[i]=.4;if(S.fKick)w[10]=1;cur=st}
  if(w[9]){w[0]=Math.max(w[0],w[9]);w[6]=Math.max(w[6],w[9])}return {w,x,cur}}
 function critBurst(t,g,R0,wc){const n=Math.min(2**g,24),sp=Math.min(24,4+g*3);for(let i=0;i<n;i++){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=R0*4*2**((((i+.5)/n)-.5)*sp/12);o.connect(env(t,.22*wc/Math.sqrt(n),.45)).connect(N.fin);o.start(t);o.stop(t+.4)}}
+function critPool(g){N.cv=[];for(let k=0;k<16;k++){const o=ctx.createOscillator(),o2=ctx.createOscillator();o.type='sawtooth';o2.type='sawtooth';o2.detune.value=8;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1900;lp.Q.value=1.5;const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=140;const a=g(0),p=ctx.createStereoPanner?ctx.createStereoPanner():null;
+  o.frequency.value=o2.frequency.value=110;o.connect(lp);o2.connect(lp);lp.connect(hp).connect(a);if(p)a.connect(p).connect(N.fin);else a.connect(N.fin);o.start();o2.start();N.cv.push({o,o2,a,p,y:0})}N.cvN=0}
+function critGen(t,tn,gn,R0,w){const n=Math.min(2**gn,16),sp=Math.min(26,6+gn*3),dur=Math.max(.2,Math.min(8,tn-t)),prev=N.cv.map(v=>v.y),pn=Math.max(1,N.cvN);
+ N.cv.forEach((v,k)=>{v.a.gain.cancelScheduledValues(t);if(k<n){const y=n>1?((k+.5)/n-.5)*sp:0,py=gn==0?0:prev[Math.min(Math.floor(k*pn/n),pn-1)],f0=R0*4*2**(py/12),f1=R0*4*2**(y/12);
+   [v.o,v.o2].forEach(o=>{o.frequency.cancelScheduledValues(t);o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur)});
+   v.a.gain.setTargetAtTime(.2*w/Math.sqrt(n),t,.12);if(v.p)v.p.pan.setTargetAtTime(n>1?((k+.5)/n-.5)*1.7:0,t,.2);v.y=y}else{v.a.gain.setTargetAtTime(0,t,.15)}});N.cvN=n}
+function critOff(t){if(N.cv)N.cv.forEach(v=>{v.a.gain.cancelScheduledValues(t);v.a.gain.setTargetAtTime(0,t,.45)});N.cvN=0}
 function fKick(t,R0,w){const n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=Math.max(25,R0/2)+(260-Math.max(25,R0/2))*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/.22))*.9*w}
  const o=ctx.createOscillator(),a=ctx.createGain();a.gain.value=0;o.connect(a).connect(N.fkb);const dp=.65*S.fe;if(dp>.02){try{N.fduck.gain.cancelScheduledValues(t);N.fduck.gain.setValueAtTime(1-dp,t+.005);N.fduck.gain.linearRampToValueAtTime(1,t+Math.min(.3,.6*60/S.bpm))}catch(e){}}try{o.frequency.setValueCurveAtTime(fc,t,d);a.gain.setValueCurveAtTime(gc,t,d)}catch(e){}o.start(t);o.stop(t+d+.02)}
-function fTick(now,man,cut){const on=fOn();if(N.fshK!==S.fw){N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls.gain.setTargetAtTime(4+6*S.fw,now,.05);N.fsub.forEach(x=>x.gain.setTargetAtTime(.3+S.fw,now,.05))}if(N.feK!==S.fe){N.feK=S.fe;const sp=9+22*S.fe;N.fv.forEach(nd=>{if(!nd)return;nd.lp.Q.setTargetAtTime(2+11*S.fe,now,.05);nd.o2.detune.setTargetAtTime(sp,now,.05);nd.o3.detune.setTargetAtTime(-sp,now,.05)});N.fcrG.gain.setTargetAtTime(.5*S.fe,now,.05);N.fdlW.gain.setTargetAtTime(.22*S.fe,now,.05)}
+function fTick(now,man,cut){const on=fOn();if(N.fshK!==S.fw){N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls.gain.setTargetAtTime(2+5*S.fw,now,.05);N.fsub.forEach(x=>x.gain.setTargetAtTime(.3+S.fw,now,.05))}if(N.feK!==S.fe){N.feK=S.fe;const sp=9+22*S.fe;N.fv.forEach(nd=>{if(!nd)return;nd.lp.Q.setTargetAtTime(2+11*S.fe,now,.05);nd.o2.detune.setTargetAtTime(sp,now,.05);nd.o3.detune.setTargetAtTime(-sp,now,.05)});N.fcrG.gain.setTargetAtTime(.5*S.fe,now,.05);N.fdlW.gain.setTargetAtTime(.22*S.fe,now,.05)}
  N.fdl.delayTime.setTargetAtTime(Math.min(2,.75*60/S.bpm),now,.1);N.fmb.gain.setTargetAtTime(on?S.fv:0,now,.03);if(!on){N.fT=now;N.fCur=null;return}
  if(N.fT<now)N.fT=now;const R0=55*2**((S.root+S.fTr)/12),bps=S.bpm/60;
  while(N.fT<now+.1){const t=N.fT,hz=!man&&S.ON.tension&&t-t0>=cut,{w,x,cur}=fActive(t);
@@ -737,8 +745,8 @@ function fTick(now,man,cut){const on=fOn();if(N.fshK!==S.fw){N.fsh.curve=shaperC
   const wg=hz?0:w[4];if(wg>0){const lam=Math.min(1500,2*2**(x/4)*bps);if(N.fClick<t)N.fClick=t;while(N.fClick<t+.004){const sN=ctx.createBufferSource();sN.buffer=N.click;const cg=ctx.createGain();cg.gain.value=(.5+Math.random()*.5)*wg;sN.connect(cg).connect(N.fHp);sN.start(N.fClick);N.fClick+=-Math.log(1-Math.random())/lam}}
   const pxv=N.fPrevX==null?x:N.fPrevX;N.fPrevX=x;const wrap=x<pxv-.5;
   const wk=hz?0:w[10];if(wk>0&&(Math.floor(x)!==Math.floor(pxv)||wrap||N.fKickFirst!==false)){N.fKickFirst=false;fKick(t,R0,wk)}
-  const ws=hz?0:w[13];if(ws>0){if(wrap||N.splitG==null){N.splitG=0;N.splitPh=0;critBurst(t,0,R0,ws)}N.splitPh+=.5*2**Math.floor(x/8)*.004*bps;if(N.splitPh>=1){N.splitPh-=1;N.splitG++;critBurst(t,Math.min(N.splitG,7),R0,ws)}}else N.splitG=null;
-  const wc=hz?0:w[8];if(wc>0){const gg=critG(x);if(N.critG==null||gg<N.critG)N.critG=-1;while(N.critG<gg){N.critG++;critBurst(t,N.critG,R0,wc)}}else N.critG=null;
+  const ws=hz?0:w[13];if(ws>0){const rt=.5*2**Math.floor(x/8);if(wrap||N.splitG==null){N.splitG=0;N.splitPh=0;critGen(t,t+1/(rt*bps),0,R0,ws)}N.splitPh+=rt*.004*bps;if(N.splitPh>=1){N.splitPh-=1;N.splitG++;critGen(t,t+1/(rt*bps),N.splitG,R0,ws)}}else if(N.splitG!=null){N.splitG=null;critOff(t)}
+  const wc=hz?0:w[8];if(wc>0){const gg=critG(x);if(N.critG==null||gg<N.critG)N.critG=-1;while(N.critG<gg){N.critG++;const xn=16*(1-2**(-(N.critG+1)/3));critGen(t,t+(xn-x)/bps,N.critG,R0,wc)}}else if(N.critG!=null){N.critG=null;critOff(t)}
   N.fT+=.004}}
 // 계기판 패널 + 그래프
 $('fLights').innerHTML=FEQ.map((q,i)=>`<span data-fl="${i}" title="${q.n}">${q.n}</span>`).join('');
@@ -851,7 +859,7 @@ function tick(){
  if(!ctx)return;const now=ctx.currentTime,el=Math.max(0,now-t0),tc=.04,man=S.mode=='manual';
  const u=man?Pinv(S.lever):Math.min(el/S.dur,1),p=man?S.lever:P(u);U=u;N.curP=p;
  N.out.gain.setTargetAtTime(S.vol,now,tc);if(N.lastDrive!==S.drive){N.sh.curve=shaperCurve(S.drive);N.lastDrive=S.drive}
- N.eq.forEach((b,i)=>b.gain.setTargetAtTime(S.EQ[i],now,.03));const ny=ctx.sampleRate/2-100;N.flt.forEach((b,i)=>b.frequency.setTargetAtTime(i<2?(S.lo<=0?10:pos2f(S.lo)):(S.hi>=100?ny:Math.min(ny,pos2f(S.hi))),now,.03));
+ N.eq.forEach((b,i)=>b.gain.setTargetAtTime(S.EQ[i],now,.03));const ny=ctx.sampleRate/2-100;N.flt.forEach((b,i)=>b.frequency.setTargetAtTime(i<2?(S.lo<=0?28:Math.max(28,pos2f(S.lo))):(S.hi>=100?ny:Math.min(ny,pos2f(S.hi))),now,.03));
  N.dly.delayTime.setTargetAtTime(Math.min(2,.75*60/S.bpm),now,.1);N.fbG.gain.setTargetAtTime(S.fb,now,tc);N.dW.gain.setTargetAtTime(S.dmix,now,tc);N.rW.gain.setTargetAtTime(S.rmix*1.5,now,tc);
  if(boomed){if(now>t0+S.dur+3.6)stop();return}
  const ton=!!S.ON.tension,G=ton?smooth(S.tStart,1,u):0,cut=!man&&ton?S.dur-S.gap:S.dur,hush=!man&&el>=cut,H=hush?0:1,dt=N.lastT==null?0:now-N.lastT;N.lastT=now;N.curG=G;

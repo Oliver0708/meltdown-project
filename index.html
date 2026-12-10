@@ -127,7 +127,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="seg" id="mode"><button data-mode="auto">멜트다운 · 자동으로 폭발</button><button data-mode="manual">루프 잼 · 레버로 조절</button></div>
   </div>
   <div id="leverBox"></div>
-  <div class="util"><button class="btn hot" id="rnd">랜덤 리믹스</button><button class="btn" id="undo" disabled>되돌리기</button><button class="btn" id="reset">처음 상태로</button><button class="btn rec" id="rec">● 녹음해서 MP3로</button><button class="btn vid" id="vidBtn">쇼츠 영상 녹화</button></div>
+  <div class="util"><button class="btn hot" id="rnd">랜덤 리믹스</button><button class="btn" id="undo" disabled>되돌리기</button><button class="btn" id="reset">처음 상태로</button><button class="btn rec" id="rec">● 녹음해서 MP3로</button><button class="btn vid" id="vidBtn">쇼츠 영상 녹화</button><button class="btn" id="shareBtn">링크로 공유</button></div>
   <div class="recbox" id="recBox" hidden></div>
   <div class="mixh"><h2>지금 오르는 소리, 내려가는 소리</h2><span>▲ 빨강 = 음이 오름 · ▼ 파랑 = 음이 내려감</span></div>
   <div class="mix" id="mix"></div>
@@ -286,6 +286,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <section class="pane" id="p-save" role="tabpanel" hidden>
   <h2>저장하고 공유하기</h2>
   <p class="sub">소리를 MP3 파일로 저장하려면 계기판 아래 <b>● 녹음해서 MP3로</b>를 누르세요. 리믹스 설정 저장은 이 브라우저에만 남아요. 친구에게 보내려면 공유 코드를 복사해 보내고, 받은 사람은 코드를 붙여넣고 불러오면 똑같은 리믹스가 돼요. 지금 설정은 따로 저장하지 않아도 자동으로 기억돼요.</p>
+  <div class="card" style="margin-bottom:12px"><h3 style="margin:0">링크로 공유 (가장 쉬워요)</h3>
+    <p style="margin:6px 0 8px;color:var(--dim);font-size:14px">지금 설정이 통째로 담긴 링크예요. 디스코드나 카톡에 붙여넣으면, 받은 사람이 누르는 순간 똑같은 리믹스로 열려요.</p>
+    <div class="row"><input type="text" id="linkOut" readonly aria-label="공유 링크" style="font-size:14px"><button class="btn hot" id="shareBtn2">링크 복사·공유</button></div></div>
   <div class="save">
     <div class="card"><h3 style="margin:0">저장한 리믹스</h3>
       <div class="row"><input type="text" id="nm" maxlength="40" placeholder="이름 (예: 새벽 3시 멜트다운)"><button class="btn" id="sv">저장</button></div>
@@ -410,7 +413,7 @@ $('bands').innerHTML=Object.keys(BANDS).map(n=>`<button data-band="${n}">${n}</b
 function setBand(k,v){if(k){v=Math.max(0,Math.min(100,v));if(k=='lo')S.lo=Math.min(v,S.hi-3);else S.hi=Math.max(v,S.lo+3)}
  ui('lo');ui('hi');
  document.querySelectorAll('#bands button').forEach(b=>{const B=BANDS[b.dataset.band];b.classList.toggle('on',B[0]==S.lo&&B[1]==S.hi)});drawSpec()}
-let memT=0;function remember(){clearTimeout(memT);memT=setTimeout(()=>{try{localStorage.setItem('meltdown-now',JSON.stringify(S))}catch(e){}},300)}
+let memT=0;function remember(){clearTimeout(memT);memT=setTimeout(()=>{updLink();try{localStorage.setItem('meltdown-now',JSON.stringify(S))}catch(e){}},300)}
 
 function setK(k,v){if(!isFinite(v))return ui(k);const s=SPEC[k];v=Math.max(s[1],Math.min(s[2],v));
  if(k=='lo'||k=='hi'){setBand(k,v);remember();return}
@@ -617,6 +620,22 @@ function vidDone(){const type=VREC.mime.split(';')[0],ext=type.includes('mp4')?'
 async function saveBlob(blob,name,url){const msg=$('mp3msg');if(DL){try{await DL.save({filename:name,data:blob});msg.textContent='저장했어요.'}catch(err){msg.textContent=err&&err.code=='declined'?'저장을 취소했어요.':'여기서는 저장이 막혀 있어요. 사이트 주소로 열어서 해 보세요.'}return}
  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();msg.textContent='다운로드 폴더(아이폰은 파일 앱의 다운로드)를 확인해 보세요.'}
 let toastT=0;function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='ahint';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4500)}
+// ---------- 링크 하나로 리믹스 공유
+let LINK=SITE;
+const dStr=D=>D.map(r=>r.map(v=>v?'x':'.').join('')).join('|'),bStr=B=>B.map(v=>v<0?'-':v).join('');
+function diffState(){const o={};for(const k in BASE){if(k=='D'){if(dStr(S.D)!=dStr(BASE.D))o.d=dStr(S.D);continue}if(k=='B'){if(bStr(S.B)!=bStr(BASE.B))o.b=bStr(S.B);continue}
+ if(JSON.stringify(S[k])!==JSON.stringify(BASE[k]))o[k]=typeof S[k]=='number'?+S[k].toFixed(4):k=='pts'?S.pts.map(v=>+v.toFixed(3)):S[k]}return o}
+const b64u=u8=>{let t='';for(let i=0;i<u8.length;i+=0x8000)t+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const x=atob(t);return Uint8Array.from(x,c=>c.charCodeAt(0))};
+async function packState(){const raw=new TextEncoder().encode(JSON.stringify(diffState()));if(window.CompressionStream){try{const z=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'z'+b64u(new Uint8Array(z))}catch(e){}}return 'j'+b64u(raw)}
+async function unpackState(t){const u=ub64(t.slice(1));const txt=t[0]=='z'?await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(u);const o=JSON.parse(txt);if(!o||typeof o!='object')return null;
+ const full=clone(BASE);for(const k in o){if(k=='d')full.D=String(o.d).split('|').map(r=>[...r].map(c=>c=='x'?1:0));else if(k=='b')full.B=[...String(o.b)].map(c=>c=='-'?-1:+c);else full[k]=o[k]}return clean(full)}
+async function updLink(){try{LINK=SITE+'#r='+await packState()}catch(e){LINK=SITE}const o=$('linkOut');if(o)o.value=LINK}
+function shareLink(){const url=LINK;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'멜트다운 리믹스',text:'수식으로 만든 멜트다운 리믹스 들어봐',url}).catch(()=>{});return}
+ const done=()=>toast('링크를 복사했어요. 디스코드나 카톡에 붙여넣으세요.'),fail=()=>{showTab('save');const o=$('linkOut');o.value=url;o.focus();o.select();toast('자동 복사가 막혀서 저장·공유 탭에 링크를 띄워뒀어요. 길게 눌러 복사하세요.')};
+ try{navigator.clipboard.writeText(url).then(done,fail)}catch(e){fail()}}
+$('shareBtn').addEventListener('click',shareLink);$('shareBtn2').addEventListener('click',shareLink);
 $('vidBtn').addEventListener('click',()=>{if(VREC.on){finishVid();return}startVid();if(innerWidth<900)recBox.scrollIntoView({behavior:'smooth',block:'nearest'})});
 recBox.addEventListener('click',e=>{if(e.target.id=='vidsave'&&VREC.blob)saveBlob(VREC.blob,VREC.name,VREC.url)});
 recBox.addEventListener('click',async e=>{const id=e.target.id;
@@ -743,8 +762,11 @@ $('mk').addEventListener('click',()=>{const c='MELT1:'+btoa(unescape(encodeURICo
 $('ld').addEventListener('click',()=>{try{const c=$('code').value.trim().replace(/^MELT1:/,'');const s=clean(JSON.parse(decodeURIComponent(escape(atob(c)))));if(!s)throw 0;snap();S=s;sync();$('m2').textContent='코드를 불러왔어요. 재생해 보세요.'}catch(e){$('m2').textContent='코드를 읽을 수 없어요. 처음부터 끝까지 다 복사됐는지 확인해 주세요.'}});
 
 try{const s=clean(JSON.parse(localStorage.getItem('meltdown-now')));if(s)S=s}catch(e){}
-drawList();sync();
+drawList();sync();updLink();
 let lv='easy',tb='quick';try{lv=localStorage.getItem('meltdown-lvl')||'easy';tb=localStorage.getItem('meltdown-tab')||'quick'}catch(e){}setLvl(lv);showTab(document.getElementById('p-'+tb)?tb:'quick');
+(async()=>{const m=(location.hash||'').match(/[#&]r=([A-Za-z0-9_-]+)/)||(location.search||'').match(/[?&]r=([A-Za-z0-9_-]+)/);if(!m)return;
+ try{const n=await unpackState(m[1]);if(n){S=n;sync();document.querySelectorAll('.pc.on').forEach(b=>b.classList.remove('on'));toast('공유받은 리믹스를 불러왔어요. ▶ 재생을 눌러 들어보세요.')}}catch(e){toast('링크에 담긴 리믹스를 읽지 못했어요.')}
+ try{history.replaceState(null,'',location.pathname)}catch(e){}})();
 }
 </script>
 <script type="text/plain" id="lamesrc">/* lamejs 1.2.1 (LGPL-3.0, https://github.com/zhuker/lamejs) — MP3 인코더 */

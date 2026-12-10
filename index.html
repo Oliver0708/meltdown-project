@@ -249,6 +249,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .fcard h3 small{font-size:12px;color:var(--dim);font-weight:400;margin-left:6px}
 .fcard .fx2{background:var(--yel);color:#1a1400;border-radius:8px;padding:8px 10px;margin:8px 0 6px;font:600 17px/1.35 "Cambria Math","Times New Roman",serif;overflow-wrap:anywhere}
 .fmini{position:relative;height:110px;background:#020c12;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.pre button.on{border-color:var(--glow);color:var(--glow)}
 .fcard.cur{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel) inset}
 </style>
 <section class="pane" id="p-formula" role="tabpanel" hidden>
@@ -260,7 +261,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <label class="chk"><input type="checkbox" id="fStack"> 순서대로 모드에서 지나간 수식도 작게 계속 깔기</label>
     <label class="chk"><input type="checkbox" id="fKickChk"> 원곡 킥을 박마다 깔기 (순서대로 모드)</label>
     <div id="fVol"></div>
-    <p style="margin:0;color:var(--dim);font-size:14px">"순서대로" 모드에서 멜트다운(자동)은 재생 시간을 10등분해 넘어가고, 루프 잼은 출력 레버 위치로 단계를 골라요. "골라서 동시에" 모드는 아래 스위치를 켠 수식이 16박마다 반복돼요.</p>
+    <p style="margin:0;color:var(--dim);font-size:14px">음 높낮이는 수식이 만드는 멜로디 모양은 그대로 두고 전체를 위아래로 옮겨요(12반음 = 한 옥타브). "순서대로" 모드에서 멜트다운(자동)은 재생 시간을 10등분해 넘어가고, 루프 잼은 출력 레버 위치로 단계를 골라요. "골라서 동시에" 모드는 아래 스위치를 켠 수식이 16박마다 반복돼요.</p>
   </div>
   <div class="fcards" id="fCards"></div>
 </section>
@@ -384,7 +385,7 @@ const SPEC={dur:['길이 T',5,300,1,'초',0],growth:['폭주 정도 g',.5,12,.1,
  drive:['드라이브',1,12,.1,'',1],
  shepard:['볼륨',0,1,.01,'',2],shRate:['하강 속도 r',.02,1,.01,'옥/초',2],shBase:['바닥음 f₀',15,80,1,'Hz',0],
  whistle:['볼륨',0,1,.01,'',2],wTop:['시작음 f_top',500,6000,10,'Hz',0],wOct:['낙하 폭 n',.5,5,.1,'옥',1],wLen:['길이 d',.3,8,.1,'초',1],
- pump:['볼륨',0,1,.01,'',2],pumpF:['시작음 f₀',40,400,1,'Hz',0],pumpG:['처지는 정도 γ',.2,4,.1,'',1],vol:['전체 볼륨',0,1,.01,'',2],fv:['볼륨',0,1,.01,'',2],fw:['무게감',0,1,.01,'',2],fe:['전자음 느낌',0,1,.01,'',2],lo:['낮은 쪽 f_low',0,100,.5,'',0],hi:['높은 쪽 f_high',0,100,.5,'',0]};
+ pump:['볼륨',0,1,.01,'',2],pumpF:['시작음 f₀',40,400,1,'Hz',0],pumpG:['처지는 정도 γ',.2,4,.1,'',1],vol:['전체 볼륨',0,1,.01,'',2],fv:['볼륨',0,1,.01,'',2],fw:['무게감',0,1,.01,'',2],fe:['전자음 느낌',0,1,.01,'',2],fTr:['음 높낮이',-24,24,1,'반음',0],lo:['낮은 쪽 f_low',0,100,.5,'',0],hi:['높은 쪽 f_high',0,100,.5,'',0]};
 const LAYERS=['formula','drone','geiger','siren','steam','bass','drums','tension','shepard','whistle','pump'];
 const NAME={formula:'원곡 수식',drone:'드론',geiger:'가이거',siren:'사이렌',steam:'증기',bass:'베이스',drums:'드럼',tension:'라이저·롤',shepard:'셰퍼드',whistle:'휘파람',pump:'냉각 펌프',debris:'파편'};
 const SHAPES={exp:'지수',lin:'직선',s:'S자',wobble:'요동',draw:'그리기'};
@@ -396,7 +397,7 @@ const DP={'하드테크노':['x...x...x...x...','....x.......x...','..x...x...x.
 const BP={'롤링':[-1,0,0,0,-1,0,0,0,-1,0,0,0,-1,0,0,1],'애시드':[0,-1,0,3,-1,0,7,-1,0,1,-1,0,5,-1,3,-1],'원 노트':[0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]};
 const BASE={mode:'auto',dur:30,growth:6,lever:0,drone:.5,base:55,oct:2.5,droneWave:'sawtooth',geiger:.6,gRate:900,siren:.2,sirenAt:.4,sirenWave:'triangle',steam:.35,
  bass:.5,cut:600,res:8,bassWave:'sawtooth',root:0,drums:.8,react:.6,bpm:150,swing:0,dmix:.15,fb:.35,rmix:.15,drive:3,vol:.7,lo:0,hi:100,shape:'exp',pts:Array.from({length:33},(_,i)=>{const u=i/32;return +((Math.exp(6*u)-1)/(Math.exp(6)-1)).toFixed(4)}),tStart:.6,riser:.5,roll:.6,accel:15,sirenAcc:.5,gap:.5,shepard:.25,shRate:.15,shBase:27,whistle:.3,wTop:2600,wOct:3,wLen:2.4,pump:.3,pumpF:110,pumpG:1.5,
- D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fw:.7,fe:.7,fKick:1,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
+ D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fw:.7,fe:.7,fTr:0,fKick:1,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
 const PRE={
  '원곡 수식 64초':{root:4,dur:64,bpm:150,growth:6,drone:.2,geiger:0,siren:0,steam:.15,bass:.3,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:.12,fv:.8,fw:.75,fe:.75,fKick:1,fMode:'seq',fStack:0,D:[pd('................'),pd('....x.......x...'),pd('..x...x...x...x.'),pd('..............x.')],drums:.6},
  '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.15,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fw:.8,fe:.8,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
@@ -424,7 +425,7 @@ function fmt(k){const v=S[k],s=SPEC[k];if(k=='lo')return v<=0?'끝까지':hz(pos
 const f2pos=f=>Math.log(Math.max(20,Math.min(20000,f))/20)/Math.log(1000)*100;
 const VIEW={lever:[v=>v*100,x=>x/100,0,100,.5,'%',1],lo:[pos2f,f2pos,20,20000,1,'Hz',0],hi:[pos2f,f2pos,20,20000,1,'Hz',0]};
 const nview=k=>VIEW[k]||[v=>v,x=>x,SPEC[k][1],SPEC[k][2],SPEC[k][3],SPEC[k][4],SPEC[k][5]];
-const BASIC=new Set(['fv','fw','fe','dur','lever','drone','geiger','siren','steam','bass','drums','riser','roll','gap','shepard','whistle','pump','debris','vol','rmix','dmix','bpm','lo','hi']);
+const BASIC=new Set(['fv','fw','fe','fTr','dur','lever','drone','geiger','siren','steam','bass','drums','riser','roll','gap','shepard','whistle','pump','debris','vol','rmix','dmix','bpm','lo','hi']);
 const rng=k=>{const s=SPEC[k],w=nview(k);return `<div class="rng${BASIC.has(k)?'':' adv'}"><span id="l-${k}">${s[0]}</span><input type="range" id="r-${k}" data-k="${k}" min="${s[1]}" max="${s[2]}" step="${s[3]}" aria-labelledby="l-${k}">${k=='root'?`<output id="o-${k}"></output>`:`<span class="nv"><input type="number" class="nb" id="n-${k}" data-n="${k}" min="${w[2]}" max="${w[3]}" step="any" inputmode="decimal" aria-label="${s[0]} 숫자 입력"><i>${w[5]}</i></span>`}</div>`};
 const fillR=el=>el.style.setProperty('--f',((el.value-el.min)/(el.max-el.min)*100)+'%');
 function ui(k){if(k=='lever')document.querySelectorAll('.lv2').forEach(x=>{if(document.activeElement!==x){x.value=S.lever;fillR(x)}});const r=$('r-'+k);if(!r)return;r.value=S[k];fillR(r);if(k=='root'){$('o-root').textContent=fmt('root');return}const n=$('n-'+k);if(n&&document.activeElement!==n){const w=nview(k);n.value=+w[0](S[k]).toFixed(w[6])}}
@@ -482,7 +483,7 @@ function setK(k,v){if(!isFinite(v))return ui(k);const s=SPEC[k];v=Math.max(s[1],
  if(k=='lo'||k=='hi'){setBand(k,v);remember();return}
  S[k]=k=='root'?Math.round(v):v;ui(k);
  if(k=='lever'&&S.mode!='manual'){S.mode='manual';sync()}
- if(k=='root')drawBassGrid();if(k=='dur'||k=='growth'||k=='tStart')drawCurve();remember()}
+ if(k=='root')drawBassGrid();if(k=='fTr'||k=='root')try{fKeyLbl();document.querySelectorAll('#fTrB button').forEach(b=>b.classList.toggle('on',+b.dataset.ftr===S.fTr))}catch(e){}if(k=='dur'||k=='growth'||k=='tStart')drawCurve();remember()}
 document.addEventListener('input',e=>{if(e.target.type=='range')fillR(e.target);const k=e.target.dataset.k;if(k)setK(k,+e.target.value)});
 document.addEventListener('change',e=>{const k=e.target.dataset.n;if(k){const raw=e.target.value.trim();if(raw===''){ui(k);return}setK(k,nview(k)[1](+raw));e.target.blur?.();ui(k)}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.n)e.target.blur()});
@@ -726,11 +727,11 @@ function fActive(t){const bps=S.bpm/60,el=Math.max(0,t-t0),w=Array(14).fill(0);l
   w[st]=1;if(S.fStack)for(let i=0;i<st;i++)w[i]=.4;if(S.fKick)w[10]=1;cur=st}
  if(w[9]){w[0]=Math.max(w[0],w[9]);w[6]=Math.max(w[6],w[9])}return {w,x,cur}}
 function critBurst(t,g,R0,wc){const n=Math.min(2**g,24),sp=Math.min(24,4+g*3);for(let i=0;i<n;i++){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=R0*4*2**((((i+.5)/n)-.5)*sp/12);o.connect(env(t,.22*wc/Math.sqrt(n),.45)).connect(N.fin);o.start(t);o.stop(t+.4)}}
-function fKick(t,R0,w){const n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=R0/2+(260-R0/2)*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/.22))*.9*w}
+function fKick(t,R0,w){const n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=Math.max(25,R0/2)+(260-Math.max(25,R0/2))*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/.22))*.9*w}
  const o=ctx.createOscillator(),a=ctx.createGain();a.gain.value=0;o.connect(a).connect(N.fkb);const dp=.65*S.fe;if(dp>.02){try{N.fduck.gain.cancelScheduledValues(t);N.fduck.gain.setValueAtTime(1-dp,t+.005);N.fduck.gain.linearRampToValueAtTime(1,t+Math.min(.3,.6*60/S.bpm))}catch(e){}}try{o.frequency.setValueCurveAtTime(fc,t,d);a.gain.setValueCurveAtTime(gc,t,d)}catch(e){}o.start(t);o.stop(t+d+.02)}
 function fTick(now,man,cut){const on=fOn();if(N.fshK!==S.fw){N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls.gain.setTargetAtTime(4+6*S.fw,now,.05);N.fsub.forEach(x=>x.gain.setTargetAtTime(.3+S.fw,now,.05))}if(N.feK!==S.fe){N.feK=S.fe;const sp=9+22*S.fe;N.fv.forEach(nd=>{if(!nd)return;nd.lp.Q.setTargetAtTime(2+11*S.fe,now,.05);nd.o2.detune.setTargetAtTime(sp,now,.05);nd.o3.detune.setTargetAtTime(-sp,now,.05)});N.fcrG.gain.setTargetAtTime(.5*S.fe,now,.05);N.fdlW.gain.setTargetAtTime(.22*S.fe,now,.05)}
  N.fdl.delayTime.setTargetAtTime(Math.min(2,.75*60/S.bpm),now,.1);N.fmb.gain.setTargetAtTime(on?S.fv:0,now,.03);if(!on){N.fT=now;N.fCur=null;return}
- if(N.fT<now)N.fT=now;const R0=55*2**(S.root/12),bps=S.bpm/60;
+ if(N.fT<now)N.fT=now;const R0=55*2**((S.root+S.fTr)/12),bps=S.bpm/60;
  while(N.fT<now+.1){const t=N.fT,hz=!man&&S.ON.tension&&t-t0>=cut,{w,x,cur}=fActive(t);
   FVOX.forEach((v,i)=>{if(!v)return;const nd=N.fv[i],wi=hz?0:w[i],y=FY[i](x),f=R0*v.base*2**((y+(v.off||0))/12);nd.o.frequency.linearRampToValueAtTime(f,t);nd.a.gain.linearRampToValueAtTime(wi*v.amp(x)*.13,t);const ev=Math.exp(-9*md(x,.25));nd.lp.frequency.linearRampToValueAtTime(Math.min(16000,nd.base*(1-.45*S.fe+S.fe*3.2*ev)),t);if(i===cur||(cur===9&&i===0))N.pitch.formula=f});
   const wg=hz?0:w[4];if(wg>0){const lam=Math.min(1500,2*2**(x/4)*bps);if(N.fClick<t)N.fClick=t;while(N.fClick<t+.004){const sN=ctx.createBufferSource();sN.buffer=N.click;const cg=ctx.createGain();cg.gain.value=(.5+Math.random()*.5)*wg;sN.connect(cg).connect(N.fHp);sN.start(N.fClick);N.fClick+=-Math.log(1-Math.random())/lam}}
@@ -754,12 +755,14 @@ function fPanelDraw(now){const on=N&&ctx&&fOn(),pn=$('fPanel');pn.hidden=!(fOn()
  if(cur==null||cur<0){$('fName').textContent='켜진 수식이 없어요';$('fFormula').textContent='';return}
  const q=FEQ[cur];$('fName').textContent=`${cur+1}. ${q.n} · ${q.e}`;$('fFormula').textContent=q.f;plotF($('fLive'),cur,on?N.fX||0:16,!!on);
  document.querySelectorAll('.fcard').forEach((c,i)=>c.classList.toggle('cur',!!on&&i===cur))}
-$('fVol').innerHTML=rng('fv')+rng('fw')+rng('fe');
+$('fVol').innerHTML=rng('fv')+rng('fw')+rng('fe')+rng('fTr')+'<div class="pre" id="fTrB"><button data-ftr="-12">한 옥타브 낮게</button><button data-ftr="-5">조금 낮게</button><button data-ftr="0">원래 높이</button><button data-ftr="5">조금 높게</button><button data-ftr="12">한 옥타브 높게</button><span id="fKey" style="align-self:center;color:var(--dim);font-size:14px"></span></div>';
+$('fTrB').addEventListener('click',e=>{const v=e.target.dataset.ftr;if(v!==undefined)setK('fTr',+v)});
+const KEYN=['A','B♭','B','C','D♭','D','E♭','E','F','F♯','G','A♭'];function fKeyLbl(){const e2=$('fKey');if(e2)e2.textContent='지금 키: '+KEYN[md(S.root+S.fTr,12)]+(S.fTr?` (${S.fTr>0?'+':''}${S.fTr}반음)`:'')}
 $('fKickChk').addEventListener('change',e=>{S.fKick=e.target.checked?1:0;remember()});
 $('fCards').innerHTML=FEQ.map((q,i)=>`<div class="card fcard" id="fc-${i}"><div class="hd"><h3>${i+1}. ${q.n}<small>${q.e}</small></h3><div class="r"><button class="solo" data-fone="${i}">이것만 듣기</button><input type="checkbox" class="sw" data-fon="${i}" aria-label="${q.n} 켜기"></div></div><div class="fx2">${q.f}</div><p style="margin:0;color:var(--dim);font-size:14px">${q.d}</p><div class="fmini"><canvas data-fg="${i}"></canvas></div></div>`).join('');
 function drawMinis(){document.querySelectorAll('[data-fg]').forEach(c=>plotF(c,+c.dataset.fg,16,false))}
 new ResizeObserver(drawMinis).observe($('fCards'));
-function fSync(){document.querySelectorAll('#fMode button').forEach(b=>b.classList.toggle('on',S.fMode==b.dataset.fmode));$('fStack').checked=!!S.fStack;$('fKickChk').checked=!!S.fKick;document.querySelectorAll('[data-fon]').forEach(c=>c.checked=!!S.FON[c.dataset.fon]);fPanelDraw(0)}
+function fSync(){document.querySelectorAll('#fMode button').forEach(b=>b.classList.toggle('on',S.fMode==b.dataset.fmode));fKeyLbl();$('fStack').checked=!!S.fStack;$('fKickChk').checked=!!S.fKick;document.querySelectorAll('#fTrB button').forEach(b=>b.classList.toggle('on',+b.dataset.ftr===S.fTr));document.querySelectorAll('[data-fon]').forEach(c=>c.checked=!!S.FON[c.dataset.fon]);fPanelDraw(0)}
 $('fMode').addEventListener('click',e=>{const m=e.target.dataset.fmode;if(m){S.fMode=m;if(S.fv==0)S.fv=.7;fSync();ui('fv');remember()}});
 $('fStack').addEventListener('change',e=>{S.fStack=e.target.checked?1:0;remember()});
 $('fCards').addEventListener('change',e=>{const i=e.target.dataset.fon;if(i!==undefined){S.FON[i]=e.target.checked?1:0;S.fMode='free';if(S.fv==0)S.fv=.7;fSync();ui('fv');remember()}});

@@ -1,6 +1,8 @@
 # 배경화면 패키지: Lively · Wallpaper Engine (build.py 끝에서 실행)
 import os, json, zipfile, io
 def make(OUT, B):
+    import datetime
+    VER=(datetime.datetime.utcnow()+datetime.timedelta(hours=9)).strftime('%m%d-%H%M')
     d = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'wallpaper'); os.makedirs(d, exist_ok=True)
     s = open(OUT, encoding='utf-8').read()
     i = s.index('<head>') + len('<head>')
@@ -27,7 +29,8 @@ def make(OUT, B):
      'mdshake':{'order':5,'text':'화면 흔들림','type':'bool','value':True},
      'mdflash':{'order':6,'text':'섬광 (번쩍임)','type':'bool','value':True},
      'mdscan':{'order':7,'text':'주사선','type':'bool','value':True},
-     'mdkarly':{'order':8,'text':'칼리 산책','type':'bool','value':False}}
+     'mdkarly':{'order':8,'text':'칼리 산책','type':'bool','value':False},
+     'mdver':{'order':99,'text':'버전 '+VER,'type':'text'}}
     lprops={'mdcolor':{'type':'dropdown','value':0,'text':'모니터 색','items':[l for v,l in COL]},
      'mdpat':{'type':'dropdown','value':0,'text':'배경 무늬','items':[l for v,l in PAT]},
      'mdnight':{'type':'checkbox','value':False,'text':'야간 근무 (눈부심 줄임)'},
@@ -36,11 +39,12 @@ def make(OUT, B):
      'mdshake':{'type':'checkbox','value':True,'text':'화면 흔들림'},
      'mdflash':{'type':'checkbox','value':True,'text':'섬광 (번쩍임)'},
      'mdscan':{'type':'checkbox','value':True,'text':'주사선'},
-     'mdkarly':{'type':'checkbox','value':False,'text':'칼리 산책'}}
+     'mdkarly':{'type':'checkbox','value':False,'text':'칼리 산책'},
+     'mdver':{'type':'label','value':'버전 '+VER}}
     lf = {'index.html': wp, 'LivelyInfo.json': json.dumps(lively, ensure_ascii=False, indent=2), 'LivelyProperties.json': json.dumps(lprops, ensure_ascii=False, indent=2)}
     wf = {'index.html': wp, 'project.json': json.dumps(we, ensure_ascii=False, indent=2)}
     if thumb: lf['thumbnail.jpg'] = thumb; wf['preview.jpg'] = thumb
     z('PROJECT-MELTDOWN-Lively.zip', lf, '')                       # Lively: LivelyInfo.json 이 zip 최상위에 있어야 가져오기가 됨
     z('PROJECT-MELTDOWN-WallpaperEngine.zip', wf, 'PROJECT MELTDOWN/')
-    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(open(B + 'wp_guide.html', encoding='utf-8').read())
+    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(open(B + 'wp_guide.html', encoding='utf-8').read().replace('.zip" download','.zip?v='+VER+'" download').replace('__VER__',VER))
     return d

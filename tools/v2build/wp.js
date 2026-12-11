@@ -1,6 +1,6 @@
 
 // ---------- 배경화면 모드: Lively · Wallpaper Engine (PC 소리에 반응) + 아이폰 배경화면 영상 ----------
-const WP={on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:false,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02};
+const WP={on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:false,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02,hist:[],pos:0};
 const raw=new Float32Array(64);
 function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++){let v;
   if(kind==='we')v=((+a[i]||0)+(+a[i+64]||0))*.5;            // Wallpaper Engine: 왼쪽 64 + 오른쪽 64
@@ -13,7 +13,12 @@ function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++
  let lr=0;for(let i=0;i<5;i++)lr+=raw[i];lr/=5;WP.loPk=Math.max(WP.loPk*.9975,lr,.01);WP.loN=Math.min(1,lr/WP.loPk);
  let mr=0;for(let i=6;i<64;i++)mr+=raw[i];mr/=58;WP.midPk=Math.max(WP.midPk*.9993,mr,.004);WP.midN=Math.min(1,mr/WP.midPk);
  const fl=Math.max(0,lr-WP.loPrev)/WP.loPk;WP.loPrev=lr;WP.fluxAvg=WP.fluxAvg*.93+fl*.07;
- const t=WP.t;if(fl>Math.max(.07,WP.fluxAvg*2.1)&&WP.loN>.3&&t-WP.lastHit>.14){WP.lastHit=t;WP.hitQ=Math.max(WP.hitQ,Math.min(1.2,.35+fl*2.2+WP.loN*.25))}}
+ const t=WP.t;
+ // 최근 1초 안의 저음 최저~최고 범위에서 지금 위치: 부드럽게 뭉개진 데이터에서도 킥의 오르내림을 잡음
+ const H=WP.hist;H.push(lr);if(H.length>30)H.shift();let mn=1e9,hx=0;for(const v of H){if(v<mn)mn=v;if(v>hx)hx=v}
+ const rg=hx-mn,pos=rg>1e-6?(lr-mn)/rg:0,swing=hx>0?rg/hx:0,pp=WP.pos;WP.pos=pos;
+ const up=pos>.68&&pp<.55&&swing>.1, jump=fl>Math.max(.07,WP.fluxAvg*2.1)&&WP.loN>.3;
+ if((up||jump)&&t-WP.lastHit>.14){WP.lastHit=t;WP.hitQ=Math.max(WP.hitQ,Math.min(1.2,.45+swing*1.4+fl*1.5+WP.loN*.2))}}
 try{window.wallpaperRegisterAudioListener&&window.wallpaperRegisterAudioListener(a=>wpFeed(a,'we'))}catch(e){}
 window.livelyAudioListener=a=>wpFeed(a,'lively');
 // 소리가 없을 때 영상용 가짜 박자 (100 BPM)

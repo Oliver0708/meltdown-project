@@ -30,6 +30,8 @@ def make(OUT, B):
      'mdflash':{'order':6,'text':'섬광 (번쩍임)','type':'bool','value':True},
      'mdscan':{'order':7,'text':'주사선','type':'bool','value':True},
      'mdkarly':{'order':8,'text':'칼리 산책','type':'bool','value':False},
+     'mdfps':{'order':9,'text':'프레임 제한 (성능)','type':'combo','value':'60','options':[{'label':'30fps · 가장 가벼움','value':'30'},{'label':'60fps','value':'60'},{'label':'제한 없음','value':'0'}]},
+     'mdquality':{'order':10,'text':'화질 (성능)','type':'combo','value':'1','options':[{'label':'높음','value':'1'},{'label':'보통','value':'0.75'},{'label':'낮음 · 가장 가벼움','value':'0.5'}]},
      'mdver':{'order':99,'text':'버전 '+VER,'type':'text'}}
     lprops={'mdcolor':{'type':'dropdown','value':0,'text':'모니터 색','items':[l for v,l in COL]},
      'mdpat':{'type':'dropdown','value':0,'text':'배경 무늬','items':[l for v,l in PAT]},
@@ -40,6 +42,8 @@ def make(OUT, B):
      'mdflash':{'type':'checkbox','value':True,'text':'섬광 (번쩍임)'},
      'mdscan':{'type':'checkbox','value':True,'text':'주사선'},
      'mdkarly':{'type':'checkbox','value':False,'text':'칼리 산책'},
+     'mdfps':{'type':'dropdown','value':1,'text':'프레임 제한 (성능)','items':['30fps · 가장 가벼움','60fps','제한 없음']},
+     'mdquality':{'type':'dropdown','value':0,'text':'화질 (성능)','items':['높음','보통','낮음 · 가장 가벼움']},
      'mdver':{'type':'label','value':'버전 '+VER}}
     lf = {'index.html': wp, 'LivelyInfo.json': json.dumps(lively, ensure_ascii=False, indent=2), 'LivelyProperties.json': json.dumps(lprops, ensure_ascii=False, indent=2)}
     wf = {'index.html': wp, 'project.json': json.dumps(we, ensure_ascii=False, indent=2)}

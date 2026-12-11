@@ -1,6 +1,6 @@
 
 // ---------- 배경화면 모드: Lively · Wallpaper Engine (PC 소리에 반응) + 아이폰 배경화면 영상 ----------
-const WP={on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:false,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02,hist:[],pos:0};
+const WP={on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:false,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02,hist:[],pos:0,bp:new Float32Array(64),prevB:new Float32Array(64),hhAvg:.02,snAvg:.02,lastHH:0,lastSN:0,hat:0,hatN:0,snr:0,hatQ:0,snQ:0,beat:0,beatS:0,musT:0,quiet:0};
 const raw=new Float32Array(64);
 function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++){let v;
   if(kind==='we')v=((+a[i]||0)+(+a[i+64]||0))*.5;            // Wallpaper Engine: 왼쪽 64 + 오른쪽 64
@@ -8,7 +8,16 @@ function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++
   v=Math.max(0,+v||0);raw[i]=v}
  // 자동 감도: 최근 최댓값에 맞춰 0~1로 (음량 설정에 따라 값 크기가 크게 달라서)
  let mx=0;for(let i=0;i<64;i++)mx=Math.max(mx,raw[i]);WP.raw=mx;WP.peak=Math.max(WP.peak*.996,mx,.02);
- for(let i=0;i<64;i++)WP.bands[i]=WP.bands[i]*.3+Math.min(1.2,raw[i]/WP.peak)*.7;WP.t=performance.now()/1000;WP.src=kind;WP.n++;
+ const fl_=WP.peak*.02;for(let i=0;i<64;i++){WP.bp[i]=Math.max(WP.bp[i]*.997,raw[i],fl_);
+  // 전체 기준 35% + 대역별 기준 65%: 저음이 커도 중·고음 움직임이 살아 있음
+  WP.bands[i]=WP.bands[i]*.3+Math.min(1.2,raw[i]/WP.peak*.35+raw[i]/WP.bp[i]*.65)*.7}
+ // 하이햇(약 3.5kHz 이상) · 스네어(약 300Hz~1.2kHz) 순간 증가량
+ let hf=0,hs=0,sf=0,ss=0;for(let i=50;i<64;i++){hf+=Math.max(0,raw[i]-WP.prevB[i]);hs+=WP.bp[i]}for(let i=23;i<40;i++){sf+=Math.max(0,raw[i]-WP.prevB[i]);ss+=WP.bp[i]}
+ for(let i=0;i<64;i++)WP.prevB[i]=raw[i];hf/=hs||1;sf/=ss||1;
+ const tt=performance.now()/1000;
+ if(hf>Math.max(.05,WP.hhAvg*2)&&tt-WP.lastHH>.08){WP.lastHH=tt;WP.hatQ=Math.min(1,hf/Math.max(.05,WP.hhAvg*2)*.6)}
+ if(sf>Math.max(.06,WP.snAvg*2.2)&&tt-WP.lastSN>.16&&tt-WP.lastHit>.06){WP.lastSN=tt;WP.snQ=Math.min(1,sf/Math.max(.06,WP.snAvg*2.2)*.6)}
+ WP.hhAvg=WP.hhAvg*.93+hf*.07;WP.snAvg=WP.snAvg*.93+sf*.07;WP.t=performance.now()/1000;WP.src=kind;WP.n++;
  // 저음(약 40~120Hz)은 따로 감도 조절: 베이스가 계속 꽉 차 있어도 그 안의 출렁임을 잡음
  let lr=0;for(let i=0;i<5;i++)lr+=raw[i];lr/=5;WP.loPk=Math.max(WP.loPk*.9975,lr,.01);WP.loN=Math.min(1,lr/WP.loPk);
  let mr=0;for(let i=6;i<64;i++)mr+=raw[i];mr/=58;WP.midPk=Math.max(WP.midPk*.9993,mr,.004);WP.midN=Math.min(1,mr/WP.midPk);
@@ -41,7 +50,12 @@ function wpTick(now){if(WP.demo)wpDemo(now);WP.live=now-WP.t<.5;if(!WP.live)retu
  WP.heatT=Math.min(.74,.12+(WP.lvl*.35+WP.loEnv*.4*Math.min(1.5,B))*R*.7);
  // 강한 베이스가 계속 깔리면 은은하게 진동
  // 쿵! 타격
- if(WP.hitQ>0&&B>0){const q=WP.hitQ,s=Math.min(1.3,q*B);WP.hitQ=0;WP.pulse=Math.max(WP.pulse,Math.min(1,q));
+ WP.hat*=.84;WP.snr*=.86;
+ if(WP.hatQ>0){WP.hat=Math.max(WP.hat,WP.hatQ*Math.min(1.5,R*.6));WP.hatN++;WP.hatQ=0}
+ if(WP.snQ>0){WP.snr=Math.max(WP.snr,WP.snQ);(SV2.rin=SV2.rin||[]).push(now);if(SV2.rin.length>3)SV2.rin.shift();WP.snQ=0}
+ // 음악이 이어진 시간 (칼리 춤용)
+ if(WP.loEnv>.15||WP.lvl>.12){WP.musT+=1/60;WP.quiet=0}else{WP.quiet+=1/60;if(WP.quiet>2.5)WP.musT=0}
+ if(WP.hitQ>0&&B>0){const q=WP.hitQ,s=Math.min(1.3,q*B);WP.hitQ=0;WP.beat=now;WP.beatS=s;WP.pulse=Math.max(WP.pulse,Math.min(1,q));
   kick=Math.max(kick,Math.min(1,.25+.6*s));if(s>.45)ring(s>1.05?1:0);
   shake=Math.max(shake,.05*s*s);flash=Math.max(flash,s>.8?.09*(s-.6):0);heat=Math.min(.9,heat+.012*s)}else WP.hitQ=0}
 if(WP.on){IDLE.on=false;const _tut=LS.get('tut');LS.set('tut','done');document.body.classList.add('vshow','wp');
@@ -127,10 +141,13 @@ function wpApply(k,v){try{
  if(k==='mdshake'){FXS.shake=!!v;fxSync()}
  if(k==='mdflash'){FXS.flash=!!v;fxSync()}
  if(k==='mdscan'){const on=$v('vScan').classList.contains('on');if(!!v!==on)$v('vScan').click()}
+ if(k==='mdfps'){const n=+v||0;window.__mdFps=n>0?n:0}
+ if(k==='mdquality'){window.__mdQ=Math.max(.4,Math.min(1,+v||1));size()}
  if(k==='mdkarly'){WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}}
 }catch(e){}}
 window.wallpaperPropertyListener={applyUserProperties:p=>{for(const k in p)if(p[k]&&'value' in p[k])wpApply(k,p[k].value)}};
-window.livelyPropertyListener=(k,v)=>wpApply(k,v);
+window.livelyPropertyListener=(k,v)=>{if(k==='mdfps'&&typeof v==='number'&&v<3)v=[30,60,0][v];if(k==='mdquality'&&typeof v==='number'&&v<3&&Number.isInteger(v))v=[1,.75,.5][v];wpApply(k,v)};
+if(WP.on)window.__mdFps=60;
 // ── 아티팩트(claude.ai) 안에서는 링크 다운로드가 막혀 있어서, 플랫폼 저장 기능으로 대신 저장
 let DLNS=null;
 function dlInit(){try{if(!DLNS&&window.claude&&window.claude.use)window.claude.use('downloads').then(n=>{if(n)DLNS=n}).catch(()=>{})}catch(e){}}

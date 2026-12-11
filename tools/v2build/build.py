@@ -91,7 +91,10 @@ core=rep(core,"function center(){const mob=W<=760;if(!introDone)return [W/2,H*(m
  "function center(){const mob=W<=760;if(!introDone)return [W/2,H*(mob?.3:.34)];if(document.body.classList.contains('vshow'))return [W/2,H*.5];if(mob){const pn=$v('vPanel'),top=pn?pn.getBoundingClientRect().top:H*.5;return [W/2,Math.max(110,Math.min(H*.3,(top+60)/2+10))]}const pw=Math.min(460,W*.4)+32;return [(W-pw)/2+8,H*.5]}")
 core=rep(core,"R=Math.min(W,H)*(W<=760?.24:.2)*(1+.06*kick)*Math.max(.001,ig)","R=(W<=760&&introDone&&!document.body.classList.contains('vshow')?Math.min(W*.26,Math.max(60,(($v('vPanel').getBoundingClientRect().top||H*.5)-120)*.42)):Math.min(W,H)*.2)*(1+.06*kick)*Math.max(.001,ig)")
 core=rep(core,'heat+=(target-heat)*Math.min(1,dt*4);','if(WP.on||WP.demo)wpTick(now);if(WP.live)target=WP.heatT;heat+=(target-heat)*Math.min(1,dt*4);')   # 배경화면: 시스템 소리
+core=rep(core,'function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev=now;','function frame(){if(window.__mdFps){const t_=performance.now();if(t_-(frame.lt||0)<1000/window.__mdFps-3){requestAnimationFrame(frame);return}frame.lt=t_}const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev=now;')
+core=rep(core,'function size(){dpr=Math.min(2,devicePixelRatio||1);','function size(){dpr=Math.min(2,devicePixelRatio||1)*(window.__mdQ||1);')
 core=rep(core,'const kk=Math.max(0,lo-.42)/.58;','if(WP.live)lo=WP.lo;const kk=Math.max(0,lo-.42)/.58;')
+core=rep(core,'v=Math.max(v,kick*.35*(.5+.5*Math.sin(h*.7+now*3)));','v=Math.max(v,kick*.35*(.5+.5*Math.sin(h*.7+now*3)));if(WP.live){v=Math.max(v,((k+WP.hatN)%3===0?WP.hat*.85:WP.hat*.18)+WP.snr*.35)}')
 core=rep(core,'if(shake>0){sx=(Math.random()-.5)*34*shake;','if(!FXS.shake)shake=0;if(shake>0){sx=(Math.random()-.5)*34*shake;')
 core=rep(core,'if(heat>.8){sx+=','if(heat>.8&&FXS.shake){sx+=')
 core=rep(core,'if(flash>0){const f=DM?','if(!FXS.flash)flash=0;if(flash>0){const f=DM?')

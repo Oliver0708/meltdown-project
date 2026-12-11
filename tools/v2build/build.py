@@ -2,7 +2,8 @@ import re,sys
 V1='/home/claude/meltdown-project/v1/index.html'
 TERM='/home/claude/meltdown-project/v2-terminal/index.html'
 OUT=sys.argv[1] if len(sys.argv)>1 else '/home/claude/v2build/index.html'
-B='/home/claude/v2build/'
+import os
+B=os.path.dirname(os.path.abspath(__file__))+'/'
 s=open(V1).read();t=open(TERM).read()
 
 def must(cond,msg):
@@ -77,6 +78,8 @@ core=core[:fa]+r"""function frame(){const now=performance.now()/1000,dt=Math.min
  {const xb=$v('vExp'),rc=REC.on||VREC.on,tx=REC.on?'■ REC 끝내기':VREC.on?'■ 영상 끝내기':'⤴ EXPORT';if(xb.textContent!==tx){xb.textContent=tx;xb.classList.toggle('recing',rc)}}
 """+core[fb:]
 core=rep(core,"g.fillStyle=DM?'rgba(0,0,0,.5)':'rgba(0,0,0,.34)';","g.fillStyle=DM?'rgba(0,0,0,.5)':'rgba(0,0,0,.34)';")
+core=rep(core,"g.font=`700 ${Math.max(9,R*.055)|0}px \"Courier New\",monospace`;","if(ig>.95){g.font=`700 ${Math.max(9,R*.055)|0}px \"Courier New\",monospace`;")
+core=rep(core,"g.fillText(`RODS ${Math.round((1-heat)*100)}% IN`,-R*.95,R*1.12)}","g.fillText(`RODS ${Math.round((1-heat)*100)}% IN`,-R*.95,R*1.12)}}")
 core=rep(core,"function center(){const mob=W<=760;if(!introDone)return [W/2,H*(mob?.3:.34)];return mob?[W/2,H*.33]:[(W-412)/2+16,H*.52]}",
  "function center(){const mob=W<=760;if(!introDone)return [W/2,H*(mob?.3:.34)];if(document.body.classList.contains('vshow'))return [W/2,H*.5];if(mob){const pn=$v('vPanel'),top=pn?pn.getBoundingClientRect().top:H*.5;return [W/2,Math.max(110,Math.min(H*.3,(top+60)/2+10))]}const pw=Math.min(460,W*.4)+32;return [(W-pw)/2+8,H*.5]}")
 core=rep(core,"R=Math.min(W,H)*(W<=760?.24:.2)*(1+.06*kick)*Math.max(.001,ig)","R=(W<=760&&introDone&&!document.body.classList.contains('vshow')?Math.min(W*.26,Math.max(60,(($v('vPanel').getBoundingClientRect().top||H*.5)-120)*.42)):Math.min(W,H)*.2)*(1+.06*kick)*Math.max(.001,ig)")

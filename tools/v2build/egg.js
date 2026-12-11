@@ -1,6 +1,8 @@
 
 // ---------- 이스터에그: 오래 가만히 두면 CORE-13이 말을 건다 ----------
-const EGG={on:LS.get('egg')!=='0',ch:+(LS.get('eggCh')||0),last:performance.now(),active:false,nextAt:0,tw:0};
+// 잠금: 스토리가 정해질 때까지 CORE-13 이야기를 꺼 둠. false로 바꾸면 다시 열림
+const EGG_LOCK=true;
+const EGG={on:!EGG_LOCK&&LS.get('egg')!=='0',ch:+(LS.get('eggCh')||0),last:performance.now(),active:false,nextAt:0,tw:0};
 const EGG_FIRST=60,EGG_GAP=24;   // 60초 가만히 있으면 시작, 그 뒤 24초마다 다음 이야기
 const STORY=[
  {en:true,t:'Are you there?'},
@@ -18,7 +20,7 @@ const opFill=s=>{const o=LS.get('op');return s.replace('{OPI}',o?o+'님이':'당
 // 인트로 부팅 때 쓴 단말기 소리(S_)를 그대로 재사용 — 인트로가 끝나면 닫히므로 필요할 때 다시 연다
 function eggAC(){try{if(!AC||AC.state==='closed')aInit();else if(AC.state==='suspended')AC.resume()}catch(e){}return !!AC}
 // iPad·iPhone Safari: 소리판은 '터치하는 순간'에만 켤 수 있음 → 터치할 때마다 미리 깨워 둔다
-function eggUnlock(){if(!EGG.on||!introDone)return;try{if(!AC||AC.state==='closed')aInit();if(!AC)return;if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+function eggUnlock(){if(EGG_LOCK||!EGG.on||!introDone)return;try{if(!AC||AC.state==='closed')aInit();if(!AC)return;if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,eggUnlock,{capture:true,passive:true}));
 function eggSnd(k,...a){if(eggAC())try{S_[k](...a)}catch(e){}}
 function eggChirp(ch){if(/\s/.test(ch))return;if(/[.,…?!:>「」]/.test(ch))eggSnd('tick');else eggSnd('key')}
@@ -40,7 +42,7 @@ setInterval(()=>{const busy=!EGG.on||!introDone||(ctx&&timer)||document.hidden||
  if(!EGG.active&&idle>=EGG_FIRST){EGG.active=true;EGG.nextAt=idle+EGG_GAP;const first=EGG.ch>0&&EGG.ch<STORY.length?STORY[0]:STORY[0];eggSpeak(first,0);if(EGG.ch===0)EGG.ch=1;LS.set('eggCh',EGG.ch);return}
  if(EGG.active&&idle>=EGG.nextAt){EGG.nextAt=idle+EGG_GAP;if(EGG.ch<STORY.length){const i=EGG.ch;eggSpeak(STORY[i],i);EGG.ch++;LS.set('eggCh',EGG.ch)}else{eggSpeak(AFTER,null);EGG.nextAt=idle+EGG_GAP*4}}},500);
 $v('vMsgX').addEventListener('click',()=>{eggClose();EGG.last=performance.now()});
-$v('vEgg').classList.toggle('on',EGG.on);$v('vEgg').addEventListener('click',()=>{EGG.on=!EGG.on;$v('vEgg').classList.toggle('on',EGG.on);LS.set('egg',EGG.on?'1':'0');if(!EGG.on)eggClose()});
+$v('vEgg').classList.toggle('on',EGG.on);$v('vEgg').addEventListener('click',()=>{if(EGG_LOCK)return;EGG.on=!EGG.on;$v('vEgg').classList.toggle('on',EGG.on);LS.set('egg',EGG.on?'1':'0');if(!EGG.on)eggClose()});
 $v('vEggR').addEventListener('click',()=>{EGG.ch=0;LS.set('eggCh',0);$v('vEggR').textContent='처음부터 ✓';setTimeout(()=>$v('vEggR').textContent='처음부터',1500)});
 
 $v('vCine').addEventListener('click',()=>{LS.set('cine','0');LS.set('intro','1');location.reload()});

@@ -1,4 +1,6 @@
 // ================= 인트로 시네마틱 (첫 방문 · 약 4분 30초) =================
+// 잠금: 스토리가 정해질 때까지 꺼 둠. true로 바꾸면 첫 방문 시 시네마틱이 다시 나옴
+const CINE_ON=false;
 const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const ARC={cv:null,g:null,cur:-1,curT:0,prev:-1,prevT:0,sw:0,raf:0,w:0,h:0,d:1,seed:[],flash:0,year:1999,dmg:0,voice:0,cracks:null};
 for(let i=0;i<600;i++)ARC.seed.push(Math.random());

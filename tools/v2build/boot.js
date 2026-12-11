@@ -1,4 +1,6 @@
 // ================= 인트로 시네마틱 (첫 방문 · 약 4분 30초) =================
+// 잠금: 스토리가 정해질 때까지 꺼 둠. true로 바꾸면 첫 방문 시 시네마틱이 다시 나옴
+const CINE_ON=false;
 const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const ARC={cv:null,g:null,cur:-1,curT:0,prev:-1,prevT:0,sw:0,raf:0,w:0,h:0,d:1,seed:[],flash:0,year:1999,dmg:0,voice:0,cracks:null};
 for(let i=0;i<600;i++)ARC.seed.push(Math.random());
@@ -239,7 +241,7 @@ async function prologue(waitAt,mus,nowBar){CINE.mus=mus;CINE.q=[];if(mus)cineAt(
  await waitAt(B)}
 $('opOk').addEventListener('click',()=>opSubmit());$('opAnon').addEventListener('click',()=>opSubmit(true));
 async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_.power();
- const full=LS.get('cine')!=='1';INTRO_P=0;const mus=powered==='snd'&&idleIntroStart(full),T0=performance.now()/1000+.06,BT=4*60/88;
+ const full=CINE_ON&&LS.get('cine')!=='1';INTRO_P=0;const mus=powered==='snd'&&idleIntroStart(full),T0=performance.now()/1000+.06,BT=4*60/88;
  const at=b=>mus?IDLE.t0+b*BT:null,waitAt=async b=>{if(!booting)return;const ms=mus?(IDLE.t0+b*BT-IDLE.ac.currentTime)*1000:(T0+b*BT-performance.now()/1000)*1000;if(ms>0)await sleep(ms)};
  await sleep(950);if(!booting)return;S_.fanOn();
  if(full){await prologue(waitAt,mus,()=>mus?(IDLE.ac.currentTime-IDLE.t0)/BT:(performance.now()/1000-T0)/BT);if(!booting)return}

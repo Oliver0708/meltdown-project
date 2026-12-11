@@ -240,3 +240,5 @@ body{position:fixed!important;inset:0}
 @keyframes boomF{0%{opacity:.95}100%{opacity:0}}
 
 #intro .ititle{pointer-events:none}#intro .ititle button,#intro .ititle a{pointer-events:auto}
+
+.vrow[hidden]{display:none!important}

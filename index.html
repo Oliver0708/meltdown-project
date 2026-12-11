@@ -273,6 +273,8 @@ body{position:fixed!important;inset:0}
 
 #intro .ititle{pointer-events:none}#intro .ititle button,#intro .ititle a{pointer-events:auto}
 
+.vrow[hidden]{display:none!important}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -386,8 +388,8 @@ body{position:fixed!important;inset:0}
  <div class="vrow"><div><b>조작음</b><div class="vnote">버튼을 누를 때 옛날 키보드·확인음이 나요</div></div><button class="vsw on" id="vSnd" aria-label="조작음"></button></div>
  <div class="vrow"><div><b>주사선 효과</b><div class="vnote">모니터 줄무늬와 깜빡임</div></div><button class="vsw on" id="vScan" aria-label="주사선 효과"></button></div>
  <div class="vrow"><div><b>화면 흔들림·섬광</b><div class="vnote">폭발과 경보 때 화면이 흔들리고 번쩍여요</div></div><button class="vsw on" id="vFx" aria-label="화면 흔들림과 섬광"></button></div>
- <div class="vrow"><div><b>전체 인트로 다시 보기</b><div class="vnote">약 4분 30초 · 다음 방문부터는 짧은 부팅만 나와요</div></div><button class="vbtn" id="vCine" style="min-height:32px;font-size:12px;padding:0 10px">▶ 다시 보기</button></div>
- <div class="vrow"><div><b>CORE-13 통신</b><div class="vnote">오래 가만히 두면… 무언가 말을 걸어올지도 몰라요</div></div><div style="display:flex;gap:6px"><button class="vbtn" id="vEggR" style="min-height:32px;font-size:12px;padding:0 8px">처음부터</button><button class="vsw on" id="vEgg" aria-label="CORE-13 통신"></button></div></div>
+ <div class="vrow" hidden><div><b>전체 인트로 다시 보기</b><div class="vnote">약 4분 30초 · 다음 방문부터는 짧은 부팅만 나와요</div></div><button class="vbtn" id="vCine" style="min-height:32px;font-size:12px;padding:0 10px">▶ 다시 보기</button></div>
+ <div class="vrow" hidden><div><b>CORE-13 통신</b><div class="vnote">오래 가만히 두면… 무언가 말을 걸어올지도 몰라요</div></div><div style="display:flex;gap:6px"><button class="vbtn" id="vEggR" style="min-height:32px;font-size:12px;padding:0 8px">처음부터</button><button class="vsw on" id="vEgg" aria-label="CORE-13 통신"></button></div></div>
  <div class="vrow"><div><b>시작할 때 인트로</b><div class="vnote">PROJECT MELTDOWN 부팅 화면</div></div><button class="vsw on" id="vIntro" aria-label="시작할 때 인트로"></button></div>
  <div class="vrow"><div><b>예전 버전(v1)</b><div class="vnote">이전 화면이 필요하면 여기서 열어요</div></div><a class="vbtn" href="https://oliver0708.github.io/meltdown-project/v1/" target="_blank" rel="noopener" style="text-decoration:none">열기</a></div>
 </div></div>
@@ -1983,6 +1985,8 @@ async function out(html,{snd=true}={}){buf+=html;draw();if(snd)S_.tick()}
 async function typeCmd(txt,spd=55){for(const c of txt){if(!booting)return;buf+=c.replace('<','&lt;');draw();S_.key();await sleep(spd*(.6+Math.random()*.9))}}
 async function typeFast(txt,spd=9){for(const c of txt){if(!booting)return;buf+=c;draw();await sleep(spd)}}
 // ================= 인트로 시네마틱 (첫 방문 · 약 4분 30초) =================
+// 잠금: 스토리가 정해질 때까지 꺼 둠. true로 바꾸면 첫 방문 시 시네마틱이 다시 나옴
+const CINE_ON=false;
 const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const ARC={cv:null,g:null,cur:-1,curT:0,prev:-1,prevT:0,sw:0,raf:0,w:0,h:0,d:1,seed:[],flash:0,year:1999,dmg:0,voice:0,cracks:null};
 for(let i=0;i<600;i++)ARC.seed.push(Math.random());
@@ -2223,7 +2227,7 @@ async function prologue(waitAt,mus,nowBar){CINE.mus=mus;CINE.q=[];if(mus)cineAt(
  await waitAt(B)}
 $v('opOk').addEventListener('click',()=>opSubmit());$v('opAnon').addEventListener('click',()=>opSubmit(true));
 async function boot(){booting=true;const crt=$v('crt');crt.classList.add('on');S_.power();
- const full=LS.get('cine')!=='1';INTRO_P=0;const mus=powered==='snd'&&idleIntroStart(full),T0=performance.now()/1000+.06,BT=4*60/88;
+ const full=CINE_ON&&LS.get('cine')!=='1';INTRO_P=0;const mus=powered==='snd'&&idleIntroStart(full),T0=performance.now()/1000+.06,BT=4*60/88;
  const at=b=>mus?IDLE.t0+b*BT:null,waitAt=async b=>{if(!booting)return;const ms=mus?(IDLE.t0+b*BT-IDLE.ac.currentTime)*1000:(T0+b*BT-performance.now()/1000)*1000;if(ms>0)await sleep(ms)};
  await sleep(950);if(!booting)return;S_.fanOn();
  if(full){await prologue(waitAt,mus,()=>mus?(IDLE.ac.currentTime-IDLE.t0)/BT:(performance.now()/1000-T0)/BT);if(!booting)return}
@@ -2244,7 +2248,7 @@ async function boot(){booting=true;const crt=$v('crt');crt.classList.add('on');S
  const h=$v('ih'),chs=[...h.querySelectorAll('.ch')];await waitAt(INTRO_P+8.5);if(!booting)return;it.classList.add('s2');S_.chime();chs.forEach((sp,i)=>setTimeout(()=>sp.classList.add('in'),i*45));setTimeout(()=>h.classList.add('glitch'),chs.length*45+200);
  await waitAt(INTRO_P+9.25);it.classList.add('s3');await waitAt(INTRO_P+9.75);it.classList.add('s4');$v('goB').focus({preventScroll:true})}
 function ignite(){IGN=0;const s0=performance.now();const step=()=>{IGN=Math.min(1,(performance.now()-s0)/1300);if(IGN<1)requestAnimationFrame(step)};requestAnimationFrame(step);later(()=>{ring(1);kick=1;burst(160,0);shake=.5;flash=.35},120)}
-function endIntro(){if(introDone)return;introDone=true;try{idleIntroEnd()}catch(e){}booting=false;T.forEach(clearTimeout);IGN=1;if(AC){S_.fanOff();0}
+function endIntro(){if(introDone)return;introDone=true;try{idleIntroEnd()}catch(e){}booting=false;T.forEach(clearTimeout);IGN=1;if(AC){S_.fanOff();(EGG_LOCK&&setTimeout(()=>{try{AC.close()}catch(e){}},2600))}
  const it=$v('intro');it.classList.add('out');document.body.classList.add('ui-in');document.body.classList.remove('hide-ui');setTimeout(()=>{it.remove();moveInd($v('vSeg1'));moveInd($v('vSeg2'));if(LS.get('tut')!=='done')startTut()},900)}
 let powered=false;function powerOn(withSound){if(powered)return;powered=withSound?'snd':'mute';if(withSound)aInit();$v('pwr').classList.add('gone');boot()}
 function runIntro(){document.body.classList.add('hide-ui');IGN=0;const h=$v('ih'),txt=h.textContent;h.innerHTML=txt.split(' ').map(wd=>`<span class="w">${[...wd].map(c=>`<i class="ch">${c}</i>`).join('')}</span>`).join(' ')}
@@ -2349,7 +2353,9 @@ $v('vMusic').addEventListener('click',()=>{IDLE.on=!IDLE.on;LS.set('idle',IDLE.o
 
 
 // ---------- 이스터에그: 오래 가만히 두면 CORE-13이 말을 건다 ----------
-const EGG={on:LS.get('egg')!=='0',ch:+(LS.get('eggCh')||0),last:performance.now(),active:false,nextAt:0,tw:0};
+// 잠금: 스토리가 정해질 때까지 CORE-13 이야기를 꺼 둠. false로 바꾸면 다시 열림
+const EGG_LOCK=true;
+const EGG={on:!EGG_LOCK&&LS.get('egg')!=='0',ch:+(LS.get('eggCh')||0),last:performance.now(),active:false,nextAt:0,tw:0};
 const EGG_FIRST=60,EGG_GAP=24;   // 60초 가만히 있으면 시작, 그 뒤 24초마다 다음 이야기
 const STORY=[
  {en:true,t:'Are you there?'},
@@ -2367,7 +2373,7 @@ const opFill=s=>{const o=LS.get('op');return s.replace('{OPI}',o?o+'님이':'당
 // 인트로 부팅 때 쓴 단말기 소리(S_)를 그대로 재사용 — 인트로가 끝나면 닫히므로 필요할 때 다시 연다
 function eggAC(){try{if(!AC||AC.state==='closed')aInit();else if(AC.state==='suspended')AC.resume()}catch(e){}return !!AC}
 // iPad·iPhone Safari: 소리판은 '터치하는 순간'에만 켤 수 있음 → 터치할 때마다 미리 깨워 둔다
-function eggUnlock(){if(!EGG.on||!introDone)return;try{if(!AC||AC.state==='closed')aInit();if(!AC)return;if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+function eggUnlock(){if(EGG_LOCK||!EGG.on||!introDone)return;try{if(!AC||AC.state==='closed')aInit();if(!AC)return;if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,eggUnlock,{capture:true,passive:true}));
 function eggSnd(k,...a){if(eggAC())try{S_[k](...a)}catch(e){}}
 function eggChirp(ch){if(/\s/.test(ch))return;if(/[.,…?!:>「」]/.test(ch))eggSnd('tick');else eggSnd('key')}
@@ -2389,7 +2395,7 @@ setInterval(()=>{const busy=!EGG.on||!introDone||(ctx&&timer)||document.hidden||
  if(!EGG.active&&idle>=EGG_FIRST){EGG.active=true;EGG.nextAt=idle+EGG_GAP;const first=EGG.ch>0&&EGG.ch<STORY.length?STORY[0]:STORY[0];eggSpeak(first,0);if(EGG.ch===0)EGG.ch=1;LS.set('eggCh',EGG.ch);return}
  if(EGG.active&&idle>=EGG.nextAt){EGG.nextAt=idle+EGG_GAP;if(EGG.ch<STORY.length){const i=EGG.ch;eggSpeak(STORY[i],i);EGG.ch++;LS.set('eggCh',EGG.ch)}else{eggSpeak(AFTER,null);EGG.nextAt=idle+EGG_GAP*4}}},500);
 $v('vMsgX').addEventListener('click',()=>{eggClose();EGG.last=performance.now()});
-$v('vEgg').classList.toggle('on',EGG.on);$v('vEgg').addEventListener('click',()=>{EGG.on=!EGG.on;$v('vEgg').classList.toggle('on',EGG.on);LS.set('egg',EGG.on?'1':'0');if(!EGG.on)eggClose()});
+$v('vEgg').classList.toggle('on',EGG.on);$v('vEgg').addEventListener('click',()=>{if(EGG_LOCK)return;EGG.on=!EGG.on;$v('vEgg').classList.toggle('on',EGG.on);LS.set('egg',EGG.on?'1':'0');if(!EGG.on)eggClose()});
 $v('vEggR').addEventListener('click',()=>{EGG.ch=0;LS.set('eggCh',0);$v('vEggR').textContent='처음부터 ✓';setTimeout(()=>$v('vEggR').textContent='처음부터',1500)});
 
 $v('vCine').addEventListener('click',()=>{LS.set('cine','0');LS.set('intro','1');location.reload()});

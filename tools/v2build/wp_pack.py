@@ -16,7 +16,26 @@ def make(OUT, B):
     def z(name, files, folder):
         with zipfile.ZipFile(os.path.join(d, name), 'w', zipfile.ZIP_DEFLATED) as zf:
             for n, data in files.items(): zf.writestr(folder + n, data)
-    lf = {'index.html': wp, 'LivelyInfo.json': json.dumps(lively, ensure_ascii=False, indent=2)}
+    COL=[('green','그린'),('amber','앰버'),('cyan','청록'),('white','화이트'),('violet','바이올렛')]
+    PAT=[('grid','방사형 격자'),('hex','벌집'),('stars','우주'),('circuit','회로 기판'),('scan','CRT 스캔'),('none','없음')]
+    we['general']['properties']={
+     'mdcolor':{'order':0,'text':'모니터 색','type':'combo','value':'green','options':[{'label':l,'value':v} for v,l in COL]},
+     'mdpat':{'order':1,'text':'배경 무늬','type':'combo','value':'grid','options':[{'label':l,'value':v} for v,l in PAT]},
+     'mdnight':{'order':2,'text':'야간 근무 (눈부심 줄임)','type':'bool','value':False},
+     'mdreact':{'order':3,'text':'음악 반응 세기','type':'slider','value':1.3,'min':0.5,'max':2.5,'step':0.1,'precision':1,'fraction':True},
+     'mdbass':{'order':4,'text':'저음 효과 세기 (쿵 할 때)','type':'slider','value':1.2,'min':0,'max':2,'step':0.1,'precision':1,'fraction':True},
+     'mdfx':{'order':5,'text':'화면 흔들림 · 섬광','type':'bool','value':True},
+     'mdscan':{'order':6,'text':'주사선','type':'bool','value':True},
+     'mdkarly':{'order':7,'text':'칼리 산책','type':'bool','value':False}}
+    lprops={'mdcolor':{'type':'dropdown','value':0,'text':'모니터 색','items':[l for v,l in COL]},
+     'mdpat':{'type':'dropdown','value':0,'text':'배경 무늬','items':[l for v,l in PAT]},
+     'mdnight':{'type':'checkbox','value':False,'text':'야간 근무 (눈부심 줄임)'},
+     'mdreact':{'type':'slider','value':1.3,'min':0.5,'max':2.5,'step':0.1,'text':'음악 반응 세기'},
+     'mdbass':{'type':'slider','value':1.2,'min':0,'max':2,'step':0.1,'text':'저음 효과 세기 (쿵 할 때)'},
+     'mdfx':{'type':'checkbox','value':True,'text':'화면 흔들림 · 섬광'},
+     'mdscan':{'type':'checkbox','value':True,'text':'주사선'},
+     'mdkarly':{'type':'checkbox','value':False,'text':'칼리 산책'}}
+    lf = {'index.html': wp, 'LivelyInfo.json': json.dumps(lively, ensure_ascii=False, indent=2), 'LivelyProperties.json': json.dumps(lprops, ensure_ascii=False, indent=2)}
     wf = {'index.html': wp, 'project.json': json.dumps(we, ensure_ascii=False, indent=2)}
     if thumb: lf['thumbnail.jpg'] = thumb; wf['preview.jpg'] = thumb
     z('PROJECT-MELTDOWN-Lively.zip', lf, '')                       # Lively: LivelyInfo.json 이 zip 최상위에 있어야 가져오기가 됨

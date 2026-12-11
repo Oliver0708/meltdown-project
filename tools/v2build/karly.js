@@ -24,11 +24,11 @@ function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='
  const up=e=>{if(!PET.drag)return;const tap=!PET.drag.moved&&performance.now()-PET.drag.t<350;PET.drag=null;
   if(tap){PET.mode='hop';PET.vy=-210;petSay(['냥?','안녕하세요!','🐾','산책 중이에요','놀랐잖아요!'][Math.random()*5|0])}else{PET.mode='fall';PET.vy=0}};
  d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)}
-function petSpawn(){if(!PET.on||WP.on||!introDone)return;petMake();petScale();PET.el.classList.add('on');PET.dir=Math.random()<.5?1:-1;PET.x=40+Math.random()*(innerWidth-80);PET.y=-PH;PET.vy=0;PET.mode='fall';PET.life=25+Math.random()*25;PET.t=0;PET.act=1.5;petSay('🐾',1200)}
+function petSpawn(){if(!PET.on||(WP.on&&!WP.karly)||!introDone)return;petMake();petScale();PET.el.classList.add('on');PET.dir=Math.random()<.5?1:-1;PET.x=40+Math.random()*(innerWidth-80);PET.y=-PH;PET.vy=0;PET.mode='fall';PET.life=25+Math.random()*25;PET.t=0;PET.act=1.5;petSay('🐾',1200)}
 function petHide(){if(PET.el)PET.el.classList.remove('on');PET.mode='off';PET.next=performance.now()/1000+60+Math.random()*60}
 let petPrev=performance.now()/1000;
 function petTick(){requestAnimationFrame(petTick);const now=performance.now()/1000,dt=Math.min(.05,now-petPrev);petPrev=now;
- if(PET.mode==='off'){if(PET.on&&!WP.on&&introDone&&!tutOn&&!document.hidden&&now>PET.next)petSpawn();return}
+ if(PET.mode==='off'){if(PET.on&&(!WP.on||WP.karly)&&introDone&&!tutOn&&!document.hidden&&now>PET.next)petSpawn();return}
  if(tutOn||!PET.on){petHide();return}
  PET.t+=dt;const G_=900;let fr=PET.fr;
  if(PET.mode==='held'){fr='held';if(PET.el)PET.el.style.setProperty('--sw',(Math.sin(now*9)*6).toFixed(1)+'deg')}

@@ -236,7 +236,7 @@ body{position:fixed!important;inset:0}
 .opbox input{width:100%;box-sizing:border-box;background:#000;border:1px solid rgba(125,255,154,.6);color:#eafff0;font:700 18px "Courier New",ui-monospace,monospace;padding:10px 12px;outline:none;caret-color:#7dff9a;text-shadow:0 0 6px rgba(125,255,154,.6)}
 .opbox input:focus{border-color:#eafff0;box-shadow:0 0 12px rgba(125,255,154,.4)}
 .opbtns{display:flex;gap:8px;margin-top:10px}.opbtns button{flex:1;min-height:40px;background:transparent;border:1px solid rgba(125,255,154,.6);color:#7dff9a;font:700 13px "Courier New",ui-monospace,monospace;cursor:pointer}.opbtns button:first-child{background:#7dff9a;color:#021006}
-#intro.boom::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:#f4fff6;animation:boomF 1.5s ease-out forwards}
+#intro.boom::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:#f4fff6;animation:boomF .42s ease-out forwards}
 @keyframes boomF{0%{opacity:.95}100%{opacity:0}}
 
 #intro .ititle{pointer-events:none}#intro .ititle button,#intro .ititle a{pointer-events:auto}
@@ -262,3 +262,22 @@ body{position:fixed!important;inset:0}
 #crt.blank #term{opacity:0}
 #crt.blank{box-shadow:none}
 #crt .fcol{display:inline-block;width:19ch}
+
+/* 타이틀 등장 */
+.ititle .k{letter-spacing:1.6em!important;transition:opacity .9s,letter-spacing 1.4s cubic-bezier(.2,.8,.2,1)!important}
+#intro.s2 .k{letter-spacing:.5em!important}
+.ititle h1 .ch.scr{opacity:.8!important;transform:none!important;filter:none!important;color:var(--acc);text-shadow:0 0 14px var(--acc);transition:none!important}
+.ititle h1 .ch.lk{animation:chLock .55s ease-out}
+@keyframes chLock{0%{color:#fff;text-shadow:0 0 26px #fff,0 0 60px var(--acc);transform:scale(1.28)}100%{transform:none}}
+#ih{position:relative}
+#ih.slice{animation:hSkew .5s steps(4) 1}
+#ih.slice::before,#ih.slice::after{content:attr(data-t);position:absolute;left:0;right:0;top:0;pointer-events:none;word-spacing:.28em;mix-blend-mode:screen}
+#ih.slice::before{color:#ff2a4a;animation:sliceA .5s steps(5) forwards}
+#ih.slice::after{color:#2af0ff;animation:sliceB .5s steps(5) forwards}
+@keyframes sliceA{0%{clip-path:inset(8% 0 72% 0);transform:translate(-14px,0)}25%{clip-path:inset(58% 0 18% 0);transform:translate(12px,0)}50%{clip-path:inset(30% 0 46% 0);transform:translate(-8px,0)}75%{clip-path:inset(78% 0 4% 0);transform:translate(6px,0)}100%{clip-path:inset(50% 0 50% 0);transform:none;opacity:0}}
+@keyframes sliceB{0%{clip-path:inset(64% 0 12% 0);transform:translate(14px,0)}25%{clip-path:inset(12% 0 66% 0);transform:translate(-10px,0)}50%{clip-path:inset(44% 0 30% 0);transform:translate(8px,0)}75%{clip-path:inset(2% 0 84% 0);transform:translate(-6px,0)}100%{clip-path:inset(50% 0 50% 0);transform:none;opacity:0}}
+@keyframes hSkew{0%{transform:skewX(-8deg)}25%{transform:skewX(5deg) translateX(4px)}50%{transform:skewX(-3deg)}100%{transform:none}}
+.ititle .sub2 .tcur{display:inline-block;width:.55em;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--acc);animation:blink .7s steps(1) infinite}
+#intro.s4 .go{animation:goOn .75s steps(1) both}
+@keyframes goOn{0%{opacity:0}15%{opacity:1}25%{opacity:.15}40%{opacity:1}52%{opacity:.4}65%,100%{opacity:1}}
+#ih{white-space:nowrap;font-size:clamp(22px,7.4vw,86px)!important}

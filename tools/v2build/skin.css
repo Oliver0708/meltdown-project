@@ -246,3 +246,19 @@ body{position:fixed!important;inset:0}
 @media (max-width:400px){.vbrand b{letter-spacing:0!important;font-size:11px!important;white-space:nowrap;flex-shrink:0}.vbrand{gap:6px!important;padding-left:10px!important;padding-right:10px!important;min-width:0}}
 @media (max-width:370px){.vbrand>:not(b){display:none!important}.vbrand b{font-size:10.5px!important}}
 @media (max-width:340px){.vbrand b{font-size:9.5px!important}}
+
+/* 부팅 연출 */
+#crt{--heat:0;box-shadow:inset 0 0 calc(var(--heat)*260px) rgba(255,70,30,calc(var(--heat)*.55));transition:box-shadow .25s}
+#crt #term{text-shadow:0 0 calc(4px + var(--heat)*10px) rgba(255,120,60,calc(var(--heat)*.6))}
+#crt .dim2{opacity:.55}
+#crt.flick #term{animation:bFlick .42s steps(1) both}
+@keyframes bFlick{0%{opacity:0}18%{opacity:1}30%{opacity:.15}45%{opacity:1}60%{opacity:.4}72%{opacity:1}}
+#crt.sh1{animation:bSh1 .22s linear}#crt.sh2{animation:bSh2 .34s linear}
+@keyframes bSh1{0%,100%{transform:none}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
+@keyframes bSh2{0%,100%{transform:none;filter:none}15%{transform:translate(-9px,3px) skewX(2deg);filter:brightness(1.8)}35%{transform:translate(8px,-4px)}55%{transform:translate(-6px,2px)}75%{transform:translate(4px,-1px)}}
+#crt.brown #term{animation:bBrown .5s steps(2) infinite}
+@keyframes bBrown{0%{opacity:.35;filter:blur(.6px)}50%{opacity:.8;filter:none}}
+#crt.ask .cur{animation-duration:.45s!important}
+#crt.blank #term{opacity:0}
+#crt.blank{box-shadow:none}
+#crt .fcol{display:inline-block;width:19ch}

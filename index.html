@@ -240,6 +240,11 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;border-radius:0;backg
 html{overflow:hidden!important;height:100%}
 body{position:fixed!important;inset:0}
 
+#vMusic .sl{display:none}#vMusic.off{opacity:.55}#vMusic.off .sl{display:inline}
+#vMusic:not(.off) svg{filter:drop-shadow(0 0 4px var(--acc))}
+.vtskip{position:absolute;top:8px;right:8px;font:700 12px var(--mono);color:var(--acc);background:rgba(0,0,0,.5);border:1px solid var(--vline);border-radius:3px;padding:5px 8px;cursor:pointer;min-height:30px}
+.vtskip:active{background:var(--acc);color:#000}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -308,12 +313,12 @@ body{position:fixed!important;inset:0}
  <div class="ititle"><div class="k">REACTOR CONTROL · v2</div><h1 id="ih">PROJECT MELTDOWN</h1><div class="sub2">멜트다운 사운드 신시사이저</div>
  <div class="cred">made by <b>elio_pm</b> · Discord <b>elio_pm</b><br>inspired by @thelab.67 · "How a reactor melts down"</div>
  <button class="vbtn go2" id="goB">[ 시작하기 ]</button></div></div>
-<div id="vtut"><div class="vspot" id="vspot"></div><div class="vtcard vwin" id="vtcard"><div id="vtx"></div><div class="vtnav"><div class="vdots" id="vdots"></div><button class="vbtn" id="vtPrev">이전</button><button class="vbtn" id="vtNext">다음</button></div></div></div>
+<div id="vtut"><div class="vspot" id="vspot"></div><div class="vtcard vwin" id="vtcard"><button class="vtskip" id="vtSkip">건너뛰기 ×</button><div id="vtx"></div><div class="vtnav"><div class="vdots" id="vdots"></div><button class="vbtn" id="vtPrev">이전</button><button class="vbtn" id="vtNext">다음</button></div></div></div>
 
 <header class="vhead">
  <div class="vbrand vwin"><i></i><b>PROJECT MELTDOWN</b><span class="vbadge">v2.0</span></div>
  <div class="vsp"></div>
- <div class="vhbtns"><button class="vbtn wide" id="vHelp">[?] 튜토리얼</button><button class="vbtn ib" id="vShow" aria-label="공연 모드" title="공연 모드: 화면만 크게"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="vbtn ib" id="vDark" aria-label="야간 근무"></button><button class="vbtn ib" id="vSet" aria-label="화면 꾸미기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+ <div class="vhbtns"><button class="vbtn wide" id="vHelp">[?] 튜토리얼</button><button class="vbtn ib" id="vMusic" aria-label="대기 음악"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="sl" d="M3 3l18 18"/></svg></button><button class="vbtn ib" id="vShow" aria-label="공연 모드" title="공연 모드: 화면만 크게"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="vbtn ib" id="vDark" aria-label="야간 근무"></button><button class="vbtn ib" id="vSet" aria-label="화면 꾸미기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </header>
 <div class="vhud"><div><span id="vPw">0</span><small>% 출력</small></div><div><span id="vTp">290</span><small>°C 노심</small></div><div class="vstate" id="vState">STANDBY</div></div>
 <div class="veq" id="vEq"><div class="n" id="vEqn">REACTOR POWER · 원자로 출력</div><div class="f" id="vEqf">P(t) = P₀·e^(g·t)</div></div>
@@ -2002,6 +2007,51 @@ addEventListener('keydown',e=>{if(!tutOn)return;if(e.key==='ArrowRight')$v('vtNe
 addEventListener('resize',()=>{if(tutOn)placeTut(true)});
 
 
+// ---------- 대기 음악: 멈춰 있을 때 흐르는 제어실 대기음 ----------
+const IDLE={on:LS.get('idle')!=='0',ac:null,out:null,dl:null,voices:[],timer:0,next:0,step:0,live:false,unlocked:false};
+const IBPM=88,ISTEP=60/IBPM/4;
+// C단조: i(Cm9) - VI(Abmaj7) - iv(Fm9) - v(Gm7), 4마디씩
+const ICH=[[48,55,58,62,63],[44,51,55,58,60],[41,48,51,55,56],[43,50,53,58,62]];
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function idleInit(){if(IDLE.ac)return true;try{IDLE.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
+ const c=IDLE.ac;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;IDLE.out=c.createGain();IDLE.out.gain.value=0;IDLE.out.connect(comp).connect(c.destination);
+ // 공간: 짧은 딜레이 + 긴 잔향
+ IDLE.dl=c.createDelay(2);IDLE.dl.delayTime.value=ISTEP*3;const fb=c.createGain();fb.gain.value=.38;const dlf=c.createBiquadFilter();dlf.type='lowpass';dlf.frequency.value=2600;IDLE.dl.connect(dlf).connect(fb).connect(IDLE.dl);const dw=c.createGain();dw.gain.value=.5;dlf.connect(dw).connect(IDLE.out);
+ const rv=c.createConvolver();const n=c.sampleRate*3.5|0,b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}rv.buffer=b;IDLE.rv=c.createGain();IDLE.rv.gain.value=.45;IDLE.rv.connect(rv).connect(IDLE.out);
+ // 패드: 화음 음마다 톱니 두 개를 살짝 어긋나게, 아주 천천히 열리고 닫히는 필터
+ const pf=c.createBiquadFilter();pf.type='lowpass';pf.frequency.value=600;pf.Q.value=1.2;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.045;lg.gain.value=380;lfo.connect(lg).connect(pf.frequency);lfo.start();
+ const pg=c.createGain();pg.gain.value=.055;pf.connect(pg);pg.connect(IDLE.out);pg.connect(IDLE.rv);
+ IDLE.voices=ICH[0].map((m,k)=>{const os=[-7,7].map(dt=>{const o=c.createOscillator();o.type=k===0?'triangle':'sawtooth';o.frequency.value=mf(m);o.detune.value=dt;o.connect(pf);o.start();return o});return os});
+ // 낮게 깔리는 웅웅 소리
+ const hum=c.createOscillator(),hg=c.createGain(),hl=c.createBiquadFilter();hum.type='sawtooth';hum.frequency.value=mf(36);hl.type='lowpass';hl.frequency.value=140;hg.gain.value=.05;hum.connect(hl).connect(hg).connect(IDLE.out);hum.start();
+ IDLE.noise=(()=>{const n2=c.sampleRate*.5|0,bb=c.createBuffer(1,n2,c.sampleRate),d=bb.getChannelData(0);for(let i=0;i<n2;i++)d[i]=Math.random()*2-1;return bb})();
+ return true}
+function idleNote(t,m,v,dec,type){const c=IDLE.ac,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type=type||'square';o.frequency.value=mf(m);f.type='bandpass';f.frequency.value=Math.min(5000,mf(m)*2);f.Q.value=.9;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0004,t+dec);o.connect(f).connect(g);g.connect(IDLE.out);g.connect(IDLE.dl);g.connect(IDLE.rv);o.start(t);o.stop(t+dec+.05)}
+function idleThump(t,v){const c=IDLE.ac,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+.45);o.connect(g).connect(IDLE.out);o.start(t);o.stop(t+.5);
+ const d=(t-c.currentTime)*1000;setTimeout(()=>{if(IDLE.live&&!isPlaying()){kick=Math.max(kick,.32*v/.5);if(Math.random()<.5)ring()}},Math.max(0,d))}
+function idleTick(t,v,f){const c=IDLE.ac,s=c.createBufferSource(),h=c.createBiquadFilter(),g=c.createGain();s.buffer=IDLE.noise;h.type='highpass';h.frequency.value=f||7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0004,t+.03);s.connect(h).connect(g).connect(IDLE.out);s.start(t,Math.random()*.4,.05)}
+const IARP=[0,2,4,1,3,2,4,3];
+function idleSched(){const c=IDLE.ac;if(!c||!IDLE.live)return;while(IDLE.next<c.currentTime+.25){const t=IDLE.next,s=IDLE.step,bar=Math.floor(s/16),pos=s%16,ch=ICH[Math.floor(bar/4)%4];
+  if(pos===0&&bar%4===0)IDLE.voices.forEach((os,k)=>os.forEach(o=>o.frequency.setTargetAtTime(mf(ch[k]),t,.6)));
+  if(pos===0)idleThump(t,.5);if(pos===3)idleThump(t,.22);           // 두근 - 둥
+  if(pos%4===2)idleTick(t,.05);if(Math.random()<.06)idleTick(t+Math.random()*ISTEP,.09,4000); // 하이햇 · 가이거
+  const sec=Math.floor(bar/2)%4;                                    // 2마디마다 아르페지오 모양이 바뀜
+  if(pos%2===0&&Math.random()<(sec===3?.35:.8)){const i=IARP[(pos/2+sec)%8],m=ch[i%ch.length]+12+(i>=ch.length?12:0);idleNote(t,m,.045,.22)}
+  if(pos===14&&bar%2===1)idleNote(t,ch[4]+24,.03,.9,'sine');      // 가끔 높은 신호음
+  IDLE.step++;IDLE.next+=ISTEP}}
+function idleSet(live){if(!IDLE.ac)return;const c=IDLE.ac,t=c.currentTime;if(live===IDLE.live)return;IDLE.live=live;
+ IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(live?.9:0,t,live?.9:.18);
+ if(live){if(c.state==='suspended')c.resume();IDLE.next=Math.max(IDLE.next,t+.08);clearInterval(IDLE.timer);IDLE.timer=setInterval(idleSched,60)}
+ else{clearInterval(IDLE.timer);setTimeout(()=>{if(!IDLE.live&&IDLE.ac&&IDLE.ac.state==='running')IDLE.ac.suspend()},1500)}}
+function idleUpdate(){const want=IDLE.on&&IDLE.unlocked&&introDone&&!(ctx&&timer)&&!document.hidden;if(want&&!IDLE.ac&&!idleInit())return;idleSet(want)}
+function idleUnlock(){if(IDLE.unlocked)return;IDLE.unlocked=true;if(IDLE.on){idleInit();if(IDLE.ac&&IDLE.ac.state==='suspended')IDLE.ac.resume()}idleUpdate()}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,idleUnlock,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',idleUpdate);setInterval(idleUpdate,250);
+function idleBtn(){const b=$v('vMusic');b.classList.toggle('off',!IDLE.on);b.setAttribute('aria-pressed',IDLE.on);b.title=IDLE.on?'대기 음악 끄기':'대기 음악 켜기'}
+$v('vMusic').addEventListener('click',()=>{IDLE.on=!IDLE.on;LS.set('idle',IDLE.on?'1':'0');idleBtn();idleUnlock();idleUpdate()});idleBtn();
+
+
 // ---------- 효과음 패드 → 노심 연출 ----------
 {const _fh=fxHit;fxHit=function(i){_fh(i);try{FX(i)}catch(e){}}}
 
@@ -2011,6 +2061,7 @@ $v('vSnd').classList.toggle('on',SND);$v('vSnd').addEventListener('click',()=>{S
 $v('vScan').addEventListener('click',()=>{const on=!$v('vScan').classList.contains('on');$v('vScan').classList.toggle('on',on);document.body.classList.toggle('noscan',!on);LS.set('scan',on?'1':'0')});
 $v('vFx').classList.toggle('on',VFX);$v('vFx').addEventListener('click',()=>{VFX=!VFX;$v('vFx').classList.toggle('on',VFX);LS.set('fx',VFX?'1':'0')});
 
+$v('vtSkip').addEventListener('click',()=>endTut());
 addEventListener('keydown',e=>{if(e.key===' '&&!introDone)e.preventDefault()},true);
 addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)},{passive:true});
 requestAnimationFrame(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))});setTimeout(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))},400);

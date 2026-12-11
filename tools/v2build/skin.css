@@ -207,3 +207,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;border-radius:0;backg
 /* 페이지 자체가 밀려 올라가지 않게 */
 html{overflow:hidden!important;height:100%}
 body{position:fixed!important;inset:0}
+
+#vMusic .sl{display:none}#vMusic.off{opacity:.55}#vMusic.off .sl{display:inline}
+#vMusic:not(.off) svg{filter:drop-shadow(0 0 4px var(--acc))}
+.vtskip{position:absolute;top:8px;right:8px;font:700 12px var(--mono);color:var(--acc);background:rgba(0,0,0,.5);border:1px solid var(--vline);border-radius:3px;padding:5px 8px;cursor:pointer;min-height:30px}
+.vtskip:active{background:var(--acc);color:#000}

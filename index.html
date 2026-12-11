@@ -336,6 +336,23 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <h2>비트와 베이스 직접 찍기</h2>
   <p class="sub">칸을 눌러 켜고 끄세요. 16칸이 한 마디예요. 어려우면 패턴 버튼부터 눌러 보세요. 드럼 줄 이름을 누르면 그 줄만 음소거돼요.</p>
   <div class="seqbar" id="seqbar"></div>
+  <style>
+  .chain{display:grid;gap:10px;margin-bottom:12px}
+  .slots{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#slots,#chAdd{display:contents}
+  .slot{min-width:56px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--pan);font:700 20px "Barlow Condensed",sans-serif;cursor:pointer;position:relative}
+  .slot.on{background:var(--glow);color:#02141d;border-color:var(--glow)}.slot.play::after{content:"▶";position:absolute;top:-8px;right:-6px;font-size:12px;color:var(--yel)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:48px;padding:6px;border:1px dashed var(--line);border-radius:10px}
+  .chip{display:inline-flex;align-items:center;gap:2px;min-height:38px;padding:0 4px 0 12px;border-radius:999px;background:var(--pan);border:1px solid var(--line);font:700 17px "Barlow Condensed",sans-serif}
+  .chip button{min-width:32px;min-height:32px;border:0;background:none;color:var(--dim);cursor:pointer;font-size:16px}.chip.now{background:var(--yel);color:#1a1400;border-color:var(--yel)}
+  .chips .empty{color:var(--dim);font-size:14px;padding:0 6px}
+  </style>
+  <div class="card chain">
+    <div class="hd"><h3>패턴 이어 붙여 곡 만들기</h3><label class="chk" style="min-height:0"><input type="checkbox" id="chOn"> 순서대로 이어서 재생</label></div>
+    <p style="margin:0;color:var(--dim);font-size:14px">패턴 A~D에 각각 다른 비트와 베이스를 찍고, 아래 순서 줄에 원하는 순서대로 쌓으세요. 한 칸이 한 마디(16칸)예요. 고른 패턴이 아래 격자에 열려 편집돼요.</p>
+    <div class="slots"><span style="color:var(--dim);font-size:14px">편집할 패턴</span><span id="slots"></span><button class="btn" id="slotCopy">지금 패턴을 다음 칸에 복사</button></div>
+    <div class="slots"><span style="color:var(--dim);font-size:14px">순서 줄에 추가</span><span id="chAdd"></span><button class="btn" id="chClr">순서 비우기</button></div>
+    <div class="chips" id="chips"></div>
+  </div>
   <div class="seqs">
     <div class="card" id="c-drums2">
       <div class="hd"><h3>드럼</h3><div class="r pre" id="dpat"></div></div>
@@ -464,7 +481,7 @@ const DP={'하드테크노':['x...x...x...x...','....x.......x...','..x...x...x.
 const BP={'롤링':[-1,0,0,0,-1,0,0,0,-1,0,0,0,-1,0,0,1],'애시드':[0,-1,0,3,-1,0,7,-1,0,1,-1,0,5,-1,3,-1],'원 노트':[0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]};
 const BASE={mode:'auto',dur:30,growth:6,lever:0,drone:.5,base:55,oct:2.5,droneWave:'sawtooth',geiger:.6,gRate:900,siren:.2,sirenAt:.4,sirenWave:'triangle',steam:.35,
  bass:.5,cut:600,res:8,bassWave:'sawtooth',root:0,drums:.8,react:.6,bpm:150,swing:0,dmix:.15,fb:.35,rmix:.15,drive:3,vol:.7,lo:0,hi:100,shape:'exp',pts:Array.from({length:33},(_,i)=>{const u=i/32;return +((Math.exp(6*u)-1)/(Math.exp(6)-1)).toFixed(4)}),tStart:.6,riser:.5,roll:.6,accel:15,sirenAcc:.5,gap:.5,shepard:.25,shRate:.15,shBase:27,whistle:.3,wTop:2600,wOct:3,wLen:2.4,pump:.3,pumpF:110,pumpG:1.5,
- D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fw:.7,fe:.7,fTr:0,fKick:1,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
+ D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],pcur:'A',PAT:{},chain:['A','A','B','A'],chainOn:0,ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fw:.7,fe:.7,fTr:0,fKick:1,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
 const PRE={
  '원곡 수식 64초':{root:4,dur:64,bpm:150,growth:6,drone:.06,geiger:0,siren:0,steam:.1,bass:.12,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:0,fv:.8,fw:.75,fe:.75,fKick:1,fMode:'seq',fStack:0,D:[pd('................'),pd('....x.......x...'),pd('..x...x...x...x.'),pd('..............x.')],drums:.6},
  '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.05,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fw:.8,fe:.8,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
@@ -537,7 +554,7 @@ function sync(){for(const k in SPEC)ui(k);syncMac();try{fSync()}catch(e){}syncEq
  document.querySelectorAll('[data-wk]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S[g.dataset.wk]==b.dataset.w)));
  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',S.mode==b.dataset.mode));$('dkM').textContent=S.mode=='auto'?'멜트다운':'루프 잼';
  document.querySelectorAll('[data-on]').forEach(c=>c.checked=!!S.ON[c.dataset.on]);
- refresh();drawBassGrid();setBand();drawCurve();remember()}
+ refresh();drawBassGrid();setBand();drawCurve();try{chainUI()}catch(e){}remember()}
 function refresh(){LAYERS.forEach(id=>{const c=$('c-'+id),b=c.querySelector('.solo');c.classList.toggle('off',!E(id));b.classList.toggle('on',SOLO===id);b.setAttribute('aria-pressed',SOLO===id)});$('c-drums2').classList.toggle('off',!E('drums'));LAYERS.forEach(id=>$('mx-'+id).classList.toggle('off',!E(id)))}
 const BANDS={'전체':[0,100],'저음만 (~200Hz)':[0,33.5],'중음만 (200Hz~2kHz)':[33.5,66.5],'고음만 (2kHz~)':[66.5,100]};
 $('bands').innerHTML=Object.keys(BANDS).map(n=>`<button data-band="${n}">${n}</button>`).join('');
@@ -939,6 +956,20 @@ document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(KMAP.includ
 const kbEl=$('kb');kbEl.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(!k)return;e.preventDefault();const semi=+k.dataset.kn;try{kbEl.setPointerCapture(e.pointerId)}catch(_){}kbEl._p=kbEl._p||{};kbEl._p[e.pointerId]=semi;noteOn('p'+e.pointerId+':'+semi,semi)});
 kbEl.addEventListener('pointermove',e=>{const P=kbEl._p||{};if(P[e.pointerId]==null)return;const el=document.elementFromPoint(e.clientX,e.clientY),k=el&&el.closest&&el.closest('.key');if(k&&+k.dataset.kn!==P[e.pointerId]){noteOff('p'+e.pointerId+':'+P[e.pointerId]);P[e.pointerId]=+k.dataset.kn;noteOn('p'+e.pointerId+':'+P[e.pointerId],P[e.pointerId])}});
 ['pointerup','pointercancel'].forEach(tp=>kbEl.addEventListener(tp,e=>{const P=kbEl._p||{};if(P[e.pointerId]!=null){noteOff('p'+e.pointerId+':'+P[e.pointerId]);delete P[e.pointerId]}}));
+// ---------- 패턴 이어 붙이기
+const SL=['A','B','C','D'];let playSlot=null,playBar=-1;
+const cpPat=q=>({D:q.D.map(r=>r.slice()),B:q.B.slice()});
+function patOf(k){if(k===S.pcur)return {D:S.D,B:S.B};return S.PAT[k]||{D:S.D,B:S.B}}
+function patAt(i){const bar=Math.floor(i/16);if(!S.chainOn||!S.chain.length)return {D:S.D,B:S.B,name:S.pcur};const k=S.chain[bar%S.chain.length],q=patOf(k);return {D:q.D,B:q.B,name:k}}
+function editSlot(k){if(k===S.pcur)return;S.PAT[S.pcur]=cpPat({D:S.D,B:S.B});const q=S.PAT[k]||cpPat({D:S.D,B:S.B});S.D=q.D.map(r=>r.slice());S.B=q.B.slice();S.pcur=k;paintGrids();chainUI();remember()}
+function chainUI(){$('slots').innerHTML=SL.map(k=>`<button class="slot${k===S.pcur?' on':''}${S.chainOn&&k===playSlot?' play':''}" data-slot="${k}" aria-label="패턴 ${k} 편집">${k}</button>`).join(' ');
+ $('chAdd').innerHTML=SL.map(k=>`<button class="btn" data-chadd="${k}">+ ${k}</button>`).join(' ');$('chOn').checked=!!S.chainOn;
+ const cur=S.chainOn&&ctx&&S.chain.length?playBar%S.chain.length:-1;
+ $('chips').innerHTML=S.chain.length?S.chain.map((k,i)=>`<span class="chip${i===cur?' now':''}">${k}<button data-chdel="${i}" aria-label="${i+1}번째 ${k} 빼기">×</button></span>`).join(''):'<span class="empty">순서 줄이 비어 있어요. 위의 + 버튼으로 패턴을 쌓아 보세요.</span>'}
+document.querySelector('.chain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.slot){editSlot(d.slot)}else if(d.chadd){S.chain.push(d.chadd);if(S.chain.length>64)S.chain.shift();chainUI();remember()}else if(d.chdel!==undefined){S.chain.splice(+d.chdel,1);chainUI();remember()}
+ else if(b.id=='chClr'){snap();S.chain=[];chainUI();remember()}else if(b.id=='slotCopy'){const nx=SL[(SL.indexOf(S.pcur)+1)%4];S.PAT[nx]=cpPat({D:S.D,B:S.B});toast(`패턴 ${S.pcur}를 ${nx}에 복사했어요.`);remember()}});
+$('chOn').addEventListener('change',e=>{S.chainOn=e.target.checked?1:0;chainUI();remember()});
 // ---------- 링크 하나로 리믹스 공유
 let LINK=SITE;
 const dStr=D=>D.map(r=>r.map(v=>v?'x':'.').join('')).join('|'),bStr=B=>B.map(v=>v<0?'-':v).join('');
@@ -1012,11 +1043,11 @@ function tick(){
  fTick(now,man,cut);kbTick(now);
  const sd=60/(S.bpm*(1+(ton?S.accel/100*G:0)))/4;if(nextStep<now-.2)nextStep=now;
  while(nextStep<now+.1){if(!man&&nextStep>=t0+cut)break;const st=stepI%16,tt=nextStep+(st%2?S.swing*sd*.5:0);
-  const D=S.D,M=S.DM;if(D[0][st]&&!M[0])kick(tt,1);if(D[1][st]&&!M[1])clap(tt,.7);if(D[2][st]&&!M[2])noiseHit(tt,.3,'highpass',7000,.7,.045);if(D[3][st]&&!M[3])noiseHit(tt,.25,'highpass',6000,.7,.28);
-  if(S.B[st]>=0){let len=1;while(len<4&&S.B[(st+len)%16]<0)len++;bassNote(tt,S.B[st],sd*Math.min(len,2)*.95)}
+  const PT=patAt(stepI),D=PT.D,BB=PT.B,M=S.DM;if(D[0][st]&&!M[0])kick(tt,1);if(D[1][st]&&!M[1])clap(tt,.7);if(D[2][st]&&!M[2])noiseHit(tt,.3,'highpass',7000,.7,.045);if(D[3][st]&&!M[3])noiseHit(tt,.25,'highpass',6000,.7,.28);
+  if(BB[st]>=0){let len=1;while(len<4&&BB[(st+len)%16]<0)len++;bassNote(tt,BB[st],sd*Math.min(len,2)*.95)}
   if(ton&&S.roll>0){const gs=man?G:smooth(S.tStart,1,(tt-t0)/S.dur),dv=gs>.88?1:gs>.7?1:gs>.45?2:gs>.15?4:0,v=S.roll*(.25+.75*gs);
    if(dv&&st%dv==0){snare(tt,v);if(gs>.88)snare(tt+sd/2,v*.85)}}
-  Q.push([tt,st]);nextStep+=sd;stepI++}
+  Q.push([tt,st,PT.name,Math.floor(stepI/16)]);nextStep+=sd;stepI++}
  if(!man&&el>=S.dur&&!boomed){boomed=true;boom(Math.max(now,t0+S.dur))}
 }
 function markStep(st){if(st===curStep)return;document.querySelectorAll('.cell.now').forEach(c=>c.classList.remove('now'));if(st>=0)document.querySelectorAll(`.cell[data-c="${st}"]`).forEach(c=>c.classList.add('now'));curStep=st}
@@ -1027,7 +1058,7 @@ function loop(){raf=requestAnimationFrame(loop);if(!N)return;
  g2.setTransform(dpr,0,0,dpr,0,0);g2.fillStyle='rgba(2,12,18,.35)';g2.fillRect(0,0,W,H);
  g2.strokeStyle=(N.curP||0)>.7?TH.hot:TH.glow;g2.lineWidth=2;g2.shadowColor=g2.strokeStyle;g2.shadowBlur=8;g2.beginPath();
  for(let i=0;i<buf.length;i+=2){const x=i/buf.length*W,y=H/2-buf[i]*H*.45;i?g2.lineTo(x,y):g2.moveTo(x,y)}g2.stroke();g2.shadowBlur=0;
- const now=ctx.currentTime;let st=curStep;while(Q.length&&Q[0][0]<=now)st=Q.shift()[1];markStep(boomed?-1:st);
+ const now=ctx.currentTime;let st=curStep;while(Q.length&&Q[0][0]<=now){const q=Q.shift();st=q[1];if(q[2]!==playSlot||q[3]!==playBar){playSlot=q[2];playBar=q[3];chainUI()}}markStep(boomed?-1:st);
  const el=Math.max(0,now-t0),p=N.curP||0;$('vP').textContent=boomed?'폭발':Math.round(p*100)+'%';$('mP').classList.toggle('hot',p>.7);
  $('vT').textContent=(S.mode=='auto'?Math.min(el,S.dur):el).toFixed(1)+'초';$('vF').textContent=boomed?'—':Math.round(N.curF||0)+' Hz';$('vG').textContent=(boomed?0:Math.round(clicksSec))+'/초';
  $('dkP').textContent='출력 '+(boomed?'폭발':Math.round(p*100)+'%');$('dkT').textContent=$('vT').textContent;if(S.mode=='auto'){const l=document.querySelector('.lv2');if(document.activeElement!==l){l.value=p;fillR(l)}}
@@ -1068,6 +1099,8 @@ function clean(o){if(!o||typeof o!='object')return null;const s=clone(BASE);
  if(Array.isArray(o.D)&&o.D.length==4&&o.D.every(r=>Array.isArray(r)&&r.length==16))s.D=o.D.map(r=>r.map(v=>v?1:0));
  if(Array.isArray(o.B)&&o.B.length==16)s.B=o.B.map(v=>Number.isInteger(v)&&v>=0&&v<=7?v:-1);
  if(Array.isArray(o.DM)&&o.DM.length==4)s.DM=o.DM.map(v=>v?1:0);
+ if(['A','B','C','D'].includes(o.pcur))s.pcur=o.pcur;s.chainOn=o.chainOn?1:0;if(Array.isArray(o.chain))s.chain=o.chain.filter(c=>['A','B','C','D'].includes(c)).slice(0,64);
+ if(o.PAT&&typeof o.PAT=='object'){s.PAT={};for(const k of ['A','B','C','D']){const q=o.PAT[k];if(q&&Array.isArray(q.D)&&q.D.length==4&&q.D.every(r=>Array.isArray(r)&&r.length==16)&&Array.isArray(q.B)&&q.B.length==16)s.PAT[k]={D:q.D.map(r=>r.map(v=>v?1:0)),B:q.B.map(v=>Number.isInteger(v)&&v>=0&&v<=7?v:-1)}}}
  if(o.ON&&typeof o.ON=='object')LAYERS.forEach(id=>{if(id in o.ON)s.ON[id]=o.ON[id]?1:0});if(o.M&&typeof o.M=='object')for(const k in s.M)if(typeof o.M[k]=='number'&&isFinite(o.M[k]))s.M[k]=Math.max(0,Math.min(100,Math.round(o.M[k])));if(Array.isArray(o.EQ)&&o.EQ.length==8)s.EQ=o.EQ.map(v=>typeof v=='number'&&isFinite(v)?Math.max(-15,Math.min(15,v)):0);s.root=Math.round(s.root);return s}
 const KEY='meltdown-saved';
 function saved(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}

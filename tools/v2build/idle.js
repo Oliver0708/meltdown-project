@@ -1,6 +1,9 @@
 
 // ---------- 대기 음악: 멈춰 있을 때 흐르는 제어실 대기음 ----------
-let INTRO_P=0;   // 부팅이 시작되는 마디 (첫 방문 시네마틱이면 그 뒤)
+let INTRO_P=0;
+// 설정의 음량 (0~1): 대기 음악 · 인트로 소리
+const VOL={idle:+(LS.get('vIdle')??100)/100,intro:+(LS.get('vIntro')??100)/100};
+const idleVol=()=>.9*(IDLE.mode==='intro'||IDLE.mode==='cine'?VOL.intro:VOL.idle);   // 부팅이 시작되는 마디 (첫 방문 시네마틱이면 그 뒤)
 const IDLE={off:0,on:LS.get('idle')!=='0',ac:null,out:null,dl:null,voices:[],timer:0,next:0,step:0,live:false,unlocked:false,mode:'idle',stage:6,t0:0,gapA:-1,gapB:-1};
 const IBPM=88,ISTEP=60/IBPM/4;
 // C단조: i(Cm9) - VI(Abmaj7) - iv(Fm9) - v(Gm7), 4마디씩
@@ -46,10 +49,10 @@ function idleHit(t){const c=IDLE.ac;if(!c)return;const o=c.createOscillator(),g=
  const s=c.createBufferSource(),f=c.createBiquadFilter(),ng=c.createGain();s.buffer=IDLE.noise;s.loop=true;f.type='highpass';f.frequency.value=5000;ng.gain.setValueAtTime(.1,t);ng.gain.exponentialRampToValueAtTime(.0004,t+2.4);s.connect(f).connect(ng);ng.connect(IDLE.out);ng.connect(IDLE.rv);s.start(t);s.stop(t+2.5);
  ICH[0].forEach((m,k)=>idleNote(t+k*.012,m+12,.05,2.2,'sawtooth'))}
 function idleIntroStart(cine){if(!IDLE.on||!idleInit())return false;const c=IDLE.ac;if(c.state==='suspended')c.resume();IDLE.unlocked=true;IDLE.mode=cine?'cine':'intro';IDLE.step=0;IDLE.off=INTRO_P;IDLE.t0=c.currentTime+.06;IDLE.next=IDLE.t0;
- IDLE.gapA=(INTRO_P+7)*16+12;IDLE.gapB=(INTRO_P+8)*16;idleStage(1);IDLE.live=false;idleSet(true);IDLE.out.gain.cancelScheduledValues(c.currentTime);IDLE.out.gain.setTargetAtTime(.9,c.currentTime,.4);return true}
-function idleIntroEnd(){try{cineStop()}catch(e){}if(IDLE.mode!=='intro'&&IDLE.mode!=='cine')return;IDLE.mode='idle';if(IDLE.stage!==6)idleStage(6);IDLE.gapA=IDLE.gapB=-1}
+ IDLE.gapA=(INTRO_P+7)*16+12;IDLE.gapB=(INTRO_P+8)*16;idleStage(1);IDLE.live=false;idleSet(true);IDLE.out.gain.cancelScheduledValues(c.currentTime);IDLE.out.gain.setTargetAtTime(.9*VOL.intro,c.currentTime,.4);return true}
+function idleIntroEnd(){try{cineStop()}catch(e){}if(IDLE.mode!=='intro'&&IDLE.mode!=='cine')return;IDLE.mode='idle';if(IDLE.stage!==6)idleStage(6);IDLE.gapA=IDLE.gapB=-1;if(IDLE.ac&&IDLE.live){const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(idleVol(),t,1.2)}}
 function idleSet(live){if(!IDLE.ac)return;const c=IDLE.ac,t=c.currentTime;if(live===IDLE.live)return;IDLE.live=live;
- IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(live?.9:0,t,live?.9:.18);
+ IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(live?idleVol():0,t,live?.9:.18);
  if(live){if(c.state==='suspended')c.resume();if(IDLE.next<t+.08){const k=Math.ceil((t+.08-IDLE.next)/ISTEP);IDLE.next+=k*ISTEP;IDLE.step+=k}clearInterval(IDLE.timer);IDLE.timer=setInterval(idleSched,60)}
  else{clearInterval(IDLE.timer);setTimeout(()=>{if(!IDLE.live&&IDLE.ac&&IDLE.ac.state==='running')IDLE.ac.suspend()},1500)}}
 function idleUpdate(){const want=IDLE.on&&IDLE.unlocked&&(introDone||IDLE.mode==='intro'||IDLE.mode==='cine')&&!(ctx&&timer)&&!document.hidden;if(want&&!IDLE.ac&&!idleInit())return;idleSet(want)}

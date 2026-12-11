@@ -24,7 +24,7 @@ function eggUnlock(){if(EGG_LOCK||!EGG.on||!introDone)return;try{if(!AC||AC.stat
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,eggUnlock,{capture:true,passive:true}));
 function eggSnd(k,...a){if(eggAC())try{S_[k](...a)}catch(e){}}
 function eggChirp(ch){if(/\s/.test(ch))return;if(/[.,…?!:>「」]/.test(ch))eggSnd('tick');else eggSnd('key')}
-function eggDuck(on){if(!IDLE.ac||!IDLE.live)return;const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(on?.35:.9,t,.4)}
+function eggDuck(on){if(!IDLE.ac||!IDLE.live)return;const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(idleVol()*(on?.4:1),t,.4)}
 function eggShow(line,idx){const box=$v('vMsg'),tx=$v('vMsgT');box.classList.add('on');$v('vMsgN').textContent=idx==null?'':`LOG ${String(idx).padStart(2,'0')} / ${String(STORY.length-1).padStart(2,'0')}`;
  const full=opFill(line.d||line.t),en=!!line.en;let k=0;clearTimeout(EGG.tw);tx.innerHTML='<span class="cur"></span>';
  const step=()=>{k=Math.min(full.length,k+1);tx.innerHTML=full.slice(0,k).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'<span class="cur"></span>';eggChirp(full[k-1]);if(!/\s/.test(full[k-1]))kick=Math.max(kick,.3);if(k>=full.length){setTimeout(()=>eggDone(idx),350)}};
@@ -46,3 +46,7 @@ $v('vEgg').classList.toggle('on',EGG.on);$v('vEgg').addEventListener('click',()=
 $v('vEggR').addEventListener('click',()=>{EGG.ch=0;LS.set('eggCh',0);$v('vEggR').textContent='처음부터 ✓';setTimeout(()=>$v('vEggR').textContent='처음부터',1500)});
 
 $v('vCine').addEventListener('click',()=>{LS.set('cine','0');LS.set('intro','1');location.reload()});
+
+// 음량 슬라이더
+[['vVolIdle','idle','vIdle'],['vVolIntro','intro','vIntro']].forEach(([id,k,key])=>{const r=$v(id),o=$v(id+'V');r.value=Math.round(VOL[k]*100);o.textContent=r.value+'%';
+ r.addEventListener('input',()=>{VOL[k]=r.value/100;o.textContent=r.value+'%';LS.set(key,r.value);if(k==='idle'&&IDLE.ac&&IDLE.live&&IDLE.mode==='idle'){const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(idleVol(),t,.15)}})});

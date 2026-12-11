@@ -1,5 +1,5 @@
  // ── 연료봉: 소리 지도(가운데 저음 → 바깥 고음) · 킥 파동 · 수식 구역 · 레이더 잔광 · 제어봉 인출/긴급 정지 ──
- const rr=R*.062;{const fd=SV2.fd,on=!!(fd&&ctx&&N&&timer),ny=ctx?ctx.sampleRate/2:24000,swA=now*1.3%6.283;
+ const rr=R*.062;{const fd=SV2.fd,on=!!(fd&&(ctx&&N&&timer||WP.live)),ny=ctx?ctx.sampleRate/2:24000,swA=now*1.3%6.283;
   if(kick-(SV2.kPrev||0)>.28){(SV2.rip=SV2.rip||[]).push(now);if(SV2.rip.length>4)SV2.rip.shift()}SV2.kPrev=kick;SV2.rip=(SV2.rip||[]).filter(t=>now-t<.9);
   if(SV2.wasPlay&&!play&&!melted)SV2.scram=now;SV2.wasPlay=play;const scr=SV2.scram!=null?Math.max(0,1-(now-SV2.scram)/.7):0;
   let fc=null;if(play&&fOn()){try{const a2=fActive(at);fc=a2&&a2.cur!=null&&a2.cur>=0?a2.cur:null}catch(e){}}

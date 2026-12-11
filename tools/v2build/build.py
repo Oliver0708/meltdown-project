@@ -51,6 +51,7 @@ core=rep(core,'g.strokeStyle=`rgba(${cs},.55)`;g.lineWidth=1;for(let k=0;k<72;k+
 core=core.replace('function frame(','const TK=new Float32Array(72),TKR={r:0};\nfunction frame(',1)
 core=rep(core,open(B+'old_rods.txt').read()+'\n',open(B+'rods.js').read())   # 연료봉 연출
 core=rep(core,open(B+'old_alarm.txt').read(),open(B+'alarm.js').read())   # 경보 연출
+core=rep(core,'const fd=SV2.fd,on=fd&&ctx&&timer','const fd=SV2.fd,on=fd&&(ctx&&timer||WP.live)')
 core=rep(core,' requestAnimationFrame(frame)}',' if(REV.on)revealFx(g,cx0+sx,cy+sy,R,now);\n requestAnimationFrame(frame)}')   # 노심 등장 스캔 연출
 core=core.replace("const cv=$('bg')","const cv=$v('coreC')")
 core=re.sub(r'\bTH\b','VT',core)
@@ -89,6 +90,9 @@ core=rep(core,"g.fillText(`RODS ${Math.round((1-heat)*100)}% IN`,-R*.95,R*1.12)}
 core=rep(core,"function center(){const mob=W<=760;if(!introDone)return [W/2,H*(mob?.3:.34)];return mob?[W/2,H*.33]:[(W-412)/2+16,H*.52]}",
  "function center(){const mob=W<=760;if(!introDone)return [W/2,H*(mob?.3:.34)];if(document.body.classList.contains('vshow'))return [W/2,H*.5];if(mob){const pn=$v('vPanel'),top=pn?pn.getBoundingClientRect().top:H*.5;return [W/2,Math.max(110,Math.min(H*.3,(top+60)/2+10))]}const pw=Math.min(460,W*.4)+32;return [(W-pw)/2+8,H*.5]}")
 core=rep(core,"R=Math.min(W,H)*(W<=760?.24:.2)*(1+.06*kick)*Math.max(.001,ig)","R=(W<=760&&introDone&&!document.body.classList.contains('vshow')?Math.min(W*.26,Math.max(60,(($v('vPanel').getBoundingClientRect().top||H*.5)-120)*.42)):Math.min(W,H)*.2)*(1+.06*kick)*Math.max(.001,ig)")
+core=rep(core,'heat+=(target-heat)*Math.min(1,dt*4);','if(WP.on||WP.demo)wpTick(now);if(WP.live)target=Math.min(.68,.1+WP.lvl*1.1);heat+=(target-heat)*Math.min(1,dt*4);')   # 배경화면: 시스템 소리
+core=rep(core,'const kk=Math.max(0,lo-.42)/.58;','if(WP.live)lo=WP.lo;const kk=Math.max(0,lo-.42)/.58;')
+core=rep(core,'if(kk-SV2.lastK>.16&&play)','if(kk-SV2.lastK>.16&&(play||WP.live))')
 
 a=t.index("// ---------- 인트로: 옛날 컴퓨터 부팅 + 소리 ----------");b=t.index("// ---------- 튜토리얼 ----------")
 intro=t[a:b]
@@ -99,6 +103,7 @@ intro=rep(intro,"addEventListener('keydown',e=>{if(introDone)return;if(!powered)
  "addEventListener('keydown',e=>{if(introDone)return;e.stopImmediatePropagation();if(apRes&&/^(y|Y|ㅛ|Enter| )$/.test(e.key)){e.preventDefault();approve('user');return}if(e.target&&e.target.id==='opIn'){if(e.key==='Enter'){e.preventDefault();opSubmit()}if(e.key!=='Escape')return}if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()},true);")
 ba=intro.index('async function boot(){');bb=intro.index('function ignite(){',ba)
 intro=intro[:ba]+open(B+'boot.js').read()+intro[bb:]
+intro=rep(intro,'AM=AC.createGain();AM.gain.value=.55;','AM=AC.createGain();AM.gain.value=.55*VOL.intro;')   # 인트로 소리 음량
 intro=rep(intro,"setTimeout(()=>{try{AC.close()}catch(e){}},2600)","(EGG_LOCK&&setTimeout(()=>{try{AC.close()}catch(e){}},2600))")   # 인트로 소리판은 닫지 않음 (CORE-13 통신음이 재사용)
 intro=rep(intro,"let powered=false;function powerOn(withSound){if(powered)return;powered=true;","let powered=false;function powerOn(withSound){if(powered)return;powered=withSound?'snd':'mute';")
 intro=rep(intro,"function endIntro(){if(introDone)return;introDone=true;","function endIntro(){if(introDone)return;introDone=true;try{idleIntroEnd()}catch(e){}")
@@ -111,23 +116,24 @@ for x,y in [("$('tcard')","$v('vtcard')"),("$('tut')","$v('vtut')"),("$('spot')"
     tut=tut.replace(x,y)
 sa=tut.index("const STEPS=[");sb=tut.index("];",sa)+2
 tut=tut[:sa]+r"""const STEPS=[
- {t:'원자로 노심',b:'실제 소리에 맞춰 노심이 뛰어요. 출력이 오를수록 색이 달아오르고, 72%를 넘으면 경광등이 돌아요. 위에는 지금 울리는 수식이 떠요.',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
- {t:'분위기 고르기',b:'먼저 분위기를 하나 골라요. 누르면 소리 설정이 한 번에 바뀌어요.',el:'#pre',tab:'listen'},
- {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다 끝에 폭발해요. 루프 잼은 폭발 없이 계속 돌고, 출력 레버로 직접 조절해요.',el:'#mode',tab:'listen'},
- {t:'RUN',b:'이 버튼으로 재생하고 멈춰요. 키보드 스페이스바도 돼요.',el:'#go'},
- {t:'출력 레버',b:'루프 잼에서 끌어서 원자로 출력을 올리고 내려요. 오른쪽 숫자는 멜트다운까지 남은 시간이에요.',el:'.vlever'},
- {t:'큰 손잡이',b:'손잡이 하나가 여러 소리를 한꺼번에 바꿔요. 재생하면서 돌려 보세요.',el:'#macros',tab:'listen'},
- {t:'세 개의 탭',b:'듣기 · 만들기 · 연주하기. 비트, 원곡 수식, 소리 조절, 필터는 만들기 안에 있어요.',el:()=>mob()?'.vtab':'#vSeg1'},
- {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요. 숫자 키 1~9로도 칠 수 있어요.',el:'#fxp',tab:'play'},
- {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장이 여기 다 모여 있어요.',el:'#vExp'},
- {t:'야간 근무',b:'밤에 작업할 땐 달 버튼을 눌러요. 눈부신 섬광을 줄이고, 오로라와 불씨가 떠다니는 전용 연출로 바뀌어요.',el:'#vDark',round:'4px'},
- {t:'화면 꾸미기',b:'톱니바퀴에서 모니터 색, 배경 디자인, 조작음, 주사선, 화면 난이도를 바꿀 수 있어요.',el:'#vSet',round:'4px'}];"""+tut[sb:]
+ {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심인데요, 소리에 맞춰 뛰고 출력이 오를수록 달아올라요. 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'happy',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
+ {t:'분위기 고르기',b:'먼저 분위기를 하나 골라 주세요. 누르기만 하면 소리 설정이 한 번에 바뀌어요.',el:'#pre',tab:'listen'},
+ {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다가 마지막에 펑! 터져요. 루프 잼은 터지지 않고 계속 돌아서, 레버로 직접 조절하시면 돼요.',k:'wow',el:'#mode',tab:'listen'},
+ {t:'RUN',b:'이 버튼으로 재생하고 멈춰요. 키보드 스페이스바를 눌러도 돼요!',k:'happy',el:'#go'},
+ {t:'출력 레버',b:'루프 잼에서는 이 레버를 끌어서 출력을 올리고 내려요. 오른쪽 숫자는 멜트다운까지 남은 시간이에요.',el:'.vlever'},
+ {t:'큰 손잡이',b:'손잡이 하나로 여러 소리가 한꺼번에 바뀌어요. 재생하면서 돌려 보세요, 꽤 재밌어요!',k:'happy',el:'#macros',tab:'listen'},
+ {t:'세 개의 탭',b:'듣기 · 만들기 · 연주하기, 세 칸이 있어요. 비트랑 원곡 수식, 소리 조절, 필터는 전부 만들기 안에 있어요.',el:()=>mob()?'.vtab':'#vSeg1'},
+ {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요! 숫자 키 1~9로도 칠 수 있어요.',k:'wow',el:'#fxp',tab:'play'},
+ {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장까지 여기 다 모여 있어요.',el:'#vExp'},
+ {t:'야간 근무',b:'밤에 작업하실 땐 달 버튼을 눌러 주세요. 눈부신 섬광은 줄이고, 오로라랑 불씨가 떠다니는 전용 연출로 바뀌어요.',k:'happy',el:'#vDark',round:'4px'},
+ {t:'화면 꾸미기',b:'마지막이에요! 톱니바퀴에서 모니터 색, 배경, 음악 볼륨, 배경화면까지 바꿀 수 있어요. 그럼 즐거운 작업 되세요! 🐾',k:'happy',el:'#vSet',round:'4px'}];"""+tut[sb:]
 tut=tut.replace("if(st.tab&&tab!==st.tab)setTab(st.tab);","if(st.tab&&vt!==st.tab)vTab(st.tab,1);")
 tut=tut.replace("function startTut(){openSheet(null);","function startTut(){vSheet(null);vShow(false);")
 tut=rep(tut,"c.style.left=left+'px';c.style.top=top+'px'","top=Math.max(12,Math.min(vh-ch-12,top));c.style.left=left+'px';c.style.top=top+'px'")
 tut=rep(tut,"$v('vPanel').classList.remove('min');","$v('vPanel').classList.remove('min');{let el0=typeof st.el==='function'?st.el():st.el;if(typeof el0==='string'){const e0=document.querySelector(el0);if(e0&&e0.closest('#vBody'))setTimeout(()=>e0.scrollIntoView({block:'center'}),st.tab?200:0)}}")
 tut=tut.replace(",first?0:st.tab?320:40);",",first?60:st.tab?380:60);")
 tut=tut.replace("if(LQ){glassEls.delete(c);buildFilter(c)}","")
+tut=rep(tut,"$v('vdots').innerHTML=STEPS.map","karlySay(st,Math.ceil(full.length/2)*22+60);$v('vdots').innerHTML=STEPS.map")   # 칼리 말하기
 tut=tut.replace("snd('key')","snd('key')")
 
 glue=open(B+'glue_head.js').read()
@@ -146,9 +152,10 @@ function v1Colors(){const b=VT.stops[0][1],r=document.documentElement.style,c='#
  r.setProperty('--glow',c);r.setProperty('--ink',c);r.setProperty('--dim',a(.6));r.setProperty('--line',a(.4));r.setProperty('--pan','rgba(0,8,4,.9)');r.setProperty('--bg','#000');r.setProperty('--yel','#ffd166');r.setProperty('--red','#ff5a3c');r.setProperty('--accD',a(.18));r.setProperty('--vline',a(DM?.32:.55));
  try{applyTheme('crt')}catch(e){}}
 """
-code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'glue_tail.js').read()
+code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'glue_tail.js').read()
 # v1 스크립트 블록 끝(마지막 '}\n</script>' 앞)에 넣기
 end=s.index("}\n</script>\n<script type=\"text/plain\" id=\"lamesrc\">")
 s=s[:end]+code+"\n"+s[end:]
 open(OUT,'w').write(s)
+import wp_pack;print('wallpaper ->',wp_pack.make(OUT,B))
 print('built',OUT,len(s))

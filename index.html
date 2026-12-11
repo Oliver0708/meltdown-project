@@ -319,6 +319,28 @@ body.alarm.alHi .vwin{outline-color:rgba(255,120,100,calc(var(--al,0)))}
 body.alarm #vState{color:#ff5a48!important;animation:blink .45s steps(1) infinite}
 body.alarm.alHi .vhud,body.alarm.alHi .veq{text-shadow:0 0 10px rgba(255,50,40,.8)}
 
+.vvolc{display:flex;align-items:center;gap:8px;min-width:150px}.vvolc input{width:110px}.vvolc span{font:700 12px var(--mono,monospace);min-width:38px;text-align:right}
+
+/* 배경화면 */
+.wpbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.wpbtns .vbtn{min-height:32px;font-size:12px;padding:0 10px;display:inline-flex;align-items:center;text-decoration:none}
+.wpout:empty{display:none}.wpout{margin:6px 0 10px;padding:10px 12px;border:1px solid var(--acc);background:rgba(0,0,0,.35);display:flex;flex-direction:column;gap:6px}.wpout .wpbtns{justify-content:flex-start}
+.wprec{position:fixed;z-index:40;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;border:1px solid #ff5a48;color:#ff8a7a;background:rgba(0,0,0,.6);font:700 13px var(--mono,monospace);display:none}
+.wprec.on{display:block}
+body.wp #vShowX,body.wp .vhud,body.wp .veq{display:none!important}
+body.wp{cursor:none}
+/* 칼리 (튜토리얼 안내) */
+.vtrow{display:flex;gap:12px;align-items:flex-start}
+.vkar{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 4px;border:1px solid rgba(255,128,170,.55);background:linear-gradient(180deg,rgba(255,128,170,.14),rgba(0,0,0,.25));box-shadow:0 0 14px rgba(255,128,170,.18) inset}
+.vkar canvas{width:84px;height:84px;image-rendering:pixelated;image-rendering:crisp-edges;animation:kBob 1.1s steps(2) infinite}
+.vkar.hop canvas{animation:kHop .32s steps(3),kBob 1.1s steps(2) .32s infinite}
+.vkn{font:700 11px var(--mono,monospace);color:#ffb3cf;letter-spacing:.06em}.vkn span{font-size:10px}
+#vtx{flex:1;min-width:0}
+@keyframes kBob{0%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes kHop{0%{transform:translateY(0)}40%{transform:translateY(-7px)}100%{transform:translateY(0)}}
+#vtcard.pop .vkar{animation:kIn .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes kIn{0%{opacity:0;transform:translateX(-22px) scale(.8)}100%{opacity:1;transform:none}}
+@media (max-width:520px){.vkar canvas{width:60px;height:60px}.vtrow{gap:8px}}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -381,6 +403,7 @@ body.alarm.alHi .vhud,body.alarm.alHi .veq{text-shadow:0 0 10px rgba(255,50,40,.
 
 </style>
 <canvas id="coreC" aria-hidden="true"></canvas>
+<div class="wprec" id="wpRec"></div>
 <div id="intro"><div class="crt" id="crt"><canvas id="crtBg"></canvas><pre id="term"></pre></div>
 <div class="arcsub" id="arcSub"><b id="arcSubT"></b><span id="arcSubX"></span></div>
 <div class="opbox" id="opBox"><label for="opIn">OPERATOR ID &gt;</label><input id="opIn" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="이름 입력"><div class="opbtns"><button type="button" id="opOk">ENTER ↵</button><button type="button" id="opAnon">이름 없이 계속</button></div></div>
@@ -389,7 +412,7 @@ body.alarm.alHi .vhud,body.alarm.alHi .veq{text-shadow:0 0 10px rgba(255,50,40,.
  <div class="ititle"><div class="k">REACTOR CONTROL · v2</div><h1 id="ih">PROJECT MELTDOWN</h1><div class="sub2">멜트다운 사운드 신시사이저</div>
  <div class="cred">made by <b>elio_pm</b> · Discord <b>elio_pm</b><br>inspired by @thelab.67 · "How a reactor melts down"</div>
  <button class="vbtn go2" id="goB">[ 시작하기 ]</button></div></div>
-<div id="vtut"><div class="vspot" id="vspot"></div><div class="vtcard vwin" id="vtcard"><button class="vtskip" id="vtSkip">건너뛰기 ×</button><div id="vtx"></div><div class="vtnav"><div class="vdots" id="vdots"></div><button class="vbtn" id="vtPrev">이전</button><button class="vbtn" id="vtNext">다음</button></div></div></div>
+<div id="vtut"><div class="vspot" id="vspot"></div><div class="vtcard vwin" id="vtcard"><button class="vtskip" id="vtSkip">건너뛰기 ×</button><div class="vtrow"><div class="vkar"><canvas id="vKarly" width="32" height="32" aria-label="칼리"></canvas><div class="vkn">Karly <span>🐾</span></div></div><div id="vtx"></div></div><div class="vtnav"><div class="vdots" id="vdots"></div><button class="vbtn" id="vtPrev">이전</button><button class="vbtn" id="vtNext">다음</button></div></div></div>
 
 <header class="vhead">
  <div class="vbrand vwin"><i></i><b>PROJECT MELTDOWN</b><span class="vbadge">v2.0</span></div>
@@ -428,6 +451,11 @@ body.alarm.alHi .vhud,body.alarm.alHi .veq{text-shadow:0 0 10px rgba(255,50,40,.
  <div class="vpatterns" id="vPatterns"></div>
  <div class="vsec">화면 난이도</div>
  <div id="vLvlSlot"></div>
+ <div class="vrow vwpr"><div><b>윈도우 배경화면</b><div class="vnote">PC에서 나오는 음악에 노심이 반응해요 · <a href="wallpaper/" target="_blank" rel="noopener">설치 방법</a></div></div><div class="wpbtns"><a class="vbtn" href="wallpaper/PROJECT-MELTDOWN-Lively.zip" download>Lively용</a><a class="vbtn" href="wallpaper/PROJECT-MELTDOWN-WallpaperEngine.zip" download>Wallpaper Engine용</a></div></div>
+ <div class="vrow vwpr"><div><b>아이폰 배경화면 영상</b><div class="vnote">지금 화면 크기 그대로 10초 영상 · 라이브 포토로 바꿔 잠금화면에</div></div><button class="vbtn" id="wpVid">영상 만들기</button></div>
+ <div class="wpout" id="wpOut"></div>
+ <div class="vrow vvol"><div><b>대기 음악 볼륨</b><div class="vnote">멈춰 있을 때 흐르는 음악</div></div><div class="vvolc"><input type="range" id="vVolIdle" min="0" max="100" step="5" aria-label="대기 음악 볼륨"><span id="vVolIdleV">100%</span></div></div>
+ <div class="vrow vvol"><div><b>인트로 소리 볼륨</b><div class="vnote">부팅 음악과 효과음 · 다음 인트로부터 적용</div></div><div class="vvolc"><input type="range" id="vVolIntro" min="0" max="100" step="5" aria-label="인트로 소리 볼륨"><span id="vVolIntroV">100%</span></div></div>
  <div class="vsec">기타</div>
  <div class="vrow"><div><b>조작음</b><div class="vnote">버튼을 누를 때 옛날 키보드·확인음이 나요</div></div><button class="vsw on" id="vSnd" aria-label="조작음"></button></div>
  <div class="vrow"><div><b>주사선 효과</b><div class="vnote">모니터 줄무늬와 깜빡임</div></div><button class="vsw on" id="vScan" aria-label="주사선 효과"></button></div>
@@ -1924,9 +1952,9 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
  if(SV2.mAt!=null&&!play&&now-SV2.mAt>5){SV2.mAt=null;SV2.blown=0}
  const melted=SV2.mAt!=null;
  let target=melted?1:play?Math.max(0,Math.min(1,N.curP||0)):(S.mode==='manual'?S.lever*.5:.12+.05*Math.sin(now*.4));
- heat+=(target-heat)*Math.min(1,dt*4);
+ if(WP.on||WP.demo)wpTick(now);if(WP.live)target=Math.min(.68,.1+WP.lvl*1.1);heat+=(target-heat)*Math.min(1,dt*4);
  let lo=0,lvv=0;if(ctx&&N&&N.an){const n=N.an.frequencyBinCount;if(!SV2.fd||SV2.fd.length!==n){SV2.fd=new Uint8Array(n);SV2.td=new Uint8Array(N.an.fftSize)}N.an.getByteFrequencyData(SV2.fd);const hb=Math.max(2,Math.round(140/(ctx.sampleRate/2)*n));for(let i=1;i<hb;i++)lo+=SV2.fd[i];lo=lo/(hb-1)/255;N.an.getByteTimeDomainData(SV2.td);let q=0;for(let i=0;i<SV2.td.length;i+=8){const v=(SV2.td[i]-128)/128;q+=v*v}lvv=Math.sqrt(q/(SV2.td.length/8))}
- const kk=Math.max(0,lo-.42)/.58;if(kk-SV2.lastK>.16&&play){kick=Math.max(kick,.6+kk*.4);if(Math.random()<.35+heat*.4)ring()}SV2.lastK=kk;kick*=Math.pow(.02,dt);
+ if(WP.live)lo=WP.lo;const kk=Math.max(0,lo-.42)/.58;if(kk-SV2.lastK>.16&&(play||WP.live)){kick=Math.max(kick,.6+kk*.4);if(Math.random()<.35+heat*.4)ring()}SV2.lastK=kk;kick*=Math.pow(.02,dt);
  if(!VFX){shake=0;flash=Math.min(flash,.25);strobe=0}
  if(now-SV2.hudT>.08){SV2.hudT=now;
   $v('vPw').textContent=Math.round(heat*100);$v('vTp').textContent=Math.round(290+heat*heat*2510+(melted?2800:0)).toLocaleString();
@@ -1960,7 +1988,7 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
  g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.setLineDash([4,10]);g.lineDashOffset=-now*20;g.beginPath();g.arc(0,0,R*.98,0,6.283);g.stroke();g.setLineDash([]);
  // 연료봉 (안쪽 하이라이트 포함) · 제어봉
  // ── 연료봉: 소리 지도(가운데 저음 → 바깥 고음) · 킥 파동 · 수식 구역 · 레이더 잔광 · 제어봉 인출/긴급 정지 ──
- const rr=R*.062;{const fd=SV2.fd,on=!!(fd&&ctx&&N&&timer),ny=ctx?ctx.sampleRate/2:24000,swA=now*1.3%6.283;
+ const rr=R*.062;{const fd=SV2.fd,on=!!(fd&&(ctx&&N&&timer||WP.live)),ny=ctx?ctx.sampleRate/2:24000,swA=now*1.3%6.283;
   if(kick-(SV2.kPrev||0)>.28){(SV2.rip=SV2.rip||[]).push(now);if(SV2.rip.length>4)SV2.rip.shift()}SV2.kPrev=kick;SV2.rip=(SV2.rip||[]).filter(t=>now-t<.9);
   if(SV2.wasPlay&&!play&&!melted)SV2.scram=now;SV2.wasPlay=play;const scr=SV2.scram!=null?Math.max(0,1-(now-SV2.scram)/.7):0;
   let fc=null;if(play&&fOn()){try{const a2=fActive(at);fc=a2&&a2.cur!=null&&a2.cur>=0?a2.cur:null}catch(e){}}
@@ -1985,7 +2013,7 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
  // 레이더 스윕 + 눈금 + 표식
  {const sw=now*1.3%6.283,L=R*1.6;g.save();g.rotate(sw);const sg=g.createLinearGradient(0,0,L,0);sg.addColorStop(0,`rgba(${cs},.0)`);sg.addColorStop(1,`rgba(${cs},${.5*(DM?.6:1)})`);g.strokeStyle=sg;g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(L,0);g.stroke();
   for(let k=1;k<14;k++){g.fillStyle=`rgba(${cs},${.09*(1-k/14)*(DM?.6:1)})`;g.beginPath();g.moveTo(0,0);g.arc(0,0,L,-k*.045,-(k-1)*.045,false);g.closePath();g.fill()}g.restore();
-  {const fd=SV2.fd,on=fd&&ctx&&timer,ny=ctx?ctx.sampleRate/2:24000,rot=TKR.r+=dt*(.05+heat*.5);for(let k=0;k<72;k++){const h=k<36?k:71-k;let v=0;if(on){const f0=40*Math.pow(300,h/36),f1=40*Math.pow(300,(h+1)/36),i0=Math.max(1,Math.floor(f0/ny*fd.length)),i1=Math.max(i0+1,Math.ceil(f1/ny*fd.length));let m=0;for(let i=i0;i<i1&&i<fd.length;i++)m=Math.max(m,fd[i]);v=Math.pow(m/255,1.6)}v=Math.max(v,kick*.35*(.5+.5*Math.sin(h*.7+now*3)));TK[k]=v>TK[k]?TK[k]+(v-TK[k])*.55:TK[k]*.9;const a=Math.PI/2+(k<36?1:-1)*(h+.5)/36*Math.PI+rot,da=((sw-a)%6.283+6.283)%6.283,swb=da<1.2?(1-da/1.2):0,l=(k%6?5:11)+TK[k]*R*.24+swb*6;g.strokeStyle=`rgba(${cs},${Math.min(1,.4+TK[k]*.6+swb*.5)})`;g.lineWidth=k%6?1:1.6;g.beginPath();g.moveTo(Math.cos(a)*R*1.3,Math.sin(a)*R*1.3);g.lineTo(Math.cos(a)*(R*1.3+l),Math.sin(a)*(R*1.3+l));g.stroke()}}
+  {const fd=SV2.fd,on=fd&&(ctx&&timer||WP.live),ny=ctx?ctx.sampleRate/2:24000,rot=TKR.r+=dt*(.05+heat*.5);for(let k=0;k<72;k++){const h=k<36?k:71-k;let v=0;if(on){const f0=40*Math.pow(300,h/36),f1=40*Math.pow(300,(h+1)/36),i0=Math.max(1,Math.floor(f0/ny*fd.length)),i1=Math.max(i0+1,Math.ceil(f1/ny*fd.length));let m=0;for(let i=i0;i<i1&&i<fd.length;i++)m=Math.max(m,fd[i]);v=Math.pow(m/255,1.6)}v=Math.max(v,kick*.35*(.5+.5*Math.sin(h*.7+now*3)));TK[k]=v>TK[k]?TK[k]+(v-TK[k])*.55:TK[k]*.9;const a=Math.PI/2+(k<36?1:-1)*(h+.5)/36*Math.PI+rot,da=((sw-a)%6.283+6.283)%6.283,swb=da<1.2?(1-da/1.2):0,l=(k%6?5:11)+TK[k]*R*.24+swb*6;g.strokeStyle=`rgba(${cs},${Math.min(1,.4+TK[k]*.6+swb*.5)})`;g.lineWidth=k%6?1:1.6;g.beginPath();g.moveTo(Math.cos(a)*R*1.3,Math.sin(a)*R*1.3);g.lineTo(Math.cos(a)*(R*1.3+l),Math.sin(a)*(R*1.3+l));g.stroke()}}
   if(ig>.95){g.font=`700 ${Math.max(9,R*.055)|0}px "Courier New",monospace`;g.fillStyle=`rgba(${cs},.8)`;g.textAlign='left';g.fillText(`CORE-01  ${Math.round(290+heat*heat*2510)}°C`,R*.95,-R*1.02);g.fillText(`FLUX ${(heat*100).toFixed(1)}%`,R*.95,-R*1.02+Math.max(11,R*.07));g.textAlign='right';g.fillText(`RODS ${Math.round((1-heat)*100)}% IN`,-R*.95,R*1.12)}}
  // 중심 백열
  const cg=g.createRadialGradient(0,0,0,0,0,R*.8);cg.addColorStop(0,`rgba(255,255,255,${(.12+.45*heat*heat+.25*kick)*B})`);cg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=cg;g.beginPath();g.arc(0,0,R*.8,0,6.283);g.fill();
@@ -2036,7 +2064,7 @@ const T=[];const later=(f,ms)=>T.push(setTimeout(f,ms));
 let AC=null,AM=null,fan=null,booting=false;
 const sleep=ms=>new Promise(r=>{T.push(setTimeout(r,ms))});
 // --- 소리 (Web Audio로 직접 합성) ---
-function aInit(){try{AC=new (window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;AM=AC.createGain();AM.gain.value=.55;AM.connect(c).connect(AC.destination);if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
+function aInit(){try{AC=new (window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;AM=AC.createGain();AM.gain.value=.55*VOL.intro;AM.connect(c).connect(AC.destination);if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 const nbuf=(()=>{let b=null;return ()=>{if(b)return b;const n=AC.sampleRate*2;b=AC.createBuffer(1,n,AC.sampleRate);const d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}})();
 function tone(type,f,t,dur,vol,f2){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.setValueAtTime(vol,t+Math.max(.005,dur-.02));g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(AM);o.start(t);o.stop(t+dur+.02)}
 function noise(t,dur,vol,ft,f,q,dec){if(!AC)return;const s=AC.createBufferSource();s.buffer=nbuf();const fl=AC.createBiquadFilter();fl.type=ft;fl.frequency.value=f;fl.Q.value=q||1;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur*(dec||1));s.connect(fl).connect(g).connect(AM);s.start(t,Math.random());s.stop(t+dur+.05)}
@@ -2425,17 +2453,17 @@ if(INTRO_ON)runIntro();else{introDone=true;$v('intro').remove();if(LS.get('tut')
 // ---------- 튜토리얼 ----------
 const mob=()=>innerWidth<=760;
 const STEPS=[
- {t:'원자로 노심',b:'실제 소리에 맞춰 노심이 뛰어요. 출력이 오를수록 색이 달아오르고, 72%를 넘으면 경광등이 돌아요. 위에는 지금 울리는 수식이 떠요.',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
- {t:'분위기 고르기',b:'먼저 분위기를 하나 골라요. 누르면 소리 설정이 한 번에 바뀌어요.',el:'#pre',tab:'listen'},
- {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다 끝에 폭발해요. 루프 잼은 폭발 없이 계속 돌고, 출력 레버로 직접 조절해요.',el:'#mode',tab:'listen'},
- {t:'RUN',b:'이 버튼으로 재생하고 멈춰요. 키보드 스페이스바도 돼요.',el:'#go'},
- {t:'출력 레버',b:'루프 잼에서 끌어서 원자로 출력을 올리고 내려요. 오른쪽 숫자는 멜트다운까지 남은 시간이에요.',el:'.vlever'},
- {t:'큰 손잡이',b:'손잡이 하나가 여러 소리를 한꺼번에 바꿔요. 재생하면서 돌려 보세요.',el:'#macros',tab:'listen'},
- {t:'세 개의 탭',b:'듣기 · 만들기 · 연주하기. 비트, 원곡 수식, 소리 조절, 필터는 만들기 안에 있어요.',el:()=>mob()?'.vtab':'#vSeg1'},
- {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요. 숫자 키 1~9로도 칠 수 있어요.',el:'#fxp',tab:'play'},
- {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장이 여기 다 모여 있어요.',el:'#vExp'},
- {t:'야간 근무',b:'밤에 작업할 땐 달 버튼을 눌러요. 눈부신 섬광을 줄이고, 오로라와 불씨가 떠다니는 전용 연출로 바뀌어요.',el:'#vDark',round:'4px'},
- {t:'화면 꾸미기',b:'톱니바퀴에서 모니터 색, 배경 디자인, 조작음, 주사선, 화면 난이도를 바꿀 수 있어요.',el:'#vSet',round:'4px'}];
+ {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심인데요, 소리에 맞춰 뛰고 출력이 오를수록 달아올라요. 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'happy',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
+ {t:'분위기 고르기',b:'먼저 분위기를 하나 골라 주세요. 누르기만 하면 소리 설정이 한 번에 바뀌어요.',el:'#pre',tab:'listen'},
+ {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다가 마지막에 펑! 터져요. 루프 잼은 터지지 않고 계속 돌아서, 레버로 직접 조절하시면 돼요.',k:'wow',el:'#mode',tab:'listen'},
+ {t:'RUN',b:'이 버튼으로 재생하고 멈춰요. 키보드 스페이스바를 눌러도 돼요!',k:'happy',el:'#go'},
+ {t:'출력 레버',b:'루프 잼에서는 이 레버를 끌어서 출력을 올리고 내려요. 오른쪽 숫자는 멜트다운까지 남은 시간이에요.',el:'.vlever'},
+ {t:'큰 손잡이',b:'손잡이 하나로 여러 소리가 한꺼번에 바뀌어요. 재생하면서 돌려 보세요, 꽤 재밌어요!',k:'happy',el:'#macros',tab:'listen'},
+ {t:'세 개의 탭',b:'듣기 · 만들기 · 연주하기, 세 칸이 있어요. 비트랑 원곡 수식, 소리 조절, 필터는 전부 만들기 안에 있어요.',el:()=>mob()?'.vtab':'#vSeg1'},
+ {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요! 숫자 키 1~9로도 칠 수 있어요.',k:'wow',el:'#fxp',tab:'play'},
+ {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장까지 여기 다 모여 있어요.',el:'#vExp'},
+ {t:'야간 근무',b:'밤에 작업하실 땐 달 버튼을 눌러 주세요. 눈부신 섬광은 줄이고, 오로라랑 불씨가 떠다니는 전용 연출로 바뀌어요.',k:'happy',el:'#vDark',round:'4px'},
+ {t:'화면 꾸미기',b:'마지막이에요! 톱니바퀴에서 모니터 색, 배경, 음악 볼륨, 배경화면까지 바꿀 수 있어요. 그럼 즐거운 작업 되세요! 🐾',k:'happy',el:'#vSet',round:'4px'}];
 let ti=0,tutOn=false;
 function rectOf(st){let el=typeof st.el==='function'?st.el():st.el;if(typeof el==='object'&&'left' in el)return el;const e=document.querySelector(el);if(!e)return null;const b=e.getBoundingClientRect();return {left:b.left,top:b.top,width:b.width,height:b.height,round:st.round||getComputedStyle(e).borderTopLeftRadius||'20px'}}
 function placeTut(first){const st=STEPS[ti];if(st.tab&&vt!==st.tab)vTab(st.tab,1);$v('vPanel').classList.remove('min');{let el0=typeof st.el==='function'?st.el():st.el;if(typeof el0==='string'){const e0=document.querySelector(el0);if(e0&&e0.closest('#vBody'))setTimeout(()=>e0.scrollIntoView({block:'center'}),st.tab?200:0)}}
@@ -2444,7 +2472,7 @@ function placeTut(first){const st=STEPS[ti];if(st.tab&&vt!==st.tab)vTab(st.tab,1
   if(top<r.top+r.height&&top+ch>r.top&&left<r.left+r.width&&left+cw>r.left){left=r.left+r.width+16+cw<vw?r.left+r.width+16:Math.max(12,r.left-cw-16)}
   top=Math.max(12,Math.min(vh-ch-12,top));c.style.left=left+'px';c.style.top=top+'px'},first?60:st.tab?380:60);
  $v('vtx').outerHTML=`<div id="vtx"><div class="no">STEP ${ti+1} / ${STEPS.length}</div><h4>&gt; ${st.t}</h4><p id="vtp2"></p></div>`;clearInterval(window.__tw);let k=0;const full=st.b,pe=$v('vtp2');window.__tw=setInterval(()=>{k+=2;pe.innerHTML=full.slice(0,k)+'<span class="cur"></span>';if(k%6===0)snd('key');if(k>=full.length){clearInterval(window.__tw);pe.innerHTML=full+'<span class="cur"></span>'}},22);
- $v('vdots').innerHTML=STEPS.map((_,i)=>`<i class="${i===ti?'on':''}"></i>`).join('');$v('vtPrev').style.visibility=ti?'visible':'hidden';$v('vtNext').textContent=ti===STEPS.length-1?'끝내기':'다음'}
+ karlySay(st,Math.ceil(full.length/2)*22+60);$v('vdots').innerHTML=STEPS.map((_,i)=>`<i class="${i===ti?'on':''}"></i>`).join('');$v('vtPrev').style.visibility=ti?'visible':'hidden';$v('vtNext').textContent=ti===STEPS.length-1?'끝내기':'다음'}
 function startTut(){vSheet(null);vShow(false);ti=0;tutOn=true;const c=$v('vtcard');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');$v('vtut').classList.add('on');placeTut(true);}
 function endTut(){tutOn=false;$v('vtut').classList.remove('on');LS.set('tut','done')}
 $v('vtNext').addEventListener('click',()=>{if(ti<STEPS.length-1){ti++;placeTut()}else endTut()});
@@ -2455,7 +2483,10 @@ addEventListener('resize',()=>{if(tutOn)placeTut(true)});
 
 
 // ---------- 대기 음악: 멈춰 있을 때 흐르는 제어실 대기음 ----------
-let INTRO_P=0;   // 부팅이 시작되는 마디 (첫 방문 시네마틱이면 그 뒤)
+let INTRO_P=0;
+// 설정의 음량 (0~1): 대기 음악 · 인트로 소리
+const VOL={idle:+(LS.get('vIdle')??100)/100,intro:+(LS.get('vIntro')??100)/100};
+const idleVol=()=>.9*(IDLE.mode==='intro'||IDLE.mode==='cine'?VOL.intro:VOL.idle);   // 부팅이 시작되는 마디 (첫 방문 시네마틱이면 그 뒤)
 const IDLE={off:0,on:LS.get('idle')!=='0',ac:null,out:null,dl:null,voices:[],timer:0,next:0,step:0,live:false,unlocked:false,mode:'idle',stage:6,t0:0,gapA:-1,gapB:-1};
 const IBPM=88,ISTEP=60/IBPM/4;
 // C단조: i(Cm9) - VI(Abmaj7) - iv(Fm9) - v(Gm7), 4마디씩
@@ -2501,10 +2532,10 @@ function idleHit(t){const c=IDLE.ac;if(!c)return;const o=c.createOscillator(),g=
  const s=c.createBufferSource(),f=c.createBiquadFilter(),ng=c.createGain();s.buffer=IDLE.noise;s.loop=true;f.type='highpass';f.frequency.value=5000;ng.gain.setValueAtTime(.1,t);ng.gain.exponentialRampToValueAtTime(.0004,t+2.4);s.connect(f).connect(ng);ng.connect(IDLE.out);ng.connect(IDLE.rv);s.start(t);s.stop(t+2.5);
  ICH[0].forEach((m,k)=>idleNote(t+k*.012,m+12,.05,2.2,'sawtooth'))}
 function idleIntroStart(cine){if(!IDLE.on||!idleInit())return false;const c=IDLE.ac;if(c.state==='suspended')c.resume();IDLE.unlocked=true;IDLE.mode=cine?'cine':'intro';IDLE.step=0;IDLE.off=INTRO_P;IDLE.t0=c.currentTime+.06;IDLE.next=IDLE.t0;
- IDLE.gapA=(INTRO_P+7)*16+12;IDLE.gapB=(INTRO_P+8)*16;idleStage(1);IDLE.live=false;idleSet(true);IDLE.out.gain.cancelScheduledValues(c.currentTime);IDLE.out.gain.setTargetAtTime(.9,c.currentTime,.4);return true}
-function idleIntroEnd(){try{cineStop()}catch(e){}if(IDLE.mode!=='intro'&&IDLE.mode!=='cine')return;IDLE.mode='idle';if(IDLE.stage!==6)idleStage(6);IDLE.gapA=IDLE.gapB=-1}
+ IDLE.gapA=(INTRO_P+7)*16+12;IDLE.gapB=(INTRO_P+8)*16;idleStage(1);IDLE.live=false;idleSet(true);IDLE.out.gain.cancelScheduledValues(c.currentTime);IDLE.out.gain.setTargetAtTime(.9*VOL.intro,c.currentTime,.4);return true}
+function idleIntroEnd(){try{cineStop()}catch(e){}if(IDLE.mode!=='intro'&&IDLE.mode!=='cine')return;IDLE.mode='idle';if(IDLE.stage!==6)idleStage(6);IDLE.gapA=IDLE.gapB=-1;if(IDLE.ac&&IDLE.live){const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(idleVol(),t,1.2)}}
 function idleSet(live){if(!IDLE.ac)return;const c=IDLE.ac,t=c.currentTime;if(live===IDLE.live)return;IDLE.live=live;
- IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(live?.9:0,t,live?.9:.18);
+ IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(live?idleVol():0,t,live?.9:.18);
  if(live){if(c.state==='suspended')c.resume();if(IDLE.next<t+.08){const k=Math.ceil((t+.08-IDLE.next)/ISTEP);IDLE.next+=k*ISTEP;IDLE.step+=k}clearInterval(IDLE.timer);IDLE.timer=setInterval(idleSched,60)}
  else{clearInterval(IDLE.timer);setTimeout(()=>{if(!IDLE.live&&IDLE.ac&&IDLE.ac.state==='running')IDLE.ac.suspend()},1500)}}
 function idleUpdate(){const want=IDLE.on&&IDLE.unlocked&&(introDone||IDLE.mode==='intro'||IDLE.mode==='cine')&&!(ctx&&timer)&&!document.hidden;if(want&&!IDLE.ac&&!idleInit())return;idleSet(want)}
@@ -2540,7 +2571,7 @@ function eggUnlock(){if(EGG_LOCK||!EGG.on||!introDone)return;try{if(!AC||AC.stat
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,eggUnlock,{capture:true,passive:true}));
 function eggSnd(k,...a){if(eggAC())try{S_[k](...a)}catch(e){}}
 function eggChirp(ch){if(/\s/.test(ch))return;if(/[.,…?!:>「」]/.test(ch))eggSnd('tick');else eggSnd('key')}
-function eggDuck(on){if(!IDLE.ac||!IDLE.live)return;const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(on?.35:.9,t,.4)}
+function eggDuck(on){if(!IDLE.ac||!IDLE.live)return;const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(idleVol()*(on?.4:1),t,.4)}
 function eggShow(line,idx){const box=$v('vMsg'),tx=$v('vMsgT');box.classList.add('on');$v('vMsgN').textContent=idx==null?'':`LOG ${String(idx).padStart(2,'0')} / ${String(STORY.length-1).padStart(2,'0')}`;
  const full=opFill(line.d||line.t),en=!!line.en;let k=0;clearTimeout(EGG.tw);tx.innerHTML='<span class="cur"></span>';
  const step=()=>{k=Math.min(full.length,k+1);tx.innerHTML=full.slice(0,k).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'<span class="cur"></span>';eggChirp(full[k-1]);if(!/\s/.test(full[k-1]))kick=Math.max(kick,.3);if(k>=full.length){setTimeout(()=>eggDone(idx),350)}};
@@ -2562,6 +2593,59 @@ $v('vEgg').classList.toggle('on',EGG.on);$v('vEgg').addEventListener('click',()=
 $v('vEggR').addEventListener('click',()=>{EGG.ch=0;LS.set('eggCh',0);$v('vEggR').textContent='처음부터 ✓';setTimeout(()=>$v('vEggR').textContent='처음부터',1500)});
 
 $v('vCine').addEventListener('click',()=>{LS.set('cine','0');LS.set('intro','1');location.reload()});
+
+// 음량 슬라이더
+[['vVolIdle','idle','vIdle'],['vVolIntro','intro','vIntro']].forEach(([id,k,key])=>{const r=$v(id),o=$v(id+'V');r.value=Math.round(VOL[k]*100);o.textContent=r.value+'%';
+ r.addEventListener('input',()=>{VOL[k]=r.value/100;o.textContent=r.value+'%';LS.set(key,r.value);if(k==='idle'&&IDLE.ac&&IDLE.live&&IDLE.mode==='idle'){const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(idleVol(),t,.15)}})});
+
+
+// ---------- 배경화면 모드: Lively · Wallpaper Engine (PC 소리에 반응) + 아이폰 배경화면 영상 ----------
+const WP={on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false};
+function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++){let v;
+  if(kind==='we')v=((+a[i]||0)+(+a[i+64]||0))*.5;            // Wallpaper Engine: 왼쪽 64 + 오른쪽 64
+  else v=((+a[i*2]||0)+(+a[i*2+1]||0))*.5;                    // Lively: 128칸 → 64칸
+  WP.bands[i]=WP.bands[i]*.3+Math.min(1.5,Math.max(0,v))*.7}WP.t=performance.now()/1000}
+try{window.wallpaperRegisterAudioListener&&window.wallpaperRegisterAudioListener(a=>wpFeed(a,'we'))}catch(e){}
+window.livelyAudioListener=a=>wpFeed(a,'lively');
+// 소리가 없을 때 영상용 가짜 박자 (100 BPM)
+function wpDemo(now){const bt=.6,ph=(now%bt)/bt,k=Math.exp(-ph*6),ph8=(now%(bt/2))/(bt/2),hh=Math.exp(-ph8*14),bar=Math.floor(now/bt)%4;
+ for(let i=0;i<64;i++){let v;if(i<6)v=.15+k*(1-i/9)*(bar===3&&ph>.5?.6:1);else if(i<30)v=.18+.14*Math.sin(now*.8+i*.35)+(i<14?.35*k:0);else v=.05+hh*.45*(.4+.6*i/63)*(bar%2?1:.7);WP.bands[i]=v}WP.t=now}
+function wpTick(now){if(WP.demo)wpDemo(now);WP.live=now-WP.t<.5;if(!WP.live)return;
+ if(!SV2.fd||SV2.fd.length!==1024)SV2.fd=new Uint8Array(1024);const fd=SV2.fd,L=Math.log(300);
+ for(let j=1;j<1024;j++){const f=j/1024*24000,x=Math.max(0,Math.min(63,Math.log(Math.max(1,f)/40)/L*63)),i0=Math.floor(x),fr=x-i0,v=WP.bands[i0]*(1-fr)+(WP.bands[Math.min(63,i0+1)]||0)*fr;fd[j]=Math.min(255,v*300)}
+ let lo=0,all=0;for(let i=0;i<6;i++)lo+=WP.bands[i];for(let i=0;i<64;i++)all+=WP.bands[i];WP.lo=Math.min(1,lo/6*1.25);WP.lvl=WP.lvl*.92+Math.min(1,all/64*2.2)*.08}
+if(WP.on){IDLE.on=false;const _tut=LS.get('tut');LS.set('tut','done');document.body.classList.add('vshow','wp');
+ setTimeout(()=>{try{endIntro()}catch(e){}},0);
+ // 튜토리얼·쇼 모드 해제가 끼어들어도 배경화면 상태를 유지
+ setInterval(()=>{if(!document.body.classList.contains('vshow'))document.body.classList.add('vshow','wp');try{if(tutOn)endTut()}catch(e){}},400);
+ setTimeout(()=>{if(_tut!=='done')try{localStorage.removeItem('mdv2-tut')}catch(e){}},1500)}
+// ── 아이폰 배경화면 영상 (지금 기기 화면 크기 그대로, 10초)
+async function wpVideo(){if(WP.busy)return;const cv=$v('coreC');if(!cv||!cv.captureStream||!window.MediaRecorder){alert('이 브라우저에서는 영상 녹화를 지원하지 않아요.');return}
+ WP.busy=true;try{vSheet(null)}catch(e){}const ov=$v('wpRec');document.body.classList.add('vshow','wp');WP.demo=true;
+ const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
+ ov.classList.add('on');ov.textContent='노심 예열 중…';await new Promise(r=>setTimeout(r,1500));
+ const st=cv.captureStream(30),rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:8e6}:undefined),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ const done=new Promise(r=>rec.onstop=r);rec.start(250);
+ for(let s=10;s>0;s--){ov.textContent=`● 녹화 중 ${s}`;await new Promise(r=>setTimeout(r,1000))}
+ rec.stop();await done;st.getTracks().forEach(t=>t.stop());WP.demo=false;ov.classList.remove('on');if(!WP.on)document.body.classList.remove('vshow','wp');WP.busy=false;
+ const ext=(rec.mimeType||mt).includes('mp4')?'mp4':'webm',blob=new Blob(ch,{type:rec.mimeType||mt||'video/webm'}),name=`meltdown-wallpaper.${ext}`,file=new File([blob],name,{type:blob.type}),url=URL.createObjectURL(blob);
+ const box=$v('wpOut');box.innerHTML=`<b>영상 완성 · ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}</b><div class="vnote">사진 앱에 저장한 뒤, 라이브 포토 변환 앱(예: intoLive)으로 바꿔서 배경화면으로 설정하세요.</div><div class="wpbtns">${navigator.canShare&&navigator.canShare({files:[file]})?'<button class="vbtn" id="wpShare">공유 · 사진에 저장</button>':''}<a class="vbtn" href="${url}" download="${name}">파일 받기</a></div>`;
+ const sh=$v('wpShare');if(sh)sh.addEventListener('click',()=>navigator.share({files:[file],title:'PROJECT MELTDOWN 배경화면'}).catch(()=>{}));
+ try{vSheet('vSetS')}catch(e){}box.scrollIntoView({block:'center',behavior:'smooth'})}
+$v('wpVid').addEventListener('click',wpVideo);
+
+// ---------- 칼리: 튜토리얼 안내 도트 캐릭터 ----------
+const KAR={pal:{"K": "#3a1a2c", "H": "#f48fb1", "h": "#d6608c", "L": "#ffc4da", "E": "#ffecf4", "S": "#ffe4d6", "s": "#f0beb0", "W": "#f6f6fa", "w": "#d0cede", "P": "#ff80aa", "I": "#e8487e", "i": "#821e48", "G": "#ffffff", "B": "#ffa0ba", "M": "#b03060"},ex:{"idle":["................................",".....K............K.......K.....","....KHK..........KHK.....KHK....","....KEHK........KHK.....KHEK....","...KHEEHK......KHK.....KHEEHK...","...KHEEEHKKKKKKHHKKKKKKHEEEHK...","..KHHEEHHHHHHHHHHHHHHHHHHEEHHK..","..KHHHHHHHHHHLLHHLLHHHHHHHHHHK..","..KHHHHHHHHHLLHHHHLLHHHHHHHHHK..",".KHHHHHHHHHHHHHHHHHHHHHHHHHHHHK.",".KHHHhHHhHHHHhHHHHhHHHHhHHhHHHK.",".KHHhHHhSSHHhSSHHSShHHSShHHhHHK.",".KHHhHhSSSShSSSSSSSShSSSShHhHHK.","KHHHhHSSSSSSSSSSSSSSSSSSSSHhHHHK","KHHHhHSKKKKSSSSSSSSSSKKKKSHhHHHK","KHHHhSKIGIIKSSSSSSSSKIGIIKShHHHK","KHHHhSKIIIIKSSSSSSSSKIIIIKShHHHK","KHHHhSKiIGiKSSSSSSSSKiIGiKShHHHK","KHHHhSSKiiKSSSSSSSSSSKiiKSShHHHK","KHHHhSSBBSSSSSSSSSSSSSSBBSShHHHK","KHHHhhSSSSSSSSSSSSSSSSSSSShhHHHK","KHHHhHhSSSSSSSMSSMSSSSSSShHhHHHK","KHHhHHHhSSSSSSSMMSSSSSSShHHHhHHK","KHHhHHHHhsSSSSSSSSSSSSshHHHHhHHK","KHHhHHHHHKssSSSSSSSSssKHHHHHhHHK","KHHhHHHHHKKKsSSSSSSsKKKHHHHHhHHK","KHHhHHHKKWPPKSSSSSSKPPWKKHHHhHHK","KHHhHHKWWWPPPKKKKKKPPPWWWKHHhHHK","KHhHHKWWWWWPPPPPPPPPPWWWWWKHHhHK","KHhHKWWWWWWWPPWPPWPPWWWWWWWKHhHK","KHhHKWWWWWwWWPWWWWPWWwWWWWWKHhHK","KHhKWWWWWWwWWPWWWWPWWwWWWWWWKhHK"],"blink":["................................",".....K............K.......K.....","....KHK..........KHK.....KHK....","....KEHK........KHK.....KHEK....","...KHEEHK......KHK.....KHEEHK...","...KHEEEHKKKKKKHHKKKKKKHEEEHK...","..KHHEEHHHHHHHHHHHHHHHHHHEEHHK..","..KHHHHHHHHHHLLHHLLHHHHHHHHHHK..","..KHHHHHHHHHLLHHHHLLHHHHHHHHHK..",".KHHHHHHHHHHHHHHHHHHHHHHHHHHHHK.",".KHHHhHHhHHHHhHHHHhHHHHhHHhHHHK.",".KHHhHHhSSHHhSSHHSShHHSShHHhHHK.",".KHHhHhSSSShSSSSSSSShSSSShHhHHK.","KHHHhHSSSSSSSSSSSSSSSSSSSSHhHHHK","KHHHhHSSSSSSSSSSSSSSSSSSSSHhHHHK","KHHHhSSSSSSSSSSSSSSSSSSSSSShHHHK","KHHHhSSSSSSSSSSSSSSSSSSSSSShHHHK","KHHHhSKKKKKKSSSSSSSSKKKKKKShHHHK","KHHHhSSSSSSSSSSSSSSSSSSSSSShHHHK","KHHHhSSBBSSSSSSSSSSSSSSBBSShHHHK","KHHHhhSSSSSSSSSSSSSSSSSSSShhHHHK","KHHHhHhSSSSSSSMSSMSSSSSSShHhHHHK","KHHhHHHhSSSSSSSMMSSSSSSShHHHhHHK","KHHhHHHHhsSSSSSSSSSSSSshHHHHhHHK","KHHhHHHHHKssSSSSSSSSssKHHHHHhHHK","KHHhHHHHHKKKsSSSSSSsKKKHHHHHhHHK","KHHhHHHKKWPPKSSSSSSKPPWKKHHHhHHK","KHHhHHKWWWPPPKKKKKKPPPWWWKHHhHHK","KHhHHKWWWWWPPPPPPPPPPWWWWWKHHhHK","KHhHKWWWWWWWPPWPPWPPWWWWWWWKHhHK","KHhHKWWWWWwWWPWWWWPWWwWWWWWKHhHK","KHhKWWWWWWwWWPWWWWPWWwWWWWWWKhHK"],"talk":["................................",".....K............K.......K.....","....KHK..........KHK.....KHK....","....KEHK........KHK.....KHEK....","...KHEEHK......KHK.....KHEEHK...","...KHEEEHKKKKKKHHKKKKKKHEEEHK...","..KHHEEHHHHHHHHHHHHHHHHHHEEHHK..","..KHHHHHHHHHHLLHHLLHHHHHHHHHHK..","..KHHHHHHHHHLLHHHHLLHHHHHHHHHK..",".KHHHHHHHHHHHHHHHHHHHHHHHHHHHHK.",".KHHHhHHhHHHHhHHHHhHHHHhHHhHHHK.",".KHHhHHhSSHHhSSHHSShHHSShHHhHHK.",".KHHhHhSSSShSSSSSSSShSSSShHhHHK.","KHHHhHSSSSSSSSSSSSSSSSSSSSHhHHHK","KHHHhHSKKKKSSSSSSSSSSKKKKSHhHHHK","KHHHhSKIGIIKSSSSSSSSKIGIIKShHHHK","KHHHhSKIIIIKSSSSSSSSKIIIIKShHHHK","KHHHhSKiIGiKSSSSSSSSKiIGiKShHHHK","KHHHhSSKiiKSSSSSSSSSSKiiKSShHHHK","KHHHhSSBBSSSSSSSSSSSSSSBBSShHHHK","KHHHhhSSSSSSSSSSSSSSSSSSSShhHHHK","KHHHhHhSSSSSSSSMMSSSSSSSShHhHHHK","KHHhHHHhSSSSSSSPPSSSSSSShHHHhHHK","KHHhHHHHhsSSSSSMMSSSSSshHHHHhHHK","KHHhHHHHHKssSSSSSSSSssKHHHHHhHHK","KHHhHHHHHKKKsSSSSSSsKKKHHHHHhHHK","KHHhHHHKKWPPKSSSSSSKPPWKKHHHhHHK","KHHhHHKWWWPPPKKKKKKPPPWWWKHHhHHK","KHhHHKWWWWWPPPPPPPPPPWWWWWKHHhHK","KHhHKWWWWWWWPPWPPWPPWWWWWWWKHhHK","KHhHKWWWWWwWWPWWWWPWWwWWWWWKHhHK","KHhKWWWWWWwWWPWWWWPWWwWWWWWWKhHK"],"happy":["................................",".....K............K.......K.....","....KHK..........KHK.....KHK....","....KEHK........KHK.....KHEK....","...KHEEHK......KHK.....KHEEHK...","...KHEEEHKKKKKKHHKKKKKKHEEEHK...","..KHHEEHHHHHHHHHHHHHHHHHHEEHHK..","..KHHHHHHHHHHLLHHLLHHHHHHHHHHK..","..KHHHHHHHHHLLHHHHLLHHHHHHHHHK..",".KHHHHHHHHHHHHHHHHHHHHHHHHHHHHK.",".KHHHhHHhHHHHhHHHHhHHHHhHHhHHHK.",".KHHhHHhSSHHhSSHHSShHHSShHHhHHK.",".KHHhHhSSSShSSSSSSSShSSSShHhHHK.","KHHHhHSSSSSSSSSSSSSSSSSSSSHhHHHK","KHHHhHSSSSSSSSSSSSSSSSSSSSHhHHHK","KHHHhSSKKKKSSSSSSSSSSKKKKSShHHHK","KHHHhSKSSSSKSSSSSSSSKSSSSKShHHHK","KHHHhSSSSSSSSSSSSSSSSSSSSSShHHHK","KHHHhSSSSSSSSSSSSSSSSSSSSSShHHHK","KHHHhSSBBSSSSSSSSSSSSSSBBSShHHHK","KHHHhhSSSSSSSSSSSSSSSSSSSShhHHHK","KHHHhHhSSSSSSSMSSMSSSSSSShHhHHHK","KHHhHHHhSSSSSSSMMSSSSSSShHHHhHHK","KHHhHHHHhsSSSSSSSSSSSSshHHHHhHHK","KHHhHHHHHKssSSSSSSSSssKHHHHHhHHK","KHHhHHHHHKKKsSSSSSSsKKKHHHHHhHHK","KHHhHHHKKWPPKSSSSSSKPPWKKHHHhHHK","KHHhHHKWWWPPPKKKKKKPPPWWWKHHhHHK","KHhHHKWWWWWPPPPPPPPPPWWWWWKHHhHK","KHhHKWWWWWWWPPWPPWPPWWWWWWWKHhHK","KHhHKWWWWWwWWPWWWWPWWwWWWWWKHhHK","KHhKWWWWWWwWWPWWWWPWWwWWWWWWKhHK"],"wow":["................................",".....K............K.......K.....","....KHK..........KHK.....KHK....","....KEHK........KHK.....KHEK....","...KHEEHK......KHK.....KHEEHK...","...KHEEEHKKKKKKHHKKKKKKHEEEHK...","..KHHEEHHHHHHHHHHHHHHHHHHEEHHK..","..KHHHHHHHHHHLLHHLLHHHHHHHHHHK..","..KHHHHHHHHHLLHHHHLLHHHHHHHHHK..",".KHHHHHHHHHHHHHHHHHHHHHHHHHHHHK.",".KHHHhHHhHHHHhHHHHhHHHHhHHhHHHK.",".KHHhHHhSSHHhSSHHSShHHSShHHhHHK.",".KHHhHhSSSShSSSSSSSShSSSShHhHHK.","KHHHhHSSSSSSSSSSSSSSSSSSSSHhHHHK","KHHHhHSKKKKSSSSSSSSSSKKKKSHhHHHK","KHHHhSKIGIIKSSSSSSSSKIGIIKShHHHK","KHHHhSKIGIIKSSSSSSSSKIGIIKShHHHK","KHHHhSKiIGiKSSSSSSSSKiIGiKShHHHK","KHHHhSSKiiKSSSSSSSSSSKiiKSShHHHK","KHHHhSSBBSSSSSSSSSSSSSSBBSShHHHK","KHHHhhSSSSSSSSSSSSSSSSSSSShhHHHK","KHHHhHhSSSSSSSSMMSSSSSSSShHhHHHK","KHHhHHHhSSSSSSMKKMSSSSSShHHHhHHK","KHHhHHHHhsSSSSSMMSSSSSshHHHHhHHK","KHHhHHHHHKssSSSSSSSSssKHHHHHhHHK","KHHhHHHHHKKKsSSSSSSsKKKHHHHHhHHK","KHHhHHHKKWPPKSSSSSSKPPWKKHHHhHHK","KHHhHHKWWWPPPKKKKKKPPPWWWKHHhHHK","KHhHHKWWWWWPPPPPPPPPPWWWWWKHHhHK","KHhHKWWWWWWWPPWPPWPPWWWWWWWKHhHK","KHhHKWWWWWwWWPWWWWPWWwWWWWWKHhHK","KHhKWWWWWWwWWPWWWWPWWwWWWWWWKhHK"]},cur:'idle',talkT:0,blinkT:0,mood:'idle',tm:0};
+
+function karDraw(ex){const cv=$v('vKarly');if(!cv)return;const g2=cv.getContext('2d'),R=KAR.ex[ex]||KAR.ex.idle;g2.clearRect(0,0,32,32);
+ for(let y=0;y<32;y++){const r=R[y];for(let x=0;x<32;x++){const c=KAR.pal[r[x]];if(c){g2.fillStyle=c;g2.fillRect(x,y,1,1)}}}KAR.cur=ex}
+// 말하는 동안 입을 뻐끔, 끝나면 단계별 표정
+function karlySay(st,ms){clearInterval(KAR.tm);const mood=st.k||'idle',end=performance.now()+ms;let o=false;
+ KAR.tm=setInterval(()=>{if(!tutOn){clearInterval(KAR.tm);return}if(performance.now()>=end){clearInterval(KAR.tm);karDraw(mood);KAR.mood=mood;return}o=!o;karDraw(o?'talk':(mood==='wow'?'wow':'idle'))},95);
+ const k=$v('vtcard').querySelector('.vkar');if(k){k.classList.remove('hop');void k.offsetWidth;k.classList.add('hop')}}
+// 가끔 눈 깜빡
+setInterval(()=>{if(!tutOn||KAR.cur==='talk')return;const prev=KAR.mood;if(prev==='happy')return;karDraw('blink');setTimeout(()=>{if(KAR.cur==='blink')karDraw(prev)},130)},2600+Math.random()*1200);
+karDraw('idle');
 
 
 // ---------- 효과음 패드 → 노심 연출 ----------

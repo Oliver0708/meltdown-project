@@ -1,4 +1,5 @@
 <canvas id="coreC" aria-hidden="true"></canvas>
+<div class="wprec" id="wpRec"></div>
 <div id="intro"><div class="crt" id="crt"><canvas id="crtBg"></canvas><pre id="term"></pre></div>
 <div class="arcsub" id="arcSub"><b id="arcSubT"></b><span id="arcSubX"></span></div>
 <div class="opbox" id="opBox"><label for="opIn">OPERATOR ID &gt;</label><input id="opIn" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="이름 입력"><div class="opbtns"><button type="button" id="opOk">ENTER ↵</button><button type="button" id="opAnon">이름 없이 계속</button></div></div>
@@ -7,7 +8,7 @@
  <div class="ititle"><div class="k">REACTOR CONTROL · v2</div><h1 id="ih">PROJECT MELTDOWN</h1><div class="sub2">멜트다운 사운드 신시사이저</div>
  <div class="cred">made by <b>elio_pm</b> · Discord <b>elio_pm</b><br>inspired by @thelab.67 · "How a reactor melts down"</div>
  <button class="vbtn go2" id="goB">[ 시작하기 ]</button></div></div>
-<div id="vtut"><div class="vspot" id="vspot"></div><div class="vtcard vwin" id="vtcard"><button class="vtskip" id="vtSkip">건너뛰기 ×</button><div id="vtx"></div><div class="vtnav"><div class="vdots" id="vdots"></div><button class="vbtn" id="vtPrev">이전</button><button class="vbtn" id="vtNext">다음</button></div></div></div>
+<div id="vtut"><div class="vspot" id="vspot"></div><div class="vtcard vwin" id="vtcard"><button class="vtskip" id="vtSkip">건너뛰기 ×</button><div class="vtrow"><div class="vkar"><canvas id="vKarly" width="32" height="32" aria-label="칼리"></canvas><div class="vkn">Karly <span>🐾</span></div></div><div id="vtx"></div></div><div class="vtnav"><div class="vdots" id="vdots"></div><button class="vbtn" id="vtPrev">이전</button><button class="vbtn" id="vtNext">다음</button></div></div></div>
 
 <header class="vhead">
  <div class="vbrand vwin"><i></i><b>PROJECT MELTDOWN</b><span class="vbadge">v2.0</span></div>
@@ -46,6 +47,11 @@
  <div class="vpatterns" id="vPatterns"></div>
  <div class="vsec">화면 난이도</div>
  <div id="vLvlSlot"></div>
+ <div class="vrow vwpr"><div><b>윈도우 배경화면</b><div class="vnote">PC에서 나오는 음악에 노심이 반응해요 · <a href="wallpaper/" target="_blank" rel="noopener">설치 방법</a></div></div><div class="wpbtns"><a class="vbtn" href="wallpaper/PROJECT-MELTDOWN-Lively.zip" download>Lively용</a><a class="vbtn" href="wallpaper/PROJECT-MELTDOWN-WallpaperEngine.zip" download>Wallpaper Engine용</a></div></div>
+ <div class="vrow vwpr"><div><b>아이폰 배경화면 영상</b><div class="vnote">지금 화면 크기 그대로 10초 영상 · 라이브 포토로 바꿔 잠금화면에</div></div><button class="vbtn" id="wpVid">영상 만들기</button></div>
+ <div class="wpout" id="wpOut"></div>
+ <div class="vrow vvol"><div><b>대기 음악 볼륨</b><div class="vnote">멈춰 있을 때 흐르는 음악</div></div><div class="vvolc"><input type="range" id="vVolIdle" min="0" max="100" step="5" aria-label="대기 음악 볼륨"><span id="vVolIdleV">100%</span></div></div>
+ <div class="vrow vvol"><div><b>인트로 소리 볼륨</b><div class="vnote">부팅 음악과 효과음 · 다음 인트로부터 적용</div></div><div class="vvolc"><input type="range" id="vVolIntro" min="0" max="100" step="5" aria-label="인트로 소리 볼륨"><span id="vVolIntroV">100%</span></div></div>
  <div class="vsec">기타</div>
  <div class="vrow"><div><b>조작음</b><div class="vnote">버튼을 누를 때 옛날 키보드·확인음이 나요</div></div><button class="vsw on" id="vSnd" aria-label="조작음"></button></div>
  <div class="vrow"><div><b>주사선 효과</b><div class="vnote">모니터 줄무늬와 깜빡임</div></div><button class="vsw on" id="vScan" aria-label="주사선 효과"></button></div>

@@ -298,13 +298,15 @@ body.wp #vShowX,body.wp .vhud,body.wp .veq{display:none!important}
 body.wp{cursor:none}
 /* 칼리 (튜토리얼 안내) */
 .vtrow{display:flex;gap:12px;align-items:flex-start}
-.vkar{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 4px;border:1px solid rgba(255,128,170,.55);background:linear-gradient(180deg,rgba(255,128,170,.14),rgba(0,0,0,.25));box-shadow:0 0 14px rgba(255,128,170,.18) inset}
-.vkar canvas{width:84px;height:84px;image-rendering:pixelated;image-rendering:crisp-edges;animation:kBob 1.1s steps(2) infinite}
+.vkar{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 5px 4px;border:1px solid currentColor;color:inherit;position:relative}
+.vkar::after{content:'';position:absolute;left:5px;right:5px;top:5px;height:72px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 4px)}
+@media (max-width:520px){.vkar::after{height:54px}}
+.vkar canvas{width:64px;height:72px;image-rendering:pixelated;image-rendering:crisp-edges;animation:kBob 1.1s steps(2) infinite}
 .vkar.hop canvas{animation:kHop .32s steps(3),kBob 1.1s steps(2) .32s infinite}
-.vkn{font:700 11px var(--mono,monospace);color:#ffb3cf;letter-spacing:.06em}.vkn span{font-size:10px}
+.vkn{font:700 11px var(--mono,monospace);color:inherit;letter-spacing:.06em}.vkn span{font-size:10px}
 #vtx{flex:1;min-width:0}
 @keyframes kBob{0%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes kHop{0%{transform:translateY(0)}40%{transform:translateY(-7px)}100%{transform:translateY(0)}}
 #vtcard.pop .vkar{animation:kIn .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes kIn{0%{opacity:0;transform:translateX(-22px) scale(.8)}100%{opacity:1;transform:none}}
-@media (max-width:520px){.vkar canvas{width:60px;height:60px}.vtrow{gap:8px}}
+@media (max-width:520px){.vkar canvas{width:48px;height:54px}.vtrow{gap:8px}}

@@ -116,7 +116,7 @@ for x,y in [("$('tcard')","$v('vtcard')"),("$('tut')","$v('vtut')"),("$('spot')"
     tut=tut.replace(x,y)
 sa=tut.index("const STEPS=[");sb=tut.index("];",sa)+2
 tut=tut[:sa]+r"""const STEPS=[
- {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심인데요, 소리에 맞춰 뛰고 출력이 오를수록 달아올라요. 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'happy',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
+ {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심인데요, 소리에 맞춰 뛰고 출력이 오를수록 달아올라요. 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'wave',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
  {t:'분위기 고르기',b:'먼저 분위기를 하나 골라 주세요. 누르기만 하면 소리 설정이 한 번에 바뀌어요.',el:'#pre',tab:'listen'},
  {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다가 마지막에 펑! 터져요. 루프 잼은 터지지 않고 계속 돌아서, 레버로 직접 조절하시면 돼요.',k:'wow',el:'#mode',tab:'listen'},
  {t:'RUN',b:'이 버튼으로 재생하고 멈춰요. 키보드 스페이스바를 눌러도 돼요!',k:'happy',el:'#go'},
@@ -126,7 +126,7 @@ tut=tut[:sa]+r"""const STEPS=[
  {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요! 숫자 키 1~9로도 칠 수 있어요.',k:'wow',el:'#fxp',tab:'play'},
  {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장까지 여기 다 모여 있어요.',el:'#vExp'},
  {t:'야간 근무',b:'밤에 작업하실 땐 달 버튼을 눌러 주세요. 눈부신 섬광은 줄이고, 오로라랑 불씨가 떠다니는 전용 연출로 바뀌어요.',k:'happy',el:'#vDark',round:'4px'},
- {t:'화면 꾸미기',b:'마지막이에요! 톱니바퀴에서 모니터 색, 배경, 음악 볼륨, 배경화면까지 바꿀 수 있어요. 그럼 즐거운 작업 되세요! 🐾',k:'happy',el:'#vSet',round:'4px'}];"""+tut[sb:]
+ {t:'화면 꾸미기',b:'마지막이에요! 톱니바퀴에서 모니터 색, 배경, 음악 볼륨, 배경화면까지 바꿀 수 있어요. 그럼 즐거운 작업 되세요! 🐾',k:'wave',el:'#vSet',round:'4px'}];"""+tut[sb:]
 tut=tut.replace("if(st.tab&&tab!==st.tab)setTab(st.tab);","if(st.tab&&vt!==st.tab)vTab(st.tab,1);")
 tut=tut.replace("function startTut(){openSheet(null);","function startTut(){vSheet(null);vShow(false);")
 tut=rep(tut,"c.style.left=left+'px';c.style.top=top+'px'","top=Math.max(12,Math.min(vh-ch-12,top));c.style.left=left+'px';c.style.top=top+'px'")

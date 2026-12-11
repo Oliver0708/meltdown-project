@@ -310,3 +310,12 @@ body.wp{cursor:none}
 #vtcard.pop .vkar{animation:kIn .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes kIn{0%{opacity:0;transform:translateX(-22px) scale(.8)}100%{opacity:1;transform:none}}
 @media (max-width:520px){.vkar canvas{width:48px;height:54px}.vtrow{gap:8px}}
+
+/* 돌아다니는 칼리 */
+#karPet{position:fixed;left:0;top:0;z-index:25;width:48px;height:54px;display:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#karPet.on{display:block}
+#karPet canvas{width:48px;height:54px;image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:50% 100%;filter:drop-shadow(0 0 3px var(--acc)) drop-shadow(0 0 1px rgba(0,0,0,.9));rotate:var(--sw,0deg)}
+#karPet:active{cursor:grabbing}
+#karPet .kpb{position:absolute;left:50%;bottom:58px;transform:translateX(-50%) translateY(4px);white-space:nowrap;padding:3px 8px;font:700 12px var(--mono,monospace);color:var(--acc);background:rgba(0,0,0,.82);border:1px solid var(--acc);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+#karPet .kpb.on{opacity:1;transform:translateX(-50%)}
+body.wp #karPet{display:none!important}

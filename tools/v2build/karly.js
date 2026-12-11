@@ -16,15 +16,32 @@ const PET={on:LS.get('pet')!=='0',el:null,cv:null,bub:null,x:0,y:0,vy:0,dir:1,mo
 let PS=3,PW=48,PH=54;const petScale=()=>{PS=innerWidth>760?4:3;PW=16*PS;PH=18*PS;if(PET.el){PET.el.style.width=PW+'px';PET.el.style.height=PH+'px';PET.cv.style.width=PW+'px';PET.cv.style.height=PH+'px';PET.bub.style.bottom=(PH+4)+'px'}};
 function petTaskbar(){if(!WP.on)return 0;const d=(screen.height||0)-(screen.availHeight||0);return d>8&&d<200?d:48}
 function petFloors(){const W_=innerWidth,H_=innerHeight-petTaskbar(),out=[{l:-40,r:W_+40,y:H_-2,scr:1}];
- ['.vtr','.vtab','.vpanel','.vbrand'].forEach(sel=>document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<60||r.height<10)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.5||cs.display==='none')return;if(r.top<PH+4)return;out.push({l:r.left+4,r:r.right-4,y:r.top})}));return out}
+ ['.vtr','.vtab','.vpanel','.vbrand'].forEach(sel=>document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<60||r.height<10)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.5||cs.display==='none')return;if(r.top<PH+4)return;out.push({l:r.left+4,r:r.right-4,y:r.top})}));
+ const G=SV2.geo;if(WP.on&&G&&G.R>40){const r=G.R*1.33,cx=G.cx,cy=G.cy,s=Math.SQRT1_2;
+  out.push({l:cx-G.R*.36,r:cx+G.R*.36,y:cy-r,core:1},{l:cx-r*s-G.R*.16,r:cx-r*s+G.R*.16,y:cy-r*s,core:1},{l:cx+r*s-G.R*.16,r:cx+r*s+G.R*.16,y:cy-r*s,core:1},
+   {l:cx-r*.93-G.R*.12,r:cx-r*.93+G.R*.12,y:cy+r*.32,core:1},{l:cx+r*.93-G.R*.12,r:cx+r*.93+G.R*.12,y:cy+r*.32,core:1})}
+ return out}
+// 점프 계획: 닿을 수 있는 다른 발판을 골라 포물선으로 뛰어감
+function petJump(){const fl=petFloors().filter(f=>f.y>PH+10),cur=PET.floor,c=fl.filter(f=>!(cur&&Math.abs(f.y-cur.y)<4&&Math.abs(f.l-cur.l)<4)&&PET.y-f.y<420&&Math.min(Math.abs(f.l-PET.x),Math.abs(f.r-PET.x))<650&&f.r-f.l>30);
+ if(!c.length)return false;const f=c[Math.random()*c.length|0],x1=f.l+15+Math.random()*Math.max(1,f.r-f.l-30),y0=PET.y,y1=f.y,G_=900,h=Math.max(0,y0-y1)+45+Math.random()*40;
+ const vy=-Math.sqrt(2*G_*h),tu=-vy/G_,td=Math.sqrt(2*Math.max(1,y1-(y0-h))/G_),vx=(x1-PET.x)/(tu+td);if(Math.abs(vx)>700)return false;
+ PET.mode='hop';PET.vy=vy;PET.vx=vx;PET.dir=vx<0?-1:1;if(Math.random()<.35)petSay(['영차!','점프!','야호~','폴짝!'][Math.random()*4|0],800);return true}
 function petFloorAt(x,y){let best=null;for(const f of petFloors())if(x>=f.l&&x<=f.r&&f.y>=y-3&&(!best||f.y<best.y))best=f;return best||{l:-40,r:innerWidth+40,y:innerHeight-petTaskbar()-2,scr:1}}
 function petSay(t,ms){if(!PET.bub)return;PET.bub.textContent=t;PET.bub.classList.add('on');clearTimeout(PET.bt);PET.bt=setTimeout(()=>PET.bub.classList.remove('on'),ms||1600)}
 function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='karPet';d.innerHTML=`<span class="kpb"></span><canvas width="16" height="18"></canvas>`;document.body.appendChild(d);PET.el=d;PET.cv=d.querySelector('canvas');PET.bub=d.querySelector('.kpb');
  d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{d.setPointerCapture(e.pointerId)}catch(_){}PET.drag={sx:e.clientX,sy:e.clientY,ox:PET.x-e.clientX,oy:PET.y-e.clientY,t:performance.now(),moved:false};PET.mode='held';PET.fr='held';petSay(['앗!','으앗','냐앗!'][Math.random()*3|0],900);snd&&snd('key')});
- d.addEventListener('pointermove',e=>{if(!PET.drag)return;const dx=e.clientX-PET.drag.sx,dy=e.clientY-PET.drag.sy;if(Math.hypot(dx,dy)>6)PET.drag.moved=true;PET.x=e.clientX+PET.drag.ox;PET.y=Math.max(PH,e.clientY+PET.drag.oy)});
+ const mv=e=>{if(!PET.drag)return;const dx=e.clientX-PET.drag.sx,dy=e.clientY-PET.drag.sy;if(Math.hypot(dx,dy)>6)PET.drag.moved=true;PET.x=Math.max(-PW*.3,Math.min(innerWidth+PW*.3,e.clientX+PET.drag.ox));PET.y=Math.max(PH,Math.min(innerHeight,e.clientY+PET.drag.oy));
+  const tt=performance.now();(PET.drag.tr=PET.drag.tr||[]).push([PET.x,PET.y,tt]);while(PET.drag.tr.length>2&&tt-PET.drag.tr[0][2]>110)PET.drag.tr.shift();
+  // 프레임을 기다리지 않고 바로 옮김 → 빨리 끌어도 끊기지 않음
+  PET.el.style.transform=`translate(${(PET.x-PW/2).toFixed(1)}px,${(PET.y-PH).toFixed(1)}px)`};
+ addEventListener('pointermove',mv,{passive:true});
  const up=e=>{if(!PET.drag)return;const tap=!PET.drag.moved&&performance.now()-PET.drag.t<350;PET.drag=null;
-  if(tap){PET.mode='hop';PET.vy=-210;petSay(['냥?','안녕하세요!','🐾','산책 중이에요','놀랐잖아요!'][Math.random()*5|0])}else{PET.mode='fall';PET.vy=0}};
- d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)}
+  const tr=e&&PET.lastTr||[];
+  if(tap){PET.mode='hop';PET.vy=-210;PET.vx=0;petSay(['냥?','안녕하세요!','🐾','산책 중이에요','놀랐잖아요!'][Math.random()*5|0])}
+  else{let vx=0,vy=0;if(tr.length>=2){const a=tr[0],b=tr[tr.length-1],dt_=Math.max(.016,(b[2]-a[2])/1000);if(performance.now()-b[2]<90){vx=(b[0]-a[0])/dt_;vy=(b[1]-a[1])/dt_}}
+   const sp=Math.hypot(vx,vy),k=sp>1600?1600/sp:1;PET.vx=vx*k;PET.vy=vy*k;PET.mode='fall';if(sp>700)petSay(['으아아앗!','날아간다~!','우와앗!'][Math.random()*3|0],900)}};
+ const up0=up;const upW=e=>{if(PET.drag)PET.lastTr=PET.drag.tr;up0(e)};
+ addEventListener('pointerup',upW);addEventListener('pointercancel',upW)}
 function petSpawn(){if(!PET.on||(WP.on&&!WP.karly)||!introDone)return;petMake();petScale();PET.el.classList.add('on');PET.dir=Math.random()<.5?1:-1;PET.x=40+Math.random()*(innerWidth-80);PET.y=-PH;PET.vy=0;PET.mode='fall';PET.life=WP.on?70+Math.random()*80:25+Math.random()*25;PET.t=0;PET.act=1.5;petSay('🐾',1200)}
 function petHide(){if(PET.el)PET.el.classList.remove('on');PET.mode='off';PET.next=performance.now()/1000+(WP.on?20+Math.random()*25:60+Math.random()*60)}
 let petPrev=performance.now()/1000;
@@ -43,13 +60,13 @@ function petTick(){requestAnimationFrame(petTick);const now=performance.now()/10
  PET.bob=mus&&PET.mode!=='held'&&PET.mode!=='fall'&&PET.mode!=='hop'?Math.max(0,1-(now-WP.beat)/.22)*(PET.mode==='dance'?6:2)*(PS/4):0;
  if(PET.mode==='held'){fr='held';if(PET.el)PET.el.style.setProperty('--sw',(Math.sin(now*9)*6).toFixed(1)+'deg')}
  else{if(PET.el)PET.el.style.setProperty('--sw','0deg')}
- if(PET.mode==='fall'||PET.mode==='hop'){PET.vy+=G_*dt;const ny=PET.y+PET.vy*dt,f=petFloorAt(PET.x,PET.y);if(PET.vy>0&&ny>=f.y){PET.y=f.y;PET.floor=f;if(PET.mode==='fall'&&PET.vy>380){PET.vy=-PET.vy*.25;petSay(['콩!','착지!'][Math.random()*2|0],900)}else{PET.vy=0;PET.mode='idle';PET.act=.6+Math.random()}}else PET.y=ny;fr=PET.vy<0?'happy':'held'}
+ if(PET.mode==='fall'||PET.mode==='hop'){PET.vy+=G_*dt;if(PET.vx){PET.x+=PET.vx*dt;if(PET.x<PW/2||PET.x>innerWidth-PW/2){PET.x=Math.max(PW/2,Math.min(innerWidth-PW/2,PET.x));PET.vx*=-.5}PET.vx*=Math.pow(.995,dt*60)}const ny=PET.y+PET.vy*dt,f=petFloorAt(PET.x,PET.y);if(PET.vy>0&&ny>=f.y){PET.y=f.y;PET.floor=f;if(PET.mode==='fall'&&PET.vy>380){PET.vy=-PET.vy*.25;PET.vx=(PET.vx||0)*.4;petSay(['콩!','착지!'][Math.random()*2|0],900)}else{PET.vy=0;PET.vx=0;PET.mode='idle';PET.act=.6+Math.random()}}else PET.y=ny;fr=PET.vy<0?'happy':'held'}
  else if(PET.mode==='walk'||PET.mode==='exit'){const sp=PET.mode==='exit'?42:30;PET.x+=PET.dir*sp*dt;fr=Math.floor(PET.t*6)%2?'walk1':'walk2';const f=PET.floor||petFloorAt(PET.x,PET.y);
    if(PET.mode==='exit'){if(PET.x<-PW||PET.x>innerWidth+PW){petHide();return}if(!f.scr&&(PET.x<f.l||PET.x>f.r)){PET.mode='fall';PET.vy=0}}
    else{if(PET.x<f.l+8||PET.x>f.r-8){if(f.scr||Math.random()<.65){PET.dir=PET.x<f.l+8?1:-1;PET.x=Math.max(f.l+9,Math.min(f.r-9,PET.x))}else{PET.mode='fall';PET.vy=0}}
-    PET.act-=dt;if(PET.act<=0){const r=Math.random();if(r<.35){PET.mode='idle';PET.act=1+Math.random()*2}else if(r<.5){PET.mode='sit';PET.act=2.5+Math.random()*3}else if(r<.65){PET.dir*=-1;PET.act=1.5+Math.random()*3}else PET.act=1.5+Math.random()*3}}}
+    PET.act-=dt;if(PET.act<=0){const r=Math.random();if(Math.random()<(WP.on?.45:.2)&&petJump()){PET.act=1}else if(r<.35){PET.mode='idle';PET.act=1+Math.random()*2}else if(r<.5){PET.mode='sit';PET.act=2.5+Math.random()*3}else if(r<.65){PET.dir*=-1;PET.act=1.5+Math.random()*3}else PET.act=1.5+Math.random()*3}}}
  else if(PET.mode==='dance'){fr=PET.bn%2?'happy':'wow';PET.act-=dt;if(PET.act<=0||!mus){PET.mode='idle';PET.act=1+Math.random()*2}}
- else if(PET.mode==='idle'||PET.mode==='sit'){fr=PET.mode==='sit'?'sit':(Math.sin(now*1.7)>.96?'blink':'stand');PET.act-=dt;if(PET.act<=0){PET.mode='walk';PET.act=2+Math.random()*3;if(Math.random()<.4)PET.dir*=-1}}
+ else if(PET.mode==='idle'||PET.mode==='sit'){fr=PET.mode==='sit'?'sit':(Math.sin(now*1.7)>.96?'blink':'stand');PET.act-=dt;if(PET.act<=0){if(!(PET.mode==='idle'&&Math.random()<(WP.on?.35:.12)&&petJump())){PET.mode='walk';PET.act=2+Math.random()*3;if(Math.random()<.4)PET.dir*=-1}}}
  if(PET.mode!=='held'&&PET.mode!=='exit'&&PET.t>PET.life&&(PET.mode==='walk'||PET.mode==='idle')){PET.mode='exit';PET.dir=PET.x<innerWidth/2?-1:1;petSay(['그럼 또 올게요!','안녕히 계세요~','🐾'][Math.random()*3|0],1400)}
  if(PET.mode==='walk'&&PET.floor){const f=petFloorAt(PET.x,PET.y);if(f.y>PET.y+3){PET.mode='fall';PET.vy=0}}
  PET.fr=fr;if(fr!==PET.pf||now-PET.lastPaint>.5){karPaint(PET.cv,fr,false);PET.pf=fr;PET.lastPaint=now}

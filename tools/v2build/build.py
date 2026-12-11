@@ -52,7 +52,7 @@ core=core.replace('function frame(','const TK=new Float32Array(72),TKR={r:0};\nf
 core=rep(core,open(B+'old_rods.txt').read()+'\n',open(B+'rods.js').read())   # 연료봉 연출
 core=rep(core,open(B+'old_alarm.txt').read(),open(B+'alarm.js').read())   # 경보 연출
 core=rep(core,'const fd=SV2.fd,on=fd&&ctx&&timer','const fd=SV2.fd,on=fd&&(ctx&&timer||WP.live)')
-core=rep(core,' requestAnimationFrame(frame)}',' if(REV.on)revealFx(g,cx0+sx,cy+sy,R,now);\n requestAnimationFrame(frame)}')   # 노심 등장 스캔 연출
+core=rep(core,' requestAnimationFrame(frame)}',' SV2.geo={cx:cx0,cy,R:R/(1+.06*kick)};if(REV.on)revealFx(g,cx0+sx,cy+sy,R,now);\n requestAnimationFrame(frame)}')   # 노심 등장 스캔 연출
 core=core.replace("const cv=$('bg')","const cv=$v('coreC')")
 core=re.sub(r'\bTH\b','VT',core)
 core=core.replace("document.querySelectorAll('.mode')","document.querySelectorAll('.vmode')").replace("document.querySelectorAll('.swatch')","document.querySelectorAll('.vswatch')").replace("document.querySelectorAll('.pat')","document.querySelectorAll('.vpat')")

@@ -31,6 +31,10 @@ def make(OUT, B):
      ('mdshake','화면 흔들림','bool',True),('mdflash','섬광 (번쩍임)','bool',True),('mdscan','주사선','bool',True),('mdkarly','칼리 산책','bool',False),
      ('mdfps','프레임 제한 (성능)','combo','60',[('30','30fps · 가장 가벼움'),('60','60fps'),('0','제한 없음')]),
      ('mdquality','화질 (성능)','combo','1',[('1','높음'),('0.75','보통'),('0.5','낮음 · 가장 가벼움')])]
+    EN={'모니터 색': 'Monitor color', '배경 무늬': 'Background', '야간 근무 (눈부심 줄임)': 'Night shift (less glare)', '시작 연출 (켤 때 재가동 → 안정화)': 'Start sequence (restart → stabilize)', '음악 반응 세기 (전체)': 'Music reaction (overall)', '저음 효과 세기 (쿵 할 때)': 'Bass hit strength', '킥 감지 민감도 (높을수록 작은 킥도 잡음)': 'Kick sensitivity (higher = catches softer kicks)', '노심 맥동 크기': 'Core pulse size', '충격파 고리': 'Shockwave rings', '스네어 반응 (연료봉 파동)': 'Snare reaction (rod wave)', '하이햇 반응 (바깥 눈금)': 'Hi-hat reaction (outer ticks)', '최대 온도 % (75 넘으면 경보)': 'Max temperature % (alarm above 75)', '움직임 부드러움 (0 = 가장 빠름)': 'Smoothing (0 = fastest)', '박자 예측 (더 정확한 싱크)': 'Beat prediction (tighter sync)', '싱크 보정 ms (+ 늦게 · − 빠르게)': 'Sync offset ms (+ later · − earlier)', '화면 흔들림': 'Screen shake', '섬광 (번쩍임)': 'Flash', '주사선': 'Scanlines', '칼리 산책': 'Karly walks', '프레임 제한 (성능)': 'Frame limit (performance)', '화질 (성능)': 'Quality (performance)', '그린': 'Green', '앰버': 'Amber', '청록': 'Cyan', '화이트': 'White', '바이올렛': 'Violet', '방사형 격자': 'Radial grid', '벌집': 'Honeycomb', '우주': 'Space', '회로 기판': 'Circuit board', 'CRT 스캔': 'CRT scan', '없음': 'None', '30fps · 가장 가벼움': '30fps · lightest', '60fps': '60fps', '제한 없음': 'Unlimited', '높음': 'High', '보통': 'Medium', '낮음 · 가장 가벼움': 'Low · lightest'}
+    bi=lambda t:t+' · '+EN[t] if t in EN and EN[t]!=t else t
+    S.insert(0,('mdlang','언어 · Language','combo','auto',[('auto','자동 · Auto'),('ko','한국어'),('en','English')]))
+    S=[(it[0],bi(it[1]),it[2],it[3],[(v,bi(l)) for v,l in it[4]]) if it[2]=='combo' else (it[0],bi(it[1]))+tuple(it[2:]) for it in S]
     props={};lprops={}
     for o,it in enumerate(S):
         k,t,ty=it[0],it[1],it[2]
@@ -42,7 +46,7 @@ def make(OUT, B):
         else:
             st=it[6];props[k]={'order':o,'text':t,'type':'slider','value':it[3],'min':it[4],'max':it[5],'step':st,'precision':0 if st>=1 else 2,'fraction':st<1}
             lprops[k]={'type':'slider','value':it[3],'min':it[4],'max':it[5],'step':st,'text':t}
-    props['mdver']={'order':99,'text':'버전 '+VER,'type':'text'};lprops['mdver']={'type':'label','value':'버전 '+VER}
+    props['mdver']={'order':99,'text':'버전 · Version '+VER,'type':'text'};lprops['mdver']={'type':'label','value':'버전 · Version '+VER}
     we['general']['properties']=props
     lf = {'index.html': wp, 'LivelyInfo.json': json.dumps(lively, ensure_ascii=False, indent=2), 'LivelyProperties.json': json.dumps(lprops, ensure_ascii=False, indent=2)}
     wf = {'index.html': wp, 'project.json': json.dumps(we, ensure_ascii=False, indent=2)}

@@ -15,3 +15,5 @@ addEventListener('keydown',e=>{if(e.key===' '&&!introDone)e.preventDefault()},tr
 addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)},{passive:true});
 requestAnimationFrame(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))});setTimeout(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))},400);
 })();
+
+document.querySelectorAll('#vLang [data-l]').forEach(b=>{b.classList.toggle('on',b.dataset.l===window.MD_LANG);b.addEventListener('click',()=>{try{window.mdSetLang(b.dataset.l)}catch(e){}})});

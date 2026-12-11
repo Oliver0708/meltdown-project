@@ -120,6 +120,7 @@ a=t.index("// ---------- 튜토리얼 ----------");b=t.index("})();\n</script>",
 tut=t[a:b]
 for x,y in [("$('tcard')","$v('vtcard')"),("$('tut')","$v('vtut')"),("$('spot')","$v('vspot')"),("$('tx')","$v('vtx')"),("$('dots')","$v('vdots')"),("$('tPrev')","$v('vtPrev')"),("$('tNext')","$v('vtNext')"),("$('tp2')","$v('vtp2')"),("$('panel')","$v('vPanel')"),("$('helpB')","$v('vHelp')"),("class=\"tx\" id=\"tx\"","id=\"vtx\""),("id=\"tp2\"","id=\"vtp2\"")]:
     tut=tut.replace(x,y)
+tut=rep(tut,'const full=st.b,','const full=(window.mdTr||(x=>x))(st.b),')
 sa=tut.index("const STEPS=[");sb=tut.index("];",sa)+2
 tut=tut[:sa]+r"""const STEPS=[
  {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심인데요, 소리에 맞춰 뛰고 출력이 오를수록 달아올라요. 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'wave',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
@@ -163,6 +164,10 @@ code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener(
 # v1 스크립트 블록 끝(마지막 '}\n</script>' 앞)에 넣기
 end=s.index("}\n</script>\n<script type=\"text/plain\" id=\"lamesrc\">")
 s=s[:end]+code+"\n"+s[end:]
+import json as _j
+_d=_j.load(open(B+'i18n_dict.json'));_d['r']=_j.load(open(B+'i18n_rich.json'))
+_code=open(B+'i18n.js').read().replace('__I18N__',_j.dumps(_d,ensure_ascii=False).replace('<','\\u003c'))
+_h=s.index('</head>');s=s[:_h]+'<script>'+_code+'</script>\n'+s[_h:]
 open(OUT,'w').write(s)
 import wp_pack;print('wallpaper ->',wp_pack.make(OUT,B))
 print('built',OUT,len(s))

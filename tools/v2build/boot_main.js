@@ -6,7 +6,7 @@ function shakeCrt(lv){const c=$('crt');c.classList.remove('sh1','sh2');void c.of
 async function spin(base,ms){const f='|/-\\';let i=0;const end=performance.now()+ms;while(performance.now()<end){if(!booting)return;buf=base+`<span class="dim2">${f[i++%4]}</span>`;draw(false);await sleep(80)}buf=base;draw()}
 async function dots(n,ms){for(let i=0;i<n;i++){if(!booting)return;buf+='.';draw();S_.tick();await sleep(ms)}}
 // 사람이 치듯: 단어 단위로 몰아치고, 중간에 오타 내고 지움
-async function typeHuman(txt,typo){let i=0;while(i<txt.length){if(!booting)return;
+async function typeHuman(txt,typo){if(window.mdTr){const t2=window.mdTr(txt);if(t2!==txt){txt=t2;typo=null}}let i=0;while(i<txt.length){if(!booting)return;
   if(typo&&i===typo[0]){for(const c of typo[1]){buf+=escH(c);draw();S_.key();await sleep(40+Math.random()*30)}await sleep(260);for(let k=0;k<typo[1].length;k++){buf=buf.slice(0,-1);draw();S_.key();await sleep(70)}await sleep(120);typo=null}
   const c=txt[i++];buf+=escH(c);draw();S_.key();await sleep(c===' '||c==='/'?150+Math.random()*140:28+Math.random()*45)}}
 async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_.power();
@@ -66,7 +66,7 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
  await waitAt(INTRO_P+8-1.32/BT);if(!booting)return;S_.ignite();
  await waitAt(INTRO_P+8);if(!booting)return;crt.classList.remove('blank');crt.style.setProperty('--heat',0);buf='<span class="warn">IGNITION.</span>';draw(false);S_.count(1320);S_.fanOff();if(mus){idleStage(6);idleHit(IDLE.ac.currentTime+.01)}
  crt.classList.add('dim');const it=$('intro');it.classList.add('lift');it.classList.add('boom');setTimeout(()=>it.classList.remove('boom'),1600);coreReveal(BT*.5);
- const h=$('ih'),sub=it.querySelector('.ititle .sub2'),subT=sub.textContent;sub.textContent='';
+ const h=$('ih'),sub=it.querySelector('.ititle .sub2'),subT=sub.textContent;if(window.mdTr)subT=window.mdTr(subT);sub.textContent='';
  await waitAt(INTRO_P+8.75);if(!booting)return;it.classList.add('s2');await titleDecode(h);if(!booting)return;
  h.dataset.t=h.textContent;h.classList.remove('slice');void h.offsetWidth;h.classList.add('slice');S_.chime();shakeCrt(1);
  await waitAt(INTRO_P+9.5);if(!booting)return;it.classList.add('s3');for(let i=0;i<subT.length;i++){if(!booting)return;sub.innerHTML=escH(subT.slice(0,i+1))+'<span class="tcur"></span>';if(subT[i]!==' ')S_.key();await sleep(42+Math.random()*30)}

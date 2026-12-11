@@ -320,14 +320,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 <section class="pane" id="p-formula" role="tabpanel" hidden>
   <h2>원곡 쇼츠의 수식 14개</h2>
-  <p class="sub">처음 보신 쇼츠(@thelab.67, "How a reactor melts down: its last 64 seconds, as math")에 나온 수식 10개와, 후속 쇼츠 "The reactor meltdown, turned into a real song"의 곡 버전 수식 4개를 그대로 소리로 옮겼어요. x는 박자(4분음표) 단위, y는 반음 단위 음높이예요. 그래프에서 y가 올라가면 음도 올라가요. 원곡처럼 150BPM에서 16박마다 다음 수식으로 넘어가면 10단계가 딱 64초예요.</p>
+  <p class="sub">처음 보신 쇼츠(@thelab.67, "How a reactor melts down: its last 64 seconds, as math")에 나온 수식 10개와, 후속 쇼츠 "The reactor meltdown, turned into a real song"의 곡 버전 수식 4개를 그대로 소리로 옮겼어요. x는 박자(4분음표) 단위, y는 반음 단위 음높이예요. 그래프에서 y가 올라가면 음도 올라가요. "전체 차례로 재생"을 누르면 1번부터 14번까지 수식마다 두 바퀴(16박 × 2)씩 차례로 들려줘요. 150BPM에서 수식 하나에 12.8초, 전체 약 3분이에요.</p>
   <div class="card fopts">
-    <div class="util"><button class="btn hot" id="fPlay">원곡처럼 64초 재생</button><button class="btn" id="fPlay2">곡 버전으로 계속 재생</button></div>
-    <div class="seg" id="fMode"><button data-fmode="seq">순서대로 10단계</button><button data-fmode="free">골라서 동시에</button></div>
+    <div class="util"><button class="btn hot" id="fPlay">1번부터 14번까지 차례로 (2번씩)</button><button class="btn" id="fPlay2">곡 버전으로 계속 재생</button></div>
+    <div class="seg" id="fMode"><button data-fmode="seq">순서대로 14개</button><button data-fmode="free">골라서 동시에</button></div>
     <label class="chk"><input type="checkbox" id="fStack"> 순서대로 모드에서 지나간 수식도 작게 계속 깔기</label>
     <label class="chk"><input type="checkbox" id="fKickChk"> 원곡 킥을 박마다 깔기 (순서대로 모드)</label>
     <div id="fVol"></div>
-    <p style="margin:0;color:var(--dim);font-size:14px">음 높낮이는 수식이 만드는 멜로디 모양은 그대로 두고 전체를 위아래로 옮겨요(12반음 = 한 옥타브). "순서대로" 모드에서 멜트다운(자동)은 재생 시간을 10등분해 넘어가고, 루프 잼은 출력 레버 위치로 단계를 골라요. "골라서 동시에" 모드는 아래 스위치를 켠 수식이 16박마다 반복돼요.</p>
+    <p style="margin:0;color:var(--dim);font-size:14px">음 높낮이는 수식이 만드는 멜로디 모양은 그대로 두고 전체를 위아래로 옮겨요(12반음 = 한 옥타브). "순서대로" 모드에서 멜트다운(자동)은 재생 시간을 14등분해 수식마다 두 바퀴씩 넘어가고, 루프 잼은 출력 레버 위치로 수식을 골라요. "골라서 동시에" 모드는 아래 스위치를 켠 수식이 16박마다 반복돼요.</p>
   </div>
   <div class="fcards" id="fCards"></div>
 </section>
@@ -483,7 +483,7 @@ const BASE={mode:'auto',dur:30,growth:6,lever:0,drone:.5,base:55,oct:2.5,droneWa
  bass:.5,cut:600,res:8,bassWave:'sawtooth',root:0,drums:.8,react:.6,bpm:150,swing:0,dmix:.15,fb:.35,rmix:.15,drive:3,vol:.7,lo:0,hi:100,shape:'exp',pts:Array.from({length:33},(_,i)=>{const u=i/32;return +((Math.exp(6*u)-1)/(Math.exp(6)-1)).toFixed(4)}),tStart:.6,riser:.5,roll:.6,accel:15,sirenAcc:.5,gap:.5,shepard:.25,shRate:.15,shBase:27,whistle:.3,wTop:2600,wOct:3,wLen:2.4,pump:.3,pumpF:110,pumpG:1.5,
  D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],pcur:'A',PAT:{},chain:['A','A','B','A'],chainOn:0,ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fw:.7,fe:.7,fTr:0,fKick:1,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
 const PRE={
- '원곡 수식 64초':{root:4,dur:64,bpm:150,growth:6,drone:.06,geiger:0,siren:0,steam:.1,bass:.12,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:0,fv:.8,fw:.75,fe:.75,fKick:1,fMode:'seq',fStack:0,D:[pd('................'),pd('....x.......x...'),pd('..x...x...x...x.'),pd('..............x.')],drums:.6},
+ '원곡 수식 전체':{root:4,dur:179,bpm:150,growth:6,drone:.06,geiger:0,siren:0,steam:.1,bass:.12,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:0,fv:.8,fw:.75,fe:.75,fKick:1,fMode:'seq',fStack:0,D:[pd('................'),pd('....x.......x...'),pd('..x...x...x...x.'),pd('..............x.')],drums:.6},
  '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.05,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fw:.8,fe:.8,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
  '노심 용융':{},
  '조용한 경보':{dur:40,growth:4,oct:1.5,geiger:.5,gRate:400,siren:.4,sirenAt:.2,steam:.2,drums:0,bass:0,drive:1.5,rmix:.35,droneWave:'triangle',roll:0,riser:.3,accel:0},
@@ -538,7 +538,7 @@ const UPS=['drone','siren','tension','geiger','steam'];
 const card=l=>`<div class="card" id="c-${l.id}">${LAYERS.includes(l.id)?`<span class="lvl" id="lv-${l.id}"></span>`:''}<div class="hd"><h3>${l.t}${l.dn?'<span class="tag d">▼ 내려감</span>':UPS.includes(l.id)?'<span class="tag u">▲ 올라감</span>':''}</h3>${LAYERS.includes(l.id)?`<div class="r"><button class="solo" data-solo="${l.id}" aria-pressed="false">솔로</button><input type="checkbox" class="sw" data-on="${l.id}" aria-label="${l.t} 켜기"></div>`:''}</div><p>${l.d}</p><code class="adv">${l.f}</code>${l.w?seg(l.w):''}${l.sh?segS():''}${l.k.map(rng).join('')}</div>`;
 $('grid').innerHTML=L.filter(l=>!l.dn).map(card).join('');$('grid2').innerHTML=L.filter(l=>l.dn).map(card).join('');
 $('mix').innerHTML=LAYERS.map(id=>`<div class="mc" id="mx-${id}"><span class="ar">·</span><div class="tr"><i></i></div><b>${NAME[id]}</b><small>—</small></div>`).join('');
-const PDESC={'곡 버전 잼':'곡 버전 수식(킥, 3+3+2 펄스, 테마 2, F↔B♭ 경보, 공명)이 계속 반복돼요.','원곡 수식 64초':'처음 본 쇼츠의 수식 10개가 16박마다 차례로 울려요. 64초 뒤 멜트다운.','노심 용융':'대표 사운드. 하드테크노 위로 원자로가 폭주하다 터져요.','조용한 경보':'비트 없이 경보와 드론만. 긴장된 배경음.','가이거만':'가이거 계수기 딸깍 소리만 따로 들어봐요.','추락':'셰퍼드 하강음·휘파람·펌프처럼 내려가는 소리 위주. 무너지는 느낌.','64초 레이브':'길고 거친 레이브 버전. 끝까지 조여와요.','애시드 브레이크':'흔들리는 브레이크비트와 꿱꿱대는 베이스.'};
+const PDESC={'곡 버전 잼':'곡 버전 수식(킥, 3+3+2 펄스, 테마 2, F↔B♭ 경보, 공명)이 계속 반복돼요.','원곡 수식 전체':'1번 중성자속부터 14번 분열률까지 수식마다 두 바퀴씩 차례로 울려요. 끝나면 멜트다운.','노심 용융':'대표 사운드. 하드테크노 위로 원자로가 폭주하다 터져요.','조용한 경보':'비트 없이 경보와 드론만. 긴장된 배경음.','가이거만':'가이거 계수기 딸깍 소리만 따로 들어봐요.','추락':'셰퍼드 하강음·휘파람·펌프처럼 내려가는 소리 위주. 무너지는 느낌.','64초 레이브':'길고 거친 레이브 버전. 끝까지 조여와요.','애시드 브레이크':'흔들리는 브레이크비트와 꿱꿱대는 베이스.'};
 $('pre').innerHTML=Object.keys(PRE).map(n=>`<button class="pc" data-p="${n}"><b>${n}</b><span>${PDESC[n]||''}</span></button>`).join('');
 $('dpat').innerHTML=Object.keys(DP).map(n=>`<button data-dp="${n}">${n}</button>`).join('')+'<button data-dp="랜덤">랜덤</button><button data-dp="비우기">비우기</button>';
 $('bpat').innerHTML=Object.keys(BP).map(n=>`<button data-bp="${n}">${n}</button>`).join('')+'<button data-bp="랜덤">랜덤</button><button data-bp="비우기">비우기</button>';
@@ -809,7 +809,7 @@ function fStart(g){N.fmb=g(0);N.fmb.connect(N.pre);N.fin=g(.7);N.fsh=ctx.createW
   const g3=g(.6);o.connect(lp);o2.connect(g2).connect(lp);o3.connect(g3).connect(lp);lp.connect(hpf).connect(a);if(v.sub)sb.connect(sg).connect(a);if(pnr){a.connect(pnr).connect(N.fin)}else a.connect(N.fin);[cs,o,o2,o3,sb].forEach(x=>x.start());return {o:{frequency:cs.offset},a,lp,o2,o3,base:v.lp}});N.fT=0;N.fClick=0;N.critG=null;N.fCur=null}
 function fActive(t){const bps=S.bpm/60,el=Math.max(0,t-t0),w=Array(14).fill(0);let x,cur;
  if(S.fMode=='free'){x=md(el*bps,16);S.FON.forEach((v,i)=>{if(v)w[i]=1});cur=S.FON.indexOf(1);if(cur<0)cur=null}
- else{let st;if(S.mode=='manual'){st=Math.min(9,Math.floor(S.lever*10));x=md(el*bps,16)}else{const seg=S.dur/10;st=Math.min(9,Math.floor(el/seg));x=(el-st*seg)*bps}
+ else{let st;if(S.mode=='manual'){st=Math.min(13,Math.floor(S.lever*14));x=md(el*bps,16)}else{const seg=S.dur/14;st=Math.min(13,Math.floor(el/seg));x=md((el-st*seg)*bps,16)}
   w[st]=1;if(S.fStack)for(let i=0;i<st;i++)w[i]=.4;if(S.fKick)w[10]=1;cur=st}
  if(w[9]){w[0]=Math.max(w[0],w[9]);w[6]=Math.max(w[6],w[9])}return {w,x,cur}}
 function critBurst(t,g,R0,wc){const n=Math.min(2**g,24),sp=Math.min(24,4+g*3);for(let i=0;i<n;i++){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=R0*4*2**((((i+.5)/n)-.5)*sp/12);o.connect(env(t,.22*wc/Math.sqrt(n),.45)).connect(N.fin);o.start(t);o.stop(t+.4)}}
@@ -867,7 +867,7 @@ $('fStack').addEventListener('change',e=>{S.fStack=e.target.checked?1:0;remember
 $('fCards').addEventListener('change',e=>{const i=e.target.dataset.fon;if(i!==undefined){S.FON[i]=e.target.checked?1:0;S.fMode='free';if(S.fv==0)S.fv=.7;fSync();ui('fv');remember()}});
 $('fCards').addEventListener('click',e=>{const i=e.target.dataset.fone;if(i===undefined)return;snap();S.fMode='free';S.FON=S.FON.map((_,j)=>j==i?1:0);S.ON.formula=1;if(S.fv==0)S.fv=.7;S.mode='manual';SOLO='formula';sync();refresh();if(!ctx)toggle();toast(`"${FEQ[i].n}" 수식만 들려줘요. 다른 소리도 같이 들으려면 '소리 하나씩 조절' 탭에서 솔로를 끄세요.`)});
 $('fPlay2').addEventListener('click',()=>{snap();S=Object.assign(clone(BASE),clone(PRE['곡 버전 잼']));SOLO=null;sync();refresh();document.querySelectorAll('.pc').forEach(b=>b.classList.toggle('on',b.dataset.p=='곡 버전 잼'));if(ctx)stop();toggle()});
-$('fPlay').addEventListener('click',()=>{snap();S=Object.assign(clone(BASE),clone(PRE['원곡 수식 64초']));S.lever=0;SOLO=null;sync();refresh();document.querySelectorAll('.pc').forEach(b=>b.classList.toggle('on',b.dataset.p=='원곡 수식 64초'));if(ctx)stop();toggle()});
+$('fPlay').addEventListener('click',()=>{snap();S=Object.assign(clone(BASE),clone(PRE['원곡 수식 전체']));S.dur=Math.round(14*32*60/S.bpm*10)/10;S.lever=0;SOLO=null;sync();refresh();document.querySelectorAll('.pc').forEach(b=>b.classList.toggle('on',b.dataset.p=='원곡 수식 전체'));if(ctx)stop();toggle()});
 // ---------- 연주하기: 효과음 패드 + XY 패드
 function nzSrc(t,dur){const s=ctx.createBufferSource();s.buffer=N.nz;s.loop=true;s.start(t,Math.random()*.5);s.stop(t+dur+.05);return s}
 const osc=(type,t,dur)=>{const o=ctx.createOscillator();o.type=type;o.start(t);o.stop(t+dur);return o},bq=(type,f,q)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;return b};

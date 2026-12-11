@@ -216,6 +216,15 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;border-radius:0;backg
 @keyframes recb{50%{opacity:.6}}
 #intro .ititle{position:relative;z-index:5}#intro .crt.dim{pointer-events:none}
 #intro .mute{background:none!important;border:0!important;box-shadow:none!important;color:rgba(125,255,154,.7)!important}#intro .skip{background:rgba(0,0,0,.6)!important;border:1px solid rgba(125,255,154,.4)!important;color:#7dff9a!important;border-radius:3px!important;font-family:var(--mono)!important}
+/* 넘침 방지 */
+.vbody .meters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+.vbody .m{min-width:0;overflow:hidden;padding:8px 10px!important}
+.vbody .m .num{font-size:clamp(16px,1.9vw,22px)!important;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.vbody .card,.vbody .m,.vbody .pc,.vbody .mac,.vbody .fx,.vbody .chip,.vbody .slot,.vbody .btn,.vsheet .btn,.vbody .mc{min-width:0;overflow-wrap:anywhere}
+.vbody .pc b,.vbody .pc span{overflow-wrap:anywhere}
+.vbody .mc span,.vbody .mc b{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (max-width:1000px){.vprompt{display:none}}
+.vseg{overflow:visible}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -1172,7 +1181,7 @@ const FY=[x=>12*Math.exp(-8*md(x,.5))-12,x=>36-12*Math.floor(4*md(x,1)),x=>24*(1
  x=>{const u=md(Math.floor(x*4)/4,8);return u<4?12*(1-Math.exp(-u/1.2)):12-12*((u-4)/4)**2},x=>0];
 const ROOTS=[0,2,5,4],d332=x=>{const b=md(x,4);return b<1.5?b:b<3?b-1.5:b-3};
 const splitTimes=()=>{const a=[0];let ph=0;for(let x=0;x<16&&a.length<12;x+=.01){ph+=.5*2**Math.floor(x/8)*.01;if(ph>=1){ph-=1;a.push(x)}}return a};
-const FVOX=[{type:'sawtooth',base:4,lp:2600,sub:1,amp:x=>1.25*Math.exp(-4*md(x,.5))},{type:'square',base:1,lp:1800,amp:x=>Math.exp(-14*md(x,.25))},{type:'sawtooth',base:1,lp:1200,amp:()=>.8},
+const FVOX=[{type:'sawtooth',base:4,lp:2600,amp:x=>1.4*Math.exp(-4*md(x,.5))},{type:'square',base:1,lp:1800,amp:x=>Math.exp(-14*md(x,.25))},{type:'sawtooth',base:1,lp:1200,amp:()=>.8},
  {type:'sawtooth',base:2,lp:1800,amp:x=>.4+.6*frc(md(x,4)/1.5)},null,{type:'square',base:4,lp:1600,amp:()=>.7,legato:1},{type:'square',base:4,lp:1700,amp:()=>.6},{type:'sawtooth',base:4,lp:2200,amp:()=>.8},null,null,null,{type:'sawtooth',base:2,lp:1500,amp:x=>Math.exp(-3*d332(x))},{type:'square',base:2,lp:1600,amp:()=>.55},null];
 FVOX[6].off=4;
 [[0,1,0,0],[1,0,120,-.35],[2,0,80,.3],[3,0,150,-.3],[5,0,200,.45],[6,0,250,-.45],[7,0,220,.5],[11,1,0,0],[12,0,120,-.2]].forEach(([i,sb,hp,pn])=>Object.assign(FVOX[i],{sub:sb,hp,pan:pn}));
@@ -1807,7 +1816,8 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
  const play=isPlaying(),at=ctx?ctx.currentTime:0,el=play?at-t0:0;PLAY=play;
  if(play&&SV2.t0!==t0){SV2.t0=t0;SV2.mAt=null;SV2.blown=0}
  if(play&&N.boomAt&&at>=N.boomAt&&SV2.mAt==null){SV2.mAt=now-(at-N.boomAt);if(!SV2.blown){SV2.blown=1;explode(1)}}
- const melted=SV2.mAt!=null&&(!ctx||!timer||play);
+ if(SV2.mAt!=null&&!play&&now-SV2.mAt>5){SV2.mAt=null;SV2.blown=0}
+ const melted=SV2.mAt!=null;
  let target=melted?1:play?Math.max(0,Math.min(1,N.curP||0)):(S.mode==='manual'?S.lever*.5:.12+.05*Math.sin(now*.4));
  heat+=(target-heat)*Math.min(1,dt*4);
  let lo=0,lvv=0;if(ctx&&N&&N.an){const n=N.an.frequencyBinCount;if(!SV2.fd||SV2.fd.length!==n){SV2.fd=new Uint8Array(n);SV2.td=new Uint8Array(N.an.fftSize)}N.an.getByteFrequencyData(SV2.fd);const hb=Math.max(2,Math.round(140/(ctx.sampleRate/2)*n));for(let i=1;i<hb;i++)lo+=SV2.fd[i];lo=lo/(hb-1)/255;N.an.getByteTimeDomainData(SV2.td);let q=0;for(let i=0;i<SV2.td.length;i+=8){const v=(SV2.td[i]-128)/128;q+=v*v}lvv=Math.sqrt(q/(SV2.td.length/8))}
@@ -1881,6 +1891,7 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
  requestAnimationFrame(frame)}
 
 requestAnimationFrame(frame);
+document.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);
 // ---------- 인트로: 옛날 컴퓨터 부팅 + 소리 ----------
 const INTRO_ON=LS.get('intro')!=='0';$v('vIntro').classList.toggle('on',INTRO_ON);
 $v('vIntro').addEventListener('click',()=>{const on=!$v('vIntro').classList.contains('on');$v('vIntro').classList.toggle('on',on);LS.set('intro',on?'1':'0')});

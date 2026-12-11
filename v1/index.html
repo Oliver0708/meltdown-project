@@ -868,7 +868,7 @@ const FY=[x=>12*Math.exp(-8*md(x,.5))-12,x=>36-12*Math.floor(4*md(x,1)),x=>24*(1
  x=>{const u=md(Math.floor(x*4)/4,8);return u<4?12*(1-Math.exp(-u/1.2)):12-12*((u-4)/4)**2},x=>0];
 const ROOTS=[0,2,5,4],d332=x=>{const b=md(x,4);return b<1.5?b:b<3?b-1.5:b-3};
 const splitTimes=()=>{const a=[0];let ph=0;for(let x=0;x<16&&a.length<12;x+=.01){ph+=.5*2**Math.floor(x/8)*.01;if(ph>=1){ph-=1;a.push(x)}}return a};
-const FVOX=[{type:'sawtooth',base:4,lp:2600,sub:1,amp:x=>1.25*Math.exp(-4*md(x,.5))},{type:'square',base:1,lp:1800,amp:x=>Math.exp(-14*md(x,.25))},{type:'sawtooth',base:1,lp:1200,amp:()=>.8},
+const FVOX=[{type:'sawtooth',base:4,lp:2600,amp:x=>1.4*Math.exp(-4*md(x,.5))},{type:'square',base:1,lp:1800,amp:x=>Math.exp(-14*md(x,.25))},{type:'sawtooth',base:1,lp:1200,amp:()=>.8},
  {type:'sawtooth',base:2,lp:1800,amp:x=>.4+.6*frc(md(x,4)/1.5)},null,{type:'square',base:4,lp:1600,amp:()=>.7,legato:1},{type:'square',base:4,lp:1700,amp:()=>.6},{type:'sawtooth',base:4,lp:2200,amp:()=>.8},null,null,null,{type:'sawtooth',base:2,lp:1500,amp:x=>Math.exp(-3*d332(x))},{type:'square',base:2,lp:1600,amp:()=>.55},null];
 FVOX[6].off=4;
 [[0,1,0,0],[1,0,120,-.35],[2,0,80,.3],[3,0,150,-.3],[5,0,200,.45],[6,0,250,-.45],[7,0,220,.5],[11,1,0,0],[12,0,120,-.2]].forEach(([i,sb,hp,pn])=>Object.assign(FVOX[i],{sub:sb,hp,pan:pn}));

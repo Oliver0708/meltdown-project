@@ -61,7 +61,8 @@ core=core[:fa]+r"""function frame(){const now=performance.now()/1000,dt=Math.min
  const play=isPlaying(),at=ctx?ctx.currentTime:0,el=play?at-t0:0;PLAY=play;
  if(play&&SV2.t0!==t0){SV2.t0=t0;SV2.mAt=null;SV2.blown=0}
  if(play&&N.boomAt&&at>=N.boomAt&&SV2.mAt==null){SV2.mAt=now-(at-N.boomAt);if(!SV2.blown){SV2.blown=1;explode(1)}}
- const melted=SV2.mAt!=null&&(!ctx||!timer||play);
+ if(SV2.mAt!=null&&!play&&now-SV2.mAt>5){SV2.mAt=null;SV2.blown=0}
+ const melted=SV2.mAt!=null;
  let target=melted?1:play?Math.max(0,Math.min(1,N.curP||0)):(S.mode==='manual'?S.lever*.5:.12+.05*Math.sin(now*.4));
  heat+=(target-heat)*Math.min(1,dt*4);
  let lo=0,lvv=0;if(ctx&&N&&N.an){const n=N.an.frequencyBinCount;if(!SV2.fd||SV2.fd.length!==n){SV2.fd=new Uint8Array(n);SV2.td=new Uint8Array(N.an.fftSize)}N.an.getByteFrequencyData(SV2.fd);const hb=Math.max(2,Math.round(140/(ctx.sampleRate/2)*n));for(let i=1;i<hb;i++)lo+=SV2.fd[i];lo=lo/(hb-1)/255;N.an.getByteTimeDomainData(SV2.td);let q=0;for(let i=0;i<SV2.td.length;i+=8){const v=(SV2.td[i]-128)/128;q+=v*v}lvv=Math.sqrt(q/(SV2.td.length/8))}
@@ -134,7 +135,7 @@ function v1Colors(){const b=VT.stops[0][1],r=document.documentElement.style,c='#
  r.setProperty('--glow',c);r.setProperty('--ink',c);r.setProperty('--dim',a(.6));r.setProperty('--line',a(.4));r.setProperty('--pan','rgba(0,8,4,.9)');r.setProperty('--bg','#000');r.setProperty('--yel','#ffd166');r.setProperty('--red','#ff5a3c');r.setProperty('--accD',a(.18));r.setProperty('--vline',a(DM?.32:.55));
  try{applyTheme('crt')}catch(e){}}
 """
-code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\n"+intro+"\n"+tut+"\n"+open(B+'glue_tail.js').read()
+code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'glue_tail.js').read()
 # v1 스크립트 블록 끝(마지막 '}\n</script>' 앞)에 넣기
 end=s.index("}\n</script>\n<script type=\"text/plain\" id=\"lamesrc\">")
 s=s[:end]+code+"\n"+s[end:]

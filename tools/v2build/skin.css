@@ -184,3 +184,12 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;border-radius:0;backg
 @keyframes recb{50%{opacity:.6}}
 #intro .ititle{position:relative;z-index:5}#intro .crt.dim{pointer-events:none}
 #intro .mute{background:none!important;border:0!important;box-shadow:none!important;color:rgba(125,255,154,.7)!important}#intro .skip{background:rgba(0,0,0,.6)!important;border:1px solid rgba(125,255,154,.4)!important;color:#7dff9a!important;border-radius:3px!important;font-family:var(--mono)!important}
+/* 넘침 방지 */
+.vbody .meters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+.vbody .m{min-width:0;overflow:hidden;padding:8px 10px!important}
+.vbody .m .num{font-size:clamp(16px,1.9vw,22px)!important;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.vbody .card,.vbody .m,.vbody .pc,.vbody .mac,.vbody .fx,.vbody .chip,.vbody .slot,.vbody .btn,.vsheet .btn,.vbody .mc{min-width:0;overflow-wrap:anywhere}
+.vbody .pc b,.vbody .pc span{overflow-wrap:anywhere}
+.vbody .mc span,.vbody .mc b{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (max-width:1000px){.vprompt{display:none}}
+.vseg{overflow:visible}

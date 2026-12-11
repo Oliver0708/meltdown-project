@@ -365,6 +365,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .fnow{background:var(--yel);color:#1a1400;border-radius:8px;padding:6px 10px;display:grid;gap:2px}.fnow b{font-size:13px}.fnow span{font:600 16px/1.35 "Cambria Math","Times New Roman",serif;overflow-wrap:anywhere}
 .flive{position:relative;height:120px}.flive canvas,.fmini canvas{position:absolute;inset:0;width:100%;height:100%}
 .fopts{display:grid;gap:8px;margin-bottom:12px}
+.fadj{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.fadj summary{cursor:pointer;font-size:14px;color:var(--dim);min-height:32px;display:flex;align-items:center}.fadj.chg summary{color:var(--yel)}.fadj.chg summary::after{content:' · 바뀜';font-size:12px}.fpn{margin:2px 0 6px;font-size:12px;color:var(--dim)}.fpr{display:grid;grid-template-columns:78px 1fr 64px;align-items:center;gap:8px;font-size:13px;min-height:36px}.fpr input{width:100%}.fpr output{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}.fpr.na{opacity:.45}.fadj .btn{margin-top:6px;min-height:36px;font-size:13px}
 .fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .fcard h3 small{font-size:12px;color:var(--dim);font-weight:400;margin-left:6px}
 .fcard .fx2{background:var(--yel);color:#1a1400;border-radius:8px;padding:8px 10px;margin:8px 0 6px;font:600 17px/1.35 "Cambria Math","Times New Roman",serif;overflow-wrap:anywhere}
@@ -374,7 +375,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 <section class="pane" id="p-formula" role="tabpanel" hidden>
   <h2>원곡 쇼츠의 수식 13개</h2>
-  <p class="sub">처음 보신 쇼츠(@thelab.67, "How a reactor melts down: its last 64 seconds, as math")에 나온 수식 10개와, 후속 쇼츠 "The reactor meltdown, turned into a real song"의 곡 버전 수식 4개를 그대로 소리로 옮겼어요. x는 박자(4분음표) 단위, y는 반음 단위 음높이예요. 그래프에서 y가 올라가면 음도 올라가요. "1번부터 13번까지 차례로"를 누르면 수식마다 한 바퀴(16박)씩 차례로 들려줘요. 150BPM에서 수식 하나에 6.4초, 전체 약 1분 30초예요.</p>
+  <p class="sub">이 사이트는 유튜브 채널 @thelab.67의 쇼츠 <a href="https://www.youtube.com/shorts/bBGPBCWVl-M" target="_blank" rel="noopener">"How a reactor melts down: its last 64 seconds, as math"</a>에서 영감을 받아 만들었어요. 원자로가 녹아내리는 마지막 64초를 수식으로 표현하고 그 수식을 소리로 들려주는 영상이에요. 여기서는 그 영상에 나온 수식 10개와, 같은 채널의 후속 쇼츠 "The reactor meltdown, turned into a real song"에 나온 곡 버전 수식 3개를 직접 소리로 다시 만들었어요. 소리는 영상의 음원을 쓰지 않고 브라우저에서 수식으로 새로 합성해요. 수식 카드의 "개별 조절"을 열면 음마다 볼륨·무게감·전자음 느낌·음 높낮이를 따로 바꿀 수 있어요. x는 박자(4분음표) 단위, y는 반음 단위 음높이예요. 그래프에서 y가 올라가면 음도 올라가요. "1번부터 13번까지 차례로"를 누르면 수식마다 한 바퀴(16박)씩 차례로 들려줘요. 150BPM에서 수식 하나에 6.4초, 전체 약 1분 30초예요.</p>
   <div class="card fopts">
     <div class="util"><button class="btn hot" id="fPlay">1번부터 13번까지 차례로</button><button class="btn" id="fPlay2">곡 버전으로 계속 재생</button></div>
     <div class="seg" id="fMode"><button data-fmode="seq">순서대로 13개</button><button data-fmode="free">골라서 동시에</button></div>
@@ -535,7 +536,7 @@ const DP={'하드테크노':['x...x...x...x...','....x.......x...','..x...x...x.
 const BP={'롤링':[-1,0,0,0,-1,0,0,0,-1,0,0,0,-1,0,0,1],'애시드':[0,-1,0,3,-1,0,7,-1,0,1,-1,0,5,-1,3,-1],'원 노트':[0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]};
 const BASE={mode:'auto',dur:30,growth:6,lever:0,drone:.5,base:55,oct:2.5,droneWave:'sawtooth',geiger:.6,gRate:900,siren:.2,sirenAt:.4,sirenWave:'triangle',steam:.35,
  bass:.5,cut:600,res:8,bassWave:'sawtooth',bTone:'acid',root:0,drums:.8,react:.6,bpm:150,swing:0,dmix:.15,fb:.35,rmix:.15,drive:3,vol:.7,lo:0,hi:100,shape:'exp',pts:Array.from({length:33},(_,i)=>{const u=i/32;return +((Math.exp(6*u)-1)/(Math.exp(6)-1)).toFixed(4)}),tStart:.6,riser:.5,roll:.6,accel:15,sirenAcc:.5,gap:.5,shepard:.25,shRate:.15,shBase:27,whistle:.3,wTop:2600,wOct:3,wLen:2.4,pump:.3,pumpF:110,pumpG:1.5,
- D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],pcur:'A',PAT:{},chain:['A','A','B','A'],chainOn:0,ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fw:.7,fe:.3,fTr:0,fKick:1,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
+ D:DP['하드테크노'].map(pd),B:BP['롤링'].slice(),DM:[0,0,0,0],pcur:'A',PAT:{},chain:['A','A','B','A'],chainOn:0,ON:{drone:1,geiger:1,siren:1,steam:1,bass:1,drums:1,tension:1,shepard:1,whistle:1,pump:1,formula:1},fv:0,fw:.7,fe:.3,fTr:0,fKick:1,fMode:'seq',fStack:0,FON:[1,0,0,0,0,0,0,0,0,0,0,0,0,0],FP:Array.from({length:14},()=>[1,0,0,0]),M:{ten:50,tone:30,grit:35,space:25,beat:80},EQ:[0,0,0,0,0,0,0,0]};
 const PRE={
  '원곡 수식 전체':{root:4,dur:89.6,bpm:150,growth:6,drone:.06,geiger:0,siren:0,steam:.1,bass:.12,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:0,fv:.8,fw:.75,fe:.75,fKick:1,fMode:'seq',fStack:0,D:[pd('................'),pd('....x.......x...'),pd('..x...x...x...x.'),pd('..............x.')],drums:.6},
  '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.05,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fw:.8,fe:.8,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
@@ -585,7 +586,7 @@ const L=[
  {id:'shepard',dn:1,t:'셰퍼드 하강음',f:'f_i = f₀·2^{(i − r·t) mod 8},  a_i = e^{−((x_i − 4)/1.6)²}',d:'옥타브 간격 사인파 8개가 함께 내려가요. 바닥에 닿은 음은 소리 없이 꼭대기로 돌아가서, 끝없이 떨어지는 착시가 생겨요. 고조 구간에선 더 빨리 떨어져요.',k:['shepard','shRate','shBase']},
  {id:'whistle',dn:1,t:'낙하 휘파람',f:'f(τ) = f_top · 2^{−n·τ/d}',d:'폭탄이 떨어질 때 나는 "휘이이유—". 높은 음에서 n옥타브 아래로 지수적으로 미끄러지고, 출력이 높을수록 커져요.',k:['whistle','wTop','wOct','wLen']},
  {id:'pump',dn:1,t:'냉각 펌프 감속',f:'f = f₀ · (1 − 0.9·P(t))^γ',d:'원자로가 뜨거워질수록 냉각 펌프가 힘을 잃고 음이 축 처져요. 올라가는 소리들 밑에서 반대로 가라앉아요.',k:['pump','pumpF','pumpG']},
- {id:'formula',t:'원곡 수식',f:'x = 박자, y = 반음 (자세한 건 "원곡 수식" 탭)',d:'처음 본 쇼츠에 나온 수식들을 그대로 음높이로 바꾼 소리예요.',k:['fv']},
+ {id:'formula',t:'원곡 수식',f:'x = 박자, y = 반음 (자세한 건 "원곡 수식" 탭)',d:'@thelab.67 쇼츠에서 영감을 받은 원자로 수식들을 음높이로 바꾼 소리예요.',k:['fv']},
  {id:'fx',t:'공간 이펙트',f:'딜레이 시간 = 0.75 · 60/BPM (점8분음표)',d:'딜레이는 메아리, 리버브는 넓은 공장 안에서 울리는 느낌을 더해요.',k:['dmix','fb','rmix']},
  {id:'master',t:'마스터',f:'출력 = tanh(드라이브 · 입력)',d:'tanh로 파형을 눌러 찌그러뜨리면 더 거칠고 위험한 소리가 나요.',k:['drive','vol']}];
 const UPS=['drone','siren','tension','geiger','steam'];
@@ -824,7 +825,8 @@ function vidDone(){const type=VREC.mime.split(';')[0],ext=type.includes('mp4')?'
 async function saveBlob(blob,name,url){const msg=$('mp3msg');if(DL){try{await DL.save({filename:name,data:blob});msg.textContent='저장했어요.'}catch(err){msg.textContent=err&&err.code=='declined'?'저장을 취소했어요.':'여기서는 저장이 막혀 있어요. 사이트 주소로 열어서 해 보세요.'}return}
  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();msg.textContent='다운로드 폴더(아이폰은 파일 앱의 다운로드)를 확인해 보세요.'}
 let toastT=0;function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='ahint';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4500)}
-// ---------- 원곡 쇼츠의 수식 10개 (x = 박, y = 반음)
+// ---------- 원곡 쇼츠의 수식 13개 (x = 박, y = 반음)
+const FPD=[1,0,0,0],FP=i=>(S.FP&&S.FP[i])||FPD,cl01=v=>Math.max(0,Math.min(1,v));
 const NF=13,FEQ=[
  {n:'중성자속',e:'NEUTRON FLUX',f:'φ(x) = 12·e^(−8·mod(x, 1/2)) − 12',d:'8분음표마다 지수 함수 하나. 음이 한 옥타브 아래로 "퓽" 떨어지는 펄스예요.'},
  {n:'반감기',e:'HALF-LIFE',f:'N = N₀·2^(−t/t½)  ⇒  y = 36 − 12·⌊4·mod(x, 1)⌋',d:'16분음표마다 원자 절반이 사라져요. 그때마다 한 옥타브씩 아래로.'},
@@ -860,29 +862,30 @@ function fStart(g){N.fmb=g(0);N.fmb.connect(N.pre);N.fin=g(.7);N.fsh=ctx.createW
  N.fHp=ctx.createBiquadFilter();N.fHp.type='highpass';N.fHp.frequency.value=2000;N.fHp.connect(N.fmb);
  critPool(g);N.fsub=[];N.fv=FVOX.map(v=>{if(!v)return null;const cs=ctx.createConstantSource();cs.offset.value=110;const o=ctx.createOscillator(),o2=ctx.createOscillator(),sb=ctx.createOscillator();const o3=ctx.createOscillator();o.type=o2.type=o3.type=v.type;sb.type='sine';[o,o2,o3,sb].forEach(x=>x.frequency.value=0);o2.detune.value=9;o3.detune.value=-9;cs.connect(o3.frequency);
   cs.connect(o.frequency);cs.connect(o2.frequency);const hf=g(.5);cs.connect(hf).connect(sb.frequency);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=v.lp;lp.Q.value=2;const a=g(0),g2=g(.7),sg=g(v.sub?.3+S.fw:0);if(v.sub)N.fsub.push(sg);const hpf=ctx.createBiquadFilter();hpf.type='highpass';hpf.frequency.value=v.hp||20;const pnr=ctx.createStereoPanner?ctx.createStereoPanner():null;if(pnr)pnr.pan.value=v.pan||0;
-  const g3=g(.6);o.connect(lp);o2.connect(g2).connect(lp);o3.connect(g3).connect(lp);lp.connect(hpf).connect(a);if(v.sub)sb.connect(sg).connect(a);if(pnr){a.connect(pnr).connect(N.fin)}else a.connect(N.fin);[cs,o,o2,o3,sb].forEach(x=>x.start());return {o:{frequency:cs.offset},a,lp,o2,o3,base:v.lp}});N.fT=0;N.fClick=0;N.critG=null;N.fCur=null}
+  const g3=g(.6);o.connect(lp);o2.connect(g2).connect(lp);o3.connect(g3).connect(lp);const ls=ctx.createBiquadFilter();ls.type='lowshelf';ls.frequency.value=220;ls.gain.value=0;lp.connect(hpf).connect(ls).connect(a);if(v.sub)sb.connect(sg).connect(a);if(pnr){a.connect(pnr).connect(N.fin)}else a.connect(N.fin);[cs,o,o2,o3,sb].forEach(x=>x.start());return {o:{frequency:cs.offset},a,lp,o2,o3,ls,sg,sub:!!v.sub,base:v.lp,fe:S.fe,k:null}});N.fT=0;N.fClick=0;N.critG=null;N.fCur=null}
 function fActive(t){const bps=S.bpm/60,el=Math.max(0,t-t0),w=Array(14).fill(0);let x,cur;
  if(S.fMode=='free'){x=md(el*bps,16);S.FON.forEach((v,i)=>{if(v)w[i]=1});cur=S.FON.indexOf(1);if(cur<0)cur=null}
  else{let st;if(S.mode=='manual'){st=Math.min(NF-1,Math.floor(S.lever*NF));x=md(el*bps,16)}else{const seg=S.dur/NF;st=Math.min(NF-1,Math.floor(el/seg));x=md((el-st*seg)*bps,16)}
   w[st]=1;if(S.fStack)for(let i=0;i<st;i++)w[i]=.4;if(S.fKick)w[10]=1;cur=st}
- if(w[9]){w[0]=Math.max(w[0],w[9]);w[6]=Math.max(w[6],w[9])}return {w,x,cur}}
+ const own=w.slice();if(w[9]){w[0]=Math.max(w[0],w[9]);w[6]=Math.max(w[6],w[9])}return {w,x,cur,own}}
 function critBurst(t,g,R0,wc){const n=Math.min(2**g,24),sp=Math.min(24,4+g*3);for(let i=0;i<n;i++){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=R0*4*2**((((i+.5)/n)-.5)*sp/12);o.connect(env(t,.22*wc/Math.sqrt(n),.45)).connect(N.fin);o.start(t);o.stop(t+.4)}}
 const CRIV=[0,7,12];
 function critPool(g){N.crv=CRIV.map((iv,k)=>{const os=[0,1].map(j=>{const o=ctx.createOscillator();o.type='sawtooth';o.detune.value=iv*100+(j?10:-10);o.frequency.value=65.4;o.start();return o});
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.Q.value=2;const a=g(0),p=ctx.createStereoPanner?ctx.createStereoPanner():null;os.forEach(o=>o.connect(lp));lp.connect(a);
-  if(p){p.pan.value=(k-1)*.3;a.connect(p).connect(N.fin)}else a.connect(N.fin);return {os,a,lp}})}
-function critTick(t,x,w){if(!N.crv)return;const f=65.406*2**((S.fTr+critG(x))/12),pk=.2*w/Math.sqrt(3),wrap=N.crX!=null&&md(x,16)<md(N.crX,16)-1;N.crX=x;
- N.crv.forEach(v=>{v.os.forEach(o=>{if(wrap)o.frequency.setValueAtTime(f,t);else o.frequency.linearRampToValueAtTime(f,t)});v.a.gain.linearRampToValueAtTime(wrap?pk*.3:pk,t);v.lp.Q.setValueAtTime(2+6*S.fe,t)})}
-function fKick(t,R0,w){const n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=Math.max(25,R0/2)+(260-Math.max(25,R0/2))*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/.22))*.9*w}
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.Q.value=2;const a=g(0),p=ctx.createStereoPanner?ctx.createStereoPanner():null;os.forEach(o=>o.connect(lp));const ls=ctx.createBiquadFilter();ls.type='lowshelf';ls.frequency.value=220;ls.gain.value=0;lp.connect(ls).connect(a);
+  if(p){p.pan.value=(k-1)*.3;a.connect(p).connect(N.fin)}else a.connect(N.fin);return {os,a,lp,ls}})}
+function critTick(t,x,w){if(!N.crv)return;const P=FP(8),fe=cl01(S.fe+P[2]),fw=cl01(S.fw+P[1]),f=65.406*2**((S.fTr+P[3]+critG(x))/12),pk=.2*w*P[0]/Math.sqrt(3),wrap=N.crX!=null&&md(x,16)<md(N.crX,16)-1;N.crX=x;
+ N.crv.forEach(v=>{v.os.forEach(o=>{if(wrap)o.frequency.setValueAtTime(f,t);else o.frequency.linearRampToValueAtTime(f,t)});v.a.gain.linearRampToValueAtTime(wrap?pk*.3:pk,t);v.lp.Q.setValueAtTime(2+6*fe,t);if(v.ls)v.ls.gain.setValueAtTime((fw-S.fw)*14,t)})}
+function fKick(t,R0,w,dk){dk=dk||1;const n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=Math.max(25,R0/2)+(260-Math.max(25,R0/2))*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/(.22*dk)))*.9*w}
  const o=ctx.createOscillator(),a=ctx.createGain();a.gain.value=0;o.connect(a).connect(N.fkb);const dp=.65*S.fe;if(dp>.02){try{N.fduck.gain.cancelScheduledValues(t);N.fduck.gain.setValueAtTime(1-dp,t+.005);N.fduck.gain.linearRampToValueAtTime(1,t+Math.min(.3,.6*60/S.bpm))}catch(e){}}try{o.frequency.setValueCurveAtTime(fc,t,d);a.gain.setValueCurveAtTime(gc,t,d)}catch(e){}o.start(t);o.stop(t+d+.02)}
-function fTick(now,man,cut){const on=fOn();if(N.fshK!==S.fw){N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls.gain.setTargetAtTime(2+5*S.fw,now,.05);N.fsub.forEach(x=>x.gain.setTargetAtTime(.3+S.fw,now,.05))}if(N.feK!==S.fe){N.feK=S.fe;const sp=9+22*S.fe;N.fv.forEach(nd=>{if(!nd)return;nd.lp.Q.setTargetAtTime(2+11*S.fe,now,.05);nd.o2.detune.setTargetAtTime(sp,now,.05);nd.o3.detune.setTargetAtTime(-sp,now,.05)});N.fcrG.gain.setTargetAtTime(.5*S.fe,now,.05);N.fdlW.gain.setTargetAtTime(.22*S.fe,now,.05)}
+function fTick(now,man,cut){const on=fOn();if(N.fshK!==S.fw){N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls.gain.setTargetAtTime(2+5*S.fw,now,.05)}if(N.feK!==S.fe){N.feK=S.fe;N.fcrG.gain.setTargetAtTime(.5*S.fe,now,.05);N.fdlW.gain.setTargetAtTime(.22*S.fe,now,.05)}
  N.fdl.delayTime.setTargetAtTime(Math.min(2,.75*60/S.bpm),now,.1);N.fmb.gain.setTargetAtTime(on?S.fv:0,now,.03);if(!on){N.fT=now;N.fCur=null;return}
  if(N.fT<now)N.fT=now;const R0=55*2**((S.root+S.fTr)/12),bps=S.bpm/60;
- while(N.fT<now+.1){const t=N.fT,hz=!man&&S.ON.tension&&t-t0>=cut,{w,x,cur}=fActive(t);
-  FVOX.forEach((v,i)=>{if(!v)return;const nd=N.fv[i],wi=hz?0:w[i],y=FY[i](x),f=R0*v.base*2**((y+(v.off||0))/12);nd.o.frequency.linearRampToValueAtTime(f,t);nd.a.gain.linearRampToValueAtTime(wi*v.amp(x)*.13,t);const ev=v.legato?.3:Math.exp(-9*md(x,.25));nd.lp.frequency.linearRampToValueAtTime(Math.min(16000,nd.base*(1-.45*S.fe+S.fe*3.2*ev)),t);if(i===cur||(cur===9&&i===0))N.pitch.formula=f});
-  const wg=hz?0:w[4];if(wg>0){const lam=Math.min(1500,2*2**(x/4)*bps);if(N.fClick<t)N.fClick=t;while(N.fClick<t+.004){const sN=ctx.createBufferSource();sN.buffer=N.click;const cg=ctx.createGain();cg.gain.value=(.5+Math.random()*.5)*wg;sN.connect(cg).connect(N.fHp);sN.start(N.fClick);N.fClick+=-Math.log(1-Math.random())/lam}}
+ while(N.fT<now+.1){const t=N.fT,hz=!man&&S.ON.tension&&t-t0>=cut,{w,x,cur,own}=fActive(t);
+  FVOX.forEach((v,i)=>{if(!v)return;const nd=N.fv[i],wi=hz?0:w[i],pi=(i==0||i==6)&&w[9]>0&&!own[i]?9:i,P=FP(pi),key=pi+':'+P.join()+':'+S.fw+':'+S.fe;if(nd.k!==key){nd.k=key;const fe=cl01(S.fe+P[2]),fw=cl01(S.fw+P[1]),sp=9+22*fe;nd.fe=fe;nd.lp.Q.setTargetAtTime(2+11*fe,t,.05);nd.o2.detune.setTargetAtTime(sp,t,.05);nd.o3.detune.setTargetAtTime(-sp,t,.05);nd.ls.gain.setTargetAtTime((fw-S.fw)*14,t,.05);nd.sg.gain.setTargetAtTime(nd.sub?.3+fw:0,t,.05)}
+   const y=FY[i](x),f=R0*v.base*2**((y+(v.off||0)+P[3])/12);nd.o.frequency.linearRampToValueAtTime(f,t);nd.a.gain.linearRampToValueAtTime(wi*v.amp(x)*.13*P[0],t);const ev=v.legato?.3:Math.exp(-9*md(x,.25));nd.lp.frequency.linearRampToValueAtTime(Math.min(16000,nd.base*(1-.45*nd.fe+nd.fe*3.2*ev)),t);if(i===cur||(cur===9&&i===0))N.pitch.formula=f});
+  const wg=hz?0:w[4];if(wg>0){const lam=Math.min(1500,2*2**(x/4)*bps);if(N.fClick<t)N.fClick=t;while(N.fClick<t+.004){const sN=ctx.createBufferSource();sN.buffer=N.click;const cg=ctx.createGain();cg.gain.value=(.5+Math.random()*.5)*wg*FP(4)[0];sN.connect(cg).connect(N.fHp);sN.start(N.fClick);N.fClick+=-Math.log(1-Math.random())/lam}}
   const pxv=N.fPrevX==null?x:N.fPrevX;N.fPrevX=x;const wrap=x<pxv-.5;
-  const wk=hz?0:w[10];if(wk>0&&(Math.floor(x)!==Math.floor(pxv)||wrap||N.fKickFirst!==false)){N.fKickFirst=false;fKick(t,R0,wk)}
+  const wk=hz?0:w[10];if(wk>0&&(Math.floor(x)!==Math.floor(pxv)||wrap||N.fKickFirst!==false)){N.fKickFirst=false;const KP=FP(10);fKick(t,R0*2**(KP[3]/12),wk*KP[0],1+(cl01(S.fw+KP[1])-S.fw)*1.2)}
   {const wc=hz?0:w[8];critTick(t,x,wc)}
   N.fT+=.004}}
 // 계기판 패널 + 그래프
@@ -904,10 +907,16 @@ $('fVol').innerHTML=rng('fv')+rng('fw')+rng('fe')+rng('fTr')+'<div class="pre" i
 $('fTrB').addEventListener('click',e=>{const v=e.target.dataset.ftr;if(v!==undefined)setK('fTr',+v)});
 const KEYN=['A','B♭','B','C','D♭','D','E♭','E','F','F♯','G','A♭'];function fKeyLbl(){const e2=$('fKey');if(e2)e2.textContent='지금 키: '+KEYN[md(S.root+S.fTr,12)]+(S.fTr?` (${S.fTr>0?'+':''}${S.fTr}반음)`:'')}
 $('fKickChk').addEventListener('change',e=>{S.fKick=e.target.checked?1:0;remember()});
-$('fCards').innerHTML=FEQ.map((q,i)=>`<div class="card fcard" id="fc-${i}"><div class="hd"><h3>${i+1}. ${q.n}<small>${q.e}</small></h3><div class="r"><button class="solo" data-fone="${i}">이것만 듣기</button><input type="checkbox" class="sw" data-fon="${i}" aria-label="${q.n} 켜기"></div></div><div class="fx2">${q.f}</div><p style="margin:0;color:var(--dim);font-size:14px">${q.d}</p><div class="fmini"><canvas data-fg="${i}"></canvas></div></div>`).join('');
+const FPK=[['볼륨',0,2,.05,v=>Math.round(v*100)+'%'],['무게감',-1,1,.05,v=>(v>0?'+':'')+Math.round(v*100)],['전자음 느낌',-1,1,.05,v=>(v>0?'+':'')+Math.round(v*100)],['음 높낮이',-24,24,1,v=>(v>0?'+':'')+v+'반음']];
+const FPNA={4:[1,2,3],10:[2]};
+function fpHTML(i){return `<details class="fadj"><summary>개별 조절</summary><p class="fpn">0은 위쪽 전체 설정을 그대로 따라요. 이 수식에만 더하거나 빼요.</p>${FPK.map((k,j)=>{const na=(FPNA[i]||[]).includes(j);return `<label class="fpr${na?' na':''}"><span>${k[0]}</span><input type="range" min="${k[1]}" max="${k[2]}" step="${k[3]}" data-fp="${i}:${j}"${na?' disabled':''}><output data-fpo="${i}:${j}">${na?'해당 없음':''}</output></label>`}).join('')}<button class="btn" data-fpr="${i}">기본값으로</button></details>`}
+function fpSync(){document.querySelectorAll('[data-fp]').forEach(r=>{const [i,j]=r.dataset.fp.split(':').map(Number),v=FP(i)[j];r.value=v;const o=document.querySelector(`[data-fpo="${i}:${j}"]`);if(o&&!r.disabled)o.textContent=FPK[j][4](v);const d=r.closest('.fadj');if(d)d.classList.toggle('chg',FP(i).some((x,k)=>x!==FPD[k]))})}
+$('fCards').innerHTML=FEQ.map((q,i)=>`<div class="card fcard" id="fc-${i}"><div class="hd"><h3>${i+1}. ${q.n}<small>${q.e}</small></h3><div class="r"><button class="solo" data-fone="${i}">이것만 듣기</button><input type="checkbox" class="sw" data-fon="${i}" aria-label="${q.n} 켜기"></div></div><div class="fx2">${q.f}</div><p style="margin:0;color:var(--dim);font-size:14px">${q.d}</p><div class="fmini"><canvas data-fg="${i}"></canvas></div>${fpHTML(i)}</div>`).join('');
+$('fCards').addEventListener('input',e=>{const r=e.target.closest('[data-fp]');if(!r)return;const [i,j]=r.dataset.fp.split(':').map(Number);if(!S.FP)S.FP=clone(BASE.FP);S.FP[i]=S.FP[i].slice();S.FP[i][j]=+r.value;fpSync();remember()});
+$('fCards').addEventListener('click',e=>{const b=e.target.closest('[data-fpr]');if(!b)return;snap();const i=+b.dataset.fpr;S.FP[i]=FPD.slice();fpSync();remember()});
 function drawMinis(){document.querySelectorAll('[data-fg]').forEach(c=>plotF(c,+c.dataset.fg,16,false))}
 new ResizeObserver(drawMinis).observe($('fCards'));
-function fSync(){document.querySelectorAll('#fMode button').forEach(b=>b.classList.toggle('on',S.fMode==b.dataset.fmode));fKeyLbl();$('fStack').checked=!!S.fStack;$('fKickChk').checked=!!S.fKick;document.querySelectorAll('#fTrB button').forEach(b=>b.classList.toggle('on',+b.dataset.ftr===S.fTr));document.querySelectorAll('[data-fon]').forEach(c=>c.checked=!!S.FON[c.dataset.fon]);fPanelDraw(0)}
+function fSync(){fpSync();document.querySelectorAll('#fMode button').forEach(b=>b.classList.toggle('on',S.fMode==b.dataset.fmode));fKeyLbl();$('fStack').checked=!!S.fStack;$('fKickChk').checked=!!S.fKick;document.querySelectorAll('#fTrB button').forEach(b=>b.classList.toggle('on',+b.dataset.ftr===S.fTr));document.querySelectorAll('[data-fon]').forEach(c=>c.checked=!!S.FON[c.dataset.fon]);fPanelDraw(0)}
 $('fMode').addEventListener('click',e=>{const m=e.target.dataset.fmode;if(m){S.fMode=m;if(S.fv==0)S.fv=.7;fSync();ui('fv');remember()}});
 $('fStack').addEventListener('change',e=>{S.fStack=e.target.checked?1:0;remember()});
 $('fCards').addEventListener('change',e=>{const i=e.target.dataset.fon;if(i!==undefined){S.FON[i]=e.target.checked?1:0;S.fMode='free';if(S.fv==0)S.fv=.7;fSync();ui('fv');remember()}});
@@ -996,7 +1005,7 @@ const TOUR=[
  {tab:'quick',s:['#macros'],t:'큰 손잡이 다섯 개',b:'긴장감, 밝기, 거칠기, 공간감, 비트. 손잡이 하나가 여러 소리를 한꺼번에 바꿔요. 재생하면서 돌려 보세요.'},
  {s:['.scr'],t:'파형과 출력 그래프',b:'위는 지금 나는 소리의 파형, 아래는 원자로 출력 곡선이에요. 아래 그래프를 손가락으로 그리면 그 모양대로 소리가 오르내려요.'},
  {s:['#mix'],t:'어떤 소리가 오르고 내려가나',b:'막대는 소리의 크기, ▲ 빨강은 음이 올라가는 중, ▼ 파랑은 내려가는 중이에요.'},
- {tab:'formula',s:['#fPlay'],t:'원곡 쇼츠의 수식 13개',b:'처음 보신 쇼츠의 수식을 그대로 소리로 옮겼어요. 이 버튼을 누르면 1번부터 13번까지 차례로 들려줘요. 무게감·전자음 느낌·음 높낮이도 여기서 바꿔요.'},
+ {tab:'formula',s:['#fPlay'],t:'원곡 쇼츠의 수식 13개',b:'@thelab.67의 쇼츠에서 영감을 받은 원자로 수식들을 소리로 만들었어요. 이 버튼을 누르면 1번부터 13번까지 차례로 들려줘요. 수식 카드의 "개별 조절"에서 음마다 볼륨·무게감·전자음 느낌·음 높낮이를 따로 바꿀 수 있어요.'},
  {tab:'play',s:['#xy'],t:'손으로 연주하기',b:'패드를 문지르면 가로는 출력, 세로는 밝기가 바뀌어요. 아래에는 효과음 패드와, 키보드 A~K로 치는 수식 건반도 있어요.'},
  {s:['#vidBtn','#rec','#recb'],t:'녹화하고 공유하기',b:'"쇼츠 영상 녹화"는 세로 영상으로, "녹음"은 MP3로 저장해요. "링크로 공유"를 누르면 지금 소리를 그대로 담은 링크가 복사돼요.'},
  {s:['#helpBtn'],t:'끝! 언제든 여기로',b:'막히면 "도움말"을 누르세요. 튜토리얼 다시 보기, 단축키, 자주 묻는 질문이 있어요. "설정 ▾"에서는 쉬운 모드·테마·화면 효과를 바꿀 수 있어요.'}];
@@ -1251,7 +1260,7 @@ $('specBox').addEventListener('pointermove',e=>{if(drag)setBand(drag,bx(e))});
 
 function clean(o){if(!o||typeof o!='object')return null;const s=clone(BASE);
  for(const k in SPEC)if(typeof o[k]=='number'&&isFinite(o[k]))s[k]=Math.max(SPEC[k][1],Math.min(SPEC[k][2],o[k]));
- for(const k of ['droneWave','sirenWave','bassWave'])if(o[k] in WAVES)s[k]=o[k];if(o.bTone in BTONES)s.bTone=o.bTone;if(o.mode=='auto'||o.mode=='manual')s.mode=o.mode;if(o.shape in SHAPES)s.shape=o.shape;if(o.fMode=='seq'||o.fMode=='free')s.fMode=o.fMode;s.fStack=o.fStack?1:0;if('fKick' in o)s.fKick=o.fKick?1:0;if(Array.isArray(o.FON)&&(o.FON.length==10||o.FON.length==14))s.FON=[...o.FON,0,0,0,0].slice(0,14).map((v,i)=>v&&i<NF?1:0);
+ for(const k of ['droneWave','sirenWave','bassWave'])if(o[k] in WAVES)s[k]=o[k];if(o.bTone in BTONES)s.bTone=o.bTone;if(Array.isArray(o.FP))s.FP=s.FP.map((d,i)=>{const q=o.FP[i];if(!Array.isArray(q))return d;const c=(v,a,b,df)=>typeof v=='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):df;return [c(q[0],0,2,1),c(q[1],-1,1,0),c(q[2],-1,1,0),Math.round(c(q[3],-24,24,0))]});if(o.mode=='auto'||o.mode=='manual')s.mode=o.mode;if(o.shape in SHAPES)s.shape=o.shape;if(o.fMode=='seq'||o.fMode=='free')s.fMode=o.fMode;s.fStack=o.fStack?1:0;if('fKick' in o)s.fKick=o.fKick?1:0;if(Array.isArray(o.FON)&&(o.FON.length==10||o.FON.length==14))s.FON=[...o.FON,0,0,0,0].slice(0,14).map((v,i)=>v&&i<NF?1:0);
  if(Array.isArray(o.pts)&&o.pts.length==33&&o.pts.every(v=>typeof v=='number'&&isFinite(v)))s.pts=o.pts.map(v=>Math.max(0,Math.min(1,v)));
  if(Array.isArray(o.D)&&o.D.length==4&&o.D.every(r=>Array.isArray(r)&&r.length==16))s.D=o.D.map(r=>r.map(v=>v?1:0));
  if(Array.isArray(o.B)&&o.B.length==16)s.B=o.B.map(v=>Number.isInteger(v)&&v>=0&&v<=7?v:-1);

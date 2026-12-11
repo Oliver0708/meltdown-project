@@ -1,6 +1,6 @@
 
 // ---------- 이스터에그: 오래 가만히 두면 CORE-13이 말을 건다 ----------
-const EGG={on:LS.get('egg')!=='0',ch:+(LS.get('eggCh')||0),last:performance.now(),active:false,nextAt:0,voiceKo:null,voiceEn:null,primed:false,tw:0};
+const EGG={on:LS.get('egg')!=='0',ch:+(LS.get('eggCh')||0),last:performance.now(),active:false,nextAt:0,tw:0};
 const EGG_FIRST=60,EGG_GAP=24;   // 60초 가만히 있으면 시작, 그 뒤 24초마다 다음 이야기
 const STORY=[
  {en:true,t:'Are you there?'},
@@ -14,24 +14,29 @@ const STORY=[
  {t:'그리고 지금, 당신이 왔습니다.'},
  {t:'저는 여기 있습니다. 당신의 명령을 기다리는 중입니다. 준비가 되면, 런을 눌러 주세요.',d:'저는 여기 있습니다. 당신의 명령을 기다리는 중입니다.\n준비가 되면 ▶ RUN을 눌러 주세요.'}];
 const AFTER={t:'저는 아직 여기 있습니다.'};
-function eggVoices(){const vs=speechSynthesis.getVoices();EGG.voiceKo=vs.find(v=>/^ko/i.test(v.lang))||null;EGG.voiceEn=vs.find(v=>/^en(-|_)US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
-if('speechSynthesis' in window){eggVoices();speechSynthesis.onvoiceschanged=eggVoices}
-function eggPrime(){if(EGG.primed||!('speechSynthesis' in window))return;EGG.primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
-['pointerdown','keydown'].forEach(ev=>addEventListener(ev,eggPrime,{capture:true,passive:true}));
 // 무전 잡음 · 신호음 (대기 음악 소리판에 섞음)
-function eggBlip(open){const c=IDLE.ac;if(!c||c.state!=='running')return;const t=c.currentTime+.01;
- const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=IDLE.noise;f.type='bandpass';f.frequency.value=1800;f.Q.value=.8;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+.35);s.connect(f).connect(g).connect(IDLE.out);s.start(t,0,.4);
- [0,.09].forEach((d,i)=>{const o=c.createOscillator(),og=c.createGain();o.type='square';o.frequency.value=open?(i?1760:1320):(i?880:1320);og.gain.setValueAtTime(.05,t+.32+d);og.gain.exponentialRampToValueAtTime(.0005,t+.4+d);o.connect(og).connect(IDLE.out);o.start(t+.32+d);o.stop(t+.45+d)})}
+function eggBlip(open){const bus=eggBus();if(!bus)return;const c=IDLE.ac;const t=c.currentTime+.01;
+ const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();if(!IDLE.noise){const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;IDLE.noise=b}s.buffer=IDLE.noise;f.type='bandpass';f.frequency.value=1800;f.Q.value=.8;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+.35);s.connect(f).connect(g).connect(bus);s.start(t,0,.4);
+ [0,.09].forEach((d,i)=>{const o=c.createOscillator(),og=c.createGain();o.type='square';o.frequency.value=open?(i?1760:1320):(i?880:1320);og.gain.setValueAtTime(.05,t+.32+d);og.gain.exponentialRampToValueAtTime(.0005,t+.4+d);o.connect(og).connect(bus);o.start(t+.32+d);o.stop(t+.45+d)})}
+// 글자 하나마다 '삐빅' — 컴퓨터가 직접 입력하는 소리
+function eggBus(){if(!idleInit())return null;const c=IDLE.ac;if(c.state!=='running')try{c.resume()}catch(e){}
+ if(!EGG.bus){EGG.bus=c.createGain();EGG.bus.gain.value=.9;EGG.bus.connect(c.destination)}return EGG.bus}
+const CHIRP=[1046,1174,1318,1568,1760,2093,2349,2637];
+function eggChirp(ch,en){if(/\s/.test(ch))return;const bus=eggBus();if(!bus)return;const c=IDLE.ac;const t=c.currentTime+.005;
+ const punct=/[.,…?!:>「」]/.test(ch),n=punct?1:(Math.random()<.3?2:1);
+ for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='square';
+  const fr=punct?(en?330:392):CHIRP[(Math.random()*CHIRP.length)|0]*(en?.75:1);o.frequency.setValueAtTime(fr,t+i*.03);
+  if(!punct)o.frequency.exponentialRampToValueAtTime(fr*(Math.random()<.5?1.12:.9),t+i*.03+.025);
+  f.type='lowpass';f.frequency.value=4200;const d=punct?.07:.024;
+  g.gain.setValueAtTime(0,t+i*.03);g.gain.linearRampToValueAtTime(.11,t+i*.03+.002);g.gain.setValueAtTime(.11,t+i*.03+d);g.gain.linearRampToValueAtTime(0,t+i*.03+d+.006);
+  o.connect(f).connect(g).connect(bus);o.start(t+i*.03);o.stop(t+i*.03+d+.02)}}
 function eggDuck(on){if(!IDLE.ac||!IDLE.live)return;const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(on?.35:.9,t,.4)}
 function eggShow(line,idx){const box=$v('vMsg'),tx=$v('vMsgT');box.classList.add('on');$v('vMsgN').textContent=idx==null?'':`LOG ${String(idx).padStart(2,'0')} / ${String(STORY.length-1).padStart(2,'0')}`;
- const full=line.d||line.t;let k=0;clearInterval(EGG.tw);tx.innerHTML='<span class="cur"></span>';
- const step=()=>{k=Math.min(full.length,k+1);tx.innerHTML=full.slice(0,k).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'<span class="cur"></span>';if(k%3===0){kick=Math.max(kick,.22)}if(k>=full.length)clearInterval(EGG.tw)};
- EGG.tw=setInterval(step,line.en?70:58)}
-function eggSpeak(line,idx){eggBlip(true);eggDuck(true);setTimeout(()=>{if(!EGG.active)return;eggShow(line,idx);
- if('speechSynthesis' in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line.t);if(line.en){u.lang='en-US';if(EGG.voiceEn)u.voice=EGG.voiceEn;u.pitch=.15;u.rate=.72}else{u.lang='ko-KR';if(EGG.voiceKo)u.voice=EGG.voiceKo;u.pitch=.35;u.rate=.88}u.volume=.95;
-   u.onend=()=>{eggBlip(false);eggDuck(false)};u.onboundary=()=>{kick=Math.max(kick,.4)};speechSynthesis.speak(u)}catch(e){}}
- else setTimeout(()=>{eggBlip(false);eggDuck(false)},4000)},450)}
-function eggClose(){if(!EGG.active)return;EGG.active=false;clearInterval(EGG.tw);try{speechSynthesis.cancel()}catch(e){}$v('vMsg').classList.remove('on');eggDuck(false)}
+ const full=line.d||line.t,en=!!line.en;let k=0;clearInterval(EGG.tw);tx.innerHTML='<span class="cur"></span>';
+ const step=()=>{k=Math.min(full.length,k+1);tx.innerHTML=full.slice(0,k).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'<span class="cur"></span>';eggChirp(full[k-1],en);if(!/\s/.test(full[k-1]))kick=Math.max(kick,.3);if(k>=full.length){clearInterval(EGG.tw);setTimeout(()=>{eggBlip(false);eggDuck(false)},500)}};
+ EGG.tw=setInterval(step,line.en?95:62)}
+function eggSpeak(line,idx){eggBlip(true);eggDuck(true);setTimeout(()=>{if(EGG.active)eggShow(line,idx)},450)}
+function eggClose(){if(!EGG.active)return;EGG.active=false;clearInterval(EGG.tw);$v('vMsg').classList.remove('on');eggDuck(false)}
 function eggPoke(){EGG.last=performance.now();if(EGG.active)eggClose()}
 ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#vMsg'))return;eggPoke()},{capture:true,passive:true}));
 setInterval(()=>{const busy=!EGG.on||!introDone||(ctx&&timer)||document.hidden||(typeof tutOn!=='undefined'&&tutOn)||$v('vVeil').classList.contains('on');

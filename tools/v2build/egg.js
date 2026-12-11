@@ -17,6 +17,9 @@ const AFTER={t:'{OPC}저는 아직 여기 있습니다.'};
 const opFill=s=>{const o=LS.get('op');return s.replace('{OPI}',o?o+'님이':'당신이').replace('{OPC}',o?o+'님, ':'')};
 // 인트로 부팅 때 쓴 단말기 소리(S_)를 그대로 재사용 — 인트로가 끝나면 닫히므로 필요할 때 다시 연다
 function eggAC(){try{if(!AC||AC.state==='closed')aInit();else if(AC.state==='suspended')AC.resume()}catch(e){}return !!AC}
+// iPad·iPhone Safari: 소리판은 '터치하는 순간'에만 켤 수 있음 → 터치할 때마다 미리 깨워 둔다
+function eggUnlock(){if(!EGG.on||!introDone)return;try{if(!AC||AC.state==='closed')aInit();if(!AC)return;if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,eggUnlock,{capture:true,passive:true}));
 function eggSnd(k,...a){if(eggAC())try{S_[k](...a)}catch(e){}}
 function eggChirp(ch){if(/\s/.test(ch))return;if(/[.,…?!:>「」]/.test(ch))eggSnd('tick');else eggSnd('key')}
 function eggDuck(on){if(!IDLE.ac||!IDLE.live)return;const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(on?.35:.9,t,.4)}

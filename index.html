@@ -271,6 +271,8 @@ body{position:fixed!important;inset:0}
 #intro.boom::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:#f4fff6;animation:boomF 1.5s ease-out forwards}
 @keyframes boomF{0%{opacity:.95}100%{opacity:0}}
 
+#intro .ititle{pointer-events:none}#intro .ititle button,#intro .ititle a{pointer-events:auto}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -2241,7 +2243,7 @@ async function boot(){booting=true;const crt=$v('crt');crt.classList.add('on');S
  const h=$v('ih'),chs=[...h.querySelectorAll('.ch')];await waitAt(INTRO_P+8.5);if(!booting)return;it.classList.add('s2');S_.chime();chs.forEach((sp,i)=>setTimeout(()=>sp.classList.add('in'),i*45));setTimeout(()=>h.classList.add('glitch'),chs.length*45+200);
  await waitAt(INTRO_P+9.25);it.classList.add('s3');await waitAt(INTRO_P+9.75);it.classList.add('s4');$v('goB').focus({preventScroll:true})}
 function ignite(){IGN=0;const s0=performance.now();const step=()=>{IGN=Math.min(1,(performance.now()-s0)/1300);if(IGN<1)requestAnimationFrame(step)};requestAnimationFrame(step);later(()=>{ring(1);kick=1;burst(160,0);shake=.5;flash=.35},120)}
-function endIntro(){if(introDone)return;introDone=true;try{idleIntroEnd()}catch(e){}booting=false;T.forEach(clearTimeout);IGN=1;if(AC){S_.fanOff();setTimeout(()=>{try{AC.close()}catch(e){}},2600)}
+function endIntro(){if(introDone)return;introDone=true;try{idleIntroEnd()}catch(e){}booting=false;T.forEach(clearTimeout);IGN=1;if(AC){S_.fanOff();0}
  const it=$v('intro');it.classList.add('out');document.body.classList.add('ui-in');document.body.classList.remove('hide-ui');setTimeout(()=>{it.remove();moveInd($v('vSeg1'));moveInd($v('vSeg2'));if(LS.get('tut')!=='done')startTut()},900)}
 let powered=false;function powerOn(withSound){if(powered)return;powered=withSound?'snd':'mute';if(withSound)aInit();$v('pwr').classList.add('gone');boot()}
 function runIntro(){document.body.classList.add('hide-ui');IGN=0;const h=$v('ih'),txt=h.textContent;h.innerHTML=txt.split(' ').map(wd=>`<span class="w">${[...wd].map(c=>`<i class="ch">${c}</i>`).join('')}</span>`).join(' ')}
@@ -2363,6 +2365,9 @@ const AFTER={t:'{OPC}저는 아직 여기 있습니다.'};
 const opFill=s=>{const o=LS.get('op');return s.replace('{OPI}',o?o+'님이':'당신이').replace('{OPC}',o?o+'님, ':'')};
 // 인트로 부팅 때 쓴 단말기 소리(S_)를 그대로 재사용 — 인트로가 끝나면 닫히므로 필요할 때 다시 연다
 function eggAC(){try{if(!AC||AC.state==='closed')aInit();else if(AC.state==='suspended')AC.resume()}catch(e){}return !!AC}
+// iPad·iPhone Safari: 소리판은 '터치하는 순간'에만 켤 수 있음 → 터치할 때마다 미리 깨워 둔다
+function eggUnlock(){if(!EGG.on||!introDone)return;try{if(!AC||AC.state==='closed')aInit();if(!AC)return;if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,eggUnlock,{capture:true,passive:true}));
 function eggSnd(k,...a){if(eggAC())try{S_[k](...a)}catch(e){}}
 function eggChirp(ch){if(/\s/.test(ch))return;if(/[.,…?!:>「」]/.test(ch))eggSnd('tick');else eggSnd('key')}
 function eggDuck(on){if(!IDLE.ac||!IDLE.live)return;const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(on?.35:.9,t,.4)}

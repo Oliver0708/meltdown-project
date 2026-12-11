@@ -238,3 +238,5 @@ body{position:fixed!important;inset:0}
 .opbtns{display:flex;gap:8px;margin-top:10px}.opbtns button{flex:1;min-height:40px;background:transparent;border:1px solid rgba(125,255,154,.6);color:#7dff9a;font:700 13px "Courier New",ui-monospace,monospace;cursor:pointer}.opbtns button:first-child{background:#7dff9a;color:#021006}
 #intro.boom::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:#f4fff6;animation:boomF 1.5s ease-out forwards}
 @keyframes boomF{0%{opacity:.95}100%{opacity:0}}
+
+#intro .ititle{pointer-events:none}#intro .ititle button,#intro .ititle a{pointer-events:auto}

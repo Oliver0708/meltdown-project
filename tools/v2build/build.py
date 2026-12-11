@@ -94,6 +94,7 @@ intro=rep(intro,"addEventListener('keydown',e=>{if(introDone)return;if(!powered)
  "addEventListener('keydown',e=>{if(introDone)return;e.stopImmediatePropagation();if(e.target&&e.target.id==='opIn'){if(e.key==='Enter'){e.preventDefault();opSubmit()}if(e.key!=='Escape')return}if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()},true);")
 ba=intro.index('async function boot(){');bb=intro.index('function ignite(){',ba)
 intro=intro[:ba]+open(B+'boot.js').read()+intro[bb:]
+intro=rep(intro,"setTimeout(()=>{try{AC.close()}catch(e){}},2600)","0")   # 인트로 소리판은 닫지 않음 (CORE-13 통신음이 재사용)
 intro=rep(intro,"let powered=false;function powerOn(withSound){if(powered)return;powered=true;","let powered=false;function powerOn(withSound){if(powered)return;powered=withSound?'snd':'mute';")
 intro=rep(intro,"function endIntro(){if(introDone)return;introDone=true;","function endIntro(){if(introDone)return;introDone=true;try{idleIntroEnd()}catch(e){}")
 intro=rep(intro,"async function typeCmd(txt,spd=55){","async function typeCmd(txt,spd=55){")

@@ -166,6 +166,26 @@ body.dark .glass::after{opacity:.55}
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
 #intro.lift{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0),rgba(0,0,0,.55) 75%)}
+/* 옛날 CRT 터미널 */
+.crt{position:absolute;inset:0;background:#010a04;overflow:hidden;transform-origin:50% 50%;opacity:0;--ph:#7dff9a}
+.crt.on{opacity:1;animation:crtOn .9s cubic-bezier(.2,.8,.3,1) both}
+@keyframes crtOn{0%{transform:scale(1,.003);filter:brightness(6)}35%{transform:scale(1,.003);filter:brightness(6)}36%{transform:scale(.9,.01);filter:brightness(4)}75%{transform:scale(1,1.02);filter:brightness(1.8)}100%{transform:none;filter:none}}
+.crt.off{animation:crtOff .7s ease-in forwards}
+@keyframes crtOff{0%{transform:none;opacity:1}60%{transform:scale(1,.004);filter:brightness(5);opacity:1}100%{transform:scale(0,.004);opacity:0}}
+.crt.dim{transition:opacity 1.2s ease,filter 1.2s;opacity:.18;filter:blur(1px)}
+.crt::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);animation:flk .12s steps(2) infinite}
+@keyframes flk{50%{opacity:.88}}
+#term{position:relative;z-index:1;margin:0;padding:calc(54px + env(safe-area-inset-top)) max(22px,env(safe-area-inset-left)) 20px;font:500 clamp(11px,1.45vw,16px)/1.62 "Courier New",ui-monospace,Menlo,Consolas,"D2Coding",monospace;color:var(--ph);text-shadow:0 0 6px rgba(125,255,154,.75),0 0 16px rgba(125,255,154,.25);white-space:pre-wrap;word-break:break-all}
+#term .hi{color:#eafff0}#term .ok{color:#b6ffc9}#term .warn{color:#ff6b5b;text-shadow:0 0 8px rgba(255,90,70,.8)}#term .am{color:#ffd166;text-shadow:0 0 8px rgba(255,200,80,.7)}
+#term .cur{display:inline-block;width:.6em;height:1.05em;vertical-align:-.15em;background:var(--ph);box-shadow:0 0 8px var(--ph);animation:blink .9s steps(1) infinite}
+.pwr{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;z-index:4;font-family:"Courier New",ui-monospace,monospace;color:#7dff9a;transition:opacity .4s}
+.pwr.gone{opacity:0;pointer-events:none}
+.pwr button.pb{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;color:#7dff9a;background:radial-gradient(circle at 40% 35%,rgba(125,255,154,.18),rgba(0,0,0,.6));box-shadow:0 0 0 2px rgba(125,255,154,.55),0 0 30px rgba(125,255,154,.35),inset 0 0 22px rgba(125,255,154,.2);animation:pwrp 2s ease-in-out infinite}
+.pwr button.pb:active{transform:scale(.93)}
+@keyframes pwrp{50%{box-shadow:0 0 0 2px rgba(125,255,154,.9),0 0 50px rgba(125,255,154,.6),inset 0 0 30px rgba(125,255,154,.35)}}
+.pwr .msg{font-size:15px;letter-spacing:.08em;text-shadow:0 0 8px rgba(125,255,154,.7)}.pwr .msg i{font-style:normal;animation:blink 1s steps(1) infinite}
+.pwr .mute{font-size:12px;color:rgba(125,255,154,.6);text-decoration:underline;text-underline-offset:3px;padding:8px}
 .boot{position:absolute;left:max(20px,env(safe-area-inset-left));top:calc(20px + env(safe-area-inset-top));font-size:12px;line-height:1.7;color:rgba(160,220,255,.75);white-space:pre}
 .boot .ok{color:#6dffb0}.boot .cur::after{content:"▍";animation:blink .8s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 @media (max-width:760px){.boot{top:calc(58px + env(safe-area-inset-top));font-size:11px}}
@@ -206,7 +226,9 @@ header,.transport,.tabbar,.eq,.hud{transition:opacity .8s ease,transform .9s var
 </head>
 <body>
 <canvas id="bg"></canvas>
-<div id="intro"><pre class="boot" id="boot"></pre><button class="skip" id="skipB">건너뛰기 ›</button>
+<div id="intro"><div class="crt" id="crt"><pre id="term"></pre></div>
+ <div class="pwr" id="pwr"><button class="pb" id="pwrB" aria-label="전원 켜기"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button><div class="msg">PRESS ANY KEY TO POWER ON<i>_</i></div><div class="msg" style="font-size:13px;opacity:.8">화면을 누르거나 아무 키나 눌러 전원 켜기 · 소리가 나요</div><button class="mute" id="muteB">소리 없이 보기</button></div>
+ <button class="skip" id="skipB">건너뛰기 ›</button>
  <div class="ititle"><div class="k">REACTOR CONTROL · v2</div><h1 id="ih">PROJECT MELTDOWN</h1><div class="sub2">멜트다운 사운드 신시사이저</div>
  <div class="cred">made by <b>elio_pm</b> · Discord <b>elio_pm</b><br>inspired by @thelab.67 · "How a reactor melts down"</div>
  <button class="gbtn glass go" id="goB">시작하기</button></div></div>
@@ -480,21 +502,67 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
 requestAnimationFrame(frame);
 initGlass();moveInd($('seg1'));moveInd($('seg2'));setTimeout(()=>{moveInd($('seg1'));moveInd($('seg2'))},300);
 
-// ---------- 인트로 ----------
+// ---------- 인트로: 옛날 컴퓨터 부팅 + 소리 ----------
 const INTRO_ON=LS.get('intro')!=='0';$('swIntro').classList.toggle('on',INTRO_ON);
 $('swIntro').addEventListener('click',()=>{const on=!$('swIntro').classList.contains('on');$('swIntro').classList.toggle('on',on);LS.set('intro',on?'1':'0')});
 const T=[];const later=(f,ms)=>T.push(setTimeout(f,ms));
-function ignite(){IGN=0;const s=performance.now();const step=()=>{IGN=Math.min(1,(performance.now()-s)/1300);if(IGN<1)requestAnimationFrame(step)};requestAnimationFrame(step);later(()=>{ring(1);kick=1;burst(160,0)},700)}
-function endIntro(){if(introDone)return;introDone=true;T.forEach(clearTimeout);IGN=1;const it=$('intro');it.classList.add('out');document.body.classList.add('ui-in');document.body.classList.remove('hide-ui');setTimeout(()=>{it.remove();moveInd($('seg1'));moveInd($('seg2'));glassEls.clear();document.querySelectorAll('.glass').forEach(el=>LQ?buildFilter(el):applyGlass(el));if(LS.get('tut')!=='done')startTut()},900)}
-function runIntro(){document.body.classList.add('hide-ui');IGN=0;const it=$('intro'),boot=$('boot');
- const lines=[['> PROJECT MELTDOWN · REACTOR CONTROL v2.0',''],['> 노심 냉각 시스템 ......... ','OK'],['> 중성자속 센서 ........... ','OK'],['> 제어봉 구동 장치 ......... ','OK'],['> 수식 엔진 13 / 13 ....... ','LOADED'],['> 노심 점화','']];
- let t=200;lines.forEach((l,i)=>{later(()=>{boot.innerHTML=lines.slice(0,i+1).map((q,k)=>q[0]+(q[1]?`<span class="ok">${q[1]}</span>`:'')+(k===i?'<span class="cur"></span>':'')).join('\n')},t);t+=230});
- later(()=>{it.classList.add('lift');ignite()},t);
- const h=$('ih'),txt=h.textContent;h.innerHTML=txt.split(' ').map(wd=>`<span class="w">${[...wd].map(c=>`<i class="ch">${c}</i>`).join('')}</span>`).join(' ');
- later(()=>{it.classList.add('s2');const chs=[...h.querySelectorAll('.ch')];chs.forEach((sp,i)=>setTimeout(()=>sp.classList.add('in'),i*45));setTimeout(()=>h.classList.add('glitch'),chs.length*45+200)},t+500);
- later(()=>it.classList.add('s3'),t+1500);later(()=>{it.classList.add('s4');$('goB').focus({preventScroll:true})},t+2100)}
+let AC=null,AM=null,fan=null,booting=false;
+const sleep=ms=>new Promise(r=>{T.push(setTimeout(r,ms))});
+// --- 소리 (Web Audio로 직접 합성) ---
+function aInit(){try{AC=new (window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;AM=AC.createGain();AM.gain.value=.55;AM.connect(c).connect(AC.destination);if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
+const nbuf=(()=>{let b=null;return ()=>{if(b)return b;const n=AC.sampleRate*2;b=AC.createBuffer(1,n,AC.sampleRate);const d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}})();
+function tone(type,f,t,dur,vol,f2){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.setValueAtTime(vol,t+Math.max(.005,dur-.02));g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(AM);o.start(t);o.stop(t+dur+.02)}
+function noise(t,dur,vol,ft,f,q,dec){if(!AC)return;const s=AC.createBufferSource();s.buffer=nbuf();const fl=AC.createBiquadFilter();fl.type=ft;fl.frequency.value=f;fl.Q.value=q||1;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur*(dec||1));s.connect(fl).connect(g).connect(AM);s.start(t,Math.random());s.stop(t+dur+.05)}
+const now0=()=>AC?AC.currentTime+.005:0;
+const S_={
+ power(){const t=now0();noise(t,.06,.9,'lowpass',900,.7);tone('sine',70,t,.45,.6,38);tone('sine',9200,t+.05,1.4,.025);const o=AC&&AC.createOscillator();if(o){const g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='sine';o.frequency.value=55;l.frequency.value=9;lg.gain.value=.25;l.connect(lg).connect(g.gain);g.gain.setValueAtTime(.3,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(AM);o.start(t+.08);l.start(t+.08);o.stop(t+1);l.stop(t+1)}},
+ fanOn(){if(!AC)return;const t=now0(),s=AC.createBufferSource();s.buffer=nbuf();s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(80,t);f.frequency.linearRampToValueAtTime(320,t+2.5);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+2);const h=AC.createOscillator(),hg=AC.createGain();h.type='sawtooth';h.frequency.setValueAtTime(40,t);h.frequency.linearRampToValueAtTime(118,t+2.5);hg.gain.value=.018;const hl=AC.createBiquadFilter();hl.type='lowpass';hl.frequency.value=400;h.connect(hl).connect(hg).connect(g);s.connect(f).connect(g).connect(AM);s.start(t);h.start(t);fan={s,h,g}},
+ fanOff(){if(!fan||!AC)return;const t=now0();fan.g.gain.cancelScheduledValues(t);fan.g.gain.setTargetAtTime(0,t,.4);fan.s.stop(t+2);fan.h.stop(t+2);fan=null},
+ tick(){const t=now0();tone('square',2400,t,.008,.14)},
+ key(){const t=now0();noise(t,.035,1.1+Math.random()*.5,'bandpass',2000+Math.random()*1500,1.2,.6);noise(t+.012,.025,.6,'lowpass',600,1)},
+ seek(){const t=now0();for(let i=0;i<6;i++){const tt=t+i*.055+Math.random()*.03;noise(tt,.035,1.2,'bandpass',900+Math.random()*900,1.5,.5)}noise(t,.35,.35,'bandpass',180,3)},
+ beep(){const t=now0();tone('square',1000,t,.22,.26)},
+ ok(){const t=now0();tone('square',1320,t,.05,.16);tone('square',1980,t+.055,.05,.12)},
+ bad(){const t=now0();tone('square',220,t,.12,.12)},
+ armed(){const t=now0();tone('sawtooth',660,t,.13,.18);tone('sawtooth',880,t+.14,.13,.18)},
+ whirr(d){const t=now0();noise(t,d,.45,'bandpass',600,3,1);tone('triangle',300,t,d,.08,900)},
+ count(f){const t=now0();tone('square',f,t,.12,.24)},
+ ignite(){const t=now0();noise(t,.05,1,'lowpass',1200,.7);tone('sine',90,t,.25,.8,40);
+  if(!AC)return;const s=AC.createBufferSource();s.buffer=nbuf();const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(200,t+.1);f.frequency.exponentialRampToValueAtTime(5000,t+1.3);const g=AC.createGain();g.gain.setValueAtTime(.001,t+.1);g.gain.exponentialRampToValueAtTime(.5,t+1.25);g.gain.linearRampToValueAtTime(0,t+1.32);s.connect(f).connect(g).connect(AM);s.start(t+.1);s.stop(t+1.4);
+  const b=t+1.32;tone('sine',62,b,2.6,.75,26);noise(b,2.4,.6,'lowpass',2800,.7,1);noise(b,.08,1,'highpass',1500,.7)},
+ chime(){if(!AC)return;const t=now0();[[261.6,0],[311.1,.12],[392,.24],[523.3,.36],[784,.5]].forEach(([f,d],i)=>{[1,2.01].forEach((m,j)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(j?.05:.16,t+d+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d+2.4);o.connect(g).connect(AM);o.start(t+d);o.stop(t+d+2.5)})});
+  [130.8,155.6,196].forEach(f=>{const o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type=o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f*1.005;lp.type='lowpass';lp.frequency.setValueAtTime(300,t);lp.frequency.linearRampToValueAtTime(1600,t+1.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.8);g.gain.linearRampToValueAtTime(0,t+3.6);o.connect(lp);o2.connect(lp);lp.connect(g).connect(AM);o.start(t);o2.start(t);o.stop(t+3.7);o2.stop(t+3.7)})},
+ off(){const t=now0();tone('sine',4000,t,.25,.04,300);noise(t,.15,.3,'lowpass',600)}};
+// --- 터미널 출력 ---
+const term=()=>$('term');let buf='';
+function draw(cur=true){term().innerHTML=buf+(cur?'<span class="cur"></span>':'')}
+async function out(html,{snd=true}={}){buf+=html;draw();if(snd)S_.tick()}
+async function typeCmd(txt,spd=55){for(const c of txt){if(!booting)return;buf+=c.replace('<','&lt;');draw();S_.key();await sleep(spd*(.6+Math.random()*.9))}}
+async function typeFast(txt,spd=9){for(const c of txt){if(!booting)return;buf+=c;draw();await sleep(spd)}}
+async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_.power();await sleep(950);if(!booting)return;S_.fanOn();
+ await typeFast('<span class="hi">PROJECT MELTDOWN BIOS v2.0</span>   (C) 2026 elio_pm\nReactor Control Unit · Discord: elio_pm\n\n',5);
+ await sleep(250);buf+='Memory Test : ';draw();const base=buf;for(let k=0;k<=65536;k+=4096){if(!booting)return;buf=base+`${String(k).padStart(5)}K`;draw();S_.tick();await sleep(38)}buf+=' <span class="ok">OK</span>\n';draw();
+ await sleep(180);buf+='Detecting Primary Drive ...... ';draw();S_.seek();await sleep(520);buf+='<span class="ok">CORE-DISK 13F</span>\n';draw();
+ buf+='Detecting Neutron Sensors .... ';draw();S_.seek();await sleep(420);buf+='<span class="ok">4 found</span>\n\n';draw();S_.beep();await sleep(420);
+ if(!booting)return;buf+='C:\\> ';draw();await sleep(380);await typeCmd('MELTDOWN.EXE /core /formulas=13');await sleep(220);buf+='\n';draw();S_.key();await sleep(260);
+ buf+='Loading formula engine  [';draw();const pb=buf;S_.whirr(1.1);for(let k=0;k<=20;k++){if(!booting)return;buf=pb+'#'.repeat(k)+'.'.repeat(20-k)+`] ${String(k*5).padStart(3)}%`;draw();await sleep(50)}buf+='\n';draw();
+ const L=[['  노심 냉각 시스템 ........ ','[ OK ]','ok'],['  중성자속 센서 .......... ','[ OK ]','ok'],['  제어봉 구동 장치 ........ ','[ OK ]','ok'],['  수식 엔진 13/13 ........ ','[ LOADED ]','ok'],['  경보 시스템 ............ ','[ ARMED ]','warn']];
+ for(const [a2,b2,c2] of L){if(!booting)return;await typeFast(a2,6);await sleep(150);buf+=`<span class="${c2}">${b2}</span>\n`;draw();c2==='warn'?S_.armed():S_.ok();await sleep(140)}
+ await sleep(250);buf+='\n<span class="am">노심 점화 시퀀스 개시 ▶</span> ';draw();
+ for(const [n,f] of [['3',660],['2',660],['1',660]]){if(!booting)return;await sleep(420);buf+=`<span class="am">${n}.. </span>`;draw();S_.count(f)}
+ await sleep(420);if(!booting)return;buf+='\n<span class="warn">IGNITION.</span>';draw(false);S_.count(1320);S_.ignite();S_.fanOff();
+ await sleep(1250);if(!booting)return;crt.classList.add('dim');const it=$('intro');it.classList.add('lift');ignite();
+ const h=$('ih'),chs=[...h.querySelectorAll('.ch')];await sleep(600);it.classList.add('s2');S_.chime();chs.forEach((sp,i)=>setTimeout(()=>sp.classList.add('in'),i*45));setTimeout(()=>h.classList.add('glitch'),chs.length*45+200);
+ await sleep(1000);it.classList.add('s3');await sleep(600);it.classList.add('s4');$('goB').focus({preventScroll:true})}
+function ignite(){IGN=0;const s0=performance.now();const step=()=>{IGN=Math.min(1,(performance.now()-s0)/1300);if(IGN<1)requestAnimationFrame(step)};requestAnimationFrame(step);later(()=>{ring(1);kick=1;burst(160,0);shake=.5;flash=.35},120)}
+function endIntro(){if(introDone)return;introDone=true;booting=false;T.forEach(clearTimeout);IGN=1;if(AC){S_.fanOff();setTimeout(()=>{try{AC.close()}catch(e){}},2600)}
+ const it=$('intro');it.classList.add('out');document.body.classList.add('ui-in');document.body.classList.remove('hide-ui');setTimeout(()=>{it.remove();moveInd($('seg1'));moveInd($('seg2'));glassEls.clear();document.querySelectorAll('.glass').forEach(el=>LQ?buildFilter(el):applyGlass(el));if(LS.get('tut')!=='done')startTut()},900)}
+let powered=false;function powerOn(withSound){if(powered)return;powered=true;if(withSound)aInit();$('pwr').classList.add('gone');boot()}
+function runIntro(){document.body.classList.add('hide-ui');IGN=0;const h=$('ih'),txt=h.textContent;h.innerHTML=txt.split(' ').map(wd=>`<span class="w">${[...wd].map(c=>`<i class="ch">${c}</i>`).join('')}</span>`).join(' ')}
+$('pwrB').addEventListener('click',e=>{e.stopPropagation();powerOn(true)});$('pwr').addEventListener('click',e=>{if(e.target.id!=='muteB')powerOn(true)});
+$('muteB').addEventListener('click',e=>{e.stopPropagation();powerOn(false)});
 $('goB').addEventListener('click',endIntro);$('skipB').addEventListener('click',endIntro);
-addEventListener('keydown',e=>{if(!introDone&&(e.key==='Enter'||e.key==='Escape'))endIntro()});
+addEventListener('keydown',e=>{if(introDone)return;if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()});
 if(INTRO_ON)runIntro();else{introDone=true;$('intro').remove();if(LS.get('tut')!=='done')setTimeout(startTut,600)}
 
 // ---------- 튜토리얼 ----------

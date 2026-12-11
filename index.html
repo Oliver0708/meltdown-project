@@ -2616,7 +2616,7 @@ $v('vCine').addEventListener('click',()=>{LS.set('cine','0');LS.set('intro','1')
 
 
 // ---------- 배경화면 모드: Lively · Wallpaper Engine (PC 소리에 반응) + 아이폰 배경화면 영상 ----------
-const WP={on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:false,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02,hist:[],pos:0,bp:new Float32Array(64),prevB:new Float32Array(64),hhAvg:.02,snAvg:.02,lastHH:0,lastSN:0,hat:0,hatN:0,snr:0,hatQ:0,snQ:0,beat:0,beatS:0,musT:0,quiet:0};
+const WP={sens:1,pulseG:1,ringG:1,snrG:1,hatG:1,heatMax:.74,smooth:.3,lockOn:true,syncMs:0,ibi:0,lockC:0,bad:0,nb:0,nbPrev:-9,miss:0,lastOn:0,qHist:[],qAvg:.7,lt:0,grow:0,on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:false,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02,hist:[],pos:0,bp:new Float32Array(64),prevB:new Float32Array(64),hhAvg:.02,snAvg:.02,lastHH:0,lastSN:0,hat:0,hatN:0,snr:0,hatQ:0,snQ:0,beat:0,beatS:0,musT:0,quiet:0};
 const raw=new Float32Array(64);
 function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++){let v;
   if(kind==='we')v=((+a[i]||0)+(+a[i+64]||0))*.5;            // Wallpaper Engine: 왼쪽 64 + 오른쪽 64
@@ -2626,13 +2626,13 @@ function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++
  let mx=0;for(let i=0;i<64;i++)mx=Math.max(mx,raw[i]);WP.raw=mx;WP.peak=Math.max(WP.peak*.996,mx,.02);
  const fl_=WP.peak*.02;for(let i=0;i<64;i++){WP.bp[i]=Math.max(WP.bp[i]*.997,raw[i],fl_);
   // 전체 기준 35% + 대역별 기준 65%: 저음이 커도 중·고음 움직임이 살아 있음
-  WP.bands[i]=WP.bands[i]*.3+Math.min(1.2,raw[i]/WP.peak*.35+raw[i]/WP.bp[i]*.65)*.7}
+  WP.bands[i]=WP.bands[i]*WP.smooth+Math.min(1.2,raw[i]/WP.peak*.35+raw[i]/WP.bp[i]*.65)*(1-WP.smooth)}
  // 하이햇(약 3.5kHz 이상) · 스네어(약 300Hz~1.2kHz) 순간 증가량
  let hf=0,hs=0,sf=0,ss=0;for(let i=50;i<64;i++){hf+=Math.max(0,raw[i]-WP.prevB[i]);hs+=WP.bp[i]}for(let i=23;i<40;i++){sf+=Math.max(0,raw[i]-WP.prevB[i]);ss+=WP.bp[i]}
  for(let i=0;i<64;i++)WP.prevB[i]=raw[i];hf/=hs||1;sf/=ss||1;
  const tt=performance.now()/1000;
- if(hf>Math.max(.05,WP.hhAvg*2)&&tt-WP.lastHH>.08){WP.lastHH=tt;WP.hatQ=Math.min(1,hf/Math.max(.05,WP.hhAvg*2)*.6)}
- if(sf>Math.max(.06,WP.snAvg*2.2)&&tt-WP.lastSN>.16&&tt-WP.lastHit>.06){WP.lastSN=tt;WP.snQ=Math.min(1,sf/Math.max(.06,WP.snAvg*2.2)*.6)}
+ if(WP.hatG>0&&hf>Math.max(.05,WP.hhAvg*2)/WP.sens&&tt-WP.lastHH>.08){WP.lastHH=tt;WP.hatQ=Math.min(1,hf/Math.max(.05,WP.hhAvg*2)*.6)}
+ if(WP.snrG>0&&sf>Math.max(.06,WP.snAvg*2.2)/WP.sens&&tt-WP.lastSN>.16&&tt-WP.lastHit>.06){WP.lastSN=tt;WP.snQ=Math.min(1,sf/Math.max(.06,WP.snAvg*2.2)*.6)}
  WP.hhAvg=WP.hhAvg*.93+hf*.07;WP.snAvg=WP.snAvg*.93+sf*.07;WP.t=performance.now()/1000;WP.src=kind;WP.n++;
  // 저음(약 40~120Hz)은 따로 감도 조절: 베이스가 계속 꽉 차 있어도 그 안의 출렁임을 잡음
  let lr=0;for(let i=0;i<5;i++)lr+=raw[i];lr/=5;WP.loPk=Math.max(WP.loPk*.9975,lr,.01);WP.loN=Math.min(1,lr/WP.loPk);
@@ -2642,12 +2642,25 @@ function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++
  // 최근 1초 안의 저음 최저~최고 범위에서 지금 위치: 부드럽게 뭉개진 데이터에서도 킥의 오르내림을 잡음
  const H=WP.hist;H.push(lr);if(H.length>30)H.shift();let mn=1e9,hx=0;for(const v of H){if(v<mn)mn=v;if(v>hx)hx=v}
  const rg=hx-mn,pos=rg>1e-6?(lr-mn)/rg:0,swing=hx>0?rg/hx:0,pp=WP.pos;WP.pos=pos;
- const up=pos>.68&&pp<.55&&swing>.1, jump=fl>Math.max(.07,WP.fluxAvg*2.1)&&WP.loN>.3;
+ const S_=WP.sens,up=pos>.68&&pp<.55&&swing>.1/S_, jump=fl>Math.max(.07,WP.fluxAvg*2.1)/S_&&WP.loN>.3/S_;
  let lm=1e9;for(let i=Math.max(0,H.length-10);i<H.length;i++)lm=Math.min(lm,H[i]);
  if((up||jump)&&t-WP.lastHit>.14){WP.lastHit=t;WP.hMin=lm;WP.hHold=4;const amp=(lr-lm)/WP.loPk;WP.hAmp=amp;
-  WP.hitQ=Math.max(WP.hitQ,Math.min(1.3,amp/Math.max(.08,WP.kAvg||amp)*.75))}
+  wpOnset(t,Math.min(1.3,amp/Math.max(.08,WP.kAvg||amp)*.75))}
  else if(WP.hHold>0){WP.hHold--;const amp=(lr-WP.hMin)/WP.loPk;if(amp>WP.hAmp){WP.hAmp=amp;WP.grow=Math.min(1,amp/Math.max(.08,WP.kAvg||amp)*.75)}
   if(WP.hHold===0)WP.kAvg=(WP.kAvg||WP.hAmp)*.82+WP.hAmp*.18}}
+// ── 박자 예측: 킥 간격(BPM)이 4번 이상 일정하면 다음 박자를 미리 계산해 감지 지연 없이 정확히 터뜨림
+function wpOnset(t,q){const iv=t-WP.lastOn;WP.lastOn=t;
+ if(iv>.24&&iv<1.3){if(WP.ibi&&Math.abs(iv-WP.ibi)<WP.ibi*.11){WP.ibi=WP.ibi*.85+iv*.15;WP.lockC=Math.min(6,WP.lockC+1)}
+  else if(WP.ibi&&Math.abs(iv-WP.ibi)<WP.ibi*.2){}
+  else if(WP.ibi&&Math.abs(iv-WP.ibi*2)<WP.ibi*.1)WP.lockC=Math.min(6,WP.lockC+1);
+  else if(!(WP.ibi&&Math.abs(iv-WP.ibi/2)<WP.ibi*.07)){WP.lockC=Math.max(0,WP.lockC-3);if(!WP.lockC){WP.ibi=iv;WP.nb=0}}}
+ WP.qHist.push(q);if(WP.qHist.length>8)WP.qHist.shift();WP.qAvg=WP.qAvg*.8+q*.2;
+ const L=WP.lockOn&&WP.lockC>=4;
+ if(L&&WP.nb&&Math.abs(t-WP.nb)<WP.ibi*.28){const e=t-WP.nb;
+  if(Math.abs(e)>WP.ibi*.09){if(++WP.bad>=2){WP.lockC=0;WP.nb=0;WP.slot=null;WP.bad=0}}
+  else{WP.bad=0;const sl=wpSlot();sl.conf=1;WP.nb+=e*.35;sl.t=WP.nb;if(sl.fired)WP.grow=Math.max(WP.grow,Math.min(1,q));else WP.pendQ=q;return}}
+ WP.hitQ=Math.max(WP.hitQ,q);WP.miss=0;WP.slot=null;if(WP.ibi){WP.nbPrev=t;WP.nb=t+WP.ibi}}
+function wpSlot(){if(!WP.slot||WP.slot.t!==WP.nb)WP.slot={t:WP.nb,fired:0,conf:0};return WP.slot}
 try{window.wallpaperRegisterAudioListener&&window.wallpaperRegisterAudioListener(a=>wpFeed(a,'we'))}catch(e){}
 window.livelyAudioListener=a=>wpFeed(a,'lively');
 // 소리가 없을 때 영상용 가짜 박자 (100 BPM)
@@ -2661,19 +2674,28 @@ function wpTick(now){if(WP.demo)wpDemo(now);WP.live=now-WP.t<.5;if(!WP.live)retu
  const B=WP.bass,R=WP.react;
  // 저음 덩어리: 빨리 차오르고 천천히 빠짐 → 노심이 베이스에 맞춰 숨 쉬듯 펌핑
  WP.loEnv=WP.loN>WP.loEnv?WP.loEnv*.2+WP.loN*.8:WP.loEnv*.72+WP.loN*.28;WP.pulse=Math.max(0,(WP.pulse||0)*.86);if(WP.grow){WP.pulse=Math.max(WP.pulse,WP.grow);WP.grow=0}
- WP.lo=Math.min(1,.3+WP.pulse*.7*Math.min(1.5,B)+WP.loEnv*.12);
+ WP.lo=Math.min(1,.3+WP.pulse*.7*Math.min(1.5,B)*WP.pulseG+WP.loEnv*.12);
  WP.lvl=WP.lvl*.9+Math.min(1,(WP.midN||0)*.75*R+WP.loEnv*.35)*.1;
- WP.heatT=Math.min(.74,.12+(WP.lvl*.35+WP.loEnv*.4*Math.min(1.5,B))*R*.7);
+ WP.heatT=Math.min(WP.heatMax,.12+(WP.lvl*.35+WP.loEnv*.4*Math.min(1.5,B))*R*.7);
  // 강한 베이스가 계속 깔리면 은은하게 진동
  // 쿵! 타격
+ const dtw=Math.min(.1,now-(WP.lt||now));WP.lt=now;
+ if(WP.lockOn&&WP.lockC>=4&&WP.nb){const sl=wpSlot(),sh=WP.sh||(WP.sh=[]),skip=sh.length>=4&&sh[sh.length-4]===0,lead=.022-WP.syncMs/1000;
+  // 지난 마디 같은 자리에 킥이 없었으면 미리 터뜨리지 않고 실제 소리를 기다림
+  if(!sl.fired&&now>=sl.t-lead&&(sl.conf||(WP.miss===0&&!skip))){const h=WP.qHist,q=WP.pendQ||(h.length>=5?h[h.length-4]*.65+WP.qAvg*.35:WP.qAvg);WP.pendQ=0;
+   WP.hitQ=Math.max(WP.hitQ,q);WP.pred=sl.conf?0:1;sl.fired=1}
+  if(now>sl.t+WP.ibi*.28){sh.push(sl.conf?1:0);if(sh.length>8)sh.shift();if(sl.conf)WP.miss=0;else if(++WP.miss>3){WP.lockC=0;WP.nb=0}
+   WP.nbPrev=sl.t;if(WP.nb)WP.nb=sl.t+WP.ibi;WP.slot=null}}
+ else if(!WP.lockOn||WP.lockC<4){if(WP.syncMs>0&&WP.hitQ>0&&!WP.hold){WP.hold=now+WP.syncMs/1000}}
+ if(WP.hold){if(now<WP.hold){WP.heldQ=Math.max(WP.heldQ||0,WP.hitQ);WP.hitQ=0}else{WP.hitQ=Math.max(WP.hitQ,WP.heldQ||0);WP.heldQ=0;WP.hold=0}}
  WP.hat*=.84;WP.snr*=.86;
- if(WP.hatQ>0){WP.hat=Math.max(WP.hat,WP.hatQ*Math.min(1.5,R*.6));WP.hatN++;WP.hatQ=0}
- if(WP.snQ>0){WP.snr=Math.max(WP.snr,WP.snQ);(SV2.rin=SV2.rin||[]).push(now);if(SV2.rin.length>3)SV2.rin.shift();WP.snQ=0}
+ if(WP.hatQ>0){WP.hat=Math.max(WP.hat,WP.hatQ*Math.min(1.5,R*.6)*WP.hatG);WP.hatN++;WP.hatQ=0}
+ if(WP.snQ>0){WP.snr=Math.max(WP.snr,WP.snQ*WP.snrG);if(WP.snrG>0)(SV2.rin=SV2.rin||[]).push(now);if(SV2.rin.length>3)SV2.rin.shift();WP.snQ=0}
  // 음악이 이어진 시간 (칼리 춤용)
- if(WP.loEnv>.15||WP.lvl>.12){WP.musT+=1/60;WP.quiet=0}else{WP.quiet+=1/60;if(WP.quiet>2.5)WP.musT=0}
- if(WP.hitQ>0&&B>0){const q=WP.hitQ,s=Math.min(1.3,q*B);WP.hitQ=0;WP.beat=now;WP.beatS=s;WP.pulse=Math.max(WP.pulse,Math.min(1,q));
-  kick=Math.max(kick,Math.min(1,.25+.6*s));if(s>.45)ring(s>1.05?1:0);
-  shake=Math.max(shake,.05*s*s);flash=Math.max(flash,s>.8?.09*(s-.6):0);heat=Math.min(.9,heat+.012*s)}else WP.hitQ=0}
+ if(WP.loEnv>.15||WP.lvl>.12){WP.musT+=dtw;WP.quiet=0}else{WP.quiet+=dtw;if(WP.quiet>2.5)WP.musT=0}
+ if(WP.hitQ>0&&B>0){const q=WP.hitQ,s=Math.min(1.3,q*B);WP.hitQ=0;WP.beat=now;WP.beatS=s;WP.pulse=Math.max(WP.pulse,Math.min(1,q));WP.predN=(WP.predN||0)+(WP.pred?1:0);WP.pred=0;
+  kick=Math.max(kick,Math.min(1,.25+.6*s*WP.pulseG));const rs=s*WP.ringG;if(rs>.45)ring(rs>1.05?1:0);
+  shake=Math.max(shake,.05*s*s);flash=Math.max(flash,s>.8?.09*(s-.6):0);heat=Math.min(WP.heatMax+.06,heat+.012*s)}else WP.hitQ=0}
 if(WP.on){IDLE.on=false;const _tut=LS.get('tut');LS.set('tut','done');document.body.classList.add('vshow','wp');
  setTimeout(()=>{try{endIntro()}catch(e){}},0);
  // 튜토리얼·쇼 모드 해제가 끼어들어도 배경화면 상태를 유지
@@ -2757,6 +2779,16 @@ function wpApply(k,v){try{
  if(k==='mdshake'){FXS.shake=!!v;fxSync()}
  if(k==='mdflash'){FXS.flash=!!v;fxSync()}
  if(k==='mdscan'){const on=$v('vScan').classList.contains('on');if(!!v!==on)$v('vScan').click()}
+ const num=x=>+x;
+ if(k==='mdsens')WP.sens=Math.max(.3,num(v)||1);
+ if(k==='mdpulse')WP.pulseG=Math.max(0,num(v));
+ if(k==='mdring')WP.ringG=Math.max(0,num(v));
+ if(k==='mdsnare')WP.snrG=Math.max(0,num(v));
+ if(k==='mdhat')WP.hatG=Math.max(0,num(v));
+ if(k==='mdheatmax')WP.heatMax=Math.max(.15,Math.min(.95,num(v)/100));
+ if(k==='mdsmooth')WP.smooth=Math.max(0,Math.min(.85,num(v)));
+ if(k==='mdlock'){WP.lockOn=!!v;if(!v){WP.lockC=0;WP.nb=0}}
+ if(k==='mdsync')WP.syncMs=Math.max(-200,Math.min(200,num(v)||0));
  if(k==='mdfps'){const n=+v||0;window.__mdFps=n>0?n:0}
  if(k==='mdquality'){window.__mdQ=Math.max(.4,Math.min(1,+v||1));size()}
  if(k==='mdkarly'){WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}}

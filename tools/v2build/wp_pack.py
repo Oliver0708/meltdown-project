@@ -20,31 +20,30 @@ def make(OUT, B):
             for n, data in files.items(): zf.writestr(folder + n, data)
     COL=[('green','그린'),('amber','앰버'),('cyan','청록'),('white','화이트'),('violet','바이올렛')]
     PAT=[('grid','방사형 격자'),('hex','벌집'),('stars','우주'),('circuit','회로 기판'),('scan','CRT 스캔'),('none','없음')]
-    we['general']['properties']={
-     'mdcolor':{'order':0,'text':'모니터 색','type':'combo','value':'green','options':[{'label':l,'value':v} for v,l in COL]},
-     'mdpat':{'order':1,'text':'배경 무늬','type':'combo','value':'grid','options':[{'label':l,'value':v} for v,l in PAT]},
-     'mdnight':{'order':2,'text':'야간 근무 (눈부심 줄임)','type':'bool','value':False},
-     'mdreact':{'order':3,'text':'음악 반응 세기','type':'slider','value':1.3,'min':0.5,'max':2.5,'step':0.1,'precision':1,'fraction':True},
-     'mdbass':{'order':4,'text':'저음 효과 세기 (쿵 할 때)','type':'slider','value':1.2,'min':0,'max':2,'step':0.1,'precision':1,'fraction':True},
-     'mdshake':{'order':5,'text':'화면 흔들림','type':'bool','value':True},
-     'mdflash':{'order':6,'text':'섬광 (번쩍임)','type':'bool','value':True},
-     'mdscan':{'order':7,'text':'주사선','type':'bool','value':True},
-     'mdkarly':{'order':8,'text':'칼리 산책','type':'bool','value':False},
-     'mdfps':{'order':9,'text':'프레임 제한 (성능)','type':'combo','value':'60','options':[{'label':'30fps · 가장 가벼움','value':'30'},{'label':'60fps','value':'60'},{'label':'제한 없음','value':'0'}]},
-     'mdquality':{'order':10,'text':'화질 (성능)','type':'combo','value':'1','options':[{'label':'높음','value':'1'},{'label':'보통','value':'0.75'},{'label':'낮음 · 가장 가벼움','value':'0.5'}]},
-     'mdver':{'order':99,'text':'버전 '+VER,'type':'text'}}
-    lprops={'mdcolor':{'type':'dropdown','value':0,'text':'모니터 색','items':[l for v,l in COL]},
-     'mdpat':{'type':'dropdown','value':0,'text':'배경 무늬','items':[l for v,l in PAT]},
-     'mdnight':{'type':'checkbox','value':False,'text':'야간 근무 (눈부심 줄임)'},
-     'mdreact':{'type':'slider','value':1.3,'min':0.5,'max':2.5,'step':0.1,'text':'음악 반응 세기'},
-     'mdbass':{'type':'slider','value':1.2,'min':0,'max':2,'step':0.1,'text':'저음 효과 세기 (쿵 할 때)'},
-     'mdshake':{'type':'checkbox','value':True,'text':'화면 흔들림'},
-     'mdflash':{'type':'checkbox','value':True,'text':'섬광 (번쩍임)'},
-     'mdscan':{'type':'checkbox','value':True,'text':'주사선'},
-     'mdkarly':{'type':'checkbox','value':False,'text':'칼리 산책'},
-     'mdfps':{'type':'dropdown','value':1,'text':'프레임 제한 (성능)','items':['30fps · 가장 가벼움','60fps','제한 없음']},
-     'mdquality':{'type':'dropdown','value':0,'text':'화질 (성능)','items':['높음','보통','낮음 · 가장 가벼움']},
-     'mdver':{'type':'label','value':'버전 '+VER}}
+    S=[ # (키, 이름, 종류, 기본, 최소, 최대, 간격)
+     ('mdcolor','모니터 색','combo','green',COL),('mdpat','배경 무늬','combo','grid',PAT),('mdnight','야간 근무 (눈부심 줄임)','bool',False),
+     ('mdreact','음악 반응 세기 (전체)','slider',1.3,0.2,3,0.1),('mdbass','저음 효과 세기 (쿵 할 때)','slider',1.2,0,3,0.1),
+     ('mdsens','킥 감지 민감도 (높을수록 작은 킥도 잡음)','slider',1,0.5,2,0.05),
+     ('mdpulse','노심 맥동 크기','slider',1,0,2,0.1),('mdring','충격파 고리','slider',1,0,2,0.1),
+     ('mdsnare','스네어 반응 (연료봉 파동)','slider',1,0,2,0.1),('mdhat','하이햇 반응 (바깥 눈금)','slider',1,0,2,0.1),
+     ('mdheatmax','최대 온도 % (75 넘으면 경보)','slider',74,20,95,1),('mdsmooth','움직임 부드러움 (0 = 가장 빠름)','slider',0.3,0,0.8,0.05),
+     ('mdlock','박자 예측 (더 정확한 싱크)','bool',True),('mdsync','싱크 보정 ms (+ 늦게 · − 빠르게)','slider',0,-150,150,5),
+     ('mdshake','화면 흔들림','bool',True),('mdflash','섬광 (번쩍임)','bool',True),('mdscan','주사선','bool',True),('mdkarly','칼리 산책','bool',False),
+     ('mdfps','프레임 제한 (성능)','combo','60',[('30','30fps · 가장 가벼움'),('60','60fps'),('0','제한 없음')]),
+     ('mdquality','화질 (성능)','combo','1',[('1','높음'),('0.75','보통'),('0.5','낮음 · 가장 가벼움')])]
+    props={};lprops={}
+    for o,it in enumerate(S):
+        k,t,ty=it[0],it[1],it[2]
+        if ty=='combo':
+            props[k]={'order':o,'text':t,'type':'combo','value':it[3],'options':[{'label':l,'value':v} for v,l in it[4]]}
+            lprops[k]={'type':'dropdown','value':[v for v,l in it[4]].index(it[3]),'text':t,'items':[l for v,l in it[4]]}
+        elif ty=='bool':
+            props[k]={'order':o,'text':t,'type':'bool','value':it[3]};lprops[k]={'type':'checkbox','value':it[3],'text':t}
+        else:
+            st=it[6];props[k]={'order':o,'text':t,'type':'slider','value':it[3],'min':it[4],'max':it[5],'step':st,'precision':0 if st>=1 else 2,'fraction':st<1}
+            lprops[k]={'type':'slider','value':it[3],'min':it[4],'max':it[5],'step':st,'text':t}
+    props['mdver']={'order':99,'text':'버전 '+VER,'type':'text'};lprops['mdver']={'type':'label','value':'버전 '+VER}
+    we['general']['properties']=props
     lf = {'index.html': wp, 'LivelyInfo.json': json.dumps(lively, ensure_ascii=False, indent=2), 'LivelyProperties.json': json.dumps(lprops, ensure_ascii=False, indent=2)}
     wf = {'index.html': wp, 'project.json': json.dumps(we, ensure_ascii=False, indent=2)}
     if thumb: lf['thumbnail.jpg'] = thumb; wf['preview.jpg'] = thumb

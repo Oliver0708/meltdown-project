@@ -313,6 +313,11 @@ body{position:fixed!important;inset:0}
 #intro.s4 .go{animation:goOn .75s steps(1) both}
 @keyframes goOn{0%{opacity:0}15%{opacity:1}25%{opacity:.15}40%{opacity:1}52%{opacity:.4}65%,100%{opacity:1}}
 #ih{white-space:nowrap;font-size:clamp(22px,7.4vw,86px)!important}
+/* 경보 시 UI 반응 */
+body.alarm .vwin{outline:1px solid rgba(255,50,40,calc(var(--al,0)*.85));outline-offset:-1px;box-shadow:0 0 calc(var(--al,0)*22px) rgba(255,30,20,calc(var(--al,0)*.35))}
+body.alarm.alHi .vwin{outline-color:rgba(255,120,100,calc(var(--al,0)))}
+body.alarm #vState{color:#ff5a48!important;animation:blink .45s steps(1) infinite}
+body.alarm.alHi .vhud,body.alarm.alHi .veq{text-shadow:0 0 10px rgba(255,50,40,.8)}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -1954,8 +1959,28 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
  g.strokeStyle=`rgba(${cs},.9)`;g.lineWidth=3;g.beginPath();g.arc(0,0,R*1.06,0,6.283);g.stroke();
  g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.setLineDash([4,10]);g.lineDashOffset=-now*20;g.beginPath();g.arc(0,0,R*.98,0,6.283);g.stroke();g.setLineDash([]);
  // 연료봉 (안쪽 하이라이트 포함) · 제어봉
- const rr=R*.062;rods.forEach(o=>{const px=o.x*R,py=o.y*R;if(o.ctl){g.fillStyle=`rgba(30,36,44,${.5+.5*(1-heat)})`;g.beginPath();g.arc(px,py,rr*1.05,0,6.283);g.fill();g.strokeStyle=`rgba(${cs},${.25+.6*heat})`;g.lineWidth=1.5;g.stroke();return}
-  const fl=.55+.45*Math.sin(now*(3+heat*20)+o.ph),b=Math.min(1,.3+.5*heat+.35*kick+.15*fl),rad=rr*(1+.25*kick);if(true){g.strokeStyle=`rgba(${cs},${.35+.65*b})`;g.lineWidth=1.4;g.beginPath();g.arc(px,py,rad*.9,0,6.283);g.stroke();g.fillStyle=`rgba(${cs},${b*.35})`;g.beginPath();g.arc(px,py,rad*.35,0,6.283);g.fill();return}g.fillStyle=`rgba(${cs},${b*.8})`;g.beginPath();g.arc(px,py,rad,0,6.283);g.fill();g.fillStyle=`rgba(255,255,255,${b*.75})`;g.beginPath();g.arc(px-rad*.25,py-rad*.25,rad*.45,0,6.283);g.fill()});
+ // ── 연료봉: 소리 지도(가운데 저음 → 바깥 고음) · 킥 파동 · 수식 구역 · 레이더 잔광 · 제어봉 인출/긴급 정지 ──
+ const rr=R*.062;{const fd=SV2.fd,on=!!(fd&&ctx&&N&&timer),ny=ctx?ctx.sampleRate/2:24000,swA=now*1.3%6.283;
+  if(kick-(SV2.kPrev||0)>.28){(SV2.rip=SV2.rip||[]).push(now);if(SV2.rip.length>4)SV2.rip.shift()}SV2.kPrev=kick;SV2.rip=(SV2.rip||[]).filter(t=>now-t<.9);
+  if(SV2.wasPlay&&!play&&!melted)SV2.scram=now;SV2.wasPlay=play;const scr=SV2.scram!=null?Math.max(0,1-(now-SV2.scram)/.7):0;
+  let fc=null;if(play&&fOn()){try{const a2=fActive(at);fc=a2&&a2.cur!=null&&a2.cur>=0?a2.cur:null}catch(e){}}
+  const sir=play&&N&&N.sPh!=null&&S.siren>.05&&(U||0)>=S.sirenAt?(Math.sin(2*Math.PI*N.sPh)>0?1:.35):0;
+  rods.forEach(o=>{if(o.d==null){o.d=Math.min(1,Math.hypot(o.x,o.y)/.93);o.ang=Math.atan2(o.y,o.x);o.sec=Math.floor(((o.ang+Math.PI/2)%6.283+6.283)%6.283/6.283*13)}
+   let px=o.x*R,py=o.y*R;if(melted||heat>.9){const j=R*.012*(melted?1:(heat-.9)*10);px+=(Math.random()-.5)*j;py+=(Math.random()-.5)*j}
+   if(o.ctl){const ins=Math.max(scr,1-Math.min(1,heat*1.15));g.fillStyle=`rgba(20,24,30,${.65+.35*(1-heat)})`;g.beginPath();g.arc(px,py,rr*1.05,0,6.283);g.fill();
+    g.strokeStyle=scr>0?`rgba(255,250,220,${.5+.5*scr})`:`rgba(${cs},${.3+.5*heat})`;g.lineWidth=1.5;g.stroke();
+    g.strokeStyle=scr>0?`rgba(255,230,120,${.6+.4*scr})`:heat>.75?`rgba(255,120,60,${.6+.4*Math.sin(now*14)})`:`rgba(${cs},.75)`;g.lineWidth=2;g.beginPath();g.arc(px,py,rr*.55,-Math.PI/2,-Math.PI/2+6.283*Math.max(.04,ins));g.stroke();
+    if(scr>0){g.fillStyle=`rgba(255,255,235,${.55*scr})`;g.beginPath();g.arc(px,py,rr*(1.05+.6*(1-scr)),0,6.283);g.fill()}return}
+   let sp=0;if(on){if(o.bin==null||SV2.binLen!==fd.length){const f=40*Math.pow(300,o.d);o.bin=Math.max(1,Math.min(fd.length-1,Math.round(f/ny*fd.length)))}sp=Math.pow(Math.max(fd[o.bin],fd[o.bin+1]||0)/255,1.8)}
+   let rp=0;for(const t of SV2.rip){const pos=(now-t)*1.9,w=Math.exp(-Math.pow((o.d-pos)/.13,2));rp=Math.max(rp,w*(1-(now-t)/.9))}
+   const da=((swA-o.ang)%6.283+6.283)%6.283,swg=da<.9?(1-da/.9)*.45:0,sec=fc!=null&&o.sec===fc%13?.55+.25*Math.sin(now*10):0;
+   const fl=.55+.45*Math.sin(now*(3+heat*20)+o.ph),b=Math.min(1,.18+.38*heat+.12*fl+.75*sp+.8*rp+swg+sir*.18);const hot=melted?1:Math.max(0,b-.7)/.3;
+   const col=sec>0?'255,190,90':cs,rad=rr*(1+.3*rp+.18*sp);
+   g.strokeStyle=`rgba(${col},${.3+.7*Math.max(b,sec)})`;g.lineWidth=1.4;g.beginPath();g.arc(px,py,rad*.9,0,6.283);g.stroke();
+   g.fillStyle=`rgba(${col},${Math.max(b*.45,sec*.6)})`;g.beginPath();g.arc(px,py,rad*(.35+.35*b),0,6.283);g.fill();
+   if(hot>0){g.fillStyle=`rgba(255,255,245,${hot*.85})`;g.beginPath();g.arc(px,py,rad*.3,0,6.283);g.fill()}
+   if(sir>0){g.strokeStyle=`rgba(255,50,40,${.35*sir*o.d})`;g.lineWidth=1;g.beginPath();g.arc(px,py,rad*1.05,0,6.283);g.stroke()}});
+  if(on)SV2.binLen=fd.length}
  g.globalCompositeOperation='lighter';
  // 레이더 스윕 + 눈금 + 표식
  {const sw=now*1.3%6.283,L=R*1.6;g.save();g.rotate(sw);const sg=g.createLinearGradient(0,0,L,0);sg.addColorStop(0,`rgba(${cs},.0)`);sg.addColorStop(1,`rgba(${cs},${.5*(DM?.6:1)})`);g.strokeStyle=sg;g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(L,0);g.stroke();
@@ -1980,11 +2005,22 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
  debris=debris.filter(d=>{d.x+=d.vx;d.y+=d.vy;d.vx*=.975;d.vy*=.975;d.vy+=.05;d.rot+=d.vr;d.l-=dt*.45;g.save();g.translate(d.x,d.y);g.rotate(d.rot);g.fillStyle=`rgba(255,${120+100*d.l},60,${Math.max(0,d.l)})`;g.fillRect(-d.s/2,-d.s/4,d.s,d.s/2);g.restore();return d.l>0});
  g.restore();g.globalCompositeOperation='source-over';
  // 경보: 회전 경광등 + 테두리 경고 + 안전띠
- const al=Math.min(1,Math.max(alarm>0?1:0,heat>.72?(heat-.72)*3.6:0));if(alarm>0)alarm-=dt;
- if(al>0){const lr=W<=760?14:20,ly=W<=760?64:70,sp=now*5.2;lamp(W*.08,ly,sp,al*(DM?.55:1),lr);lamp(W*.92,ly,-sp+1.3,al*(DM?.55:1),lr);
-  const pulse=.5+.5*Math.sin(now*12),v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(255,0,0,0)');v.addColorStop(1,`rgba(255,10,0,${(.18+.28*pulse)*al})`);g.fillStyle=v;g.fillRect(0,0,W,H);
-  hazard(0,8,al*.9,now,null);hazard(H-8,8,al*.9,-now,null);
-  if(al>.6&&!DM&&Math.random()<.04*al)strobe=.12}
+ // ── 경보: 사이렌과 연동 · 강한 경광등 · 붉은 점멸 · 경고 띠 · 화면 간섭 · UI 반응 ──
+ const sirOn=play&&N&&N.sPh!=null&&S.siren>.05&&(U||0)>=S.sirenAt,sHi=N&&N.sPh!=null?Math.sin(2*Math.PI*N.sPh)>0:Math.sin(now*5)>0;
+ const al=Math.min(1,Math.max(alarm>0?1:0,heat>.72?(heat-.72)*3.6:0,sirOn?.45+.55*Math.min(1,S.siren*1.6):0));if(alarm>0)alarm-=dt;
+ {const k=al>.02?(Math.round(al*20)/20)+(sHi?'h':'l'):'0';if(k!==SV2.alK){SV2.alK=k;document.documentElement.style.setProperty('--al',al.toFixed(2));document.body.classList.toggle('alarm',al>.02);document.body.classList.toggle('alHi',al>.02&&sHi)}}
+ if(al>.6&&!SV2.vib&&VFX){SV2.vib=1;try{navigator.vibrate&&navigator.vibrate([90,60,90,60,160])}catch(e){}}if(al<.2)SV2.vib=0;
+ if(al>0){const mob=W<=760,lr=mob?16:24,ly=mob?64:70,sp=now*(4.2+al*2.5),a=al*(DM?.6:1);lamp(W*.08,ly,sp,a,lr);lamp(W*.92,ly,-sp+1.3,a,lr);lamp(W*.5,H-6,sp*.8+2.1,a*.7,lr*.8);
+  // 사이렌 높은 음마다 화면 전체가 붉게 번쩍
+  if(sHi){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,20,10,${.09*a})`;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
+  const pulse=.5+.5*Math.sin(now*12),v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.72);v.addColorStop(0,'rgba(255,0,0,0)');v.addColorStop(1,`rgba(255,10,0,${(.24+.34*(sHi?1:pulse*.5))*al})`);g.fillStyle=v;g.fillRect(0,0,W,H);
+  hazard(0,10,al*.95,now,null);hazard(H-10,10,al*.95,-now,null);
+  // 경고 띠
+  if(al>.25){const bh=mob?24:30,by=mob?Math.max(80,(($v('vPanel').getBoundingClientRect().top||H*.5)-bh-6)):H*.62,ba=Math.min(1,(al-.25)*2.2);g.save();g.globalAlpha=ba*(sHi?1:.82);g.fillStyle='rgba(150,0,0,.78)';g.fillRect(0,by,W,bh);g.fillStyle='rgba(255,60,40,.95)';g.fillRect(0,by,W,2);g.fillRect(0,by+bh-2,W,2);
+   g.font=`700 ${mob?12:15}px "Courier New",ui-monospace,monospace`;g.textBaseline='middle';g.fillStyle=sHi?'#fff':'#ffd0c8';const msg='⚠ WARNING  ·  노심 온도 임계 초과  ·  CORE TEMPERATURE CRITICAL  ·  제어봉 응답 없음  ·  EVACUATE IMMEDIATELY  ·  ';const tw=g.measureText(msg).width;const off=-((now*(70+al*50))%tw);for(let x=off;x<W;x+=tw)g.fillText(msg,x,by+bh/2+1);g.restore()}
+  // 화면 간섭: 가로줄이 찢어져 어긋남
+  if(VFX&&al>.3&&Math.random()<.18*al){const cv=g.canvas;for(let i=0;i<2+Math.floor(al*3);i++){const y=Math.random()*H,h=4+Math.random()*26,dx=(Math.random()-.5)*60*al;try{g.drawImage(cv,0,y*dpr,cv.width,h*dpr,dx,y,W,h)}catch(e){}}}
+  if(al>.6&&!DM&&Math.random()<.05*al)strobe=.12}
  if(strobe>0){g.fillStyle=`rgba(255,235,235,${strobe*2.4})`;g.fillRect(0,0,W,H);strobe-=dt}
  if(flash>0){const f=DM?Math.min(.35,flash):flash;g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,250,240,${f})`;g.fillRect(0,0,W,H);g.fillStyle=`rgba(255,60,40,${f*.25})`;g.fillRect(6*f,0,W,H);g.fillStyle=`rgba(40,120,255,${f*.25})`;g.fillRect(-6*f,0,W,H);g.globalCompositeOperation='source-over';flash=Math.max(0,flash-dt*1.2)}
  if(dark>0){g.fillStyle=`rgba(0,0,0,${Math.min(.85,dark)})`;g.fillRect(0,0,W,H);dark-=dt;document.body.style.filter=dark>0?`brightness(${.35+.65*(1-Math.min(1,dark))})`:''}

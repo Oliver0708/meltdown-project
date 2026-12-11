@@ -281,3 +281,8 @@ body{position:fixed!important;inset:0}
 #intro.s4 .go{animation:goOn .75s steps(1) both}
 @keyframes goOn{0%{opacity:0}15%{opacity:1}25%{opacity:.15}40%{opacity:1}52%{opacity:.4}65%,100%{opacity:1}}
 #ih{white-space:nowrap;font-size:clamp(22px,7.4vw,86px)!important}
+/* 경보 시 UI 반응 */
+body.alarm .vwin{outline:1px solid rgba(255,50,40,calc(var(--al,0)*.85));outline-offset:-1px;box-shadow:0 0 calc(var(--al,0)*22px) rgba(255,30,20,calc(var(--al,0)*.35))}
+body.alarm.alHi .vwin{outline-color:rgba(255,120,100,calc(var(--al,0)))}
+body.alarm #vState{color:#ff5a48!important;animation:blink .45s steps(1) infinite}
+body.alarm.alHi .vhud,body.alarm.alHi .veq{text-shadow:0 0 10px rgba(255,50,40,.8)}

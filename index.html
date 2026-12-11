@@ -290,7 +290,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <h2>세 단계면 충분해요</h2>
   <p class="sub">처음이라면 여기서 시작하세요. 분위기를 고르고, 재생하고, 큰 손잡이 몇 개만 돌려보면 돼요. 더 깊이 만지고 싶으면 위 탭이나 전문가 모드를 써 보세요.</p>
   <div class="card demo" style="margin-bottom:14px"><h3 style="margin:0 0 4px;font-size:20px">데모곡: 이 사이트만으로 만든 3분짜리 곡</h3>
-    <p style="margin:0 0 10px;color:var(--dim);font-size:15px">원곡의 3+3+2 펄스 하나를 중심으로 인트로, 빌드업, 드롭, 브레이크다운, 두 번째 드롭, 멜트다운 폭발까지 이어져요. 들으면서 화면이 어떻게 변하는지 보세요. 끝나면 "되돌리기"로 원래 설정이 돌아와요.</p>
+    <p style="margin:0 0 10px;color:var(--dim);font-size:15px">비트 만들기 기능만으로 짠 150BPM 하드테크노예요. 킥 하나에서 시작해 하이햇, 클랩, 베이스가 차례로 쌓이고 브레이크를 지나 애시드 드롭과 멜트다운 폭발로 끝나요. 들으면서 화면이 어떻게 변하는지 보세요. 끝나면 "되돌리기"로 원래 설정이 돌아와요.</p>
     <div class="row2"><button class="btn hot" id="demoBtn">▶ 데모곡 재생 (약 3분)</button><span id="demoNow" style="color:var(--dim);font-size:14px"></span></div>
     <ol id="demoList"></ol></div>
   <div class="steps">
@@ -1013,17 +1013,17 @@ for(const id in TIPS){const e=$(id);if(e&&!e.title)e.title=TIPS[id]}
 const Z14=()=>Array(14).fill(0),FONof=a=>{const z=Z14();a.forEach(i=>z[i]=1);return z};
 const HATS=['................','................','..x...x...x...x.','................'];
 const SONGS={
- demo:{name:'데모곡',bpm:128,base:{root:4,bpm:128,mode:'manual',lever:0,drone:0,geiger:.12,gRate:400,siren:0,steam:0,bass:0,drums:0,riser:0,roll:0,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:0,fv:0,fMode:'free',fw:.75,fe:.3,fTr:0,fKick:0,rmix:.22,dmix:.15,drive:2.5,vol:.75,react:.3,swing:0,tStart:.6,res:10,cut:700,hi:40,lo:0},
+ demo:{name:'데모곡',bpm:150,base:{root:3,bpm:150,mode:'manual',lever:0,drone:0,geiger:0,siren:0,steam:0,bass:0,drums:0,riser:0,roll:0,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:0,fv:0,fMode:'free',fw:.75,fe:.3,fTr:0,fKick:0,rmix:.15,dmix:.1,drive:3,vol:.75,react:.4,swing:0,tStart:.6,bassWave:'sawtooth',res:8,cut:600,hi:45,lo:0},
   sec:[
-  {n:'인트로',bars:16,set:{FON:[11],fv:.45},lever:[0,.15],hi:[40,72]},
-  {n:'빌드업',bars:4,set:{drums:.7,D:['x...x...x...x...','................','................','................'],fv:.55},lever:[.15,.2],hi:[72,86]},
-  {n:'빌드업 · 하이햇',bars:4,set:{D:['x...x...x...x...','................','..x...x...x...x.','................']},lever:[.2,.28],hi:[86,100],fx:[[3,6]]},
-  {n:'드롭 1',bars:8,set:{drums:.9,D:'하드테크노',bass:.5,B:'롤링',fv:.6},lever:[.3,.35],fx:[[0,0]]},
-  {n:'드롭 1 · 테마',bars:16,set:{FON:[11,12]},lever:[.35,.45]},
-  {n:'브레이크다운',bars:12,set:{drums:0,bass:0,FON:[8],fv:.7},lever:[.35,.35]},
-  {n:'브레이크다운 · 고조',bars:4,set:{FON:[8,11],roll:.8,riser:.7},lever:[.35,.85],fx:[[3,6]]},
-  {n:'드롭 2',bars:24,set:{drums:1,D:'하드테크노',bass:.55,B:'롤링',FON:[11,12,6],fv:.65,roll:0,riser:0,geiger:.25},lever:[.6,.85],fx:[[0,0]]},
-  {n:'멜트다운',bars:8,set:{FON:[9],fv:.8,geiger:.5},lever:[.9,1]}]},
+  {n:'인트로 · 킥',bars:8,set:{drums:.85,D:['x...x...x...x...','................','................','................']},lever:[0,.1],hi:[45,75]},
+  {n:'인트로 · 하이햇',bars:8,set:{D:['x...x...x...x...','................','..x...x...x...x.','................']},lever:[.1,.18],hi:[75,100],fx:[[7,6]]},
+  {n:'그루브',bars:16,set:{D:['x...x...x...x...','....x.......x...','..x...x...x...x.','................'],bass:.5,B:'롤링'},lever:[.2,.3]},
+  {n:'그루브 · 16비트',bars:16,set:{D:['x...x...x...x...','....x.......x...','xxxxxxxxxxxxxxxx','..x...x...x...x.'],drums:.9,cut:800},lever:[.3,.4],fx:[[15,6]]},
+  {n:'브레이크',bars:12,set:{drums:.6,D:['................','................','..x...x...x...x.','................'],bass:0,FON:[8],fv:.55},lever:[.35,.35]},
+  {n:'빌드업',bars:4,set:{D:['................','x.x.x.x.x.x.x.x.','xxxxxxxxxxxxxxxx','................'],roll:.8,riser:.8},lever:[.35,.8],fx:[[3,6]]},
+  {n:'드롭',bars:16,set:{drums:1,D:'럼블',bass:.6,B:'애시드',res:14,cut:900,fv:0,roll:0,riser:0},lever:[.55,.7],fx:[[0,0]]},
+  {n:'드롭 · 피크',bars:24,set:{D:['x...x...x...x...','....x.......x...','xxxxxxxxxxxxxxxx','..x...x...x...x.'],drive:4,geiger:.3},lever:[.7,.9],fx:[[8,2],[16,2]]},
+  {n:'멜트다운',bars:8,set:{D:'럼블',B:'롤링',geiger:.6},lever:[.9,1]}]},
  tour:{name:'튜토리얼 비트',bpm:112,loop:true,base:{root:0,bpm:112,mode:'manual',lever:.08,drone:.1,base:55,geiger:.1,gRate:150,siren:0,steam:0,shepard:0,whistle:0,pump:0,bass:0,drums:.55,react:0,riser:0,roll:0,fv:0,rmix:.25,dmix:.12,drive:1.5,vol:.5,res:6,cut:500,swing:.1,hi:100,lo:0},
   sec:[{n:'킥과 하이햇',bars:4,set:{D:['x...x...x...x...','................','..x...x...x...x.','................']}},
    {n:'+ 베이스',bars:4,set:{bass:.35,B:'원 노트'}},

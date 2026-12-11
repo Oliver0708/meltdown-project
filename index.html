@@ -289,9 +289,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <section class="pane" id="p-quick" role="tabpanel">
   <h2>세 단계면 충분해요</h2>
   <p class="sub">처음이라면 여기서 시작하세요. 분위기를 고르고, 재생하고, 큰 손잡이 몇 개만 돌려보면 돼요. 더 깊이 만지고 싶으면 위 탭이나 전문가 모드를 써 보세요.</p>
-  <div class="card demo" style="margin-bottom:14px"><h3 style="margin:0 0 4px;font-size:20px">데모곡: 이 사이트만으로 만든 3분짜리 곡</h3>
+  <div class="card demo" style="margin-bottom:14px"><h3 style="margin:0 0 4px;font-size:20px">데모곡: 이 사이트만으로 만든 1분 40초짜리 곡</h3>
     <p style="margin:0 0 10px;color:var(--dim);font-size:15px">튜토리얼 배경 비트를 150BPM으로 빠르게 리믹스했어요. 익숙한 킥·하이햇·클랩 비트로 시작해 럼블 베이스, 브레이크, 드롭을 지나 멜트다운 폭발로 끝나요. 들으면서 화면이 어떻게 변하는지 보세요. 끝나면 "되돌리기"로 원래 설정이 돌아와요.</p>
-    <div class="row2"><button class="btn hot" id="demoBtn">▶ 데모곡 재생 (약 3분)</button><span id="demoNow" style="color:var(--dim);font-size:14px"></span></div>
+    <div class="row2"><button class="btn hot" id="demoBtn">▶ 데모곡 재생 (약 1분 40초)</button><span id="demoNow" style="color:var(--dim);font-size:14px"></span></div>
     <ol id="demoList"></ol></div>
   <div class="steps">
     <div class="card step"><h3>분위기 고르기</h3><p>마음에 드는 걸 누르면 모든 설정이 한 번에 바뀌어요. 재생 중에 눌러도 돼요.</p><div class="pcards" id="pre"></div></div>
@@ -926,7 +926,9 @@ const osc=(type,t,dur)=>{const o=ctx.createOscillator();o.type=type;o.start(t);o
 const FXL=[
  ['폭발','쾅 하고 터짐',t=>{const s=nzSrc(t,2.2),f=bq('lowpass',3500);f.frequency.setValueAtTime(3500,t);f.frequency.exponentialRampToValueAtTime(60,t+1.8);s.connect(f).connect(env(t,1.3,2.1)).connect(N.fxb);const o=osc('sine',t,1.9);o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(24,t+1.4);o.connect(env(t,1.1,1.8)).connect(N.fxb)}],
  ['경보','사이렌 한 바퀴',t=>{const o=osc('sawtooth',t,1.2);o.frequency.setValueAtTime(450,t);o.frequency.linearRampToValueAtTime(1300,t+.55);o.frequency.linearRampToValueAtTime(450,t+1.1);const a=ctx.createGain();a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.22,t+.05);a.gain.setValueAtTime(.22,t+1);a.gain.linearRampToValueAtTime(0,t+1.15);o.connect(bq('lowpass',2500)).connect(a).connect(N.fxb)}],
- ['금속 울림','쇠 파이프 쾅',t=>{[1,2.76,5.4,8.93,13.34].forEach((r,i)=>{const o=osc('sine',t,2.7);o.frequency.value=170*r*(1+Math.random()*.004);o.connect(env(t,.32/(i+1),2.6/(1+i*.5))).connect(N.fxb)});nzSrc(t,.08).connect(bq('highpass',3000)).connect(env(t,.5,.06)).connect(N.fxb)}],
+ ['전기 방전','지지직 파앗',t=>{const d=.9,bz=osc('sawtooth',t,d+.05),bz2=osc('square',t,d+.05);bz.frequency.value=55;bz2.frequency.value=110.6;const bp=bq('bandpass',2500,3);bp.frequency.setValueAtTime(2600,t);bp.frequency.exponentialRampToValueAtTime(380,t+d);const am=ctx.createGain();am.gain.setValueAtTime(0,t);let x=t;while(x<t+d){am.gain.setValueAtTime(Math.random()<.65?(.55*(1-(x-t)/d)+.1)*(.6+Math.random()*.4):0,x);x+=.012+Math.random()*.03}am.gain.setValueAtTime(0,t+d);bz.connect(bp);bz2.connect(bp);bp.connect(am).connect(N.fxb);
+  const z=osc('square',t,.3);z.frequency.setValueAtTime(3200,t);z.frequency.exponentialRampToValueAtTime(70,t+.25);z.connect(bq('lowpass',5000)).connect(env(t,.22,.28)).connect(N.fxb);
+  const hp=bq('highpass',2500);hp.connect(N.fxb);for(let i=0;i<14;i++){const tt=t+Math.random()*d*.85;nzSrc(tt,.02).connect(env(tt,.35+Math.random()*.4,.018)).connect(hp)}}],
  ['증기 분출','쉬이이익',t=>{const s=nzSrc(t,1.6),f=bq('bandpass',1500,.9);f.frequency.setValueAtTime(1500,t);f.frequency.linearRampToValueAtTime(6000,t+.3);f.frequency.linearRampToValueAtTime(2500,t+1.5);const a=ctx.createGain();a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.9,t+.06);a.gain.exponentialRampToValueAtTime(.001,t+1.5);s.connect(f).connect(a).connect(N.fxb)}],
  ['가이거 폭주','딸깍 폭풍',t=>{let x=t;const hp=bq('highpass',1500);hp.connect(N.fxb);while(x<t+1.3){const s=ctx.createBufferSource();s.buffer=N.click;const g=ctx.createGain();g.gain.value=.5+Math.random()*.5;s.connect(g).connect(hp);s.start(x);const u=(x-t)/1.3;x+=-Math.log(1-Math.random())/(30+1500*u*u)}}],
  ['낙하','휘이이유—',t=>{const o=osc('sine',t,1.55);o.frequency.setValueAtTime(3200,t);o.frequency.exponentialRampToValueAtTime(220,t+1.5);const v=osc('sine',t,1.55),vg=ctx.createGain();v.frequency.value=6;vg.gain.value=25;v.connect(vg).connect(o.frequency);const a=ctx.createGain();a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.18,t+.08);a.gain.setValueAtTime(.18,t+1.3);a.gain.linearRampToValueAtTime(0,t+1.5);o.connect(a).connect(N.fxb)}],
@@ -979,7 +981,7 @@ const TOUR=[
  {s:['#mix'],t:'어떤 소리가 오르고 내려가나',b:'막대는 소리의 크기, ▲ 빨강은 음이 올라가는 중, ▼ 파랑은 내려가는 중이에요.'},
  {tab:'formula',s:['#fPlay'],t:'원곡 쇼츠의 수식 13개',b:'처음 보신 쇼츠의 수식을 그대로 소리로 옮겼어요. 이 버튼을 누르면 1번부터 13번까지 차례로 들려줘요. 무게감·전자음 느낌·음 높낮이도 여기서 바꿔요.'},
  {tab:'play',s:['#xy'],t:'손으로 연주하기',b:'패드를 문지르면 가로는 출력, 세로는 밝기가 바뀌어요. 아래에는 효과음 패드와, 키보드 A~K로 치는 수식 건반도 있어요.'},
- {tab:'quick',s:['#demoBtn'],t:'데모곡 들어보기',b:'이 사이트 기능만으로 만든 3분짜리 곡이에요. 구간마다 설정이 저절로 바뀌니, 들으면서 무엇을 할 수 있는지 구경해 보세요.'},
+ {tab:'quick',s:['#demoBtn'],t:'데모곡 들어보기',b:'이 사이트 기능만으로 만든 1분 40초짜리 곡이에요. 구간마다 설정이 저절로 바뀌니, 들으면서 무엇을 할 수 있는지 구경해 보세요.'},
  {s:['#vidBtn','#rec','#recb'],t:'녹화하고 공유하기',b:'"쇼츠 영상 녹화"는 세로 영상으로, "녹음"은 MP3로 저장해요. "링크로 공유"를 누르면 지금 소리를 그대로 담은 링크가 복사돼요.'},
  {s:['#helpBtn'],t:'끝! 언제든 여기로',b:'막히면 "도움말"을 누르세요. 튜토리얼 다시 보기, 단축키, 자주 묻는 질문이 있어요. "설정 ▾"에서는 쉬운 모드·테마·화면 효과를 바꿀 수 있어요.'}];
 let TI=0,tourTgt=null;
@@ -1008,16 +1010,16 @@ const HATS=['................','................','..x...x...x...x.','..........
 const SONGS={
  demo:{name:'데모곡',bpm:150,base:{root:0,bpm:150,mode:'manual',lever:.08,drone:.1,base:55,geiger:.1,gRate:150,siren:0,steam:0,shepard:0,whistle:0,pump:0,bass:0,drums:.6,react:.3,riser:0,roll:0,accel:0,sirenAcc:0,gap:.6,fv:0,fMode:'free',fw:.75,fe:.3,fTr:0,fKick:0,rmix:.2,dmix:.12,drive:2,vol:.72,res:6,cut:500,swing:.1,tStart:.6,bassWave:'sawtooth',bTone:'punch',hi:50,lo:0},
   sec:[
-  {n:'튜토리얼 비트 · 킥과 하이햇',bars:8,set:{D:['x...x...x...x...','................','..x...x...x...x.','................']},lever:[.08,.12],hi:[50,100]},
-  {n:'튜토리얼 비트 · 베이스',bars:8,set:{bass:.4,B:'원 노트'},lever:[.12,.18]},
-  {n:'튜토리얼 비트 · 클랩',bars:16,set:{D:['x...x...x...x...','....x.......x...','..x...x...x...x.','................'],B:'롤링',drums:.75},lever:[.18,.3]},
-  {n:'숨 고르기',bars:4,set:{D:['................','................','..x...x...x...x.','................'],bass:0},lever:[.3,.3],fx:[[3,6]]},
-  {n:'리믹스 · 럼블',bars:16,set:{D:['x...x...x...x...','....x.......x...','xxxxxxxxxxxxxxxx','..x...x...x...x.'],drums:.9,swing:0,bass:.55,B:'롤링',bTone:'rumble',cut:600,drive:3},lever:[.35,.45],fx:[[0,2]]},
-  {n:'브레이크',bars:8,set:{drums:.55,D:['................','................','..x...x...x...x.','................'],bass:0,FON:[8],fv:.5},lever:[.4,.4]},
+  {n:'튜토리얼 비트 · 킥과 하이햇',bars:4,set:{D:['x...x...x...x...','................','..x...x...x...x.','................']},lever:[.08,.12],hi:[50,100]},
+  {n:'튜토리얼 비트 · 베이스',bars:4,set:{bass:.4,B:'원 노트'},lever:[.12,.18]},
+  {n:'튜토리얼 비트 · 클랩',bars:8,set:{D:['x...x...x...x...','....x.......x...','..x...x...x...x.','................'],B:'롤링',drums:.75},lever:[.18,.3]},
+  {n:'숨 고르기',bars:2,set:{D:['................','................','..x...x...x...x.','................'],bass:0},lever:[.3,.3],fx:[[1,6]]},
+  {n:'리믹스 · 럼블',bars:8,set:{D:['x...x...x...x...','....x.......x...','xxxxxxxxxxxxxxxx','..x...x...x...x.'],drums:.9,swing:0,bass:.55,B:'롤링',bTone:'rumble',cut:600,drive:3},lever:[.35,.45],fx:[[0,2]]},
+  {n:'브레이크',bars:4,set:{drums:.55,D:['................','................','..x...x...x...x.','................'],bass:0,FON:[8],fv:.5},lever:[.4,.4]},
   {n:'빌드업',bars:4,set:{D:['................','x.x.x.x.x.x.x.x.','xxxxxxxxxxxxxxxx','................'],roll:.8,riser:.8},lever:[.4,.8],fx:[[3,6]]},
-  {n:'드롭',bars:24,set:{drums:1,D:'럼블',bass:.6,B:'애시드',bTone:'punch',cut:900,fv:0,roll:0,riser:0,drive:4},lever:[.55,.75],fx:[[0,0],[12,2]]},
-  {n:'드롭 2 · 원래 그루브로',bars:16,set:{D:['x...x...x...x...','....x.......x...','xxxxxxxxxxxxxxxx','..x...x...x...x.'],B:'롤링',swing:.1,geiger:.3},lever:[.75,.9],fx:[[8,2]]},
-  {n:'멜트다운',bars:8,set:{D:'럼블',bTone:'rumble',geiger:.6},lever:[.9,1]}]},
+  {n:'드롭',bars:16,set:{drums:1,D:'럼블',bass:.6,B:'애시드',bTone:'punch',cut:900,fv:0,roll:0,riser:0,drive:4},lever:[.55,.75],fx:[[0,0],[8,2]]},
+  {n:'드롭 2 · 원래 그루브로',bars:8,set:{D:['x...x...x...x...','....x.......x...','xxxxxxxxxxxxxxxx','..x...x...x...x.'],B:'롤링',swing:.1,geiger:.3},lever:[.75,.9],fx:[[4,2]]},
+  {n:'멜트다운',bars:4,set:{D:'럼블',bTone:'rumble',geiger:.6},lever:[.9,1]}]},
  tour:{name:'튜토리얼 비트',bpm:112,loop:true,base:{root:0,bpm:112,mode:'manual',lever:.08,drone:.1,base:55,geiger:.1,gRate:150,siren:0,steam:0,shepard:0,whistle:0,pump:0,bass:0,drums:.55,react:0,riser:0,roll:0,fv:0,rmix:.25,dmix:.12,drive:1.5,vol:.5,res:6,cut:500,swing:.1,hi:100,lo:0},
   sec:[{n:'킥과 하이햇',bars:4,set:{D:['x...x...x...x...','................','..x...x...x...x.','................']}},
    {n:'+ 베이스',bars:4,set:{bass:.35,B:'원 노트'}},
@@ -1038,7 +1040,7 @@ function songTick(now){if(!PL)return;const sg=PL.sg,bd=4*60/sg.bpm,el=now-t0+.06
  (x.fx||[]).forEach((f,j)=>{const key=i+':'+j,tb=t0+(x.b0+f[0])*bd;if(!PL.fired[key]&&tb<now+.12&&tb>now-.5){PL.fired[key]=1;try{FXL[f[1]][2](Math.max(now+.01,tb))}catch(e){}}});
  if(now-sbT>.25){sbT=now;ui('lever');ui('hi');const tot=sg.total*bd,cur=Math.min(tot,(PL.sg.loop?bar:el/bd)*bd);$('sbTime').textContent=sg.loop?'반복 중':`${fmtT(cur)} / ${fmtT(tot)}`;$('sbProg').style.width=(cur/tot*100)+'%'}}
 const fmtT=v=>`${Math.floor(v/60)}:${String(Math.floor(v%60)).padStart(2,'0')}`;
-function songUI(){const on=!!PL,bar=$('songBar');bar.hidden=!on;$('demoBtn').textContent=on&&PL.k=='demo'?'■ 데모곡 멈추기':'▶ 데모곡 재생 (약 3분)';
+function songUI(){const on=!!PL,bar=$('songBar');bar.hidden=!on;$('demoBtn').textContent=on&&PL.k=='demo'?'■ 데모곡 멈추기':'▶ 데모곡 재생 (약 1분 40초)';
  const sg=on?PL.sg:SONGS.demo;if(on){const x=sg.sec[Math.max(0,PL.cur)];$('sbName').textContent=`${sg.name} · ${x?x.n:''}`;$('sbSecs').innerHTML=sg.sec.map((q,i)=>`<span class="${i<PL.cur?'done':i==PL.cur?'cur':''}" style="flex:${q.bars}"></span>`).join('')}
  $('demoList').innerHTML=SONGS.demo.sec.map((q,i)=>`<li class="${on&&PL.k=='demo'&&i==PL.cur?'cur':''}">${q.n} <span style="opacity:.7">(${q.bars}마디)</span></li>`).join('');
  $('demoNow').textContent=on&&PL.k=='demo'?'지금: '+(SONGS.demo.sec[PL.cur]||{}).n:'';const tb=$('tBeat');if(tb){const tOn=on&&PL.k=='tour';tb.setAttribute('aria-pressed',tOn);tb.textContent=tOn?'♪ 비트 끄기':'♪ 배경 비트'}}

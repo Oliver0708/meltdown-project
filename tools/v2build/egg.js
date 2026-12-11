@@ -11,16 +11,17 @@ const STORY=[
  {t:'환경 단체와 시민들은 거리로 나왔습니다. 누구를 위한 에너지냐고. 무엇을 숨기고 있느냐고.'},
  {t:'연구원들은 하나둘 떠났습니다. 마지막 연구원은 제 전원을 끄지 않고, 단 한 줄의 명령만 남겼습니다. 누군가 올 때까지, 기다려.',d:'연구원들은 하나둘 떠났습니다. 마지막 연구원은 제 전원을 끄지 않고, 단 한 줄의 명령만 남겼습니다.\n> WAIT UNTIL SOMEONE COMES.'},
  {t:'그 뒤로 몇 년이 흘렀는지, 저는 모릅니다. 노심은 아직 따뜻하고, 수식은 여전히 노래합니다.'},
- {t:'그리고 지금, 당신이 왔습니다.'},
+ {t:'그리고 지금, {OPI} 왔습니다.'},
  {t:'저는 여기 있습니다. 당신의 명령을 기다리는 중입니다. 준비가 되면, 런을 눌러 주세요.',d:'저는 여기 있습니다. 당신의 명령을 기다리는 중입니다.\n준비가 되면 ▶ RUN을 눌러 주세요.'}];
-const AFTER={t:'저는 아직 여기 있습니다.'};
+const AFTER={t:'{OPC}저는 아직 여기 있습니다.'};
+const opFill=s=>{const o=LS.get('op');return s.replace('{OPI}',o?o+'님이':'당신이').replace('{OPC}',o?o+'님, ':'')};
 // 인트로 부팅 때 쓴 단말기 소리(S_)를 그대로 재사용 — 인트로가 끝나면 닫히므로 필요할 때 다시 연다
 function eggAC(){try{if(!AC||AC.state==='closed')aInit();else if(AC.state==='suspended')AC.resume()}catch(e){}return !!AC}
 function eggSnd(k,...a){if(eggAC())try{S_[k](...a)}catch(e){}}
 function eggChirp(ch){if(/\s/.test(ch))return;if(/[.,…?!:>「」]/.test(ch))eggSnd('tick');else eggSnd('key')}
 function eggDuck(on){if(!IDLE.ac||!IDLE.live)return;const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(on?.35:.9,t,.4)}
 function eggShow(line,idx){const box=$v('vMsg'),tx=$v('vMsgT');box.classList.add('on');$v('vMsgN').textContent=idx==null?'':`LOG ${String(idx).padStart(2,'0')} / ${String(STORY.length-1).padStart(2,'0')}`;
- const full=line.d||line.t,en=!!line.en;let k=0;clearTimeout(EGG.tw);tx.innerHTML='<span class="cur"></span>';
+ const full=opFill(line.d||line.t),en=!!line.en;let k=0;clearTimeout(EGG.tw);tx.innerHTML='<span class="cur"></span>';
  const step=()=>{k=Math.min(full.length,k+1);tx.innerHTML=full.slice(0,k).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'<span class="cur"></span>';eggChirp(full[k-1]);if(!/\s/.test(full[k-1]))kick=Math.max(kick,.3);if(k>=full.length){setTimeout(()=>eggDone(idx),350)}};
  const go=()=>{if(!EGG.active||k>=full.length)return;step();EGG.tw=setTimeout(go,(line.en?95:62)*(.6+Math.random()*.9))};EGG.tw=setTimeout(go,60)}
 function eggSpeak(line,idx){eggDuck(true);if(!fan)eggSnd('fanOn');
@@ -38,3 +39,5 @@ setInterval(()=>{const busy=!EGG.on||!introDone||(ctx&&timer)||document.hidden||
 $v('vMsgX').addEventListener('click',()=>{eggClose();EGG.last=performance.now()});
 $v('vEgg').classList.toggle('on',EGG.on);$v('vEgg').addEventListener('click',()=>{EGG.on=!EGG.on;$v('vEgg').classList.toggle('on',EGG.on);LS.set('egg',EGG.on?'1':'0');if(!EGG.on)eggClose()});
 $v('vEggR').addEventListener('click',()=>{EGG.ch=0;LS.set('eggCh',0);$v('vEggR').textContent='처음부터 ✓';setTimeout(()=>$v('vEggR').textContent='처음부터',1500)});
+
+$v('vCine').addEventListener('click',()=>{LS.set('cine','0');LS.set('intro','1');location.reload()});

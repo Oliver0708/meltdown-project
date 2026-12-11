@@ -91,7 +91,7 @@ intro=intro.replace("$('swIntro')","$v('vIntro')")
 intro=rep(intro,"setTimeout(()=>{it.remove();moveInd($('seg1'));moveInd($('seg2'));glassEls.clear();document.querySelectorAll('.glass').forEach(el=>LQ?buildFilter(el):applyGlass(el));if(LS.get('tut')!=='done')startTut()},900)}",
  "setTimeout(()=>{it.remove();moveInd($v('vSeg1'));moveInd($v('vSeg2'));if(LS.get('tut')!=='done')startTut()},900)}")
 intro=rep(intro,"addEventListener('keydown',e=>{if(introDone)return;if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()});",
- "addEventListener('keydown',e=>{if(introDone)return;e.stopImmediatePropagation();if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()},true);")
+ "addEventListener('keydown',e=>{if(introDone)return;e.stopImmediatePropagation();if(e.target&&e.target.id==='opIn'){if(e.key==='Enter'){e.preventDefault();opSubmit()}if(e.key!=='Escape')return}if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()},true);")
 ba=intro.index('async function boot(){');bb=intro.index('function ignite(){',ba)
 intro=intro[:ba]+open(B+'boot.js').read()+intro[bb:]
 intro=rep(intro,"let powered=false;function powerOn(withSound){if(powered)return;powered=true;","let powered=false;function powerOn(withSound){if(powered)return;powered=withSound?'snd':'mute';")

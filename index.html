@@ -2634,7 +2634,11 @@ function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++
  const H=WP.hist;H.push(lr);if(H.length>30)H.shift();let mn=1e9,hx=0;for(const v of H){if(v<mn)mn=v;if(v>hx)hx=v}
  const rg=hx-mn,pos=rg>1e-6?(lr-mn)/rg:0,swing=hx>0?rg/hx:0,pp=WP.pos;WP.pos=pos;
  const up=pos>.68&&pp<.55&&swing>.1, jump=fl>Math.max(.07,WP.fluxAvg*2.1)&&WP.loN>.3;
- if((up||jump)&&t-WP.lastHit>.14){WP.lastHit=t;WP.hitQ=Math.max(WP.hitQ,Math.min(1.2,.45+swing*1.4+fl*1.5+WP.loN*.2))}}
+ let lm=1e9;for(let i=Math.max(0,H.length-10);i<H.length;i++)lm=Math.min(lm,H[i]);
+ if((up||jump)&&t-WP.lastHit>.14){WP.lastHit=t;WP.hMin=lm;WP.hHold=4;const amp=(lr-lm)/WP.loPk;WP.hAmp=amp;
+  WP.hitQ=Math.max(WP.hitQ,Math.min(1.3,amp/Math.max(.08,WP.kAvg||amp)*.75))}
+ else if(WP.hHold>0){WP.hHold--;const amp=(lr-WP.hMin)/WP.loPk;if(amp>WP.hAmp){WP.hAmp=amp;WP.grow=Math.min(1,amp/Math.max(.08,WP.kAvg||amp)*.75)}
+  if(WP.hHold===0)WP.kAvg=(WP.kAvg||WP.hAmp)*.82+WP.hAmp*.18}}
 try{window.wallpaperRegisterAudioListener&&window.wallpaperRegisterAudioListener(a=>wpFeed(a,'we'))}catch(e){}
 window.livelyAudioListener=a=>wpFeed(a,'lively');
 // 소리가 없을 때 영상용 가짜 박자 (100 BPM)
@@ -2647,16 +2651,15 @@ function wpTick(now){if(WP.demo)wpDemo(now);WP.live=now-WP.t<.5;if(!WP.live)retu
  if(WP.demo){let lo=0;for(let i=0;i<6;i++)lo+=WP.bands[i];lo/=6;WP.lo=Math.min(1,lo*1.25);WP.lvl=WP.lvl*.92+Math.min(1,all/64*2.2)*.08;WP.heatT=Math.min(.68,.1+WP.lvl*1.1);return}
  const B=WP.bass,R=WP.react;
  // 저음 덩어리: 빨리 차오르고 천천히 빠짐 → 노심이 베이스에 맞춰 숨 쉬듯 펌핑
- WP.loEnv=WP.loN>WP.loEnv?WP.loEnv*.35+WP.loN*.65:WP.loEnv*.88+WP.loN*.12;
- WP.lo=Math.min(1,WP.loEnv*(.55+.35*Math.min(1.5,B)));
+ WP.loEnv=WP.loN>WP.loEnv?WP.loEnv*.2+WP.loN*.8:WP.loEnv*.72+WP.loN*.28;WP.pulse=Math.max(0,(WP.pulse||0)*.86);if(WP.grow){WP.pulse=Math.max(WP.pulse,WP.grow);WP.grow=0}
+ WP.lo=Math.min(1,.3+WP.pulse*.7*Math.min(1.5,B)+WP.loEnv*.12);
  WP.lvl=WP.lvl*.9+Math.min(1,(WP.midN||0)*.75*R+WP.loEnv*.35)*.1;
  WP.heatT=Math.min(.74,.12+(WP.lvl*.35+WP.loEnv*.4*Math.min(1.5,B))*R*.7);
  // 강한 베이스가 계속 깔리면 은은하게 진동
- if(VFX&&B>0&&WP.loEnv>.7)shake=Math.max(shake,(WP.loEnv-.7)*.16*B);
  // 쿵! 타격
- if(WP.hitQ>0&&B>0){const s=Math.min(1.4,WP.hitQ*B);WP.hitQ=0;
-  kick=Math.max(kick,Math.min(1,.55+.45*s));ring(s>.75?1:0);if(s>1.05)setTimeout(()=>ring(1),70);
-  if(VFX){shake=Math.max(shake,.13*s);flash=Math.max(flash,.2*s)}heat=Math.min(.95,heat+.035*s)}else WP.hitQ=0}
+ if(WP.hitQ>0&&B>0){const q=WP.hitQ,s=Math.min(1.3,q*B);WP.hitQ=0;WP.pulse=Math.max(WP.pulse,Math.min(1,q));
+  kick=Math.max(kick,Math.min(1,.25+.6*s));if(s>.45)ring(s>1.05?1:0);
+  shake=Math.max(shake,.05*s*s);flash=Math.max(flash,s>.8?.09*(s-.6):0);heat=Math.min(.9,heat+.012*s)}else WP.hitQ=0}
 if(WP.on){IDLE.on=false;const _tut=LS.get('tut');LS.set('tut','done');document.body.classList.add('vshow','wp');
  setTimeout(()=>{try{endIntro()}catch(e){}},0);
  // 튜토리얼·쇼 모드 해제가 끼어들어도 배경화면 상태를 유지

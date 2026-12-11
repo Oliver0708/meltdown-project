@@ -321,3 +321,12 @@ body.wp{cursor:none}
 body.wp:not(.wpkarly) #karPet{display:none!important}
 .wpout .wpprev{width:120px;max-height:220px;align-self:flex-start;border:1px solid var(--acc);background:#000}
 #wpAud{position:fixed;right:16px;bottom:16px;z-index:50;padding:5px 10px;font:700 12px var(--mono,monospace);color:var(--acc);background:rgba(0,0,0,.7);border:1px solid var(--acc);opacity:0;transition:opacity .6s;pointer-events:none}#wpAud.on{opacity:.9}
+
+/* 배경화면 시작 연출 */
+#wpBoot{position:fixed;left:6vw;bottom:16vh;z-index:2147483001;pointer-events:none;font:600 clamp(12px,1.05vw,16px)/1.75 var(--mono,monospace);color:var(--acc);text-shadow:0 0 8px var(--acc);transition:opacity .9s}
+#wpBoot .ln{white-space:pre}#wpBoot .ln em{font-style:normal;color:#fff;text-shadow:0 0 10px var(--acc)}#wpBoot .ln:last-child::after{content:'_';animation:wpbc .7s steps(1) infinite}
+#wpBoot.out{opacity:0}@keyframes wpbc{50%{opacity:0}}
+#wpStable{position:fixed;left:50%;top:78vh;transform:translate(-50%,8px);z-index:2147483001;pointer-events:none;text-align:center;opacity:0;transition:opacity .7s,transform .7s;color:var(--acc);font-family:var(--mono,monospace)}
+#wpStable b{display:block;font-size:clamp(20px,2.4vw,34px);letter-spacing:.55em;margin-right:-.55em;text-shadow:0 0 14px var(--acc),0 0 30px var(--acc)}
+#wpStable span{display:block;margin-top:6px;font-size:clamp(11px,.9vw,14px);letter-spacing:.3em;opacity:.8}
+#wpStable.on{opacity:1;transform:translate(-50%,0)}

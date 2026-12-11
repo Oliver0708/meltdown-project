@@ -78,6 +78,7 @@ function wpTick(now){if(WP.demo)wpDemo(now);WP.live=now-WP.t<.5;if(!WP.live)retu
    WP.nbPrev=sl.t;if(WP.nb)WP.nb=sl.t+WP.ibi;WP.slot=null}}
  else if(!WP.lockOn||WP.lockC<4){if(WP.syncMs>0&&WP.hitQ>0&&!WP.hold){WP.hold=now+WP.syncMs/1000}}
  if(WP.hold){if(now<WP.hold){WP.heldQ=Math.max(WP.heldQ||0,WP.hitQ);WP.hitQ=0}else{WP.hitQ=Math.max(WP.hitQ,WP.heldQ||0);WP.heldQ=0;WP.hold=0}}
+ if(now<(WP.bootUntil||0)){WP.hitQ=0;WP.snQ=0;WP.hatQ=0;WP.heatT=.1}
  WP.hat*=.84;WP.snr*=.86;
  if(WP.hatQ>0){WP.hat=Math.max(WP.hat,WP.hatQ*Math.min(1.5,R*.6)*WP.hatG);WP.hatN++;WP.hatQ=0}
  if(WP.snQ>0){WP.snr=Math.max(WP.snr,WP.snQ*WP.snrG);if(WP.snrG>0)(SV2.rin=SV2.rin||[]).push(now);if(SV2.rin.length>3)SV2.rin.shift();WP.snQ=0}
@@ -181,6 +182,7 @@ function wpApply(k,v){try{
  if(k==='mdsync')WP.syncMs=Math.max(-200,Math.min(200,num(v)||0));
  if(k==='mdfps'){const n=+v||0;window.__mdFps=n>0?n:0}
  if(k==='mdquality'){window.__mdQ=Math.max(.4,Math.min(1,+v||1));size()}
+ if(k==='mdintro'&&!v)wpBootSkip();
  if(k==='mdkarly'){WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}}
 }catch(e){}}
 window.wallpaperPropertyListener={applyUserProperties:p=>{for(const k in p)if(p[k]&&'value' in p[k])wpApply(k,p[k].value)}};
@@ -194,3 +196,19 @@ document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.targ
  e.preventDefault();e.stopPropagation();const name=a.getAttribute('download')||'meltdown';
  fetch(href).then(r=>r.blob()).then(b=>DLNS.save({filename:name,data:b})).catch(err=>{const c=err&&err.code;if(c==='declined')return;if(c==='host_unavailable')alert('이 앱에서는 파일을 저장할 수 없어요. 브라우저에서 사이트를 열어 주세요.');else alert('저장하지 못했어요'+(c?` (${c})`:''))})},true);
 try{window.__wpState=WP}catch(e){}
+
+// ── 배경화면 시작 연출: 재가동 → 안정화 (약 7초, 처음 켜질 때만)
+let WPB=null;
+function wpBoot(){if(WPB)return;const box=document.createElement('div');box.id='wpBoot';document.body.appendChild(box);const st=document.createElement('div');st.id='wpStable';st.innerHTML='<b>STABLE</b><span>안정 운전 중 · CORE-13</span>';document.body.appendChild(st);
+ WPB={box,st,tm:[],t0:performance.now()/1000};WP.bootUntil=WPB.t0+6;IGN=0;
+ const L=[[.15,'> CORE-13 대기 모드 해제',''],[.85,'> 냉각수 순환 ',' 정상'],[1.55,'> 중성자 감지기 ',' 정상'],[2.25,'> 제어봉 안정 위치로 이동',''],[3.05,'> 노심 점화',''],[5.45,'> 제어봉 고정 완료',' OK']];
+ const at=(t,f)=>WPB.tm.push(setTimeout(f,t*1000));
+ L.forEach(([t,a,ok])=>at(t,()=>{const d=document.createElement('div');d.className='ln';box.appendChild(d);let i=0;const full=a+(ok?'.'.repeat(Math.max(2,22-a.length)):'');
+  const ty=setInterval(()=>{i++;d.textContent=full.slice(0,i);if(i>=full.length){clearInterval(ty);if(ok)setTimeout(()=>{const s_=document.createElement('em');s_.textContent=ok;d.appendChild(s_)},180)}},22);WPB.tm.push(ty)}));
+ at(3.05,()=>{try{coreReveal(2.2)}catch(e){IGN=1}});
+ at(5.6,()=>{const n=performance.now()/1000;(SV2.cb=SV2.cb||[]).push({t:n,pat:3,n:1,s:.9});SV2.arcT=(SV2.arcT||0)+Math.PI});
+ at(5.9,()=>{const G=SV2.geo;if(G)st.style.top=Math.min(innerHeight-90,G.cy+G.R*1.5)+'px';st.classList.add('on')});
+ at(6.9,()=>box.classList.add('out'));at(8.2,()=>st.classList.remove('on'));at(9.2,wpBootEnd)}
+function wpBootEnd(){if(!WPB)return;WPB.tm.forEach(x=>{clearTimeout(x);clearInterval(x)});WPB.box.remove();WPB.st.remove();WPB=null;WP.bootUntil=0;IGN=1}
+function wpBootSkip(){document.documentElement.classList.remove('wpPre');if(WPB){wpBootEnd();try{REV.on=false}catch(e){}}WP.noBoot=1}
+if(WP.on)setTimeout(()=>{if(!WP.noBoot)wpBoot();setTimeout(()=>document.documentElement.classList.remove('wpPre'),WP.noBoot?60:3600)},120);

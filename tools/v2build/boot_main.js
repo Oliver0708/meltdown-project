@@ -90,7 +90,7 @@ function revealFx(g,cx,cy,R,now){const t=now-REV.t0,A=REV.A,B=REV.B,a0=-Math.PI/
  if(edge&&edge.s!=null){const a=a0+edge.s,L=R*1.7,bg=g.createLinearGradient(0,0,Math.cos(a)*L,Math.sin(a)*L);bg.addColorStop(0,'rgba(255,255,255,.95)');bg.addColorStop(1,`rgba(${cs},0)`);g.strokeStyle=bg;g.lineWidth=3;g.shadowColor=`rgb(${cs})`;g.shadowBlur=16;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*L,Math.sin(a)*L);g.stroke();g.shadowBlur=0;
   rods.forEach((o,i)=>{if(REV.pinged.has(i))return;const an=((Math.atan2(o.y,o.x)-a0)%6.283+6.283)%6.283;if(an<=edge.s){REV.pinged.add(i);REV.pings.push({x:o.x*R,y:o.y*R,l:1,c:o.ctl});if(REV.n++%5===0)S_.tick()}})}
  REV.pings=REV.pings.filter(p=>{p.l-=.045;const rr=R*.062*(1+(1-p.l)*1.6);g.strokeStyle=p.c?`rgba(255,190,90,${p.l})`:`rgba(255,255,255,${p.l})`;g.lineWidth=1.6;g.beginPath();g.arc(p.x,p.y,rr,0,6.283);g.stroke();g.fillStyle=`rgba(${cs},${p.l*.35})`;g.fill();return p.l>0});
- if(t>=A+B&&!REV.locked){REV.locked=true;kick=1;ring(1);ring();shake=.45;flash=.3;S_.count(990);setTimeout(()=>S_.count(1320),70)}
+ if(t>=A+B&&!REV.locked){REV.locked=true;if(WP.on){kick=.55;ring(1);shake=.12;flash=.06}else{kick=1;ring(1);ring();shake=.45;flash=.3}S_.count(990);setTimeout(()=>S_.count(1320),70)}
  if(REV.locked){const p=Math.min(1,(t-A-B)/.6);g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=3*(1-p)+1;g.beginPath();g.arc(0,0,R*(1.06+p*.9),0,6.283);g.stroke()}
  g.restore()}
 // ---------- 타이틀 해독: 깨진 기호가 왼쪽부터 제자리를 찾아 고정 ----------

@@ -6,7 +6,7 @@ def make(OUT, B):
     d = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'wallpaper'); os.makedirs(d, exist_ok=True)
     s = open(OUT, encoding='utf-8').read()
     i = s.index('<head>') + len('<head>')
-    wp = s[:i] + '\n<script>window.MD_WP=1</script>' + s[i:]
+    wp = s[:i] + '\n<script>window.MD_WP=1;document.documentElement.classList.add("wpPre")</script><style>html.wpPre body::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483000;pointer-events:none;animation:wpPreF .7s 2.8s forwards}@keyframes wpPreF{to{opacity:0}}</style>' + s[i:]
     thumb = open(B + 'wp_thumb.jpg', 'rb').read() if os.path.exists(B + 'wp_thumb.jpg') else None
     lively = {"AppVersion": "2.0.0.0", "Title": "PROJECT MELTDOWN", "Thumbnail": "thumbnail.jpg" if thumb else None, "Preview": None,
               "Desc": "멜트다운 사운드 신시사이저의 원자로 노심. PC에서 나오는 음악에 반응해요. made by elio_pm", "Author": "elio_pm",
@@ -21,7 +21,7 @@ def make(OUT, B):
     COL=[('green','그린'),('amber','앰버'),('cyan','청록'),('white','화이트'),('violet','바이올렛')]
     PAT=[('grid','방사형 격자'),('hex','벌집'),('stars','우주'),('circuit','회로 기판'),('scan','CRT 스캔'),('none','없음')]
     S=[ # (키, 이름, 종류, 기본, 최소, 최대, 간격)
-     ('mdcolor','모니터 색','combo','green',COL),('mdpat','배경 무늬','combo','grid',PAT),('mdnight','야간 근무 (눈부심 줄임)','bool',False),
+     ('mdcolor','모니터 색','combo','green',COL),('mdpat','배경 무늬','combo','grid',PAT),('mdnight','야간 근무 (눈부심 줄임)','bool',False),('mdintro','시작 연출 (켤 때 재가동 → 안정화)','bool',True),
      ('mdreact','음악 반응 세기 (전체)','slider',1.3,0.2,3,0.1),('mdbass','저음 효과 세기 (쿵 할 때)','slider',1.2,0,3,0.1),
      ('mdsens','킥 감지 민감도 (높을수록 작은 킥도 잡음)','slider',1,0.5,2,0.05),
      ('mdpulse','노심 맥동 크기','slider',1,0,2,0.1),('mdring','충격파 고리','slider',1,0,2,0.1),

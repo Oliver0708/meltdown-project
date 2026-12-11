@@ -354,6 +354,15 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .wpout .wpprev{width:120px;max-height:220px;align-self:flex-start;border:1px solid var(--acc);background:#000}
 #wpAud{position:fixed;right:16px;bottom:16px;z-index:50;padding:5px 10px;font:700 12px var(--mono,monospace);color:var(--acc);background:rgba(0,0,0,.7);border:1px solid var(--acc);opacity:0;transition:opacity .6s;pointer-events:none}#wpAud.on{opacity:.9}
 
+/* 배경화면 시작 연출 */
+#wpBoot{position:fixed;left:6vw;bottom:16vh;z-index:2147483001;pointer-events:none;font:600 clamp(12px,1.05vw,16px)/1.75 var(--mono,monospace);color:var(--acc);text-shadow:0 0 8px var(--acc);transition:opacity .9s}
+#wpBoot .ln{white-space:pre}#wpBoot .ln em{font-style:normal;color:#fff;text-shadow:0 0 10px var(--acc)}#wpBoot .ln:last-child::after{content:'_';animation:wpbc .7s steps(1) infinite}
+#wpBoot.out{opacity:0}@keyframes wpbc{50%{opacity:0}}
+#wpStable{position:fixed;left:50%;top:78vh;transform:translate(-50%,8px);z-index:2147483001;pointer-events:none;text-align:center;opacity:0;transition:opacity .7s,transform .7s;color:var(--acc);font-family:var(--mono,monospace)}
+#wpStable b{display:block;font-size:clamp(20px,2.4vw,34px);letter-spacing:.55em;margin-right:-.55em;text-shadow:0 0 14px var(--acc),0 0 30px var(--acc)}
+#wpStable span{display:block;margin-top:6px;font-size:clamp(11px,.9vw,14px);letter-spacing:.3em;opacity:.8}
+#wpStable.on{opacity:1;transform:translate(-50%,0)}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -2717,6 +2726,7 @@ function wpTick(now){if(WP.demo)wpDemo(now);WP.live=now-WP.t<.5;if(!WP.live)retu
    WP.nbPrev=sl.t;if(WP.nb)WP.nb=sl.t+WP.ibi;WP.slot=null}}
  else if(!WP.lockOn||WP.lockC<4){if(WP.syncMs>0&&WP.hitQ>0&&!WP.hold){WP.hold=now+WP.syncMs/1000}}
  if(WP.hold){if(now<WP.hold){WP.heldQ=Math.max(WP.heldQ||0,WP.hitQ);WP.hitQ=0}else{WP.hitQ=Math.max(WP.hitQ,WP.heldQ||0);WP.heldQ=0;WP.hold=0}}
+ if(now<(WP.bootUntil||0)){WP.hitQ=0;WP.snQ=0;WP.hatQ=0;WP.heatT=.1}
  WP.hat*=.84;WP.snr*=.86;
  if(WP.hatQ>0){WP.hat=Math.max(WP.hat,WP.hatQ*Math.min(1.5,R*.6)*WP.hatG);WP.hatN++;WP.hatQ=0}
  if(WP.snQ>0){WP.snr=Math.max(WP.snr,WP.snQ*WP.snrG);if(WP.snrG>0)(SV2.rin=SV2.rin||[]).push(now);if(SV2.rin.length>3)SV2.rin.shift();WP.snQ=0}
@@ -2820,6 +2830,7 @@ function wpApply(k,v){try{
  if(k==='mdsync')WP.syncMs=Math.max(-200,Math.min(200,num(v)||0));
  if(k==='mdfps'){const n=+v||0;window.__mdFps=n>0?n:0}
  if(k==='mdquality'){window.__mdQ=Math.max(.4,Math.min(1,+v||1));size()}
+ if(k==='mdintro'&&!v)wpBootSkip();
  if(k==='mdkarly'){WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}}
 }catch(e){}}
 window.wallpaperPropertyListener={applyUserProperties:p=>{for(const k in p)if(p[k]&&'value' in p[k])wpApply(k,p[k].value)}};
@@ -2833,6 +2844,22 @@ document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.targ
  e.preventDefault();e.stopPropagation();const name=a.getAttribute('download')||'meltdown';
  fetch(href).then(r=>r.blob()).then(b=>DLNS.save({filename:name,data:b})).catch(err=>{const c=err&&err.code;if(c==='declined')return;if(c==='host_unavailable')alert('이 앱에서는 파일을 저장할 수 없어요. 브라우저에서 사이트를 열어 주세요.');else alert('저장하지 못했어요'+(c?` (${c})`:''))})},true);
 try{window.__wpState=WP}catch(e){}
+
+// ── 배경화면 시작 연출: 재가동 → 안정화 (약 7초, 처음 켜질 때만)
+let WPB=null;
+function wpBoot(){if(WPB)return;const box=document.createElement('div');box.id='wpBoot';document.body.appendChild(box);const st=document.createElement('div');st.id='wpStable';st.innerHTML='<b>STABLE</b><span>안정 운전 중 · CORE-13</span>';document.body.appendChild(st);
+ WPB={box,st,tm:[],t0:performance.now()/1000};WP.bootUntil=WPB.t0+6;IGN=0;
+ const L=[[.15,'> CORE-13 대기 모드 해제',''],[.85,'> 냉각수 순환 ',' 정상'],[1.55,'> 중성자 감지기 ',' 정상'],[2.25,'> 제어봉 안정 위치로 이동',''],[3.05,'> 노심 점화',''],[5.45,'> 제어봉 고정 완료',' OK']];
+ const at=(t,f)=>WPB.tm.push(setTimeout(f,t*1000));
+ L.forEach(([t,a,ok])=>at(t,()=>{const d=document.createElement('div');d.className='ln';box.appendChild(d);let i=0;const full=a+(ok?'.'.repeat(Math.max(2,22-a.length)):'');
+  const ty=setInterval(()=>{i++;d.textContent=full.slice(0,i);if(i>=full.length){clearInterval(ty);if(ok)setTimeout(()=>{const s_=document.createElement('em');s_.textContent=ok;d.appendChild(s_)},180)}},22);WPB.tm.push(ty)}));
+ at(3.05,()=>{try{coreReveal(2.2)}catch(e){IGN=1}});
+ at(5.6,()=>{const n=performance.now()/1000;(SV2.cb=SV2.cb||[]).push({t:n,pat:3,n:1,s:.9});SV2.arcT=(SV2.arcT||0)+Math.PI});
+ at(5.9,()=>{const G=SV2.geo;if(G)st.style.top=Math.min(innerHeight-90,G.cy+G.R*1.5)+'px';st.classList.add('on')});
+ at(6.9,()=>box.classList.add('out'));at(8.2,()=>st.classList.remove('on'));at(9.2,wpBootEnd)}
+function wpBootEnd(){if(!WPB)return;WPB.tm.forEach(x=>{clearTimeout(x);clearInterval(x)});WPB.box.remove();WPB.st.remove();WPB=null;WP.bootUntil=0;IGN=1}
+function wpBootSkip(){document.documentElement.classList.remove('wpPre');if(WPB){wpBootEnd();try{REV.on=false}catch(e){}}WP.noBoot=1}
+if(WP.on)setTimeout(()=>{if(!WP.noBoot)wpBoot();setTimeout(()=>document.documentElement.classList.remove('wpPre'),WP.noBoot?60:3600)},120);
 
 // ---------- 칼리: 16픽셀 3/4 각도 도트 (터미널 색 한 가지, 밝기 단계만) ----------
 const KAR={w:16,h:18,lv:{"m":0.5,"K":0.0,"H":0.5,"h":0.3,"L":0.72,"E":0.85,"S":0.98,"B":0.72,"i":0.04,"G":1.0,"M":0.2,"W":0.6,"w":0.45,"P":0.95,"D":0.14},fr:{"stand":["...K.......K....","..KEK.....KEK...","..KEHKKKKKHEK...",".KHHHHHHLLHHHK..",".KHHHHHLLHHHHHK.","KHHHHHHHHHHHHHK.","KHHHHHHhHHHhHHHK","KHHHHhSSSSHSSShK","KHHHhSSSSSSSSShK","KHHHhSSiSSSSiShK","KHHHhSSiSSSSiShK","KHHHhSBSSSSSSBK.",".KHHHhSSSmSSSK..","..KHHKKWWWPK....","..KHKWWWWPWWK...","...KWWWWWWSK....","....KwK.KwK.....","....KwwKKwwK...."],"blink":["...K.......K....","..KEK.....KEK...","..KEHKKKKKHEK...",".KHHHHHHLLHHHK..",".KHHHHHLLHHHHHK.","KHHHHHHHHHHHHHK.","KHHHHHHhHHHhHHHK","KHHHHhSSSSHSSShK","KHHHhSSSSSSSSShK","KHHHhSSSSSSSSShK","KHHHhSSiSSSSiShK","KHHHhSBSSSSSSBK.",".KHHHhSSSmSSSK..","..KHHKKWWWPK....","..KHKWWWWPWWK...","...KWWWWWWSK....","....KwK.KwK.....","....KwwKKwwK...."],"walk1":["...K.......K....","..KEK.....KEK...","..KEHKKKKKHEK...",".KHHHHHHLLHHHK..",".KHHHHHLLHHHHHK.","KHHHHHHHHHHHHHK.","KHHHHHHhHHHhHHHK","KHHHHhSSSSHSSShK","KHHHhSSSSSSSSShK","KHHHhSSiSSSSiShK","KHHHhSSiSSSSiShK","KHHHhSBSSSSSSBK.",".KHHHhSSSmSSSK..","..KHHKKWWWPK....","..KHKWWWWPWWK...","...KWWWWWWWSK...","...KwK...KwK....","..KwwK...KwwK..."],"walk2":["...K.......K....","..KEK.....KEK...","..KEHKKKKKHEK...",".KHHHHHHLLHHHK..",".KHHHHHLLHHHHHK.","KHHHHHHHHHHHHHK.","KHHHHHHhHHHhHHHK","KHHHHhSSSSHSSShK","KHHHhSSSSSSSSShK","KHHHhSSiSSSSiShK","KHHHhSSiSSSSiShK","KHHHhSBSSSSSSBK.",".KHHHhSSSmSSSK..","..KHHKKWWWPK....","..KHKWWWWPWWK...","...KWWWWWSWK....",".....KwwK.......",".....KwwwK......"],"talk":["...K.......K....","..KEK.....KEK...","..KEHKKKKKHEK...",".KHHHHHHLLHHHK..",".KHHHHHLLHHHHHK.","KHHHHHHHHHHHHHK.","KHHHHHHhHHHhHHHK","KHHHHhSSSSHSSShK","KHHHhSSSSSSSSShK","KHHHhSSiSSSSiShK","KHHHhSSiSSSSiShK","KHHHhSBSSSSSSBK.",".KHHHhSSSimSSK..","..KHHKKWWWPK....","..KHKWWWWPWWK...","...KWWWWWWSK....","....KwK.KwK.....","....KwwKKwwK...."],"happy":["...K.......K....","..KEK.....KEK...","..KEHKKKKKHEK...",".KHHHHHHLLHHHK..",".KHHHHHLLHHHHHK.","KHHHHHHHHHHHHHK.","KHHHHHHhHHHhHHHK","KHHHHhSSSSHSSShK","KHHHhSSSSSSSSShK","KHHHhSSiSSSSiShK","KHHHhSiSiSSiSihK","KHHHhSBSSSSSSBK.",".KHHHhSSSmSSSK..","..KHHKKWWWPK....","..KHKWWWWPWWK...","...KWWWWWWSK....","....KwK.KwK.....","....KwwKKwwK...."],"wow":["...K.......K....","..KEK.....KEK...","..KEHKKKKKHEK...",".KHHHHHHLLHHHK..",".KHHHHHLLHHHHHK.","KHHHHHHHHHHHHHK.","KHHHHHHhHHHhHHHK","KHHHHhSSSSHSSShK","KHHHhSSiSSSSiShK","KHHHhSSiSSSSiShK","KHHHhSSiSSSSiShK","KHHHhSBSSSSSSBK.",".KHHHhSSSiSSSK..","..KHHKKWWWPK....","..KHKWWWWPWWK...","...KWWWWWWSK....","....KwK.KwK.....","....KwwKKwwK...."],"held":["...K.......K....","..KEK.....KEK...","..KEHKKKKKHEK...",".KHHHHHHLLHHHK..",".KHHHHHLLHHHHHK.","KHHHHHHHHHHHHHK.","KHHHHHHhHHHhHHHK","KHHHHhSSSSHSSShK","KHHHhSSiSSSSiShK","KHHHhSSiSSSSiShK","KHHHhSSiSSSSiShK","KHHHhSBSSSSSSBK.",".KHHHhSSSiSSSK..","..KHHKKWWWPKKSK.","..KHKWWWWPWWKSK.","...KWWWWWWWK....","....KwK.KwK.....","....KwK.KwK....."],"sit":["...K.......K....","..KEK.....KEK...","..KEHKKKKKHEK...",".KHHHHHHLLHHHK..",".KHHHHHLLHHHHHK.","KHHHHHHHHHHHHHK.","KHHHHHHhHHHhHHHK","KHHHHhSSSSHSSShK","KHHHhSSSSSSSSShK","KHHHhSSiSSSSiShK","KHHHhSiSiSSiSihK","KHHHhSBSSSSSSBK.",".KHHHhSSSmSSSK..","..KHHKKWWWPK....","..KHKWWWWPWWK...","...KWWWWWWKKK...","...KWWWWWKwwwK..","....KKKKKKKKK..."]},cur:'stand',mood:'idle',tm:0};

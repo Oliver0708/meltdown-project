@@ -1,0 +1,52 @@
+<canvas id="coreC" aria-hidden="true"></canvas>
+<div id="intro"><div class="crt" id="crt"><pre id="term"></pre></div>
+ <div class="pwr" id="pwr"><button class="pb" id="pwrB" aria-label="전원 켜기"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button><div class="msg">PRESS ANY KEY TO POWER ON<i>_</i></div><div class="msg" style="font-size:13px;opacity:.8">화면을 누르거나 아무 키나 눌러 전원 켜기 · 소리가 나요</div><button class="mute" id="muteB">소리 없이 보기</button></div>
+ <button class="skip" id="skipB">건너뛰기 ›</button>
+ <div class="ititle"><div class="k">REACTOR CONTROL · v2</div><h1 id="ih">PROJECT MELTDOWN</h1><div class="sub2">멜트다운 사운드 신시사이저</div>
+ <div class="cred">made by <b>elio_pm</b> · Discord <b>elio_pm</b><br>inspired by @thelab.67 · "How a reactor melts down"</div>
+ <button class="vbtn go2" id="goB">[ 시작하기 ]</button></div></div>
+<div id="vtut"><div class="vspot" id="vspot"></div><div class="vtcard vwin" id="vtcard"><div id="vtx"></div><div class="vtnav"><div class="vdots" id="vdots"></div><button class="vbtn" id="vtPrev">이전</button><button class="vbtn" id="vtNext">다음</button></div></div></div>
+
+<header class="vhead">
+ <div class="vbrand vwin"><i></i><b>PROJECT MELTDOWN</b><span class="vbadge">v2.0</span></div>
+ <div class="vsp"></div>
+ <div class="vhbtns"><button class="vbtn wide" id="vHelp">[?] 튜토리얼</button><button class="vbtn ib" id="vShow" aria-label="공연 모드" title="공연 모드: 화면만 크게"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="vbtn ib" id="vDark" aria-label="야간 근무"></button><button class="vbtn ib" id="vSet" aria-label="화면 꾸미기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+</header>
+<div class="vhud"><div><span id="vPw">0</span><small>% 출력</small></div><div><span id="vTp">290</span><small>°C 노심</small></div><div class="vstate" id="vState">STANDBY</div></div>
+<div class="veq" id="vEq"><div class="n" id="vEqn">REACTOR POWER · 원자로 출력</div><div class="f" id="vEqf">P(t) = P₀·e^(g·t)</div></div>
+
+<section class="vpanel vwin" id="vPanel">
+ <div class="vtbar"><span><b id="vPt">LISTEN.EXE</b>&nbsp; <span id="vPt2">듣기</span></span><span class="ctl">_ □ ×</span></div>
+ <button class="vgrip" id="vGrip" aria-label="패널 접고 펴기"><b id="vGb">LISTEN.EXE</b><span id="vGt">듣기 ▾</span></button>
+ <div class="vseg" id="vSeg1"><span class="ind"></span><button data-t="listen" class="on">듣기</button><button data-t="make">만들기</button><button data-t="play">연주하기</button></div>
+ <div class="vsub" id="vSub" hidden><button data-s="beat" class="on">비트</button><button data-s="formula">원곡 수식</button><button data-s="sound">소리 조절</button><button data-s="filter">필터·EQ</button><button data-s="meter">계기판</button></div>
+ <div class="vbody" id="vBody"></div>
+</section>
+
+<div class="vtr vwin" id="vTr">
+ <span class="vprompt">C:\REACTOR&gt;</span><span id="vGoSlot"></span>
+ <div class="vlever"><div class="t"><span id="vLvL">출력 레버</span><b id="vLv">0%</b></div><input type="range" class="lv2" data-k="lever" min="0" max="1" step="0.005" aria-label="출력 레버"></div>
+ <div class="vtime" id="vTime">T−00.0</div>
+ <button class="vbtn" id="vExp">⤴ EXPORT</button>
+</div>
+<nav class="vtab vwin"><div class="vseg" id="vSeg2"><span class="ind"></span><button data-t="listen" class="on">듣기</button><button data-t="make">만들기</button><button data-t="play">연주하기</button></div></nav>
+<button class="vbtn" id="vShowX">[ ESC ] 공연 모드 끝내기</button>
+
+<div class="vveil" id="vVeil"></div>
+<div class="vsheet vwin" id="vExpS"><div class="vtbar"><span><b>EXPORT.EXE</b>&nbsp; 내보내기</span><button class="ctl vx" data-close>×</button></div><div class="vsb" id="vExpBody"><div class="vopts" id="vOpts"></div></div></div>
+<div class="vsheet vwin" id="vSetS"><div class="vtbar"><span><b>CONFIG.SYS</b>&nbsp; 화면 꾸미기</span><button class="ctl vx" data-close>×</button></div><div class="vsb">
+ <div class="vsec">근무 모드</div>
+ <div class="vmodes" id="vModes"><button class="vmode" data-m="0"><b>☀ 주간 근무</b><span>화려한 빛과 섬광</span></button><button class="vmode" data-m="1"><b>☾ 야간 근무</b><span>밤 작업용 · 눈부심 줄임</span></button></div>
+ <div class="vsec">모니터 색</div>
+ <div class="vswatches" id="vSwatches"></div>
+ <div class="vsec">배경 디자인</div>
+ <div class="vpatterns" id="vPatterns"></div>
+ <div class="vsec">화면 난이도</div>
+ <div id="vLvlSlot"></div>
+ <div class="vsec">기타</div>
+ <div class="vrow"><div><b>조작음</b><div class="vnote">버튼을 누를 때 옛날 키보드·확인음이 나요</div></div><button class="vsw on" id="vSnd" aria-label="조작음"></button></div>
+ <div class="vrow"><div><b>주사선 효과</b><div class="vnote">모니터 줄무늬와 깜빡임</div></div><button class="vsw on" id="vScan" aria-label="주사선 효과"></button></div>
+ <div class="vrow"><div><b>화면 흔들림·섬광</b><div class="vnote">폭발과 경보 때 화면이 흔들리고 번쩍여요</div></div><button class="vsw on" id="vFx" aria-label="화면 흔들림과 섬광"></button></div>
+ <div class="vrow"><div><b>시작할 때 인트로</b><div class="vnote">PROJECT MELTDOWN 부팅 화면</div></div><button class="vsw on" id="vIntro" aria-label="시작할 때 인트로"></button></div>
+ <div class="vrow"><div><b>예전 버전(v1)</b><div class="vnote">이전 화면이 필요하면 여기서 열어요</div></div><a class="vbtn" href="../v1/" style="text-decoration:none">열기</a></div>
+</div></div>

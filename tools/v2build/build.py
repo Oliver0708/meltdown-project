@@ -1,0 +1,139 @@
+import re,sys
+V1='/home/claude/meltdown-project/v1/index.html'
+TERM='/home/claude/meltdown-project/v2-terminal/index.html'
+OUT=sys.argv[1] if len(sys.argv)>1 else '/home/claude/v2build/index.html'
+B='/home/claude/v2build/'
+s=open(V1).read();t=open(TERM).read()
+
+def must(cond,msg):
+    if not cond: raise SystemExit('BUILD FAIL: '+msg)
+def rep(src,a,b,n=1):
+    c=src.count(a);must(c==n,f'{a[:60]!r} count {c}');return src.replace(a,b)
+
+# ---------- v1 쪽 작은 수정 ----------
+s=rep(s,'<title>멜트다운 사운드 신시사이저</title>','<title>PROJECT MELTDOWN · 멜트다운 사운드 신시사이저 v2</title>')
+s=rep(s,'<meta charset="utf-8">','<meta charset="utf-8">\n<script>try{localStorage.setItem(\'meltdown-tour\',\'done\');localStorage.setItem(\'meltdown-played\',\'1\')}catch(e){}</script>\n<meta name="theme-color" content="#000000">')
+s=rep(s,"b.textContent=on?'■ 멈추기':'▶ 재생'","b.textContent=on?'■ STOP':'▶ RUN'")
+s=rep(s,'<button class="go" id="go">▶ 재생</button>','<button class="go" id="go">▶ RUN</button>')
+# 키보드 단축키 안내 숫자 범위 표기 등은 그대로
+
+# ---------- 스킨 CSS (인트로 CSS 포함) ----------
+intro_css=open(B+'intro_css.txt').read()
+intro_css=intro_css.replace('.ititle .go{','.ititle .go2{').replace('#intro.s4 .go{','#intro.s4 .go2{')
+intro_css=intro_css.replace('.hide-ui header,.hide-ui .panel,.hide-ui .transport,.hide-ui .tabbar,.hide-ui .eq,.hide-ui .hud{','.hide-ui .vhead,.hide-ui .vpanel,.hide-ui .vtr,.hide-ui .vtab,.hide-ui .veq,.hide-ui .vhud{')
+intro_css=intro_css.replace('header,.transport,.tabbar,.eq,.hud{transition','.vhead,.vtr,.vtab,.veq,.vhud{transition')
+intro_css=intro_css.replace('.panel{transition:transform .6s var(--ease),height .5s var(--ease),opacity .8s ease}','')
+intro_css=intro_css.replace('.ui-in header{transition-delay:.05s}.ui-in .eq{transition-delay:.15s}.ui-in .panel{transition-delay:.25s}.ui-in .transport{transition-delay:.35s}.ui-in .tabbar{transition-delay:.45s}','.ui-in .vhead{transition-delay:.05s}.ui-in .veq{transition-delay:.15s}.ui-in .vpanel{transition-delay:.25s}.ui-in .vtr{transition-delay:.35s}.ui-in .vtab{transition-delay:.45s}')
+tut_css=r'''
+#vtut{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .4s}
+#vtut.on{opacity:1;pointer-events:auto}
+.vspot{position:fixed;border-radius:4px;box-shadow:0 0 0 200vmax rgba(0,0,0,.72);transition:left .65s var(--ease),top .65s var(--ease),width .65s var(--ease),height .65s var(--ease),border-radius .65s var(--ease);pointer-events:none}
+.vspot::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:2px dashed var(--acc);box-shadow:0 0 14px var(--acc);animation:blink .9s steps(1) infinite}
+.vtcard{position:fixed;width:min(350px,calc(100vw - 24px));padding:10px 14px 12px;transition:left .65s var(--ease),top .65s var(--ease)}
+.vtcard .no{font:700 11px var(--mono);letter-spacing:.12em;opacity:.75}
+.vtcard h4{margin:6px 0 6px;font:700 16px var(--mono);letter-spacing:.06em}
+.vtcard p{margin:0;font:14px/1.6 var(--sans);color:#d9ffe4;min-height:4.8em}
+.vtcard p .cur{display:inline-block;width:.55em;height:1em;vertical-align:-.12em;background:var(--acc);animation:blink .8s steps(1) infinite}
+.vtcard.pop{animation:tPop .5s var(--ease)}@keyframes tPop{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
+.vtnav{display:flex;align-items:center;gap:8px;margin-top:12px}
+.vdots{display:flex;gap:4px;flex:1}.vdots i{width:8px;height:8px;border:1px solid var(--vline);transition:background .2s}.vdots i.on{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.vtnav .vbtn{min-height:40px;padding:0 14px;font-size:14px}
+'''
+skin=open(B+'skin.css').read()+'\n'+intro_css+'\n'+tut_css
+shell=open(B+'shell.html').read().replace('href="../v1/"','href="https://oliver0708.github.io/meltdown-project/v1/" target="_blank" rel="noopener"')
+s=rep(s,'<body class="easy">','<body class="easy">\n<style>\n'+skin+'\n</style>\n'+shell)
+
+# ---------- 터미널 시안에서 노심 · 인트로 · 튜토리얼 코드 가져오기 ----------
+a=t.index("// ---------- 배경: 원자로 노심 ----------");b=t.index("requestAnimationFrame(frame);\ninitGlass()")
+core=t[a:b]
+core=core.replace("const cv=$('bg')","const cv=$v('coreC')")
+core=re.sub(r'\bTH\b','VT',core)
+core=core.replace("document.querySelectorAll('.mode')","document.querySelectorAll('.vmode')").replace("document.querySelectorAll('.swatch')","document.querySelectorAll('.vswatch')").replace("document.querySelectorAll('.pat')","document.querySelectorAll('.vpat')")
+core=core.replace("$('swatches')","$v('vSwatches')").replace("$('patterns')","$v('vPatterns')").replace("$('modes')","$v('vModes')").replace("$('darkB')","$v('vDark')")
+core=core.replace('class="swatch"','class="vswatch"').replace('class="pat"','class="vpat"')
+core=core.replace("e.target.closest('.swatch')","e.target.closest('.vswatch')").replace("e.target.closest('.pat')","e.target.closest('.vpat')").replace("e.target.closest('.mode')","e.target.closest('.vmode')")
+# applyLook: v1 색도 맞추기
+core=rep(core,"function applyLook(){document.body.classList.toggle('dark',DM);","function applyLook(){document.body.classList.toggle('dark',DM);v1Colors();")
+# frame 앞부분을 엔진 값으로 교체
+fa=core.index("function frame(){");fb=core.index(" const[cx0,cy]=center()",fa)
+core=core[:fa]+r"""function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev=now;
+ const play=isPlaying(),at=ctx?ctx.currentTime:0,el=play?at-t0:0;PLAY=play;
+ if(play&&SV2.t0!==t0){SV2.t0=t0;SV2.mAt=null;SV2.blown=0}
+ if(play&&N.boomAt&&at>=N.boomAt&&SV2.mAt==null){SV2.mAt=now-(at-N.boomAt);if(!SV2.blown){SV2.blown=1;explode(1)}}
+ const melted=SV2.mAt!=null&&(!ctx||!timer||play);
+ let target=melted?1:play?Math.max(0,Math.min(1,N.curP||0)):(S.mode==='manual'?S.lever*.5:.12+.05*Math.sin(now*.4));
+ heat+=(target-heat)*Math.min(1,dt*4);
+ let lo=0,lvv=0;if(ctx&&N&&N.an){const n=N.an.frequencyBinCount;if(!SV2.fd||SV2.fd.length!==n){SV2.fd=new Uint8Array(n);SV2.td=new Uint8Array(N.an.fftSize)}N.an.getByteFrequencyData(SV2.fd);const hb=Math.max(2,Math.round(140/(ctx.sampleRate/2)*n));for(let i=1;i<hb;i++)lo+=SV2.fd[i];lo=lo/(hb-1)/255;N.an.getByteTimeDomainData(SV2.td);let q=0;for(let i=0;i<SV2.td.length;i+=8){const v=(SV2.td[i]-128)/128;q+=v*v}lvv=Math.sqrt(q/(SV2.td.length/8))}
+ const kk=Math.max(0,lo-.42)/.58;if(kk-SV2.lastK>.16&&play){kick=Math.max(kick,.6+kk*.4);if(Math.random()<.35+heat*.4)ring()}SV2.lastK=kk;kick*=Math.pow(.02,dt);
+ if(!VFX){shake=0;flash=Math.min(flash,.25);strobe=0}
+ if(now-SV2.hudT>.08){SV2.hudT=now;
+  $v('vPw').textContent=Math.round(heat*100);$v('vTp').textContent=Math.round(290+heat*heat*2510+(melted?2800:0)).toLocaleString();
+  const st=$v('vState');const stt=melted?'MELTDOWN':KBONLY?'KEYS ONLY':play?(S.mode==='auto'?'RUN · AUTO':'RUN · LOOP'):'STANDBY';if(st.textContent!==stt){st.textContent=stt;st.classList.toggle('run',play)}
+  $v('vLv').textContent=(S.mode==='auto'&&play?Math.round((N.curP||0)*100):Math.round(S.lever*100))+'%';$v('vLvL').textContent=S.mode==='auto'?'출력 (자동)':'출력 레버';
+  $v('vTime').textContent=S.mode==='auto'?'T−'+Math.max(0,(play?S.dur-el:S.dur)).toFixed(1):(play?'LOOP '+(el%600).toFixed(0)+'s':'LOOP');
+  let nm,fm;if(melted){nm='MELTDOWN · 노심 용융';fm='P(t) → ∞'}else if(play&&fOn()){const a2=fActive(at),c=a2.cur;if(c!=null&&c>=0&&FEQ[c]){nm=`${c+1} / ${NF} · ${FEQ[c].n} · ${FEQ[c].e}`;fm=FEQ[c].f}}
+  if(!nm){nm='REACTOR POWER · 원자로 출력';fm=S.mode==='auto'?'P(t) = P₀·e^(g·t),  T = '+S.dur+'s':'P = 레버 '+Math.round(S.lever*100)+'%'}
+  if(SV2.nm!==nm+fm){SV2.nm=nm+fm;$v('vEqn').textContent=nm;$v('vEqf').textContent=fm}}
+ {const xb=$v('vExp'),rc=REC.on||VREC.on,tx=REC.on?'■ REC 끝내기':VREC.on?'■ 영상 끝내기':'⤴ EXPORT';if(xb.textContent!==tx){xb.textContent=tx;xb.classList.toggle('recing',rc)}}
+"""+core[fb:]
+core=rep(core,"g.fillStyle=DM?'rgba(0,0,0,.5)':'rgba(0,0,0,.34)';","g.fillStyle=DM?'rgba(0,0,0,.5)':'rgba(0,0,0,.34)';")
+core=rep(core,"function center(){const mob=W<=760;if(!introDone)return [W/2,H*(mob?.3:.34)];return mob?[W/2,H*.33]:[(W-412)/2+16,H*.52]}",
+ "function center(){const mob=W<=760;if(!introDone)return [W/2,H*(mob?.3:.34)];if(document.body.classList.contains('vshow'))return [W/2,H*.5];if(mob){const pn=$v('vPanel'),top=pn?pn.getBoundingClientRect().top:H*.5;return [W/2,Math.max(110,Math.min(H*.3,(top+60)/2+10))]}const pw=Math.min(460,W*.4)+32;return [(W-pw)/2+8,H*.5]}")
+core=rep(core,"R=Math.min(W,H)*(W<=760?.24:.2)*(1+.06*kick)*Math.max(.001,ig)","R=(W<=760&&introDone&&!document.body.classList.contains('vshow')?Math.min(W*.26,Math.max(60,(($v('vPanel').getBoundingClientRect().top||H*.5)-120)*.42)):Math.min(W,H)*.2)*(1+.06*kick)*Math.max(.001,ig)")
+
+a=t.index("// ---------- 인트로: 옛날 컴퓨터 부팅 + 소리 ----------");b=t.index("// ---------- 튜토리얼 ----------")
+intro=t[a:b]
+intro=intro.replace("$('swIntro')","$v('vIntro')")
+intro=rep(intro,"setTimeout(()=>{it.remove();moveInd($('seg1'));moveInd($('seg2'));glassEls.clear();document.querySelectorAll('.glass').forEach(el=>LQ?buildFilter(el):applyGlass(el));if(LS.get('tut')!=='done')startTut()},900)}",
+ "setTimeout(()=>{it.remove();moveInd($v('vSeg1'));moveInd($v('vSeg2'));if(LS.get('tut')!=='done')startTut()},900)}")
+intro=rep(intro,"addEventListener('keydown',e=>{if(introDone)return;if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()});",
+ "addEventListener('keydown',e=>{if(introDone)return;e.stopImmediatePropagation();if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()},true);")
+intro=intro.replace("$('","$v('")
+
+a=t.index("// ---------- 튜토리얼 ----------");b=t.index("})();\n</script>",a)
+tut=t[a:b]
+for x,y in [("$('tcard')","$v('vtcard')"),("$('tut')","$v('vtut')"),("$('spot')","$v('vspot')"),("$('tx')","$v('vtx')"),("$('dots')","$v('vdots')"),("$('tPrev')","$v('vtPrev')"),("$('tNext')","$v('vtNext')"),("$('tp2')","$v('vtp2')"),("$('panel')","$v('vPanel')"),("$('helpB')","$v('vHelp')"),("class=\"tx\" id=\"tx\"","id=\"vtx\""),("id=\"tp2\"","id=\"vtp2\"")]:
+    tut=tut.replace(x,y)
+sa=tut.index("const STEPS=[");sb=tut.index("];",sa)+2
+tut=tut[:sa]+r"""const STEPS=[
+ {t:'원자로 노심',b:'실제 소리에 맞춰 노심이 뛰어요. 출력이 오를수록 색이 달아오르고, 72%를 넘으면 경광등이 돌아요. 위에는 지금 울리는 수식이 떠요.',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
+ {t:'분위기 고르기',b:'먼저 분위기를 하나 골라요. 누르면 소리 설정이 한 번에 바뀌어요.',el:'#pre',tab:'listen'},
+ {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다 끝에 폭발해요. 루프 잼은 폭발 없이 계속 돌고, 출력 레버로 직접 조절해요.',el:'#mode',tab:'listen'},
+ {t:'RUN',b:'이 버튼으로 재생하고 멈춰요. 키보드 스페이스바도 돼요.',el:'#go'},
+ {t:'출력 레버',b:'루프 잼에서 끌어서 원자로 출력을 올리고 내려요. 오른쪽 숫자는 멜트다운까지 남은 시간이에요.',el:'.vlever'},
+ {t:'큰 손잡이',b:'손잡이 하나가 여러 소리를 한꺼번에 바꿔요. 재생하면서 돌려 보세요.',el:'#macros',tab:'listen'},
+ {t:'세 개의 탭',b:'듣기 · 만들기 · 연주하기. 비트, 원곡 수식, 소리 조절, 필터는 만들기 안에 있어요.',el:()=>mob()?'.vtab':'#vSeg1'},
+ {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요. 숫자 키 1~9로도 칠 수 있어요.',el:'#fxp',tab:'play'},
+ {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장이 여기 다 모여 있어요.',el:'#vExp'},
+ {t:'야간 근무',b:'밤에 작업할 땐 달 버튼을 눌러요. 눈부신 섬광을 줄이고, 오로라와 불씨가 떠다니는 전용 연출로 바뀌어요.',el:'#vDark',round:'4px'},
+ {t:'화면 꾸미기',b:'톱니바퀴에서 모니터 색, 배경 디자인, 조작음, 주사선, 화면 난이도를 바꿀 수 있어요.',el:'#vSet',round:'4px'}];"""+tut[sb:]
+tut=tut.replace("if(st.tab&&tab!==st.tab)setTab(st.tab);","if(st.tab&&vt!==st.tab)vTab(st.tab,1);")
+tut=tut.replace("function startTut(){openSheet(null);","function startTut(){vSheet(null);vShow(false);")
+tut=rep(tut,"c.style.left=left+'px';c.style.top=top+'px'","top=Math.max(12,Math.min(vh-ch-12,top));c.style.left=left+'px';c.style.top=top+'px'")
+tut=rep(tut,"$v('vPanel').classList.remove('min');","$v('vPanel').classList.remove('min');{let el0=typeof st.el==='function'?st.el():st.el;if(typeof el0==='string'){const e0=document.querySelector(el0);if(e0&&e0.closest('#vBody'))setTimeout(()=>e0.scrollIntoView({block:'center'}),st.tab?200:0)}}")
+tut=tut.replace(",first?0:st.tab?320:40);",",first?60:st.tab?380:60);")
+tut=tut.replace("if(LQ){glassEls.delete(c);buildFilter(c)}","")
+tut=tut.replace("snd('key')","snd('key')")
+
+glue=open(B+'glue_head.js').read()
+glue+="""
+// ---------- 모니터 색 · 배경 ----------
+const THEMES=[
+ {id:'green',n:'그린',stops:[[0,[110,255,150]],[.5,[170,255,130]],[.7,[255,205,70]],[.87,[255,70,40]],[1,[255,240,220]]]},
+ {id:'amber',n:'앰버',stops:[[0,[255,184,72]],[.5,[255,206,112]],[.7,[255,135,40]],[.87,[255,60,30]],[1,[255,245,225]]]},
+ {id:'cyan',n:'청록',stops:[[0,[100,240,255]],[.5,[150,250,255]],[.7,[255,205,80]],[.87,[255,70,40]],[1,[255,245,230]]]},
+ {id:'white',n:'화이트',stops:[[0,[215,230,245]],[.5,[240,245,255]],[.8,[255,160,150]],[1,[255,255,255]]]},
+ {id:'violet',n:'바이올렛',stops:[[0,[195,145,255]],[.5,[225,155,255]],[.7,[255,90,170]],[.87,[255,50,80]],[1,[255,235,245]]]}];
+const PATS=[{id:'grid',n:'방사형 격자'},{id:'hex',n:'벌집'},{id:'stars',n:'우주'},{id:'circuit',n:'회로 기판'},{id:'scan',n:'CRT 스캔'},{id:'none',n:'없음'}];
+let VT=THEMES.find(x=>x.id===LS.get('theme'))||THEMES[0],PAT=LS.get('pat')||'grid',PLAY=false;
+const SV2={t0:null,mAt:null,blown:0,fd:null,td:null,lastK:0,hudT:0,nm:''};
+function v1Colors(){const b=VT.stops[0][1],r=document.documentElement.style,c='#'+b.map(v=>v.toString(16).padStart(2,'0')).join(''),a=x=>`rgba(${b},${x})`;
+ r.setProperty('--glow',c);r.setProperty('--ink',c);r.setProperty('--dim',a(.6));r.setProperty('--line',a(.4));r.setProperty('--pan','rgba(0,8,4,.9)');r.setProperty('--bg','#000');r.setProperty('--yel','#ffd166');r.setProperty('--red','#ff5a3c');r.setProperty('--accD',a(.18));r.setProperty('--vline',a(DM?.32:.55));
+ try{applyTheme('crt')}catch(e){}}
+"""
+code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\n"+intro+"\n"+tut+"\n"+open(B+'glue_tail.js').read()
+# v1 스크립트 블록 끝(마지막 '}\n</script>' 앞)에 넣기
+end=s.index("}\n</script>\n<script type=\"text/plain\" id=\"lamesrc\">")
+s=s[:end]+code+"\n"+s[end:]
+open(OUT,'w').write(s)
+print('built',OUT,len(s))

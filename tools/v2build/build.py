@@ -90,7 +90,7 @@ core=rep(core,"g.fillText(`RODS ${Math.round((1-heat)*100)}% IN`,-R*.95,R*1.12)}
 core=rep(core,"function center(){const mob=W<=760;if(!introDone)return [W/2,H*(mob?.3:.34)];return mob?[W/2,H*.33]:[(W-412)/2+16,H*.52]}",
  "function center(){const mob=W<=760;if(!introDone)return [W/2,H*(mob?.3:.34)];if(document.body.classList.contains('vshow'))return [W/2,H*.5];if(mob){const pn=$v('vPanel'),top=pn?pn.getBoundingClientRect().top:H*.5;return [W/2,Math.max(110,Math.min(H*.3,(top+60)/2+10))]}const pw=Math.min(460,W*.4)+32;return [(W-pw)/2+8,H*.5]}")
 core=rep(core,"R=Math.min(W,H)*(W<=760?.24:.2)*(1+.06*kick)*Math.max(.001,ig)","R=(W<=760&&introDone&&!document.body.classList.contains('vshow')?Math.min(W*.26,Math.max(60,(($v('vPanel').getBoundingClientRect().top||H*.5)-120)*.42)):Math.min(W,H)*.2)*(1+.06*kick)*Math.max(.001,ig)")
-core=rep(core,'heat+=(target-heat)*Math.min(1,dt*4);','if(WP.on||WP.demo)wpTick(now);if(WP.live)target=Math.min(.68,.1+WP.lvl*1.1);heat+=(target-heat)*Math.min(1,dt*4);')   # 배경화면: 시스템 소리
+core=rep(core,'heat+=(target-heat)*Math.min(1,dt*4);','if(WP.on||WP.demo)wpTick(now);if(WP.live)target=WP.heatT;heat+=(target-heat)*Math.min(1,dt*4);')   # 배경화면: 시스템 소리
 core=rep(core,'const kk=Math.max(0,lo-.42)/.58;','if(WP.live)lo=WP.lo;const kk=Math.max(0,lo-.42)/.58;')
 core=rep(core,'if(kk-SV2.lastK>.16&&play)','if(kk-SV2.lastK>.16&&(play||WP.live))')
 

@@ -1,6 +1,6 @@
 
 // ---------- 배경화면 모드: Lively · Wallpaper Engine (PC 소리에 반응) + 아이폰 배경화면 영상 ----------
-const WP={on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:false,lastHit:0,hitAvg:0};
+const WP={on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:false,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02};
 const raw=new Float32Array(64);
 function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++){let v;
   if(kind==='we')v=((+a[i]||0)+(+a[i+64]||0))*.5;            // Wallpaper Engine: 왼쪽 64 + 오른쪽 64
@@ -8,7 +8,12 @@ function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++
   v=Math.max(0,+v||0);raw[i]=v}
  // 자동 감도: 최근 최댓값에 맞춰 0~1로 (음량 설정에 따라 값 크기가 크게 달라서)
  let mx=0;for(let i=0;i<64;i++)mx=Math.max(mx,raw[i]);WP.raw=mx;WP.peak=Math.max(WP.peak*.996,mx,.02);
- for(let i=0;i<64;i++)WP.bands[i]=WP.bands[i]*.3+Math.min(1.2,raw[i]/WP.peak)*.7;WP.t=performance.now()/1000;WP.src=kind;WP.n++}
+ for(let i=0;i<64;i++)WP.bands[i]=WP.bands[i]*.3+Math.min(1.2,raw[i]/WP.peak)*.7;WP.t=performance.now()/1000;WP.src=kind;WP.n++;
+ // 저음(약 40~120Hz)은 따로 감도 조절: 베이스가 계속 꽉 차 있어도 그 안의 출렁임을 잡음
+ let lr=0;for(let i=0;i<5;i++)lr+=raw[i];lr/=5;WP.loPk=Math.max(WP.loPk*.9975,lr,.01);WP.loN=Math.min(1,lr/WP.loPk);
+ let mr=0;for(let i=6;i<64;i++)mr+=raw[i];mr/=58;WP.midPk=Math.max(WP.midPk*.9993,mr,.004);WP.midN=Math.min(1,mr/WP.midPk);
+ const fl=Math.max(0,lr-WP.loPrev)/WP.loPk;WP.loPrev=lr;WP.fluxAvg=WP.fluxAvg*.93+fl*.07;
+ const t=WP.t;if(fl>Math.max(.07,WP.fluxAvg*2.1)&&WP.loN>.3&&t-WP.lastHit>.14){WP.lastHit=t;WP.hitQ=Math.max(WP.hitQ,Math.min(1.2,.35+fl*2.2+WP.loN*.25))}}
 try{window.wallpaperRegisterAudioListener&&window.wallpaperRegisterAudioListener(a=>wpFeed(a,'we'))}catch(e){}
 window.livelyAudioListener=a=>wpFeed(a,'lively');
 // 소리가 없을 때 영상용 가짜 박자 (100 BPM)
@@ -17,11 +22,20 @@ function wpDemo(now){const bt=.6,ph=(now%bt)/bt,k=Math.exp(-ph*6),ph8=(now%(bt/2
 function wpTick(now){if(WP.demo)wpDemo(now);WP.live=now-WP.t<.5;if(!WP.live)return;
  if(!SV2.fd||SV2.fd.length!==1024)SV2.fd=new Uint8Array(1024);const fd=SV2.fd,L=Math.log(300);
  for(let j=1;j<1024;j++){const f=j/1024*24000,x=Math.max(0,Math.min(63,Math.log(Math.max(1,f)/40)/L*63)),i0=Math.floor(x),fr=x-i0,v=WP.bands[i0]*(1-fr)+(WP.bands[Math.min(63,i0+1)]||0)*fr;fd[j]=Math.min(255,v*255*WP.react)}
- let lo=0,all=0;for(let i=0;i<6;i++)lo+=WP.bands[i];for(let i=0;i<64;i++)all+=WP.bands[i];lo/=6;WP.loAvg=WP.loAvg*.94+lo*.06;WP.lo=WP.demo?Math.min(1,lo*1.25):Math.min(1,Math.max(0,.3+(lo-WP.loAvg)*2.2+lo*.35));WP.lvl=WP.lvl*.92+Math.min(1,all/64*2.2*WP.react)*.08;
- // 저음 타격: 평소 저음보다 확 튀면 → 노심 맥동 · 충격파 고리 · 섬광 · 흔들림
- if(!WP.demo&&WP.bass>0){const lb=lo,rise=lb-WP.hitAvg;WP.hitAvg=WP.hitAvg*.9+lb*.1;
-  if(rise>.16/Math.max(.4,WP.bass)&&lb>.35&&now-WP.lastHit>.17){WP.lastHit=now;const s=Math.min(1,.45+rise*1.8)*WP.bass;
-   kick=Math.max(kick,Math.min(1,.6+.4*s));ring(s>.9?1:0);if(s>1.1)ring(1);if(VFX){shake=Math.max(shake,.1*s);flash=Math.max(flash,.14*s)}}}}
+ let all=0;for(let i=0;i<64;i++)all+=WP.bands[i];
+ if(WP.demo){let lo=0;for(let i=0;i<6;i++)lo+=WP.bands[i];lo/=6;WP.lo=Math.min(1,lo*1.25);WP.lvl=WP.lvl*.92+Math.min(1,all/64*2.2)*.08;WP.heatT=Math.min(.68,.1+WP.lvl*1.1);return}
+ const B=WP.bass,R=WP.react;
+ // 저음 덩어리: 빨리 차오르고 천천히 빠짐 → 노심이 베이스에 맞춰 숨 쉬듯 펌핑
+ WP.loEnv=WP.loN>WP.loEnv?WP.loEnv*.35+WP.loN*.65:WP.loEnv*.88+WP.loN*.12;
+ WP.lo=Math.min(1,WP.loEnv*(.55+.35*Math.min(1.5,B)));
+ WP.lvl=WP.lvl*.9+Math.min(1,(WP.midN||0)*.75*R+WP.loEnv*.35)*.1;
+ WP.heatT=Math.min(.74,.12+(WP.lvl*.35+WP.loEnv*.4*Math.min(1.5,B))*R*.7);
+ // 강한 베이스가 계속 깔리면 은은하게 진동
+ if(VFX&&B>0&&WP.loEnv>.7)shake=Math.max(shake,(WP.loEnv-.7)*.16*B);
+ // 쿵! 타격
+ if(WP.hitQ>0&&B>0){const s=Math.min(1.4,WP.hitQ*B);WP.hitQ=0;
+  kick=Math.max(kick,Math.min(1,.55+.45*s));ring(s>.75?1:0);if(s>1.05)setTimeout(()=>ring(1),70);
+  if(VFX){shake=Math.max(shake,.13*s);flash=Math.max(flash,.2*s)}heat=Math.min(.95,heat+.035*s)}else WP.hitQ=0}
 if(WP.on){IDLE.on=false;const _tut=LS.get('tut');LS.set('tut','done');document.body.classList.add('vshow','wp');
  setTimeout(()=>{try{endIntro()}catch(e){}},0);
  // 튜토리얼·쇼 모드 해제가 끼어들어도 배경화면 상태를 유지
@@ -114,3 +128,4 @@ dlInit();setTimeout(dlInit,1500);setTimeout(dlInit,6000);
 document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a[download]');if(!a||!DLNS)return;const href=a.getAttribute('href')||'';if(!/^(blob:|data:)/.test(href))return;
  e.preventDefault();e.stopPropagation();const name=a.getAttribute('download')||'meltdown';
  fetch(href).then(r=>r.blob()).then(b=>DLNS.save({filename:name,data:b})).catch(err=>{const c=err&&err.code;if(c==='declined')return;if(c==='host_unavailable')alert('이 앱에서는 파일을 저장할 수 없어요. 브라우저에서 사이트를 열어 주세요.');else alert('저장하지 못했어요'+(c?` (${c})`:''))})},true);
+try{window.__wpState=WP}catch(e){}

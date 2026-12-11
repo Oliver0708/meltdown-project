@@ -242,3 +242,7 @@ body{position:fixed!important;inset:0}
 #intro .ititle{pointer-events:none}#intro .ititle button,#intro .ititle a{pointer-events:auto}
 
 .vrow[hidden]{display:none!important}
+
+@media (max-width:400px){.vbrand b{letter-spacing:0!important;font-size:11px!important;white-space:nowrap;flex-shrink:0}.vbrand{gap:6px!important;padding-left:10px!important;padding-right:10px!important;min-width:0}}
+@media (max-width:370px){.vbrand>:not(b){display:none!important}.vbrand b{font-size:10.5px!important}}
+@media (max-width:340px){.vbrand b{font-size:9.5px!important}}

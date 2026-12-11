@@ -560,8 +560,8 @@ const PRE={
  '원곡 수식 전체':{root:4,dur:83.2,bpm:150,growth:6,drone:.06,geiger:0,siren:0,steam:.1,bass:.12,drums:.9,react:.4,riser:.45,roll:.5,accel:0,sirenAcc:0,gap:.6,shepard:0,whistle:0,pump:0,fv:.8,fw:.75,fe:.3,fKick:1,fMode:'seq',fStack:0,D:[pd('................'),pd('....x.......x...'),pd('..x...x...x...x.'),pd('..............x.')],drums:.6},
  '곡 버전 잼':{root:4,bpm:150,mode:'manual',lever:0,drone:.05,geiger:0,siren:0,steam:.1,bass:0,drums:0,riser:0,roll:0,shepard:0,whistle:0,pump:0,rmix:.2,dmix:.12,fv:.85,fw:.8,fe:.3,fMode:'free',FON:[0,0,0,0,0,0,1,1,0,0,1,1,1,0]},
  '노심 용융':{},
- '조용한 경보':{dur:40,growth:4,oct:1.5,geiger:.5,gRate:400,siren:.4,sirenAt:.2,steam:.2,drums:0,bass:0,drive:1.5,rmix:.35,droneWave:'triangle',roll:0,riser:.3,accel:0},
- '가이거만':{dur:20,growth:5,drone:0,gRate:1500,geiger:1,siren:0,steam:0,drums:0,bass:0,drive:1,dmix:0,rmix:0,riser:0,roll:0,shepard:0,whistle:0,pump:0},
+ '조용한 경보':{dur:40,growth:4,oct:1.5,geiger:.6,gRate:400,siren:.55,drone:.14,sirenAt:.2,steam:.2,drums:0,bass:0,drive:1.5,rmix:.35,droneWave:'triangle',roll:0,riser:.3,accel:0},
+ '가이거만':{dur:20,growth:5,drone:.05,droneWave:'sine',base:45,gRate:1500,geiger:1,siren:0,steam:0,drums:0,bass:0,drive:1,dmix:0,rmix:0,riser:0,roll:0,shepard:0,whistle:0,pump:0},
  '추락':{drone:.2,siren:0,steam:.2,drums:.5,bass:.3,riser:0,shepard:.6,shRate:.3,whistle:.6,wLen:3,pump:.6,pumpG:2.5,D:DP['하프타임'].map(pd),rmix:.35},
  '64초 레이브':{dur:64,growth:7,drone:.6,base:40,oct:3,gRate:1200,siren:.3,sirenAt:.5,steam:.5,drums:1,bpm:160,drive:5,vol:.65,bass:.6,cut:900,res:14,D:DP['럼블'].map(pd),B:BP['애시드'].slice()},
  '애시드 브레이크':{bpm:136,swing:.25,D:DP['브레이크비트'].map(pd),B:BP['애시드'].slice(),bass:.7,res:18,cut:500,dmix:.3,fb:.5,droneWave:'square',drone:.3}
@@ -700,6 +700,8 @@ cv.addEventListener('pointermove',e=>{if(pen)paint(e)});
 let ctx=null,N=null,timer=0,raf=0,t0=0,nextClick=0,nextStep=0,stepI=0,boomed=false,clicksSec=0,Q=[],curStep=-1;
 function irBuf(sec){const sr=ctx.sampleRate,n=sr*sec|0,b=ctx.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const u=i/n,k=.85-.7*u;y+=k*((Math.random()*2-1)-y);d[i]=y*Math.exp(-i/(sr*sec*.22))*(i<sr*.004?i/(sr*.004):1)}}return b}
 function noiseBuf(sec,decay,ch){const b=ctx.createBuffer(ch||1,Math.max(1,ctx.sampleRate*sec|0),ctx.sampleRate);for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(decay?Math.exp(-i/(ctx.sampleRate*decay)):1)}return b}
+// 마지막 안전 리미터: -5dB까지는 그대로, 그 위는 부드럽게 눌러 -0.5dB를 넘지 않게 (입력을 1/4로 줄여 넣으므로 곡선은 ±4 범위)
+function limCurve(){const n=4096,c=new Float32Array(n),k=.56,top=.9;for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*4,a=Math.abs(x);c[i]=Math.sign(x)*(a<=k?a:k+(top-k)*Math.tanh((a-k)/(top-k)))}return c}
 function shaperCurve(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k)}return c}
 // 휴대폰(특히 아이폰 무음 모드)에서도 소리가 나도록: 미디어 재생으로 인식시키기
 let KEEP=null;
@@ -718,11 +720,11 @@ function start(){
  N.pre=g();N.post=g();N.pre.connect(N.post);
  N.dly=ctx.createDelay(2);N.fbG=g(0);N.dW=g(0);N.pre.connect(N.dly);N.dly.connect(N.fbG).connect(N.dly);N.dly.connect(N.dW).connect(N.post);
  N.cv=ctx.createConvolver();N.cv.buffer=noiseBuf(2.6,.55,2);N.rW=g(0);N.pre.connect(N.cv);N.cv.connect(N.rW).connect(N.post);
- N.sh=ctx.createWaveShaper();N.comp=ctx.createDynamicsCompressor();N.out=g();N.an=ctx.createAnalyser();N.an.fftSize=4096;N.an0=ctx.createAnalyser();N.an0.fftSize=4096;
+ N.sh=ctx.createWaveShaper();N.comp=ctx.createDynamicsCompressor();N.out=g();N.limIn=g(.25);N.hp1=ctx.createBiquadFilter();N.hp2=ctx.createBiquadFilter();[N.hp1,N.hp2].forEach(f=>{f.type='highpass';f.frequency.value=26;f.Q.value=.62});N.lim=ctx.createWaveShaper();N.lim.oversample='4x';N.lim.curve=limCurve();N.clamp=ctx.createWaveShaper();N.clamp.curve=new Float32Array([-.97,.97]);N.an=ctx.createAnalyser();N.an.fftSize=4096;N.an0=ctx.createAnalyser();N.an0.fftSize=4096;
  N.duck=g(1);N.post.connect(N.sh).connect(N.comp);N.comp.connect(N.duck);N.comp.connect(N.an0);N.sh.curve=shaperCurve(S.drive);N.lastDrive=S.drive;
  N.flt=['highpass','highpass','lowpass','lowpass'].map(t=>{const b=ctx.createBiquadFilter();b.type=t;b.Q.value=.707;return b});
  N.eq=EQF.map((f,i)=>{const b=ctx.createBiquadFilter();b.type=i==0?'lowshelf':i==7?'highshelf':'peaking';b.frequency.value=f;b.Q.value=1.1;b.gain.value=S.EQ[i];return b});
- [...N.flt,...N.eq].reduce((a,b)=>a.connect(b),N.duck).connect(N.out).connect(N.an).connect(ctx.destination);
+ [...N.flt,...N.eq].reduce((a,b)=>a.connect(b),N.duck).connect(N.out).connect(N.hp1).connect(N.hp2).connect(N.limIn).connect(N.lim).connect(N.clamp).connect(N.an).connect(ctx.destination);
  N.o1=ctx.createOscillator();N.o2=ctx.createOscillator();N.lp=ctx.createBiquadFilter();N.lp.type='lowpass';N.lp.Q.value=6;N.dg=g(0);
  N.o1.connect(N.lp);N.o2.connect(N.lp);N.lp.connect(N.dg).connect(N.pre);
  N.click=noiseBuf(.004,.0008);N.gb=ctx.createBiquadFilter();N.gb.type='highpass';N.gb.frequency.value=1500;N.gg=g(0);N.gb.connect(N.gg).connect(N.pre);
@@ -775,7 +777,7 @@ try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch((
 const recBtn=$('rec'),recBox=$('recBox');
 function recUI(){recBtn.classList.toggle('on',REC.on);recBtn.textContent=REC.on?'■ 녹음 끝내고 MP3 만들기':'● 녹음해서 MP3로';const rb=$('recb');rb.classList.toggle('on',REC.on);rb.textContent=REC.on?'■ 녹음 끝':'● 녹음'}
 function startRec(){if(!ctx)toggle();if(!ctx)return;REC.on=true;REC.L=[];REC.R=[];REC.n=0;REC.t0=Date.now();
- const sp2=ctx.createScriptProcessor(4096,2,2),z=ctx.createGain();z.gain.value=0;N.out.connect(sp2);sp2.connect(z).connect(ctx.destination);N.recNode=sp2;REC.sr=ctx.sampleRate;
+ const sp2=ctx.createScriptProcessor(4096,2,2),z=ctx.createGain();z.gain.value=0;N.clamp.connect(sp2);sp2.connect(z).connect(ctx.destination);N.recNode=sp2;REC.sr=ctx.sampleRate;
  sp2.onaudioprocess=ev=>{if(!REC.on)return;const b=ev.inputBuffer;REC.L.push(new Float32Array(b.getChannelData(0)));REC.R.push(new Float32Array(b.numberOfChannels>1?b.getChannelData(1):b.getChannelData(0)));REC.n+=b.length;
   if(REC.n>REC.sr*600)finishRec()};
  recBox.hidden=false;recBox.innerHTML='<b>녹음 중…</b><small id="recT">0초</small><small>재생이 멈추거나 폭발이 끝나면 자동으로 녹음도 끝나요. 최대 10분.</small>';recUI();
@@ -832,7 +834,7 @@ function drawFrame(now,el,p){const g=VX,W=1080,H=1920,hot=Math.max(0,(p-.6)/.4),
 function vidUI(){const b=$('vidBtn');b.classList.toggle('on',VREC.on);b.textContent=VREC.on?'■ 영상 녹화 끝내기':'쇼츠 영상 녹화'}
 function startVid(){const mime=pickMime();if(mime===null||!VC.captureStream){toast('이 브라우저는 영상 녹화를 지원하지 않아요. 최신 크롬이나 사파리에서 해 보세요.');return}
  if(REC.on)finishRec();if(ctx)stop();start();if(!ctx)return;
- const dest=ctx.createMediaStreamDestination();N.out.connect(dest);const st=new MediaStream([...VC.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+ const dest=ctx.createMediaStreamDestination();N.clamp.connect(dest);const st=new MediaStream([...VC.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
  try{VREC.mr=new MediaRecorder(st,mime?{mimeType:mime,videoBitsPerSecond:6e6,audioBitsPerSecond:192000}:{})}catch(e){try{VREC.mr=new MediaRecorder(st)}catch(e2){toast('영상 녹화를 시작하지 못했어요.');return}}
  VREC.mime=VREC.mr.mimeType||mime||'video/webm';VREC.chunks=[];VREC.mr.ondataavailable=e=>{if(e.data&&e.data.size)VREC.chunks.push(e.data)};VREC.mr.onstop=vidDone;VREC.mr.start(1000);VREC.on=true;VREC.t0=performance.now();
  recBox.hidden=false;recBox.innerHTML='<div class="live"><div><b>영상 녹화 중…</b><br><small id="vT">0초</small><br><small>처음부터 다시 재생하며 녹화해요. 멜트다운 모드는 폭발이 끝나면 저절로 멈춰요. 최대 3분.</small></div></div>';recBox.querySelector('.live').prepend(VC);vidUI();
@@ -872,6 +874,8 @@ const FVOX=[{type:'sawtooth',base:4,lp:2600,amp:x=>1.4*Math.exp(-4*md(x,.5))},{t
  {type:'sawtooth',base:2,lp:1800,amp:x=>.4+.6*frc(md(x,4)/1.5)},null,{type:'square',base:4,lp:1600,amp:()=>.7,legato:1},{type:'square',base:4,lp:1700,amp:()=>.6},{type:'sawtooth',base:4,lp:2200,amp:()=>.8},null,null,null,{type:'sawtooth',base:2,lp:1500,amp:x=>Math.exp(-3*d332(x))},{type:'square',base:2,lp:1600,amp:()=>.55},null];
 FVOX[6].off=4;
 [[0,1,0,0],[1,0,120,-.35],[2,0,80,.3],[3,0,150,-.3],[5,0,200,.45],[6,0,250,-.45],[7,0,220,.5],[11,1,0,0],[12,0,120,-.2]].forEach(([i,sb,hp,pn])=>Object.assign(FVOX[i],{sub:sb,hp,pan:pn}));
+// 원곡 수식 묶음 음량 보정 (다른 소리보다 5dB가량 컸음)
+const F_TRIM=.45;
 const fOn=()=>E('formula')&&S.fv>0;
 function fStart(g){N.fmb=g(0);N.fmb.connect(N.pre);N.fin=g(.7);N.fsh=ctx.createWaveShaper();N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls=ctx.createBiquadFilter();N.fls.type='lowshelf';N.fls.frequency.value=90;N.fls.gain.value=2+5*S.fw;N.kbIn=g(.8);N.kbSh=ctx.createWaveShaper();N.kbSh.curve=shaperCurve(1.8);N.kbLs=ctx.createBiquadFilter();N.kbLs.type='lowshelf';N.kbLs.frequency.value=100;N.kbLs.gain.value=3;N.kbIn.connect(N.kbSh).connect(N.kbLs).connect(N.pre);
  N.fduck=g(1);N.fin.connect(N.fsh).connect(N.fls).connect(N.fduck).connect(N.fmb);
@@ -897,7 +901,7 @@ function critTick(t,x,w){if(!N.crv)return;const P=FP(8),fe=cl01(S.fe+P[2]),fw=cl
 function fKick(t,R0,w,dk){dk=dk||1;const n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=Math.max(25,R0/2)+(260-Math.max(25,R0/2))*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/(.22*dk)))*.9*w}
  const o=ctx.createOscillator(),a=ctx.createGain();a.gain.value=0;o.connect(a).connect(N.fkb);const dp=.65*S.fe;if(dp>.02){try{N.fduck.gain.cancelScheduledValues(t);N.fduck.gain.setValueAtTime(1-dp,t+.005);N.fduck.gain.linearRampToValueAtTime(1,t+Math.min(.3,.6*60/S.bpm))}catch(e){}}try{o.frequency.setValueCurveAtTime(fc,t,d);a.gain.setValueCurveAtTime(gc,t,d)}catch(e){}o.start(t);o.stop(t+d+.02)}
 function fTick(now,man,cut){const on=fOn();if(N.fshK!==S.fw){N.fsh.curve=shaperCurve(1+3*S.fw);N.fshK=S.fw;N.fls.gain.setTargetAtTime(2+5*S.fw,now,.05)}if(N.feK!==S.fe){N.feK=S.fe;N.fcrG.gain.setTargetAtTime(.5*S.fe,now,.05);N.fdlW.gain.setTargetAtTime(.22*S.fe,now,.05)}
- N.fdl.delayTime.setTargetAtTime(Math.min(2,.75*60/S.bpm),now,.1);N.fmb.gain.setTargetAtTime(on?S.fv:0,now,.03);if(!on){N.fT=now;N.fCur=null;return}
+ N.fdl.delayTime.setTargetAtTime(Math.min(2,.75*60/S.bpm),now,.1);N.fmb.gain.setTargetAtTime(on?S.fv*F_TRIM:0,now,.03);if(!on){N.fT=now;N.fCur=null;return}
  if(N.fT<now)N.fT=now;const R0=55*2**((S.root+S.fTr)/12),bps=S.bpm/60;
  while(N.fT<now+.1){const t=N.fT,hz=!man&&S.ON.tension&&t-t0>=cut,{w,x,cur,own}=fActive(t);
   FVOX.forEach((v,i)=>{if(!v)return;const nd=N.fv[i],wi=hz?0:w[i],pi=(i==0||i==6)&&w[9]>0&&!own[i]?9:i,P=FP(pi),key=pi+':'+P.join()+':'+S.fw+':'+S.fe;if(nd.k!==key){nd.k=key;const fe=cl01(S.fe+P[2]),fw=cl01(S.fw+P[1]),sp=9+22*fe;nd.fe=fe;nd.lp.Q.setTargetAtTime(2+11*fe,t,.05);nd.o2.detune.setTargetAtTime(sp,t,.05);nd.o3.detune.setTargetAtTime(-sp,t,.05);nd.ls.gain.setTargetAtTime((fw-S.fw)*14,t,.05);nd.sg.gain.setTargetAtTime(nd.sub?.3+fw:0,t,.05)}
@@ -984,7 +988,9 @@ const FXL=[
 FXL.push(['원곡 킥','수식 그대로 쿵',t=>{fxDuck(t,.5,.06,.15);const R0=55*2**((S.root+S.fTr)/12),lo=Math.max(25,R0/2),n=96,d=.6,fc=new Float32Array(n),gc=new Float32Array(n);for(let i=0;i<n;i++){const tt=i/(n-1)*d;fc[i]=lo+(260-lo)*Math.exp(-tt/.016);gc[i]=(tt<.06?1:Math.exp(-(tt-.06)/.22))*.95}
  const o=ctx.createOscillator(),a=ctx.createGain(),sh=ctx.createWaveShaper();sh.curve=shaperCurve(2.2);a.gain.value=0;o.connect(a).connect(sh).connect(N.fxb);try{o.frequency.setValueCurveAtTime(fc,t,d);a.gain.setValueCurveAtTime(gc,t,d)}catch(e){}o.start(t);o.stop(t+d+.02)},1]);
 $('fxp').innerHTML=FXL.map((f,i)=>`<button class="fx${f[3]?' wide':''}" data-fx="${i}"><b>${f[0]}</b><span>${f[1]}</span><kbd>${i+1}</kbd></button>`).join('');
-function fxHit(i){if(!ctx)kbStart();if(!ctx||!N)return;try{FXL[i][2](ctx.currentTime+.01)}catch(e){}const b=document.querySelector(`.fx[data-fx="${i}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),160)}}
+// 패드별 음량 보정(dB): 폭발·킥 기준으로 작게 들리던 패드를 올림
+const FXG=[0,5,9,6,2,4,0,2,0];
+function fxHit(i){if(!ctx)kbStart();if(!ctx||!N)return;const b0=N.fxb,w0=N.fxW,k=10**((FXG[i]||0)/20);if(k!==1){const g=ctx.createGain(),gw=ctx.createGain();g.gain.value=k;gw.gain.value=k;g.connect(b0);gw.connect(w0);N.fxb=g;N.fxW=gw}try{FXL[i][2](ctx.currentTime+.01)}catch(e){}N.fxb=b0;N.fxW=w0;const b=document.querySelector(`.fx[data-fx="${i}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),160)}}
 $('fxp').addEventListener('pointerdown',e=>{const b=e.target.closest('.fx');if(b){e.preventDefault();fxHit(+b.dataset.fx)}});
 $('fxp').addEventListener('click',e=>{const b=e.target.closest('.fx');if(b&&e.detail===0)fxHit(+b.dataset.fx)});
 document.addEventListener('keydown',e=>{if(!/^[1-9]$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;const t=e.target;if(t.closest&&t.closest('input[type=text],input[type=number],textarea,select,[contenteditable]'))return;fxHit(+e.key-1)});

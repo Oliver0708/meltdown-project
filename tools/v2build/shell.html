@@ -32,6 +32,7 @@
 <nav class="vtab vwin"><div class="vseg" id="vSeg2"><span class="ind"></span><button data-t="listen" class="on">듣기</button><button data-t="make">만들기</button><button data-t="play">연주하기</button></div></nav>
 <button class="vbtn" id="vShowX">[ ESC ] 공연 모드 끝내기</button>
 
+<div class="vmsg vwin" id="vMsg" role="status" aria-live="polite"><div class="vtbar"><span><b>INCOMING</b>&nbsp; CORE-13 <span id="vMsgN"></span></span><button class="ctl vx" id="vMsgX" aria-label="닫기">×</button></div><div class="vmsgt" id="vMsgT"></div></div>
 <div class="vveil" id="vVeil"></div>
 <div class="vsheet vwin" id="vExpS"><div class="vtbar"><span><b>EXPORT.EXE</b>&nbsp; 내보내기</span><button class="ctl vx" data-close>×</button></div><div class="vsb" id="vExpBody"><div class="vopts" id="vOpts"></div></div></div>
 <div class="vsheet vwin" id="vSetS"><div class="vtbar"><span><b>CONFIG.SYS</b>&nbsp; 화면 꾸미기</span><button class="ctl vx" data-close>×</button></div><div class="vsb">
@@ -47,6 +48,7 @@
  <div class="vrow"><div><b>조작음</b><div class="vnote">버튼을 누를 때 옛날 키보드·확인음이 나요</div></div><button class="vsw on" id="vSnd" aria-label="조작음"></button></div>
  <div class="vrow"><div><b>주사선 효과</b><div class="vnote">모니터 줄무늬와 깜빡임</div></div><button class="vsw on" id="vScan" aria-label="주사선 효과"></button></div>
  <div class="vrow"><div><b>화면 흔들림·섬광</b><div class="vnote">폭발과 경보 때 화면이 흔들리고 번쩍여요</div></div><button class="vsw on" id="vFx" aria-label="화면 흔들림과 섬광"></button></div>
+ <div class="vrow"><div><b>CORE-13 통신</b><div class="vnote">오래 가만히 두면… 무언가 말을 걸어올지도 몰라요</div></div><div style="display:flex;gap:6px"><button class="vbtn" id="vEggR" style="min-height:32px;font-size:12px;padding:0 8px">처음부터</button><button class="vsw on" id="vEgg" aria-label="CORE-13 통신"></button></div></div>
  <div class="vrow"><div><b>시작할 때 인트로</b><div class="vnote">PROJECT MELTDOWN 부팅 화면</div></div><button class="vsw on" id="vIntro" aria-label="시작할 때 인트로"></button></div>
  <div class="vrow"><div><b>예전 버전(v1)</b><div class="vnote">이전 화면이 필요하면 여기서 열어요</div></div><a class="vbtn" href="../v1/" style="text-decoration:none">열기</a></div>
 </div></div>

@@ -212,3 +212,11 @@ body{position:fixed!important;inset:0}
 #vMusic:not(.off) svg{filter:drop-shadow(0 0 4px var(--acc))}
 .vtskip{position:absolute;top:8px;right:8px;font:700 12px var(--mono);color:var(--acc);background:rgba(0,0,0,.5);border:1px solid var(--vline);border-radius:3px;padding:5px 8px;cursor:pointer;min-height:30px}
 .vtskip:active{background:var(--acc);color:#000}
+
+.vmsg{position:fixed;z-index:30;left:var(--cx,50%);top:calc(130px + env(safe-area-inset-top));width:min(520px,calc(100% - 24px));padding:10px 14px 14px;transform:translate(-50%,-12px) scaleY(.0);transform-origin:50% 0;opacity:0;transition:transform .3s steps(5),opacity .2s;pointer-events:none}
+.vmsg.on{transform:translate(-50%,0) scaleY(1);opacity:1;pointer-events:auto}
+.vmsg .vtbar b{animation:blink 1s steps(1) infinite}
+#vMsgN{opacity:.6;margin-left:8px;font-size:11px}
+.vmsgt{font:600 16px/1.7 var(--mono);color:#eafff0;text-shadow:0 0 8px var(--acc);min-height:3.4em;white-space:normal}
+.vmsgt .cur{display:inline-block;width:.6em;height:1.05em;vertical-align:-.15em;background:var(--acc);animation:blink .8s steps(1) infinite}
+@media (max-width:760px){.vmsg{top:calc(64px + env(safe-area-inset-top))}.vmsgt{font-size:14px}}

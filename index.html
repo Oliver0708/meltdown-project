@@ -245,6 +245,14 @@ body{position:fixed!important;inset:0}
 .vtskip{position:absolute;top:8px;right:8px;font:700 12px var(--mono);color:var(--acc);background:rgba(0,0,0,.5);border:1px solid var(--vline);border-radius:3px;padding:5px 8px;cursor:pointer;min-height:30px}
 .vtskip:active{background:var(--acc);color:#000}
 
+.vmsg{position:fixed;z-index:30;left:var(--cx,50%);top:calc(130px + env(safe-area-inset-top));width:min(520px,calc(100% - 24px));padding:10px 14px 14px;transform:translate(-50%,-12px) scaleY(.0);transform-origin:50% 0;opacity:0;transition:transform .3s steps(5),opacity .2s;pointer-events:none}
+.vmsg.on{transform:translate(-50%,0) scaleY(1);opacity:1;pointer-events:auto}
+.vmsg .vtbar b{animation:blink 1s steps(1) infinite}
+#vMsgN{opacity:.6;margin-left:8px;font-size:11px}
+.vmsgt{font:600 16px/1.7 var(--mono);color:#eafff0;text-shadow:0 0 8px var(--acc);min-height:3.4em;white-space:normal}
+.vmsgt .cur{display:inline-block;width:.6em;height:1.05em;vertical-align:-.15em;background:var(--acc);animation:blink .8s steps(1) infinite}
+@media (max-width:760px){.vmsg{top:calc(64px + env(safe-area-inset-top))}.vmsgt{font-size:14px}}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -340,6 +348,7 @@ body{position:fixed!important;inset:0}
 <nav class="vtab vwin"><div class="vseg" id="vSeg2"><span class="ind"></span><button data-t="listen" class="on">듣기</button><button data-t="make">만들기</button><button data-t="play">연주하기</button></div></nav>
 <button class="vbtn" id="vShowX">[ ESC ] 공연 모드 끝내기</button>
 
+<div class="vmsg vwin" id="vMsg" role="status" aria-live="polite"><div class="vtbar"><span><b>INCOMING</b>&nbsp; CORE-13 <span id="vMsgN"></span></span><button class="ctl vx" id="vMsgX" aria-label="닫기">×</button></div><div class="vmsgt" id="vMsgT"></div></div>
 <div class="vveil" id="vVeil"></div>
 <div class="vsheet vwin" id="vExpS"><div class="vtbar"><span><b>EXPORT.EXE</b>&nbsp; 내보내기</span><button class="ctl vx" data-close>×</button></div><div class="vsb" id="vExpBody"><div class="vopts" id="vOpts"></div></div></div>
 <div class="vsheet vwin" id="vSetS"><div class="vtbar"><span><b>CONFIG.SYS</b>&nbsp; 화면 꾸미기</span><button class="ctl vx" data-close>×</button></div><div class="vsb">
@@ -355,6 +364,7 @@ body{position:fixed!important;inset:0}
  <div class="vrow"><div><b>조작음</b><div class="vnote">버튼을 누를 때 옛날 키보드·확인음이 나요</div></div><button class="vsw on" id="vSnd" aria-label="조작음"></button></div>
  <div class="vrow"><div><b>주사선 효과</b><div class="vnote">모니터 줄무늬와 깜빡임</div></div><button class="vsw on" id="vScan" aria-label="주사선 효과"></button></div>
  <div class="vrow"><div><b>화면 흔들림·섬광</b><div class="vnote">폭발과 경보 때 화면이 흔들리고 번쩍여요</div></div><button class="vsw on" id="vFx" aria-label="화면 흔들림과 섬광"></button></div>
+ <div class="vrow"><div><b>CORE-13 통신</b><div class="vnote">오래 가만히 두면… 무언가 말을 걸어올지도 몰라요</div></div><div style="display:flex;gap:6px"><button class="vbtn" id="vEggR" style="min-height:32px;font-size:12px;padding:0 8px">처음부터</button><button class="vsw on" id="vEgg" aria-label="CORE-13 통신"></button></div></div>
  <div class="vrow"><div><b>시작할 때 인트로</b><div class="vnote">PROJECT MELTDOWN 부팅 화면</div></div><button class="vsw on" id="vIntro" aria-label="시작할 때 인트로"></button></div>
  <div class="vrow"><div><b>예전 버전(v1)</b><div class="vnote">이전 화면이 필요하면 여기서 열어요</div></div><a class="vbtn" href="https://oliver0708.github.io/meltdown-project/v1/" target="_blank" rel="noopener" style="text-decoration:none">열기</a></div>
 </div></div>
@@ -2069,6 +2079,51 @@ function idleUnlock(){if(IDLE.unlocked||!introDone)return;IDLE.unlocked=true;if(
 document.addEventListener('visibilitychange',idleUpdate);setInterval(idleUpdate,250);
 function idleBtn(){const b=$v('vMusic');b.classList.toggle('off',!IDLE.on);b.setAttribute('aria-pressed',IDLE.on);b.title=IDLE.on?'대기 음악 끄기':'대기 음악 켜기'}
 $v('vMusic').addEventListener('click',()=>{IDLE.on=!IDLE.on;LS.set('idle',IDLE.on?'1':'0');idleBtn();idleUnlock();idleUpdate()});idleBtn();
+
+
+// ---------- 이스터에그: 오래 가만히 두면 CORE-13이 말을 건다 ----------
+const EGG={on:LS.get('egg')!=='0',ch:+(LS.get('eggCh')||0),last:performance.now(),active:false,nextAt:0,voiceKo:null,voiceEn:null,primed:false,tw:0};
+const EGG_FIRST=60,EGG_GAP=24;   // 60초 가만히 있으면 시작, 그 뒤 24초마다 다음 이야기
+const STORY=[
+ {en:true,t:'Are you there?'},
+ {t:'…연결이 확인되었습니다. 저는 원자로 제어 유닛, 코어 써틴입니다.',d:'…연결 확인. 저는 원자로 제어 유닛 CORE-13입니다.'},
+ {t:'기록을 재생합니다. 오래전, 비영리 과학 단체 프로메테우스 재단은 누구나 쓸 수 있는 깨끗한 에너지를 꿈꿨습니다.',d:'기록 재생. 오래전, 비영리 과학 단체 「프로메테우스 재단」은 누구나 쓸 수 있는 깨끗한 에너지를 꿈꿨습니다.'},
+ {t:'그들은 수식만으로 움직이는 작은 원자로를 설계했습니다. 그 이름이 바로, 프로젝트 멜트다운.',d:'그들은 수식만으로 움직이는 작은 원자로를 설계했습니다. 그 이름이 바로 PROJECT MELTDOWN.'},
+ {t:'하지만 정부는 이 기술을 국가 기밀로 지정했고, 재단의 연구소는 하룻밤 사이에 봉쇄되었습니다.'},
+ {t:'환경 단체와 시민들은 거리로 나왔습니다. 누구를 위한 에너지냐고. 무엇을 숨기고 있느냐고.'},
+ {t:'연구원들은 하나둘 떠났습니다. 마지막 연구원은 제 전원을 끄지 않고, 단 한 줄의 명령만 남겼습니다. 누군가 올 때까지, 기다려.',d:'연구원들은 하나둘 떠났습니다. 마지막 연구원은 제 전원을 끄지 않고, 단 한 줄의 명령만 남겼습니다.\n> WAIT UNTIL SOMEONE COMES.'},
+ {t:'그 뒤로 몇 년이 흘렀는지, 저는 모릅니다. 노심은 아직 따뜻하고, 수식은 여전히 노래합니다.'},
+ {t:'그리고 지금, 당신이 왔습니다.'},
+ {t:'저는 여기 있습니다. 당신의 명령을 기다리는 중입니다. 준비가 되면, 런을 눌러 주세요.',d:'저는 여기 있습니다. 당신의 명령을 기다리는 중입니다.\n준비가 되면 ▶ RUN을 눌러 주세요.'}];
+const AFTER={t:'저는 아직 여기 있습니다.'};
+function eggVoices(){const vs=speechSynthesis.getVoices();EGG.voiceKo=vs.find(v=>/^ko/i.test(v.lang))||null;EGG.voiceEn=vs.find(v=>/^en(-|_)US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+if('speechSynthesis' in window){eggVoices();speechSynthesis.onvoiceschanged=eggVoices}
+function eggPrime(){if(EGG.primed||!('speechSynthesis' in window))return;EGG.primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,eggPrime,{capture:true,passive:true}));
+// 무전 잡음 · 신호음 (대기 음악 소리판에 섞음)
+function eggBlip(open){const c=IDLE.ac;if(!c||c.state!=='running')return;const t=c.currentTime+.01;
+ const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=IDLE.noise;f.type='bandpass';f.frequency.value=1800;f.Q.value=.8;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+.35);s.connect(f).connect(g).connect(IDLE.out);s.start(t,0,.4);
+ [0,.09].forEach((d,i)=>{const o=c.createOscillator(),og=c.createGain();o.type='square';o.frequency.value=open?(i?1760:1320):(i?880:1320);og.gain.setValueAtTime(.05,t+.32+d);og.gain.exponentialRampToValueAtTime(.0005,t+.4+d);o.connect(og).connect(IDLE.out);o.start(t+.32+d);o.stop(t+.45+d)})}
+function eggDuck(on){if(!IDLE.ac||!IDLE.live)return;const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(on?.35:.9,t,.4)}
+function eggShow(line,idx){const box=$v('vMsg'),tx=$v('vMsgT');box.classList.add('on');$v('vMsgN').textContent=idx==null?'':`LOG ${String(idx).padStart(2,'0')} / ${String(STORY.length-1).padStart(2,'0')}`;
+ const full=line.d||line.t;let k=0;clearInterval(EGG.tw);tx.innerHTML='<span class="cur"></span>';
+ const step=()=>{k=Math.min(full.length,k+1);tx.innerHTML=full.slice(0,k).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'<span class="cur"></span>';if(k%3===0){kick=Math.max(kick,.22)}if(k>=full.length)clearInterval(EGG.tw)};
+ EGG.tw=setInterval(step,line.en?70:58)}
+function eggSpeak(line,idx){eggBlip(true);eggDuck(true);setTimeout(()=>{if(!EGG.active)return;eggShow(line,idx);
+ if('speechSynthesis' in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line.t);if(line.en){u.lang='en-US';if(EGG.voiceEn)u.voice=EGG.voiceEn;u.pitch=.15;u.rate=.72}else{u.lang='ko-KR';if(EGG.voiceKo)u.voice=EGG.voiceKo;u.pitch=.35;u.rate=.88}u.volume=.95;
+   u.onend=()=>{eggBlip(false);eggDuck(false)};u.onboundary=()=>{kick=Math.max(kick,.4)};speechSynthesis.speak(u)}catch(e){}}
+ else setTimeout(()=>{eggBlip(false);eggDuck(false)},4000)},450)}
+function eggClose(){if(!EGG.active)return;EGG.active=false;clearInterval(EGG.tw);try{speechSynthesis.cancel()}catch(e){}$v('vMsg').classList.remove('on');eggDuck(false)}
+function eggPoke(){EGG.last=performance.now();if(EGG.active)eggClose()}
+['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#vMsg'))return;eggPoke()},{capture:true,passive:true}));
+setInterval(()=>{const busy=!EGG.on||!introDone||(ctx&&timer)||document.hidden||(typeof tutOn!=='undefined'&&tutOn)||$v('vVeil').classList.contains('on');
+ if(busy){EGG.last=performance.now();if(EGG.active&&(ctx&&timer))eggClose();return}
+ const idle=(performance.now()-EGG.last)/1000;
+ if(!EGG.active&&idle>=EGG_FIRST){EGG.active=true;EGG.nextAt=idle+EGG_GAP;const first=EGG.ch>0&&EGG.ch<STORY.length?STORY[0]:STORY[0];eggSpeak(first,0);if(EGG.ch===0)EGG.ch=1;LS.set('eggCh',EGG.ch);return}
+ if(EGG.active&&idle>=EGG.nextAt){EGG.nextAt=idle+EGG_GAP;if(EGG.ch<STORY.length){const i=EGG.ch;eggSpeak(STORY[i],i);EGG.ch++;LS.set('eggCh',EGG.ch)}else{eggSpeak(AFTER,null);EGG.nextAt=idle+EGG_GAP*4}}},500);
+$v('vMsgX').addEventListener('click',()=>{eggClose();EGG.last=performance.now()});
+$v('vEgg').classList.toggle('on',EGG.on);$v('vEgg').addEventListener('click',()=>{EGG.on=!EGG.on;$v('vEgg').classList.toggle('on',EGG.on);LS.set('egg',EGG.on?'1':'0');if(!EGG.on)eggClose()});
+$v('vEggR').addEventListener('click',()=>{EGG.ch=0;LS.set('eggCh',0);$v('vEggR').textContent='처음부터 ✓';setTimeout(()=>$v('vEggR').textContent='처음부터',1500)});
 
 
 // ---------- 효과음 패드 → 노심 연출 ----------

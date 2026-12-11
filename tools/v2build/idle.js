@@ -1,6 +1,7 @@
 
 // ---------- 대기 음악: 멈춰 있을 때 흐르는 제어실 대기음 ----------
-const IDLE={on:LS.get('idle')!=='0',ac:null,out:null,dl:null,voices:[],timer:0,next:0,step:0,live:false,unlocked:false,mode:'idle',stage:6,t0:0,gapA:-1,gapB:-1};
+const INTRO_P=12;   // 인트로 프롤로그(기록 복원) 마디 수
+const IDLE={off:0,on:LS.get('idle')!=='0',ac:null,out:null,dl:null,voices:[],timer:0,next:0,step:0,live:false,unlocked:false,mode:'idle',stage:6,t0:0,gapA:-1,gapB:-1};
 const IBPM=88,ISTEP=60/IBPM/4;
 // C단조: i(Cm9) - VI(Abmaj7) - iv(Fm9) - v(Gm7), 4마디씩
 const ICH=[[48,55,58,62,63],[44,51,55,58,60],[41,48,51,55,56],[43,50,53,58,62]];
@@ -24,13 +25,14 @@ function idleThump(t,v){const c=IDLE.ac,o=c.createOscillator(),g=c.createGain();
  const d=(t-c.currentTime)*1000;setTimeout(()=>{if(IDLE.live&&!isPlaying()){kick=Math.max(kick,.32*v/.5);if(Math.random()<.5)ring()}},Math.max(0,d))}
 function idleTick(t,v,f){const c=IDLE.ac,s=c.createBufferSource(),h=c.createBiquadFilter(),g=c.createGain();s.buffer=IDLE.noise;h.type='highpass';h.frequency.value=f||7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0004,t+.03);s.connect(h).connect(g).connect(IDLE.out);s.start(t,Math.random()*.4,.05)}
 const IARP=[0,2,4,1,3,2,4,3];
-function idleSched(){const c=IDLE.ac;if(!c||!IDLE.live)return;while(IDLE.next<c.currentTime+.25){const t=IDLE.next,s=IDLE.step,bar=Math.floor(s/16),pos=s%16,ch=ICH[Math.floor((bar+8)/4)%4],st=IDLE.stage,gap=s>=IDLE.gapA&&s<IDLE.gapB;
-  if(pos===0&&(bar+8)%4===0)IDLE.voices.forEach((os,k)=>os.forEach(o=>o.frequency.setTargetAtTime(mf(ch[k]),t,.6)));
+function idleSched(){const c=IDLE.ac;if(!c||!IDLE.live)return;while(IDLE.next<c.currentTime+.25){const t=IDLE.next,s=IDLE.step,bar=Math.floor(s/16),pos=s%16,ch=ICH[((Math.floor((bar+8-IDLE.off)/4))%4+4)%4],st=IDLE.stage,gap=s>=IDLE.gapA&&s<IDLE.gapB;
+  if(pos===0&&((bar+8-IDLE.off)%4+4)%4===0)IDLE.voices.forEach((os,k)=>os.forEach(o=>o.frequency.setTargetAtTime(mf(ch[k]),t,.6)));
   if(!gap){
    if(st===5){if(pos%4===0)idleThump(t,.6)}else if(st>=2){if(pos===0)idleThump(t,.5);if(st>=4&&pos===3)idleThump(t,.22)}   // 두근 - 둥
    if(st>=4){if(pos%4===2)idleTick(t,st===5?.08:.05);if(Math.random()<.06)idleTick(t+Math.random()*ISTEP,.09,4000)}       // 하이햇 · 가이거
    const sec=Math.floor(bar/2)%4,pr=st<3?0:st===3?.3:(sec===3&&st===6?.35:.8);
    if(pos%2===0&&Math.random()<pr){const i=IARP[(pos/2+sec)%8],m=ch[i%ch.length]+12+(i>=ch.length?12:0);idleNote(t,m,.045,.22)}
+   if(IDLE.mode==='intro'&&st<=2&&pos===8&&bar%2===0)idleNote(t,ch[[2,4,3,1][(bar/2)%4|0]%ch.length]+24,.03,2.6,'sine');   // 프롤로그: 느린 오르골
    if(st===5&&pos%2===1)idleNote(t,ch[0]+24,.02,.12);
    if(st>=4&&pos===14&&bar%2===1)idleNote(t,ch[4]+24,.03,.9,'sine')}
   IDLE.step++;IDLE.next+=ISTEP}}
@@ -39,13 +41,13 @@ const barT=n=>IDLE.t0+n*16*ISTEP;
 function idleStage(n){IDLE.stage=n;const c=IDLE.ac;if(!c)return;const t=c.currentTime;
  const pad=[0,.045,.055,.062,.07,.08,.055][n],cut=[0,300,380,460,560,900,600][n];
  IDLE.padG.gain.cancelScheduledValues(t);IDLE.padG.gain.setTargetAtTime(pad,t,n===1?2.2:.6);
- IDLE.pf.frequency.cancelScheduledValues(t);if(n===5){IDLE.pf.frequency.setTargetAtTime(cut,t,.2);IDLE.pf.frequency.linearRampToValueAtTime(2400,barT(8)-.05)}else IDLE.pf.frequency.setTargetAtTime(cut,t,.5);
+ IDLE.pf.frequency.cancelScheduledValues(t);if(n===5){IDLE.pf.frequency.setTargetAtTime(cut,t,.2);IDLE.pf.frequency.linearRampToValueAtTime(2400,barT(8+IDLE.off)-.05)}else IDLE.pf.frequency.setTargetAtTime(cut,t,.5);
  IDLE.lg.gain.setTargetAtTime(n===6?380:120,t,.5);IDLE.humG.gain.setTargetAtTime(n===1?.07:.05,t,.5)}
 function idleHit(t){const c=IDLE.ac;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(30,t+1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+2.2);o.connect(g).connect(IDLE.out);o.start(t);o.stop(t+2.3);
  const s=c.createBufferSource(),f=c.createBiquadFilter(),ng=c.createGain();s.buffer=IDLE.noise;s.loop=true;f.type='highpass';f.frequency.value=5000;ng.gain.setValueAtTime(.1,t);ng.gain.exponentialRampToValueAtTime(.0004,t+2.4);s.connect(f).connect(ng);ng.connect(IDLE.out);ng.connect(IDLE.rv);s.start(t);s.stop(t+2.5);
  ICH[0].forEach((m,k)=>idleNote(t+k*.012,m+12,.05,2.2,'sawtooth'))}
-function idleIntroStart(){if(!IDLE.on||!idleInit())return false;const c=IDLE.ac;if(c.state==='suspended')c.resume();IDLE.unlocked=true;IDLE.mode='intro';IDLE.step=0;IDLE.t0=c.currentTime+.06;IDLE.next=IDLE.t0;
- IDLE.gapA=7*16+12;IDLE.gapB=8*16;idleStage(1);IDLE.live=false;idleSet(true);IDLE.out.gain.cancelScheduledValues(c.currentTime);IDLE.out.gain.setTargetAtTime(.9,c.currentTime,.4);return true}
+function idleIntroStart(){if(!IDLE.on||!idleInit())return false;const c=IDLE.ac;if(c.state==='suspended')c.resume();IDLE.unlocked=true;IDLE.mode='intro';IDLE.step=0;IDLE.off=INTRO_P;IDLE.t0=c.currentTime+.06;IDLE.next=IDLE.t0;
+ IDLE.gapA=(INTRO_P+7)*16+12;IDLE.gapB=(INTRO_P+8)*16;idleStage(1);IDLE.live=false;idleSet(true);IDLE.out.gain.cancelScheduledValues(c.currentTime);IDLE.out.gain.setTargetAtTime(.9,c.currentTime,.4);return true}
 function idleIntroEnd(){if(IDLE.mode!=='intro')return;IDLE.mode='idle';if(IDLE.stage!==6)idleStage(6);IDLE.gapA=IDLE.gapB=-1}
 function idleSet(live){if(!IDLE.ac)return;const c=IDLE.ac,t=c.currentTime;if(live===IDLE.live)return;IDLE.live=live;
  IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(live?.9:0,t,live?.9:.18);

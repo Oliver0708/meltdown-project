@@ -220,3 +220,8 @@ body{position:fixed!important;inset:0}
 .vmsgt{font:600 16px/1.7 var(--mono);color:#eafff0;text-shadow:0 0 8px var(--acc);min-height:3.4em;white-space:normal}
 .vmsgt .cur{display:inline-block;width:.6em;height:1.05em;vertical-align:-.15em;background:var(--acc);animation:blink .8s steps(1) infinite}
 @media (max-width:760px){.vmsg{top:calc(64px + env(safe-area-inset-top))}.vmsgt{font-size:14px}}
+
+#crtBg{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+#crtBg.on{opacity:.5}
+#crt.glitch #term,#crt.glitch #crtBg{animation:arcGl .26s steps(3) both}
+@keyframes arcGl{0%{transform:translate(-6px,0) skewX(8deg);filter:brightness(2)}50%{transform:translate(8px,2px) scaleY(.6);opacity:.5}100%{transform:none;opacity:0}}

@@ -120,7 +120,9 @@ function wpApply(k,v){try{
  if(k==='mdnight'){const b=document.querySelector(`#vModes .vmode[data-m="${v?1:0}"]`);b&&b.click()}
  if(k==='mdreact')WP.react=Math.max(.3,+v||1);
  if(k==='mdbass')WP.bass=Math.max(0,+v);
- if(k==='mdfx'){if(!!v!==VFX)$v('vFx').click()}
+ if(k==='mdfx'){FXS.shake=FXS.flash=!!v;fxSync()}
+ if(k==='mdshake'){FXS.shake=!!v;fxSync()}
+ if(k==='mdflash'){FXS.flash=!!v;fxSync()}
  if(k==='mdscan'){const on=$v('vScan').classList.contains('on');if(!!v!==on)$v('vScan').click()}
  if(k==='mdkarly'){WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}}
 }catch(e){}}

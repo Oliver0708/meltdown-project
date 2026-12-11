@@ -6,7 +6,9 @@
 $v('vSnd').classList.toggle('on',SND);$v('vSnd').addEventListener('click',()=>{SND=!SND;$v('vSnd').classList.toggle('on',SND);LS.set('snd',SND?'1':'0')});
 {const sc=LS.get('scan')!=='0';$v('vScan').classList.toggle('on',sc);document.body.classList.toggle('noscan',!sc)}
 $v('vScan').addEventListener('click',()=>{const on=!$v('vScan').classList.contains('on');$v('vScan').classList.toggle('on',on);document.body.classList.toggle('noscan',!on);LS.set('scan',on?'1':'0')});
-$v('vFx').classList.toggle('on',VFX);$v('vFx').addEventListener('click',()=>{VFX=!VFX;$v('vFx').classList.toggle('on',VFX);LS.set('fx',VFX?'1':'0')});
+FXS.shake=LS.get('fxShake')!=null?LS.get('fxShake')!=='0':VFX;FXS.flash=LS.get('fxFlash')!=null?LS.get('fxFlash')!=='0':VFX;VFX=FXS.shake||FXS.flash;
+function fxSync(){VFX=FXS.shake||FXS.flash;$v('vFx').classList.toggle('on',FXS.shake);$v('vFlash').classList.toggle('on',FXS.flash);LS.set('fxShake',FXS.shake?'1':'0');LS.set('fxFlash',FXS.flash?'1':'0')}
+fxSync();$v('vFx').addEventListener('click',()=>{FXS.shake=!FXS.shake;fxSync()});$v('vFlash').addEventListener('click',()=>{FXS.flash=!FXS.flash;fxSync()});
 
 $v('vtSkip').addEventListener('click',()=>endTut());
 addEventListener('keydown',e=>{if(e.key===' '&&!introDone)e.preventDefault()},true);

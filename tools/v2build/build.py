@@ -92,6 +92,9 @@ core=rep(core,"function center(){const mob=W<=760;if(!introDone)return [W/2,H*(m
 core=rep(core,"R=Math.min(W,H)*(W<=760?.24:.2)*(1+.06*kick)*Math.max(.001,ig)","R=(W<=760&&introDone&&!document.body.classList.contains('vshow')?Math.min(W*.26,Math.max(60,(($v('vPanel').getBoundingClientRect().top||H*.5)-120)*.42)):Math.min(W,H)*.2)*(1+.06*kick)*Math.max(.001,ig)")
 core=rep(core,'heat+=(target-heat)*Math.min(1,dt*4);','if(WP.on||WP.demo)wpTick(now);if(WP.live)target=WP.heatT;heat+=(target-heat)*Math.min(1,dt*4);')   # 배경화면: 시스템 소리
 core=rep(core,'const kk=Math.max(0,lo-.42)/.58;','if(WP.live)lo=WP.lo;const kk=Math.max(0,lo-.42)/.58;')
+core=rep(core,'if(shake>0){sx=(Math.random()-.5)*34*shake;','if(!FXS.shake)shake=0;if(shake>0){sx=(Math.random()-.5)*34*shake;')
+core=rep(core,'if(heat>.8){sx+=','if(heat>.8&&FXS.shake){sx+=')
+core=rep(core,'if(flash>0){const f=DM?','if(!FXS.flash)flash=0;if(flash>0){const f=DM?')
 core=rep(core,'if(kk-SV2.lastK>.16&&play)','if(kk-SV2.lastK>.16&&(play||WP.live))')
 
 a=t.index("// ---------- 인트로: 옛날 컴퓨터 부팅 + 소리 ----------");b=t.index("// ---------- 튜토리얼 ----------")
@@ -139,6 +142,7 @@ tut=tut.replace("snd('key')","snd('key')")
 glue=open(B+'glue_head.js').read()
 glue+="""
 // ---------- 모니터 색 · 배경 ----------
+const FXS={shake:true,flash:true};
 const THEMES=[
  {id:'green',n:'그린',stops:[[0,[110,255,150]],[.5,[170,255,130]],[.7,[255,205,70]],[.87,[255,70,40]],[1,[255,240,220]]]},
  {id:'amber',n:'앰버',stops:[[0,[255,184,72]],[.5,[255,206,112]],[.7,[255,135,40]],[.87,[255,60,30]],[1,[255,245,225]]]},

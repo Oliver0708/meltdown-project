@@ -473,7 +473,8 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
  <div class="vsec">기타</div>
  <div class="vrow"><div><b>조작음</b><div class="vnote">버튼을 누를 때 옛날 키보드·확인음이 나요</div></div><button class="vsw on" id="vSnd" aria-label="조작음"></button></div>
  <div class="vrow"><div><b>주사선 효과</b><div class="vnote">모니터 줄무늬와 깜빡임</div></div><button class="vsw on" id="vScan" aria-label="주사선 효과"></button></div>
- <div class="vrow"><div><b>화면 흔들림·섬광</b><div class="vnote">폭발과 경보 때 화면이 흔들리고 번쩍여요</div></div><button class="vsw on" id="vFx" aria-label="화면 흔들림과 섬광"></button></div>
+ <div class="vrow"><div><b>화면 흔들림</b><div class="vnote">폭발 · 경보 · 저음 때 화면이 흔들려요</div></div><button class="vsw on" id="vFx" aria-label="화면 흔들림"></button></div>
+ <div class="vrow"><div><b>섬광</b><div class="vnote">폭발 · 저음 때 화면이 하얗게 번쩍여요</div></div><button class="vsw on" id="vFlash" aria-label="섬광"></button></div>
  <div class="vrow" hidden><div><b>전체 인트로 다시 보기</b><div class="vnote">약 4분 30초 · 다음 방문부터는 짧은 부팅만 나와요</div></div><button class="vbtn" id="vCine" style="min-height:32px;font-size:12px;padding:0 10px">▶ 다시 보기</button></div>
  <div class="vrow" hidden><div><b>CORE-13 통신</b><div class="vnote">오래 가만히 두면… 무언가 말을 걸어올지도 몰라요</div></div><div style="display:flex;gap:6px"><button class="vbtn" id="vEggR" style="min-height:32px;font-size:12px;padding:0 8px">처음부터</button><button class="vsw on" id="vEgg" aria-label="CORE-13 통신"></button></div></div>
  <div class="vrow"><div><b>시작할 때 인트로</b><div class="vnote">PROJECT MELTDOWN 부팅 화면</div></div><button class="vsw on" id="vIntro" aria-label="시작할 때 인트로"></button></div>
@@ -1887,6 +1888,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.cont
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('vshow'))vShow(false)});
 
 // ---------- 모니터 색 · 배경 ----------
+const FXS={shake:true,flash:true};
 const THEMES=[
  {id:'green',n:'그린',stops:[[0,[110,255,150]],[.5,[170,255,130]],[.7,[255,205,70]],[.87,[255,70,40]],[1,[255,240,220]]]},
  {id:'amber',n:'앰버',stops:[[0,[255,184,72]],[.5,[255,206,112]],[.7,[255,135,40]],[.87,[255,60,30]],[1,[255,245,225]]]},
@@ -1983,7 +1985,7 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
  const ak=col.map(v=>v>>3).join();if(ak!==accKey){accKey=ak;const lc=mix(col,[255,255,255],.35);document.documentElement.style.setProperty('--acc',`rgb(${lc})`);document.documentElement.style.setProperty('--accA',`rgba(${cs},.55)`);document.documentElement.style.setProperty('--tint',((DM?.42:.2)+heat*.22).toFixed(3))}
  g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.fillStyle=DM?'rgba(0,0,0,.5)':'rgba(0,0,0,.34)';g.fillRect(0,0,W,H);
  const ig=IGN>=1?1:1-Math.pow(1-IGN,3)*(1+2.2*IGN*0),R=(W<=760&&introDone&&!document.body.classList.contains('vshow')?Math.min(W*.26,Math.max(60,(($v('vPanel').getBoundingClientRect().top||H*.5)-120)*.42)):Math.min(W,H)*.2)*(1+.06*kick)*Math.max(.001,ig),B=DM?.4:.72;
- let sx=0,sy=0;if(shake>0){sx=(Math.random()-.5)*34*shake;sy=(Math.random()-.5)*34*shake;shake=Math.max(0,shake-dt*1.5)}if(heat>.8){sx+=(Math.random()-.5)*(heat-.8)*16;sy+=(Math.random()-.5)*(heat-.8)*16}
+ let sx=0,sy=0;if(!FXS.shake)shake=0;if(shake>0){sx=(Math.random()-.5)*34*shake;sy=(Math.random()-.5)*34*shake;shake=Math.max(0,shake-dt*1.5)}if(heat>.8&&FXS.shake){sx+=(Math.random()-.5)*(heat-.8)*16;sy+=(Math.random()-.5)*(heat-.8)*16}
  // 방 전체에 번지는 빛 + 배경 디자인
  {const amb=g.createRadialGradient(cx0,cy,R,cx0,cy,Math.max(W,H));amb.addColorStop(0,`rgba(${cs},${.16*B*ig})`);amb.addColorStop(1,`rgba(${cs},${.03*B*ig})`);g.fillStyle=amb;g.fillRect(0,0,W,H)}
  drawPat(now,cs,cx0,cy,Math.max(R,Math.min(W,H)*.2),(DM?.55:1)*(.3+.7*ig));
@@ -2064,7 +2066,7 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev
   if(VFX&&al>.3&&Math.random()<.18*al){const cv=g.canvas;for(let i=0;i<2+Math.floor(al*3);i++){const y=Math.random()*H,h=4+Math.random()*26,dx=(Math.random()-.5)*60*al;try{g.drawImage(cv,0,y*dpr,cv.width,h*dpr,dx,y,W,h)}catch(e){}}}
   if(al>.6&&!DM&&Math.random()<.05*al)strobe=.12}
  if(strobe>0){g.fillStyle=`rgba(255,235,235,${strobe*2.4})`;g.fillRect(0,0,W,H);strobe-=dt}
- if(flash>0){const f=DM?Math.min(.35,flash):flash;g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,250,240,${f})`;g.fillRect(0,0,W,H);g.fillStyle=`rgba(255,60,40,${f*.25})`;g.fillRect(6*f,0,W,H);g.fillStyle=`rgba(40,120,255,${f*.25})`;g.fillRect(-6*f,0,W,H);g.globalCompositeOperation='source-over';flash=Math.max(0,flash-dt*1.2)}
+ if(!FXS.flash)flash=0;if(flash>0){const f=DM?Math.min(.35,flash):flash;g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,250,240,${f})`;g.fillRect(0,0,W,H);g.fillStyle=`rgba(255,60,40,${f*.25})`;g.fillRect(6*f,0,W,H);g.fillStyle=`rgba(40,120,255,${f*.25})`;g.fillRect(-6*f,0,W,H);g.globalCompositeOperation='source-over';flash=Math.max(0,flash-dt*1.2)}
  if(dark>0){g.fillStyle=`rgba(0,0,0,${Math.min(.85,dark)})`;g.fillRect(0,0,W,H);dark-=dt;document.body.style.filter=dark>0?`brightness(${.35+.65*(1-Math.min(1,dark))})`:''}
  if(REV.on)revealFx(g,cx0+sx,cy+sy,R,now);
  requestAnimationFrame(frame)}
@@ -2734,7 +2736,9 @@ function wpApply(k,v){try{
  if(k==='mdnight'){const b=document.querySelector(`#vModes .vmode[data-m="${v?1:0}"]`);b&&b.click()}
  if(k==='mdreact')WP.react=Math.max(.3,+v||1);
  if(k==='mdbass')WP.bass=Math.max(0,+v);
- if(k==='mdfx'){if(!!v!==VFX)$v('vFx').click()}
+ if(k==='mdfx'){FXS.shake=FXS.flash=!!v;fxSync()}
+ if(k==='mdshake'){FXS.shake=!!v;fxSync()}
+ if(k==='mdflash'){FXS.flash=!!v;fxSync()}
  if(k==='mdscan'){const on=$v('vScan').classList.contains('on');if(!!v!==on)$v('vScan').click()}
  if(k==='mdkarly'){WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}}
 }catch(e){}}
@@ -2811,7 +2815,9 @@ $v('vPetNow').addEventListener('click',()=>{try{vSheet(null)}catch(e){}PET.on=tr
 $v('vSnd').classList.toggle('on',SND);$v('vSnd').addEventListener('click',()=>{SND=!SND;$v('vSnd').classList.toggle('on',SND);LS.set('snd',SND?'1':'0')});
 {const sc=LS.get('scan')!=='0';$v('vScan').classList.toggle('on',sc);document.body.classList.toggle('noscan',!sc)}
 $v('vScan').addEventListener('click',()=>{const on=!$v('vScan').classList.contains('on');$v('vScan').classList.toggle('on',on);document.body.classList.toggle('noscan',!on);LS.set('scan',on?'1':'0')});
-$v('vFx').classList.toggle('on',VFX);$v('vFx').addEventListener('click',()=>{VFX=!VFX;$v('vFx').classList.toggle('on',VFX);LS.set('fx',VFX?'1':'0')});
+FXS.shake=LS.get('fxShake')!=null?LS.get('fxShake')!=='0':VFX;FXS.flash=LS.get('fxFlash')!=null?LS.get('fxFlash')!=='0':VFX;VFX=FXS.shake||FXS.flash;
+function fxSync(){VFX=FXS.shake||FXS.flash;$v('vFx').classList.toggle('on',FXS.shake);$v('vFlash').classList.toggle('on',FXS.flash);LS.set('fxShake',FXS.shake?'1':'0');LS.set('fxFlash',FXS.flash?'1':'0')}
+fxSync();$v('vFx').addEventListener('click',()=>{FXS.shake=!FXS.shake;fxSync()});$v('vFlash').addEventListener('click',()=>{FXS.flash=!FXS.flash;fxSync()});
 
 $v('vtSkip').addEventListener('click',()=>endTut());
 addEventListener('keydown',e=>{if(e.key===' '&&!introDone)e.preventDefault()},true);

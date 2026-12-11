@@ -24,15 +24,17 @@ def make(OUT, B):
      'mdnight':{'order':2,'text':'야간 근무 (눈부심 줄임)','type':'bool','value':False},
      'mdreact':{'order':3,'text':'음악 반응 세기','type':'slider','value':1.3,'min':0.5,'max':2.5,'step':0.1,'precision':1,'fraction':True},
      'mdbass':{'order':4,'text':'저음 효과 세기 (쿵 할 때)','type':'slider','value':1.2,'min':0,'max':2,'step':0.1,'precision':1,'fraction':True},
-     'mdfx':{'order':5,'text':'화면 흔들림 · 섬광','type':'bool','value':True},
-     'mdscan':{'order':6,'text':'주사선','type':'bool','value':True},
-     'mdkarly':{'order':7,'text':'칼리 산책','type':'bool','value':False}}
+     'mdshake':{'order':5,'text':'화면 흔들림','type':'bool','value':True},
+     'mdflash':{'order':6,'text':'섬광 (번쩍임)','type':'bool','value':True},
+     'mdscan':{'order':7,'text':'주사선','type':'bool','value':True},
+     'mdkarly':{'order':8,'text':'칼리 산책','type':'bool','value':False}}
     lprops={'mdcolor':{'type':'dropdown','value':0,'text':'모니터 색','items':[l for v,l in COL]},
      'mdpat':{'type':'dropdown','value':0,'text':'배경 무늬','items':[l for v,l in PAT]},
      'mdnight':{'type':'checkbox','value':False,'text':'야간 근무 (눈부심 줄임)'},
      'mdreact':{'type':'slider','value':1.3,'min':0.5,'max':2.5,'step':0.1,'text':'음악 반응 세기'},
      'mdbass':{'type':'slider','value':1.2,'min':0,'max':2,'step':0.1,'text':'저음 효과 세기 (쿵 할 때)'},
-     'mdfx':{'type':'checkbox','value':True,'text':'화면 흔들림 · 섬광'},
+     'mdshake':{'type':'checkbox','value':True,'text':'화면 흔들림'},
+     'mdflash':{'type':'checkbox','value':True,'text':'섬광 (번쩍임)'},
      'mdscan':{'type':'checkbox','value':True,'text':'주사선'},
      'mdkarly':{'type':'checkbox','value':False,'text':'칼리 산책'}}
     lf = {'index.html': wp, 'LivelyInfo.json': json.dumps(lively, ensure_ascii=False, indent=2), 'LivelyProperties.json': json.dumps(lprops, ensure_ascii=False, indent=2)}

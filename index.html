@@ -1198,7 +1198,7 @@ function start(){
  timer=setInterval(tick,25);tick();loop();
  setGo(1);
 }
-function stop(){if(KBONLY&&KBMODE){S.mode=KBMODE;sync()}KBONLY=false;KBMODE=null;clearInterval(timer);cancelAnimationFrame(raf);if(PL){PL=null;songUI()}KBN.clear();document.querySelectorAll('.key.on').forEach(k=>k.classList.remove('on'));try{KEEP&&KEEP.pause()}catch(e){}audioHint(false);if(REC.on)finishRec();if(VREC.on)finishVid();if(ctx){const c=ctx;N.out.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>c.close(),300)}ctx=null;N=null;U=S.mode=='manual'?Pinv(S.lever):0;
+function stop(){if(KBONLY&&KBMODE){S.mode=KBMODE;sync()}KBONLY=false;KBMODE=null;clearInterval(timer);cancelAnimationFrame(raf);if(PL){PL=null;songUI()}KBN.clear();document.querySelectorAll('.key.on').forEach(k=>k.classList.remove('on'));try{KEEP&&KEEP.pause()}catch(e){}audioHint(false);if(REC.on)finishRec();if(VREC.on)finishVid();if(ctx){const c=ctx;N.out.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>c.close(),300)}ctx=null;N=null;U=S.mode=='manual'?S.lever:0;
  drawCurve();drawSpec();markStep(-1);clearMeters();fPanelDraw(0);fxReset();$('dkP').textContent='출력 0%';$('dkT').textContent='0.0초';ui('lever');setGo(0);$('vP').textContent='0%';$('mP').classList.remove('hot')}
 // ---------- 이퀄라이저
 const EQF=[50,120,300,700,1600,3500,8000,15000],EQN=['초저음','저음','중저음','중음','중고음','고음','치찰음','공기감'];
@@ -1721,7 +1721,7 @@ function boom(t){N.boomAt=t;const s=ctx.createBufferSource();s.buffer=noiseBuf(3
  [N.dg,N.sg,N.ng,N.gg,N.kb,N.bb,N.tb,N.rg,N.rog,N.shg,N.wg,N.pg,N.dbg,N.fmb].forEach(n=>n.gain.setTargetAtTime(0,t,.04))}
 function tick(){
  if(!ctx)return;songTick(ctx.currentTime);const now=ctx.currentTime,el=Math.max(0,now-t0),tc=.04,man=S.mode=='manual';
- const u=man?Pinv(S.lever):Math.min(el/S.dur,1),p=man?S.lever:P(u);U=u;N.curP=p;
+ const u=man?S.lever:Math.min(el/S.dur,1),p=man?S.lever:P(u);U=u;N.curP=p;
  N.out.gain.setTargetAtTime(S.vol,now,tc);if(N.lastDrive!==S.drive){N.sh.curve=shaperCurve(S.drive);N.lastDrive=S.drive}
  N.eq.forEach((b,i)=>b.gain.setTargetAtTime(S.EQ[i],now,.03));const ny=ctx.sampleRate/2-100;N.flt.forEach((b,i)=>b.frequency.setTargetAtTime(i<2?(S.lo<=0?28:Math.max(28,pos2f(S.lo))):(S.hi>=100?ny:Math.min(ny,pos2f(S.hi))),now,.03));
  N.dly.delayTime.setTargetAtTime(Math.min(2,.75*60/S.bpm),now,.1);N.fbG.gain.setTargetAtTime(S.fb,now,tc);N.dW.gain.setTargetAtTime(S.dmix,now,tc);N.rW.gain.setTargetAtTime(S.rmix*1.5,now,tc);

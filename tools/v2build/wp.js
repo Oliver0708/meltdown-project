@@ -26,10 +26,16 @@ function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++
  // 최근 1초 안의 저음 최저~최고 범위에서 지금 위치: 부드럽게 뭉개진 데이터에서도 킥의 오르내림을 잡음
  const H=WP.hist;H.push(lr);if(H.length>30)H.shift();let mn=1e9,hx=0;for(const v of H){if(v<mn)mn=v;if(v>hx)hx=v}
  const rg=hx-mn,pos=rg>1e-6?(lr-mn)/rg:0,swing=hx>0?rg/hx:0,pp=WP.pos;WP.pos=pos;
- const S_=WP.sens,up=pos>.68&&pp<.55&&swing>.1/S_, jump=fl>Math.max(.07,WP.fluxAvg*2.1)/S_&&WP.loN>.3/S_;
+ const S_=WP.sens,n_=H.length;
+ // 날카로운 상승만 킥으로: 최근 0.1초(3칸) 사이의 상승량 vs 0.35초(10칸) 동안의 전체 상승량
+ let m3=1e9,m10=1e9;for(let i=Math.max(0,n_-4);i<n_-1;i++)m3=Math.min(m3,H[i]);for(let i=Math.max(0,n_-11);i<n_-1;i++)m10=Math.min(m10,H[i]);
+ const att=n_>4?(lr-m3)/WP.loPk:0,tot=n_>4?(lr-m10)/WP.loPk:0,sharp=tot>0?att/tot:0;
+ // 저음이 전체 볼륨에서 차지하는 비중이 작거나 느린 너울이면 무시
+ WP.loLong=(WP.loLong??lr)*.995+lr*.005;
+ const up=att>.2/S_&&sharp>.62&&lr>WP.loLong*1.08&&pos>.6&&pp<.6, jump=fl>Math.max(.12,WP.fluxAvg*2.4)/S_&&WP.loN>.4/S_&&sharp>.62;
  let lm=1e9;for(let i=Math.max(0,H.length-10);i<H.length;i++)lm=Math.min(lm,H[i]);
  if((up||jump)&&t-WP.lastHit>.14){WP.lastHit=t;WP.hMin=lm;WP.hHold=4;const amp=(lr-lm)/WP.loPk;WP.hAmp=amp;
-  wpOnset(t,Math.min(1.3,amp/Math.max(.08,WP.kAvg||amp)*.75))}
+  wpOnset(t,Math.min(1.3,Math.max(att,fl)*1.9*(.55+.45*Math.min(1,amp/Math.max(.08,WP.kAvg||amp)))))}
  else if(WP.hHold>0){WP.hHold--;const amp=(lr-WP.hMin)/WP.loPk;if(amp>WP.hAmp){WP.hAmp=amp;WP.grow=Math.min(1,amp/Math.max(.08,WP.kAvg||amp)*.75)}
   if(WP.hHold===0)WP.kAvg=(WP.kAvg||WP.hAmp)*.82+WP.hAmp*.18}}
 // ── 박자 예측: 킥 간격(BPM)이 4번 이상 일정하면 다음 박자를 미리 계산해 감지 지연 없이 정확히 터뜨림

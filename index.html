@@ -118,6 +118,18 @@ body.show .meters{grid-template-columns:1fr 1fr}body.show .m .num{font-size:clam
 body.show .flive{height:28vh}body.show .fnow span{font-size:clamp(18px,2vw,30px)}body.show .fnow b{font-size:16px}
 body.show .gauge{width:200px;height:124px}body.show #leverBox{display:block!important}
 @media(max-width:899px){body.show .stage{grid-template-columns:1fr}body.show .stage>.scr{grid-row:auto}body.show .scope{min-height:34vh}}
+#showV{display:none;position:fixed;inset:0;z-index:55;background:#000;color:#e8f4ff;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow:hidden}
+body.show #showV{display:block}body.show .app,body.show .fxl{visibility:hidden}
+#svC{position:absolute;inset:0;width:100%;height:100%}
+.sv-hud{position:absolute;top:calc(16px + env(safe-area-inset-top));display:grid;gap:2px;text-shadow:0 0 12px rgba(80,180,255,.5)}.sv-hud.l{left:20px}.sv-hud.r{right:20px;text-align:right}
+.sv-hud span{font-size:clamp(26px,4vw,48px);font-weight:700;font-variant-numeric:tabular-nums}.sv-hud small{font-size:13px;opacity:.7;margin-left:6px}.sv-k{font-size:12px;letter-spacing:.12em;opacity:.65}
+.sv-t{font-size:clamp(34px,6vw,76px);font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
+.sv-eq{position:absolute;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;max-width:min(60vw,900px)}
+.sv-n{font-size:clamp(13px,1.5vw,18px);letter-spacing:.14em;opacity:.8}.sv-f{margin-top:6px;font:600 clamp(18px,2.6vw,36px)/1.3 "Cambria Math","Times New Roman",serif;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.35);transition:opacity .4s}
+.sv-g{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(78vw,1100px);height:18vh;border-top:1px solid rgba(120,200,255,.25)}.sv-g canvas{width:100%;height:100%}
+.sv-warn{position:absolute;left:50%;top:17%;transform:translateX(-50%);font-size:clamp(13px,1.6vw,20px);font-weight:700;letter-spacing:.12em;color:#fff;background:rgba(200,0,0,.75);border:1px solid #ff6a50;padding:6px 14px;border-radius:4px;opacity:0;white-space:nowrap;box-shadow:0 0 24px rgba(255,0,0,.6)}
+.sv-melt{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:900 clamp(48px,11vw,170px)/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;opacity:0;text-align:center;text-shadow:0 0 40px #ff3000,0 0 90px #ff2000}.sv-melt small{display:block;font-size:.22em;letter-spacing:.4em;margin-top:.3em;color:#ffb09a}
+@media(max-width:700px){.sv-eq{top:auto;bottom:calc(16vh + 96px + env(safe-area-inset-bottom));max-width:92vw}.sv-g{width:92vw;height:14vh;bottom:calc(72px + env(safe-area-inset-bottom))}.sv-warn{top:calc(112px + env(safe-area-inset-top));font-size:11px;white-space:normal;text-align:center;width:88vw;padding:5px 8px}}
 .fxl .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,30,20,.55) 100%);opacity:calc(var(--heat,0)*var(--pulse,0))}
 .fxl .bc{position:absolute;top:-30vmax;width:60vmax;height:60vmax;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,60,40,.55),transparent 18%,transparent 50%,rgba(255,60,40,.55) 55%,transparent 72%);opacity:calc(var(--alarm,0)*.75);animation:spin 1.1s linear infinite;filter:blur(18px);mix-blend-mode:screen}
 .fxl .bc.l{left:-30vmax}.fxl .bc.r{right:-30vmax;animation-direction:reverse}
@@ -138,6 +150,13 @@ body.nofx .fxl{display:none}body.nofx .app{transform:none!important}
 @media (prefers-reduced-motion:reduce){.app{transform:none!important}.fxl .bc{display:none}}
 </style>
 <button class="btn hot" id="showX">공연 모드 끝내기 (Esc)</button>
+<div id="showV" aria-hidden="true"><canvas id="svC"></canvas>
+ <div class="sv-hud l"><div class="sv-k">REACTOR 1 · 원자로 1호기</div><div><span id="svPow">0</span><small>% 출력</small></div><div><span id="svTemp">290</span><small>°C 노심 온도</small></div></div>
+ <div class="sv-hud r"><div class="sv-k" id="svTk">멜트다운까지</div><div class="sv-t" id="svT">T−00.0</div></div>
+ <div class="sv-eq"><div class="sv-n" id="svName"></div><div class="sv-f" id="svEq"></div></div>
+ <div class="sv-warn" id="svWarn">⚠ 노심 온도 위험 · CORE TEMPERATURE CRITICAL</div>
+ <div class="sv-melt" id="svMelt">MELTDOWN<small>노심 용융</small></div>
+ <div class="sv-g"><canvas id="svG"></canvas></div></div>
 <div class="fxl" aria-hidden="true"><div class="vig"></div><div class="bc l"></div><div class="bc r"></div><canvas id="boomC"></canvas><div class="flash" id="flash"></div></div>
 <div class="app">
 <style>
@@ -1066,10 +1085,71 @@ function applyTheme(v){if(v)document.documentElement.dataset.th=v;else delete do
  try{localStorage.setItem('meltdown-theme',v||'')}catch(e){}$('thSel').value=v||'';try{drawCurve();drawSpec();drawEq();drawMinis();drawXY();fPanelDraw(0)}catch(e){}}
 $('thSel').addEventListener('change',e=>applyTheme(e.target.value));
 try{const t=localStorage.getItem('meltdown-theme');if(t)applyTheme(t)}catch(e){}
-function setShow(on){document.body.classList.toggle('show',on);if(on){try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}else if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}requestAnimationFrame(()=>{drawCurve();fPanelDraw(0)})}
+function setShow(on){document.body.classList.toggle('show',on);if(on)svStart();if(on){try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}else if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}requestAnimationFrame(()=>{drawCurve();fPanelDraw(0)})}
 $('showBtn').addEventListener('click',()=>setShow(true));$('showX').addEventListener('click',()=>setShow(false));
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classList.contains('show'))setShow(false)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('show'))setShow(false)});
+// ---------- 공연 모드 화면: 원곡 영상 스타일 수식 + 원자로 노심
+const SV={raf:0,k:0,lv:0,parts:[],rings:[],rods:null,cracks:null,hist:[],lastK:0,fd:null,td:null};
+function svStart(){if(SV.raf)return;SV.parts=[];SV.rings=[];SV.hist=[];const loop=()=>{if(!document.body.classList.contains('show')){SV.raf=0;return}try{svDraw()}catch(e){}SV.raf=requestAnimationFrame(loop)};SV.raf=requestAnimationFrame(loop)}
+function svRods(){const a=[];const st=.16;for(let q=-6;q<=6;q++)for(let r=-6;r<=6;r++){const x=(q+r/2)*st,y=r*st*.866;if(x*x+y*y<=.86)a.push({x,y,ctl:((q*3+r*5)%7+7)%7==0,ph:Math.random()*6.28})}return a}
+function svCracks(){const a=[];for(let i=0;i<9;i++){let ang=Math.random()*6.28,x=0,y=0;const pts=[[0,0]];for(let j=0;j<7;j++){ang+=(Math.random()-.5)*.9;const l=.12+Math.random()*.2;x+=Math.cos(ang)*l;y+=Math.sin(ang)*l;pts.push([x,y])}a.push(pts)}return a}
+const mixC=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+function heatCol(h){const st=[[0,[70,170,255]],[.45,[120,220,255]],[.65,[255,170,60]],[.85,[255,70,30]],[1,[255,240,220]]];for(let i=1;i<st.length;i++)if(h<=st[i][0]){const [a,ca]=st[i-1],[b,cb]=st[i];return mixC(ca,cb,(h-a)/(b-a))}return st[st.length-1][1]}
+function svDraw(){const c=$('svC'),W=c.clientWidth,H=c.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W)return;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const now=performance.now()/1000,play=!!(ctx&&N&&timer),at=play?ctx.currentTime:0;
+ // 소리 분석
+ let lv=0,lo=0;if(play&&N.an){const n=N.an.frequencyBinCount;if(!SV.fd||SV.fd.length!==n){SV.fd=new Uint8Array(n);SV.td=new Uint8Array(N.an.fftSize)}N.an.getByteTimeDomainData(SV.td);let q=0;for(let i=0;i<SV.td.length;i+=4){const v=(SV.td[i]-128)/128;q+=v*v}lv=Math.sqrt(q/(SV.td.length/4));N.an.getByteFrequencyData(SV.fd);const hb=Math.max(2,Math.round(140/(ctx.sampleRate/2)*n));for(let i=1;i<hb;i++)lo+=SV.fd[i];lo=lo/(hb-1)/255}
+ SV.lv+=(lv-SV.lv)*.3;const kk=Math.max(0,lo-.45)/.55;SV.k=kk>SV.k?kk:SV.k*.9;const onset=kk-SV.lastK>.18;SV.lastK=kk;
+ if(play&&SV.t0!==t0){SV.t0=t0;SV.mAt=null;SV.hist=[]}if(play&&N.boomAt&&at>=N.boomAt&&SV.mAt==null)SV.mAt=now-(at-N.boomAt);
+ const el=play?at-t0:0,man=S.mode=='manual',melted=SV.mAt!=null,boomT=melted?now-SV.mAt:-1,h=melted?1:play?Math.max(0,Math.min(1,N.curP||0)):0;
+ // HUD
+ $('svPow').textContent=melted?'—':Math.round(h*100);$('svTemp').textContent=Math.round(290+h*h*2510+(melted?2800:0)).toLocaleString();
+ if(man){$('svTk').textContent='제어 모드';$('svT').textContent=play?'MANUAL':'STANDBY'}else{const r=Math.max(0,S.dur-el);$('svTk').textContent=melted?'노심 용융':'멜트다운까지';$('svT').textContent=melted?'T−00.0':'T−'+(play?r:S.dur).toFixed(1).padStart(4,'0')}
+ // 수식
+ let cur=null,x=0;if(play&&fOn()){const a=fActive(at);cur=a.cur;x=a.x}
+ if(cur!=null&&cur>=0&&FEQ[cur]){if(SV.cur!==cur){SV.cur=cur;$('svName').textContent=`${cur+1} / ${NF} · ${FEQ[cur].n} · ${FEQ[cur].e}`;$('svEq').textContent=FEQ[cur].f}plotF($('svG'),cur,x,true)}
+ else{if(SV.cur!==-1){SV.cur=-1;$('svName').textContent='원자로 출력 · REACTOR POWER';$('svEq').textContent='P(t) = e^{kt},  k > 0  →  출력이 스스로 커져요'}svHist(h,play)}
+ // 배경
+ g.globalCompositeOperation='source-over';g.fillStyle=melted?'rgba(8,1,0,.3)':'rgba(0,0,0,.42)';g.fillRect(0,0,W,H);
+ const port=H>W,cx=W/2,cy=port?H*.42:H*.5,R=Math.min(W,H)*(port?.26:.2)*(1+.05*SV.k),col=heatCol(h),cs=`${col[0]},${col[1]},${col[2]}`;
+ let sx=0,sy=0;if(h>.8&&!melted){const a=(h-.8)*14;sx=(Math.random()-.5)*a;sy=(Math.random()-.5)*a}if(melted&&boomT<1.2){const a=24*(1-boomT/1.2);sx=(Math.random()-.5)*a;sy=(Math.random()-.5)*a}
+ g.save();g.translate(cx+sx,cy+sy);
+ // 격자
+ g.strokeStyle='rgba(60,120,170,.12)';g.lineWidth=1;for(let i=1;i<=4;i++){g.beginPath();g.arc(0,0,R*(.6+i*.45),0,6.283);g.stroke()}
+ if(!melted){
+  // 글로우
+  g.globalCompositeOperation='lighter';const gr2=R*(1.7+SV.lv*1.2+h*.6),gl=g.createRadialGradient(0,0,R*.5,0,0,gr2);gl.addColorStop(0,`rgba(${cs},${.12+.22*SV.lv+.12*SV.k})`);gl.addColorStop(1,`rgba(${cs},0)`);g.fillStyle=gl;g.beginPath();g.arc(0,0,gr2,0,6.283);g.fill();
+  // 용기
+  g.globalCompositeOperation='source-over';g.strokeStyle=`rgba(${cs},.8)`;g.lineWidth=3;g.beginPath();g.arc(0,0,R*1.08,0,6.283);g.stroke();
+  // 연료봉·제어봉
+  if(!SV.rods)SV.rods=svRods();const rr=R*.062;SV.rods.forEach(o=>{const px=o.x*R,py=o.y*R;if(o.ctl){const ins=1-h;g.fillStyle=`rgba(40,48,56,${.4+.6*ins})`;g.beginPath();g.arc(px,py,rr*1.05,0,6.283);g.fill();g.strokeStyle=`rgba(${cs},${.2+.6*h})`;g.lineWidth=1.5;g.stroke();return}
+   const fl=.55+.45*Math.sin(now*(3+h*20)+o.ph),b=Math.min(1,.25+.55*h+.35*SV.k+.25*fl*SV.lv*3);g.fillStyle=`rgba(${cs},${b})`;g.beginPath();g.arc(px,py,rr*(1+.25*SV.k),0,6.283);g.fill()});
+  // 균열
+  if(h>.82){if(!SV.cracks)SV.cracks=svCracks();const u=Math.min(1,(h-.82)/.16);g.strokeStyle=`rgba(255,${200-120*u},120,${.5+.5*u})`;g.lineWidth=1.6;g.shadowColor='#ff5a00';g.shadowBlur=10;SV.cracks.forEach(pts=>{g.beginPath();const n=1+Math.floor(u*(pts.length-1));g.moveTo(0,0);for(let i=1;i<=n;i++)g.lineTo(pts[i][0]*R,pts[i][1]*R);g.stroke()});g.shadowBlur=0}else SV.cracks=null;
+  // 충격파
+  if(onset&&play)SV.rings.push({r:R*1.1,a:.7});
+  // 중성자
+  const em=play?Math.min(14,Math.floor((SV.lv*30+SV.k*8)*(.4+h))):0;for(let i=0;i<em&&SV.parts.length<500;i++){const an=Math.random()*6.283,sp=(1.2+Math.random()*3)*(1+h*2);SV.parts.push({x:Math.cos(an)*R*.3,y:Math.sin(an)*R*.3,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,l:1})}
+ }else{
+  // 폭발 이후
+  const u=Math.min(1,boomT/2.5);if(!SV.blown){SV.blown=1;for(let i=0;i<500;i++){const an=Math.random()*6.283,sp=2+Math.random()*12;SV.parts.push({x:0,y:0,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,l:1.6,hot:1})}SV.rings.push({r:R*.5,a:1,w:8},{r:R*.3,a:.8,w:3})}
+  g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,0,0,0,0,R*(1+4*u));gl.addColorStop(0,`rgba(255,${120-80*u},40,${.7*(1-u)+.15})`);gl.addColorStop(1,'rgba(255,40,0,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,R*(1+4*u),0,6.283);g.fill();g.globalCompositeOperation='source-over';
+ }
+ g.globalCompositeOperation='lighter';
+ SV.rings=SV.rings.filter(o=>{o.r+=R*.045*(o.w?2:1);o.a*=.95;g.strokeStyle=`rgba(${melted?'255,140,80':cs},${o.a})`;g.lineWidth=o.w||2;g.beginPath();g.arc(0,0,o.r,0,6.283);g.stroke();return o.a>.03});
+ SV.parts=SV.parts.filter(o=>{o.x+=o.vx;o.y+=o.vy;o.l-=o.hot?.008:.014;if(o.hot){o.vx*=.985;o.vy*=.985}const pc=o.hot?'255,150,70':cs;g.fillStyle=`rgba(${pc},${Math.max(0,o.l)*.9})`;g.fillRect(o.x-1.2,o.y-1.2,2.4,2.4);return o.l>0});
+ g.restore();g.globalCompositeOperation='source-over';
+ // 경보등
+ const warn=h>.72&&!melted;$('svWarn').style.opacity=warn?(Math.sin(now*9)>0?1:.25):0;
+ if(warn){const a=(h-.72)/.28;[[0,0],[W,0]].forEach(([bx,by],j)=>{const an=now*4*(j?-1:1)+j,gr=g.createRadialGradient(bx,by,0,bx,by,Math.max(W,H)*.7);gr.addColorStop(0,`rgba(255,30,10,${.35*a})`);gr.addColorStop(1,'rgba(255,0,0,0)');g.fillStyle=gr;g.beginPath();g.moveTo(bx,by);g.arc(bx,by,Math.max(W,H),an,an+.5);g.closePath();g.fill()});
+  const v=g.createRadialGradient(cx,cy,Math.min(W,H)*.3,cx,cy,Math.max(W,H)*.75);v.addColorStop(0,'rgba(255,0,0,0)');v.addColorStop(1,`rgba(255,0,0,${(.15+.2*Math.max(0,Math.sin(now*6)))*a})`);g.fillStyle=v;g.fillRect(0,0,W,H)}
+ // 폭발 섬광
+ if(melted){const f=Math.max(0,1-boomT/1.4);if(f>0){g.fillStyle=`rgba(255,250,240,${f})`;g.fillRect(0,0,W,H)}$('svMelt').style.opacity=Math.min(1,Math.max(0,(boomT-.6)/1))}else{$('svMelt').style.opacity=0;SV.blown=0}
+}
+function svHist(h,play){if(play){SV.hist.push(h);if(SV.hist.length>600)SV.hist.shift()}const c=$('svG'),W=c.clientWidth,H=c.clientHeight,dpr=devicePixelRatio||1;if(!W)return;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.strokeStyle='rgba(120,200,255,.15)';g.beginPath();for(let i=1;i<4;i++){g.moveTo(0,H*i/4);g.lineTo(W,H*i/4)}g.stroke();
+ const col=heatCol(h);g.strokeStyle=`rgb(${col})`;g.lineWidth=2.5;g.shadowColor=`rgb(${col})`;g.shadowBlur=10;g.beginPath();SV.hist.forEach((v,i)=>{const x=i/599*W,y=H-6-v*(H-12);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.shadowBlur=0}
 // ---------- 화면 연출
 const RS=document.documentElement.style,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let FXON=true,boomSeen=null,parts=[],rings=[],boomRaf=0;
 try{if(localStorage.getItem('meltdown-fx')=='off')FXON=false}catch(e){}

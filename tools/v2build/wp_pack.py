@@ -13,12 +13,13 @@ def make(OUT, B):
     we = {"file": "index.html", "general": {"supportsaudioprocessing": True}, "title": "PROJECT MELTDOWN", "type": "web",
           "description": "멜트다운 사운드 신시사이저의 원자로 노심. PC에서 나오는 음악에 반응해요. made by elio_pm"}
     if thumb: we["preview"] = "preview.jpg"
-    def z(name, files):
+    def z(name, files, folder):
         with zipfile.ZipFile(os.path.join(d, name), 'w', zipfile.ZIP_DEFLATED) as zf:
-            for n, data in files.items(): zf.writestr('PROJECT MELTDOWN/' + n, data)
+            for n, data in files.items(): zf.writestr(folder + n, data)
     lf = {'index.html': wp, 'LivelyInfo.json': json.dumps(lively, ensure_ascii=False, indent=2)}
     wf = {'index.html': wp, 'project.json': json.dumps(we, ensure_ascii=False, indent=2)}
     if thumb: lf['thumbnail.jpg'] = thumb; wf['preview.jpg'] = thumb
-    z('PROJECT-MELTDOWN-Lively.zip', lf); z('PROJECT-MELTDOWN-WallpaperEngine.zip', wf)
+    z('PROJECT-MELTDOWN-Lively.zip', lf, '')                       # Lively: LivelyInfo.json 이 zip 최상위에 있어야 가져오기가 됨
+    z('PROJECT-MELTDOWN-WallpaperEngine.zip', wf, 'PROJECT MELTDOWN/')
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(open(B + 'wp_guide.html', encoding='utf-8').read())
     return d

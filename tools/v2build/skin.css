@@ -319,3 +319,4 @@ body.wp{cursor:none}
 #karPet .kpb{position:absolute;left:50%;bottom:58px;transform:translateX(-50%) translateY(4px);white-space:nowrap;padding:3px 8px;font:700 12px var(--mono,monospace);color:var(--acc);background:rgba(0,0,0,.82);border:1px solid var(--acc);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
 #karPet .kpb.on{opacity:1;transform:translateX(-50%)}
 body.wp #karPet{display:none!important}
+.wpout .wpprev{width:120px;max-height:220px;align-self:flex-start;border:1px solid var(--acc);background:#000}

@@ -24,12 +24,15 @@ async function wpVideo(){if(WP.busy)return;const cv=$v('coreC');if(!cv||!cv.capt
  WP.busy=true;try{vSheet(null)}catch(e){}const ov=$v('wpRec');document.body.classList.add('vshow','wp');WP.demo=true;
  const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
  ov.classList.add('on');ov.textContent='노심 예열 중…';await new Promise(r=>setTimeout(r,1500));
- const st=cv.captureStream(30),rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:8e6}:undefined),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
- const done=new Promise(r=>rec.onstop=r);rec.start(250);
- for(let s=10;s>0;s--){ov.textContent=`● 녹화 중 ${s}`;await new Promise(r=>setTimeout(r,1000))}
- rec.stop();await done;st.getTracks().forEach(t=>t.stop());WP.demo=false;ov.classList.remove('on');if(!WP.on)document.body.classList.remove('vshow','wp');WP.busy=false;
- const ext=(rec.mimeType||mt).includes('mp4')?'mp4':'webm',blob=new Blob(ch,{type:rec.mimeType||mt||'video/webm'}),name=`meltdown-wallpaper.${ext}`,file=new File([blob],name,{type:blob.type}),url=URL.createObjectURL(blob);
- const box=$v('wpOut');box.innerHTML=`<b>영상 완성 · ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}</b><div class="vnote">사진 앱에 저장한 뒤, 라이브 포토 변환 앱(예: intoLive)으로 바꿔서 배경화면으로 설정하세요.</div><div class="wpbtns">${navigator.canShare&&navigator.canShare({files:[file]})?'<button class="vbtn" id="wpShare">공유 · 사진에 저장</button>':''}<a class="vbtn" href="${url}" download="${name}">파일 받기</a></div>`;
+ let st,rec;try{st=cv.captureStream(30);try{rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:6e6}:undefined)}catch(e){rec=new MediaRecorder(st)}}catch(e){ov.classList.remove('on');WP.demo=false;WP.busy=false;if(!WP.on)document.body.classList.remove('vshow','wp');alert('이 기기에서는 화면 녹화를 시작할 수 없어요.');return}
+ const ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};let err=null;rec.onerror=e=>{err=e&&e.error||e};
+ const done=new Promise(r=>rec.onstop=r);rec.start();   // 조각 없이 한 번에 (Safari에서 더 안정적)
+ for(let s2=10;s2>0;s2--){ov.textContent=`● 녹화 중 ${s2}`;await new Promise(r=>setTimeout(r,1000))}
+ try{rec.requestData&&rec.requestData()}catch(e){}rec.stop();await done;st.getTracks().forEach(t=>t.stop());WP.demo=false;ov.classList.remove('on');if(!WP.on)document.body.classList.remove('vshow','wp');WP.busy=false;
+ const type=rec.mimeType||mt||(ch[0]&&ch[0].type)||'video/webm',ext=type.includes('mp4')?'mp4':'webm',blob=new Blob(ch,{type}),name=`meltdown-wallpaper.${ext}`,file=new File([blob],name,{type}),url=URL.createObjectURL(blob);
+ const box=$v('wpOut');
+ if(err||blob.size<20000){box.innerHTML=`<b>녹화가 제대로 되지 않았어요</b><div class="vnote">${blob.size<20000?'영상이 비어 있어요.':'녹화 중 오류가 났어요.'} 다른 브라우저(아이폰은 Safari)로 다시 시도해 주세요.</div>`;try{vSheet('vSetS')}catch(e){}return}
+ box.innerHTML=`<b>영상 완성 · ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}</b><video class="wpprev" src="${url}" muted autoplay loop playsinline></video><div class="vnote">사진 앱에 저장한 뒤, 라이브 포토 변환 앱(예: intoLive)으로 바꿔서 배경화면으로 설정하세요.${ext==='webm'?' (이 브라우저는 WEBM으로 저장돼요. 아이폰에서는 Safari로 만들어야 MP4가 나와요)':''}</div><div class="wpbtns">${navigator.canShare&&navigator.canShare({files:[file]})?'<button class="vbtn" id="wpShare">공유 · 사진에 저장</button>':''}<a class="vbtn" href="${url}" download="${name}">파일 받기</a></div>`;
  const sh=$v('wpShare');if(sh)sh.addEventListener('click',()=>navigator.share({files:[file],title:'PROJECT MELTDOWN 배경화면'}).catch(()=>{}));
  try{vSheet('vSetS')}catch(e){}box.scrollIntoView({block:'center',behavior:'smooth'})}
 $v('wpVid').addEventListener('click',wpVideo);

@@ -9,5 +9,6 @@ $v('vScan').addEventListener('click',()=>{const on=!$v('vScan').classList.contai
 $v('vFx').classList.toggle('on',VFX);$v('vFx').addEventListener('click',()=>{VFX=!VFX;$v('vFx').classList.toggle('on',VFX);LS.set('fx',VFX?'1':'0')});
 
 addEventListener('keydown',e=>{if(e.key===' '&&!introDone)e.preventDefault()},true);
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)},{passive:true});
 requestAnimationFrame(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))});setTimeout(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))},400);
 })();

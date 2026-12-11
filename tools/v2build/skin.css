@@ -193,3 +193,17 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;border-radius:0;backg
 .vbody .mc span,.vbody .mc b{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media (max-width:1000px){.vprompt{display:none}}
 .vseg{overflow:visible}
+/* 비트·베이스 격자 잘 보이게 */
+.vbody .g16{grid-template-columns:46px repeat(16,minmax(0,1fr))!important;min-width:0!important;gap:3px!important}
+.vbody .scroll{overflow-x:visible!important}
+.vbody .g16 .rl{color:var(--acc)!important;font:700 12px var(--mono)!important;opacity:.9;white-space:nowrap;overflow:hidden}
+.vbody .g16 .rl.mute{opacity:.35!important}
+.vbody .cell{height:32px!important;background:rgba(125,255,154,.05)!important;border:1px solid var(--accD)!important;border-radius:2px!important}
+.vbody .cell.q{background:rgba(125,255,154,.11)!important;border-color:rgba(125,255,154,.3)!important}
+.vbody .cell.a{background:var(--acc)!important;border-color:#eafff0!important;box-shadow:0 0 10px var(--acc),inset 0 0 4px rgba(255,255,255,.6)!important}
+.vbody #bg .cell.a{background:#ffd166!important;border-color:#fff3c4!important;box-shadow:0 0 10px rgba(255,209,102,.8)!important}
+.vbody .cell.now{outline:2px solid #eafff0!important;outline-offset:-2px}
+@media (max-width:760px){.vbody .g16{grid-template-columns:34px repeat(16,minmax(0,1fr))!important;gap:2px!important}.vbody .cell{height:30px!important}.vbody .g16 .rl{font-size:10px!important}}
+/* 페이지 자체가 밀려 올라가지 않게 */
+html{overflow:hidden!important;height:100%}
+body{position:fixed!important;inset:0}

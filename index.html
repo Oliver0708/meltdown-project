@@ -718,10 +718,10 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 /* 첫 터치로 시작했을 때: 전원 버튼이 스스로 눌림 */
 
 /* 시그니처 뒤 고요한 어둠 + 대기등 (전원 버튼 화면 대신) */
-.pwr.void>*:not(.pwr-led){visibility:hidden}
+.pwr.void>*:not(.pwr-led){visibility:hidden!important}.pwr.void{background:#000}
 .pwr-led{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#7dff9a;opacity:0;box-shadow:0 0 10px 2px rgba(125,255,154,.6)}
 .pwr-led.on{animation:pwrLed .9s steps(1) forwards}
-@keyframes pwrLed{0%{opacity:.9}12%{opacity:.1}22%{opacity:.8}30%{opacity:.25}40%,100%{opacity:.85}}
+@keyframes pwrLed{0%{opacity:.9}10%{opacity:.2}18%{opacity:.85}100%{opacity:.85}}
 
 /* ── 타이틀 화면: PROJECT MELTDOWN */
 .tt{--g:var(--glow,#7dff9a);position:absolute;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 50%,rgba(10,40,20,.9),#010402 70%);color:var(--g);font-family:var(--mono,"Courier New",monospace);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -3982,28 +3982,40 @@ window.mdSigGL=function(host,opt){
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove();sx('cut')},END*1000));
   T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');sp.classList.add('flat');load(1400,true)},END*1000+380))}
  function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();glStop();voidBoot()},450)}
- // 시그니처 뒤: 고요한 어둠 → 공허한 울림 → 대기등 → 릴레이 철컥 → 기존 CRT 켜짐과 부팅 오프닝
- function voidBoot(){const pw=document.getElementById('pwr');if(!pw||pw.classList.contains('gone')||typeof powerOn!=='function')return;
+ // 시그니처 뒤: 완전한 어둠 → 누군가 걸어와 의자에 앉고 → 컴퓨터 스위치 딸깍 → 팬·하드디스크 → '삑' → 기존 CRT 켜짐과 부팅 오프닝
+ const VB=5.75;
+ function pwrHide(){const pw=document.getElementById('pwr');if(pw&&!pw.classList.contains('gone'))pw.classList.add('void')}
+ function voidBoot(){const pw=document.getElementById('pwr');if(!pw||pw.classList.contains('gone'))return;
   pw.classList.add('void');const snd=LS.get('snd')!=='0'&&VOL.intro>0;
   try{if(snd&&typeof aInit==='function')aInit()}catch(e){}
-  try{if(snd&&typeof AC!=='undefined'&&AC)voidSound(AC)}catch(e){}
-  const led=document.createElement('i');led.className='pwr-led';pw.appendChild(led);setTimeout(()=>led.classList.add('on'),1550);
-  setTimeout(()=>{led.remove();pw.classList.remove('void');if(!pw.classList.contains('gone'))powerOn(snd)},2450)}
- function voidSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.5*Math.min(1.5,VOL.intro);o.connect(A.destination);
-  const env=(g,a,h,r,v,st)=>{g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+a);g.gain.setValueAtTime(v,st+a+h);g.gain.linearRampToValueAtTime(0,st+a+h+r)};
-  // 아주 낮은 웅웅거림
-  [41,61.7,82.4].forEach((f,i)=>{const s_=A.createOscillator(),g=A.createGain();s_.frequency.value=f;s_.detune.value=(i-1)*6;env(g,1.6,.55,.18,[.16,.08,.03][i],t);s_.connect(g);g.connect(o);s_.start(t);s_.stop(t+2.6)});
-  // 텅 빈 공간의 공기와 울림
-  const nb=A.createBuffer(1,A.sampleRate*3,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  const nz=(type,f,q,v,f2)=>{const n=A.createBufferSource();n.buffer=nb;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.linearRampToValueAtTime(f2,t+2.3);fl.Q.value=q;const g=A.createGain();env(g,1.4,.75,.2,v,t);n.connect(fl);fl.connect(g);g.connect(o);n.start(t);n.stop(t+2.6)};
-  nz('lowpass',180,.7,.22);nz('bandpass',320,14,.06,260);nz('bandpass',870,16,.035,980);
-  // 멀리서 금속이 '팅' 울리고 메아리
-  [0,.38,.76].forEach((dl,k)=>[1240,1873,2690].forEach((f,j)=>{const s_=A.createOscillator(),g=A.createGain();s_.frequency.value=f;const st=t+.95+dl,v=(.02/(j+1))*Math.pow(.45,k);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+.01);g.gain.exponentialRampToValueAtTime(.0001,st+1.8);s_.connect(g);g.connect(o);s_.start(st);s_.stop(st+1.9)}));
-  // 대기등 '틱'
-  {const st=t+1.5,s_=A.createOscillator(),g=A.createGain();s_.frequency.value=2400;g.gain.setValueAtTime(.025,st);g.gain.exponentialRampToValueAtTime(.0001,st+.05);s_.connect(g);g.connect(o);s_.start(st);s_.stop(st+.06)}
-  // 릴레이 철컥
-  {const st=t+2.32,n=A.createBufferSource();n.buffer=nb;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1600;const g=A.createGain();g.gain.setValueAtTime(.5,st);g.gain.exponentialRampToValueAtTime(.001,st+.07);n.connect(fl);fl.connect(g);g.connect(o);n.start(st);n.stop(st+.1);
-   const s_=A.createOscillator(),g2=A.createGain();s_.frequency.setValueAtTime(130,st);s_.frequency.exponentialRampToValueAtTime(55,st+.12);g2.gain.setValueAtTime(.4,st);g2.gain.exponentialRampToValueAtTime(.001,st+.14);s_.connect(g2);g2.connect(o);s_.start(st);s_.stop(st+.16)}}
+  try{if(snd&&typeof AC!=='undefined'&&AC)walkSound(AC)}catch(e){}
+  const led=document.createElement('i');led.className='pwr-led';pw.appendChild(led);setTimeout(()=>led.classList.add('on'),4450);
+  setTimeout(()=>{led.remove();if(pw.classList.contains('gone'))return;
+   try{if(typeof powerOn==='function')powerOn(snd);else document.getElementById('pwrB').click()}catch(e){try{document.getElementById('pwrB').click()}catch(e2){}}
+   pw.classList.remove('void');pw.classList.add('gone')},VB*1000)}
+ function walkSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.55*Math.min(1.5,VOL.intro);o.connect(A.destination);
+  const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const pan=p=>{if(A.createStereoPanner){const n=A.createStereoPanner();n.pan.value=p;n.connect(o);return n}return o};
+  const nz=(st,type,f,q,v,a,r,dest,f2)=>{const n=A.createBufferSource();n.buffer=nb;n.loop=true;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,st);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,st+a+r);fl.Q.value=q;const g=A.createGain();g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+a);g.gain.exponentialRampToValueAtTime(.0001,st+a+r);n.connect(fl);fl.connect(g);g.connect(dest||o);n.start(st,Math.random());n.stop(st+a+r+.05)};
+  const tn=(st,type,f,f2,v,a,r,dest)=>{const s_=A.createOscillator(),g=A.createGain();s_.type=type;s_.frequency.setValueAtTime(f,st);if(f2)s_.frequency.exponentialRampToValueAtTime(f2,st+a+r);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+a);g.gain.exponentialRampToValueAtTime(.0001,st+a+r);s_.connect(g);g.connect(dest||o);s_.start(st);s_.stop(st+a+r+.05)};
+  // 텅 빈 방의 아주 낮은 공기
+  {const n=A.createBufferSource();n.buffer=nb;n.loop=true;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=160;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+1);g.gain.setValueAtTime(.12,t+5);g.gain.linearRampToValueAtTime(0,t+6.2);n.connect(fl);fl.connect(g);g.connect(o);n.start(t);n.stop(t+6.3)}
+  // 발소리: 왼쪽 멀리서 점점 가까이 (뒤꿈치 쿵 + 바닥 스침 + 앞꿈치 톡)
+  [[.7,-.7,.25],[1.25,-.55,.38],[1.8,-.4,.52],[2.33,-.26,.68],[2.85,-.12,.84],[3.32,0,1]].forEach(([at,p,v])=>{const st=t+at,dn=pan(p);
+   tn(st,'sine',78,44,.5*v,.004,.09,dn);nz(st,'bandpass',650,1.1,.16*v,.003,.07,dn);nz(st+.07,'bandpass',2100,1.6,.07*v,.002,.03,dn);nz(st+.02,'lowpass',300,.7,.12*v,.004,.1,dn)});
+  // 의자 삐걱
+  {const st=t+3.78,s_=A.createOscillator(),lfo=A.createOscillator(),lg=A.createGain(),fl=A.createBiquadFilter(),g=A.createGain();s_.type='sawtooth';s_.frequency.value=190;lfo.frequency.value=23;lg.gain.value=40;lfo.connect(lg);lg.connect(s_.frequency);fl.type='bandpass';fl.frequency.value=950;fl.Q.value=9;
+   g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.1,st+.08);g.gain.linearRampToValueAtTime(.06,st+.3);g.gain.linearRampToValueAtTime(0,st+.42);s_.connect(fl);fl.connect(g);g.connect(o);s_.start(st);lfo.start(st);s_.stop(st+.45);lfo.stop(st+.45);nz(st+.35,'lowpass',260,.7,.18,.004,.12)}
+  // 컴퓨터 스위치 딸깍 (누름 · 뗌)
+  {const st=t+4.4;nz(st,'bandpass',3200,2.4,.6,.0005,.014);tn(st,'triangle',1250,0,.12,.0005,.03);nz(st+.09,'bandpass',2600,2.4,.32,.0005,.012)}
+  // 본체 팬이 돌기 시작 + 낮은 웅
+  {const st=t+4.5,n=A.createBufferSource();n.buffer=nb;n.loop=true;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(150,st);fl.frequency.exponentialRampToValueAtTime(900,st+1.3);const g=A.createGain();g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.16,st+1.1);g.gain.setValueAtTime(.16,st+1.6);g.gain.linearRampToValueAtTime(0,st+2.6);n.connect(fl);fl.connect(g);g.connect(o);n.start(st);n.stop(st+2.7);
+   const s_=A.createOscillator(),g2=A.createGain();s_.frequency.setValueAtTime(55,st);s_.frequency.exponentialRampToValueAtTime(170,st+1.4);g2.gain.setValueAtTime(0,st);g2.gain.linearRampToValueAtTime(.05,st+1);g2.gain.linearRampToValueAtTime(0,st+2.6);s_.connect(g2);g2.connect(o);s_.start(st);s_.stop(st+2.7)}
+  // 하드디스크 드르륵
+  [4.85,4.93,5.0,5.16,5.22,5.36].forEach(at=>nz(t+at,'bandpass',3800+Math.random()*1200,3,.09,.001,.014));
+  // 부팅음 '삑'
+  tn(t+5.52,'square',1000,0,.045,.003,.13)}
+
  // 로딩: 실제로 글꼴과 노심 화면 준비를 기다림
  async function load(ms,bad){sp.classList.add('ld');const steps=bad?['<b class="sp-bad">[ !! ] MEMORY CORRUPTION DETECTED</b>','[ OK ] AUDIO ENGINE · RECOVERED','[ OK ] FORMULA SET 13/13','<b class="sp-bad">[ !! ] KARLY.EXE · 응답 없음 (도망감)</b>']:['[ OK ] AUDIO ENGINE','[ OK ] FORMULA SET 13/13','[ OK ] CORE TELEMETRY','[ OK ] KARLY.EXE'];if(bad)sp.classList.add('bad');const t0=performance.now();
   const fonts=(document.fonts&&document.fonts.ready||Promise.resolve()).catch(()=>{});let k=0;
@@ -4034,7 +4046,7 @@ window.mdSigGL=function(host,opt){
   try{const lowQ=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4;GLS=mdSigGL(host,{q:lowQ?.75:1,bad,onCue:cue,isDone:()=>done})}catch(e){console.warn('GL',e);host.remove();sp.classList.remove('glm');return false}
   GLS.play(k,()=>{if(done)return;endDump&&endDump();if(bad){glStop();host.remove();world.style.transform='none';sp.classList.add('flat');load(1400,true)}else{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>finish());setTimeout(finish,700)}});
   return true}
- async function startSig(){const k=again?.8:1;const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)}
+ async function startSig(){pwrHide();const k=again?.8:1;const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)}
  // 브라우저가 소리를 막는 환경(맥·아이폰 사파리 등): 한 번 눌러야 소리가 풀리므로 시작 화면을 먼저 보여줌
  let gateEl=null;
  try{if(typeof aInit==='function'&&!aInit.__md){const f0=aInit;aInit=function(){if(AC&&AC.state!=='closed'){if(AC.state==='suspended')try{AC.resume()}catch(e){}return}f0()};aInit.__md=1}}catch(e){}

@@ -633,10 +633,10 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 /* 첫 터치로 시작했을 때: 전원 버튼이 스스로 눌림 */
 
 /* 시그니처 뒤 고요한 어둠 + 대기등 (전원 버튼 화면 대신) */
-.pwr.void>*:not(.pwr-led){visibility:hidden}
+.pwr.void>*:not(.pwr-led){visibility:hidden!important}.pwr.void{background:#000}
 .pwr-led{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#7dff9a;opacity:0;box-shadow:0 0 10px 2px rgba(125,255,154,.6)}
 .pwr-led.on{animation:pwrLed .9s steps(1) forwards}
-@keyframes pwrLed{0%{opacity:.9}12%{opacity:.1}22%{opacity:.8}30%{opacity:.25}40%,100%{opacity:.85}}
+@keyframes pwrLed{0%{opacity:.9}10%{opacity:.2}18%{opacity:.85}100%{opacity:.85}}
 
 /* ── 타이틀 화면: PROJECT MELTDOWN */
 .tt{--g:var(--glow,#7dff9a);position:absolute;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 50%,rgba(10,40,20,.9),#010402 70%);color:var(--g);font-family:var(--mono,"Courier New",monospace);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}

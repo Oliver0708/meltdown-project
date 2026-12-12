@@ -1,7 +1,7 @@
 // ---------- 카를리&엘리 공방 시그니처 · WebGL 장면 ----------
 // mdSigGL(host,{q,bad,onCue}) → {renderAt(t), play(k), stop(), dur}
 window.mdSigGL=function(host,opt){
- opt=opt||{};const G=window.MDGL,T3=G.THREE,q=opt.q||1;
+ opt=opt||{};const MD=opt.meltdown!==false,tr=opt.tr||window.mdTr||(x=>x);const G=window.MDGL,T3=G.THREE,q=opt.q||1;
  const KC='#e8364f',EC='#ffc446';
  // ── 렌더러
  const R=new T3.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
@@ -163,14 +163,19 @@ window.mdSigGL=function(host,opt){
    [[KAR,'happy','#ff8fa6','#3b2a4a',200,230,-.08],[ELLI,'wink','#ffb83a','#20374a',390,215,.07]].forEach(([SP,fr,col,bg,x,y,r])=>card(x,y,170,200,r,(x0,y0,w_,h_)=>{g.fillStyle='#f7f4ec';g.fillRect(x0,y0,w_,h_);g.fillStyle=bg;g.fillRect(x0+12,y0+12,w_-24,w_-24);sprite(g,SP,fr,x0+22,y0+18,8.2,col);g.fillStyle='#555';g.font='italic 20px "Segoe Print","Comic Sans MS",cursive';g.textAlign='center';g.fillText(SP===KAR?'Karly ♥':'Elli ♥',x0+w_/2,y0+h_-16)}));
    pin(200,140,'#e8364f');pin(390,122,'#3f7be0');
    // 노심 설계도 (청사진)
-   card(760,300,380,300,.03,(x0,y0,w_,h_)=>{g.fillStyle='#1d4f8a';g.fillRect(x0,y0,w_,h_);g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;for(let i=0;i<w_;i+=19){g.beginPath();g.moveTo(x0+i,y0);g.lineTo(x0+i,y0+h_);g.stroke()}for(let i=0;i<h_;i+=19){g.beginPath();g.moveTo(x0,y0+i);g.lineTo(x0+w_,y0+i);g.stroke()}
+   // 멜트다운이 아닐 때: 로고 시안 메모
+   const planCard=(x,y,w_,h_,rot)=>card(x,y,w_,h_,rot,(x0,y0,ww,hh)=>{g.fillStyle='#f3ead6';g.fillRect(x0,y0,ww,hh);g.strokeStyle='rgba(120,90,60,.25)';g.lineWidth=1;for(let i=40;i<hh;i+=24){g.beginPath();g.moveTo(x0+10,y0+i);g.lineTo(x0+ww-10,y0+i);g.stroke()}
+    g.fillStyle='#4a3a2a';g.font='bold 24px "Comic Sans MS",cursive';g.textAlign='left';g.fillText('LOGO v3',x0+18,y0+34);g.strokeStyle='#e8364f';g.lineWidth=4;g.beginPath();g.roundRect(x0+40,y0+70,ww-80,150,26);g.stroke();
+    sprite(g,KAR,'happy',x0+ww/2-110,y0+86,6,'#ff8fa6');sprite(g,ELLI,'wink',x0+ww/2+14,y0+86,6,'#ffb83a');g.fillStyle='#e8364f';g.font='900 30px "Trebuchet MS",sans-serif';g.textAlign='center';g.fillText('Karly & Elli',x0+ww/2,y0+214);
+    g.fillStyle='#3f7be0';g.font='bold 22px "Comic Sans MS",cursive';g.fillText(tr('도장 쾅!'),x0+ww-80,y0+hh-22);g.strokeStyle='#3f7be0';g.lineWidth=3;g.beginPath();g.moveTo(x0+ww-150,y0+hh-40);g.quadraticCurveTo(x0+ww-200,y0+hh-80,x0+ww-170,y0+hh-90);g.stroke()});
+   (MD?card:planCard)(760,300,380,300,.03,(x0,y0,w_,h_)=>{g.fillStyle='#1d4f8a';g.fillRect(x0,y0,w_,h_);g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;for(let i=0;i<w_;i+=19){g.beginPath();g.moveTo(x0+i,y0);g.lineTo(x0+i,y0+h_);g.stroke()}for(let i=0;i<h_;i+=19){g.beginPath();g.moveTo(x0,y0+i);g.lineTo(x0+w_,y0+i);g.stroke()}
     g.strokeStyle='rgba(230,245,255,.9)';g.lineWidth=2.5;const cx=x0+w_*.42,cy=y0+h_*.52;[110,84,58,20].forEach(r=>{g.beginPath();g.arc(cx,cy,r,0,6.283);g.stroke()});
     for(let i=0;i<16;i++){const a=i/16*6.283;g.beginPath();g.arc(cx+Math.cos(a)*84,cy+Math.sin(a)*84,9,0,6.283);g.stroke()}
     g.fillStyle='rgba(230,245,255,.95)';g.font='bold 22px monospace';g.textAlign='left';g.fillText('CORE-13 · REV.2',x0+16,y0+32);g.font='15px monospace';g.fillText('CONTROL ROD ARRAY',x0+w_-180,y0+h_-60);g.fillText('MAX 2800°C',x0+w_-180,y0+h_-38);
-    g.strokeStyle='#ff5d7a';g.lineWidth=3;g.beginPath();g.arc(cx+84,cy-20,30,0,6.283);g.stroke();g.fillStyle='#ff5d7a';g.font='bold 20px "Comic Sans MS",cursive';g.fillText('여기 조심!!',cx+118,cy-50)});
+    g.strokeStyle='#ff5d7a';g.lineWidth=3;g.beginPath();g.arc(cx+84,cy-20,30,0,6.283);g.stroke();g.fillStyle='#ff5d7a';g.font='bold 20px "Comic Sans MS",cursive';g.fillText(tr('여기 조심!!'),cx+118,cy-50)});
    pin(640,170,'#ffc446');pin(880,180,'#6bd36b');
    // 포스트잇
-   [[150,520,-.1,'#ffe45c','폰트 정하기'],[330,560,.12,'#ff9fb6','엘리 간식 ✓'],[560,600,-.05,'#9fe8c9','로고 쾅!']].forEach(([x,y,r,c,t_])=>card(x,y,150,140,r,(x0,y0,w_,h_)=>{g.fillStyle=c;g.fillRect(x0,y0,w_,h_);g.fillStyle='rgba(60,40,40,.85)';g.font='bold 24px "Comic Sans MS",cursive';g.textAlign='center';g.fillText(t_,x0+w_/2,y0+h_/2+8)}));
+   [[150,520,-.1,'#ffe45c','폰트 정하기'],[330,560,.12,'#ff9fb6','엘리 간식 ✓'],[560,600,-.05,'#9fe8c9','로고 쾅!']].forEach(([x,y,r,c,t_])=>card(x,y,150,140,r,(x0,y0,w_,h_)=>{g.fillStyle=c;g.fillRect(x0,y0,w_,h_);g.fillStyle='rgba(60,40,40,.85)';g.font='bold 24px "Comic Sans MS",cursive';g.textAlign='center';g.fillText(tr(t_),x0+w_/2,y0+h_/2+8)}));
    pin(150,462,'#3f7be0');pin(330,500,'#e8364f');pin(560,542,'#ffc446');
    // 빨간 실
    g.strokeStyle='rgba(200,20,40,.85)';g.lineWidth=3;g.beginPath();g.moveTo(200,140);g.quadraticCurveTo(300,200,390,122);g.quadraticCurveTo(520,180,640,170);g.quadraticCurveTo(620,380,560,542);g.stroke();
@@ -188,7 +193,7 @@ window.mdSigGL=function(host,opt){
    const tw=(cx,base,hh,ww)=>{g.fillStyle='#060a16';g.beginPath();g.moveTo(cx-ww,base);g.quadraticCurveTo(cx-ww*.55,base-hh*.6,cx-ww*.72,base-hh);g.lineTo(cx+ww*.72,base-hh);g.quadraticCurveTo(cx+ww*.55,base-hh*.6,cx+ww,base);g.fill();
     for(let i=0;i<30;i++){g.fillStyle=`rgba(200,190,210,${.05+rnd()*.07})`;g.beginPath();g.arc(cx+(rnd()-.3)*ww*1.6,base-hh-20-rnd()*140,20+rnd()*40,0,6.283);g.fill()}
     g.fillStyle='rgba(255,170,120,.18)';g.fillRect(cx-ww*.72,base-hh,ww*1.44,3)};
-   tw(w*.30,h*.74,210,80);tw(w*.52,h*.74,150,58);
+   if(MD){tw(w*.30,h*.74,210,80);tw(w*.52,h*.74,150,58)}
    // 도시 불빛 (흐릿한 동그라미)
    g.fillStyle='#070b18';g.fillRect(0,h*.72,w,h);for(let i=0;i<14;i++){const bw=40+rnd()*90,bh=25+rnd()*75;g.fillRect(rnd()*w,h*.74-bh,bw,bh+400)}
    for(let i=0;i<120;i++){const x=rnd()*w,y=h*.62+rnd()*h*.36,r=3+rnd()*14,c=[[255,200,120],[255,170,90],[150,200,255],[255,120,140]][rnd()*4|0];const gr2=g.createRadialGradient(x,y,0,x,y,r);gr2.addColorStop(0,`rgba(${c},.55)`);gr2.addColorStop(.6,`rgba(${c},.25)`);gr2.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr2;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}});
@@ -253,7 +258,7 @@ window.mdSigGL=function(host,opt){
   chars.push(mk(KAR,[255,128,160],-3.86),mk(ELLI,[255,196,70],3.86))}
  const bub=(txt)=>{const c=cv(256,128,(g,w,h)=>{g.fillStyle='#fff';g.strokeStyle='#1a1a1a';g.lineWidth=8;g.beginPath();g.roundRect(8,8,w-16,h-40,28);g.fill();g.stroke();g.beginPath();g.moveTo(w*.42,h-34);g.lineTo(w*.5,h-6);g.lineTo(w*.58,h-34);g.fill();g.stroke();g.fillStyle='#e8364f';g.font='900 66px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,(h-32)/2+4)});
   const sp_=new T3.Sprite(new T3.SpriteMaterial({map:tex(c),depthTest:false,transparent:true}));sp_.scale.set(8.4,4.2,1);sp_.visible=false;sp_.renderOrder=9;S.add(sp_);return sp_};
- const tr=window.mdTr||(x=>x),bubs=opt.bad?[bub('!!'),bub(tr('히익!'))]:[];
+ const bubs=opt.bad?[bub('!!'),bub(tr('히익!'))]:[];
  // 경로: [x, z, 초, 점프높이] — 종이 기준 좌표
  const RT=[[[-3.86,.16,0,0],[-3.86,-1,.18,3],[17,-9,.38,0],[19,-9,.09,0],[-14,11,.52,2.4],[-4,-12,.3,5],[-19,4,.33,0],[-62,4,.55,0]],
   [[3.86,.16,0,0],[3.86,-1,.2,3.4],[19,11,.36,0],[-18,6,.6,0],[6,-13,.32,6],[18,11,.26,0],[62,12,.55,0]]];
@@ -304,7 +309,7 @@ window.mdSigGL=function(host,opt){
   let L=0;if(t>.35&&t<.45)L=.35;else if(t>.62&&t<.68)L=.25;else if(t>=.9)L=E.o(seg(t,.9,2.2));
   if(t>11.2){L=t<11.32?.4:t<11.42?.15:t<11.5?.5:Math.max(0,1-seg(t,11.5,11.75))}
   lamp.intensity=L*3.6*(1+.012*Math.sin(T*23)+.008*Math.sin(T*41));hemi.intensity=.03+L*.10;rim.intensity=.25+L*.1;wallGlow.intensity=L*38;
-  {const bb=opt.bad&&t>9.6,ph=bb?(t*6.5)%1:(t*.8)%1;towerL.material.opacity=bb?(ph<.5?1:.1):(ph<.18?.95:.06);towerL.scale.setScalar(bb?4.6:3.2)}bulbM.emissiveIntensity=L*6;mIn.emissiveIntensity=L*1.6;halo.material.opacity=L*.8;shaftM.uniforms.uI.value=L*(opt.bad&&t>9.6?(Math.sin(t*53)>-.6?1:.2):1);shaftM.uniforms.uT.value=t;S.environmentIntensity=.04+L*.14;
+  {const bb=opt.bad&&t>9.6,ph=bb?(t*6.5)%1:(t*.8)%1;towerL.material.opacity=bb?(ph<.5?1:.1):(ph<.18?.95:.06);towerL.scale.setScalar(bb?4.6:3.2);if(!MD)towerL.material.opacity=0}bulbM.emissiveIntensity=L*6;mIn.emissiveIntensity=L*1.6;halo.material.opacity=L*.8;shaftM.uniforms.uI.value=L*(opt.bad&&t>9.6?(Math.sin(t*53)>-.6?1:.2):1);shaftM.uniforms.uT.value=t;S.environmentIntensity=.04+L*.14;
   grade.uniforms.uT.value=(t*24|0)%97;grade.uniforms.uFade.value=cl((t-11.75)/.5);
   // 카메라 (+ 쾅 흔들림)
   const c=camAt(t),D=Math.max(c[1]*fitK,(SEW/2+2.5)/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)),pt=c[2]*Math.PI/180,yw=c[3]*Math.PI/180;let jx=0,jy=0;const sk=seg(t,6.62,7.1);if(sk>0&&sk<1){const a=(1-sk)*(1-sk)*.9;jx=Math.sin(t*90)*a;jy=Math.cos(t*77)*a}

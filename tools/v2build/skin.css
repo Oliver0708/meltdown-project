@@ -621,3 +621,11 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 /* 시그니처 WebGL 모드 */
 .wd-gl{position:absolute;inset:0;z-index:0;background:#050302}
 #mdSplash.glm .wd-world>*:not(.sp-scr),#mdSplash.glm .sp-scr>.wd-paper,#mdSplash.glm .wd-glow,#mdSplash.glm .wd-warm,#mdSplash.glm .wd-dark,#mdSplash.glm .wd-dust,#mdSplash.glm .wd-vig,#mdSplash.glm .wd-black{display:none!important}
+
+/* 시그니처 시작 화면 (소리 잠금 해제) */
+.sp-gate{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 46%,rgba(60,32,14,.55),#050302 62%);color:rgba(255,232,205,.9);cursor:pointer;transition:opacity .45s}
+.sp-gate b{font:700 14px/1 var(--mono,monospace);letter-spacing:.4em;padding-left:.4em}
+.sp-gate small{font:11px/1 var(--mono,monospace);letter-spacing:.2em;color:rgba(255,220,180,.45)}
+.sp-gorb{width:14px;height:14px;border-radius:50%;background:#ffc070;box-shadow:0 0 28px 8px rgba(255,190,110,.5);animation:spGorb 1.8s ease-in-out infinite;margin-bottom:6px}
+@keyframes spGorb{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.05)}}
+.sp-gate.go{opacity:0;pointer-events:none}

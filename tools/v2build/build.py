@@ -188,3 +188,6 @@ open(_os.path.join(_root,'manifest.webmanifest'),'w').write(_j.dumps({'name':'PR
 open(OUT,'w').write(s)
 import wp_pack;print('wallpaper ->',wp_pack.make(OUT,B))
 print('built',OUT,len(s))
+# 공방 시그니처 독립 모듈도 같은 원본으로 다시 생성
+import importlib.util as _iu
+_spec=_iu.spec_from_file_location('build_sig',_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','sigbuild','build_sig.py'));_bs=_iu.module_from_spec(_spec);_spec.loader.exec_module(_bs);print('signature',_bs.build())

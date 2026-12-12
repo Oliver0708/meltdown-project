@@ -5,8 +5,8 @@
  if(!intro||WP.on||introDone)return;
  const again=LS.get('splash')==='1';LS.set('splash','1');
  // ── 로고 효과음: 브라우저가 클릭 전 소리를 허락할 때만 (설치한 PC 앱 등). 아니면 조용히.
- const SX=(()=>{let ac;try{if(LS.get('snd')==='0'||VOL.intro<=0)return null;ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
-  if(ac.state!=='running'){try{ac.close()}catch(e){}return null}
+ const mkSX=(gest)=>{let ac;try{if(LS.get('snd')==='0'||VOL.intro<=0)return null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+  if(ac.state!=='running'){if(gest){try{ac.resume()}catch(e){}}else{try{ac.close()}catch(e){}return null}}
   const out=ac.createGain();out.gain.value=.55*Math.min(1.5,VOL.intro);const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;out.connect(cp);cp.connect(ac.destination);
   const NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),nd=NB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   const T0=()=>ac.currentTime;
@@ -73,7 +73,8 @@
    thud(big){const p=big?1:.8+Math.random()*.6;tone({f:(big?150:260)*p,f2:(big?45:90)*p,a:.002,r:big?.35:.12,v:big?.42:.16});noise({lp:big?700:1400,a:.002,r:big?.18:.06,v:big?.35:.12})},
    step(){tone({f:900+Math.random()*200,type:'triangle',a:.001,r:.02,v:.04})},
    cut(){noise({bp:4000,q:.5,a:.001,r:.03,v:.4});tone({f:1800,f2:60,type:'sawtooth',a:.002,r:.35,v:.1});if(stat){try{stat.gain.cancelScheduledValues(T0());stat.gain.setValueAtTime(0,T0())}catch(e){}}},
-   close(ms){this.roomOff(.4);setTimeout(()=>{try{ac.close()}catch(e){}},ms||1500)}}})();
+   close(ms){this.roomOff(.4);setTimeout(()=>{try{ac.close()}catch(e){}},ms||1500)}}};
+ let SX=mkSX(false);
  const sx=(k,...a)=>{if(SX)try{SX[k](...a)}catch(e){}};
  // ── 칼리&엘리 공방 시그니처: 책상 위 · 종이가 대각선으로 펼쳐짐 · 도장 쾅 (도장 안에 칼리와 엘리)
  const sp=document.createElement('div');sp.id='mdSplash';sp.className='wd';
@@ -212,15 +213,16 @@
    while(k<steps.length&&p>=(k+1)/(steps.length+.4)){const st_=steps[k++];sx('beep',/!!/.test(st_));ls.insertAdjacentHTML('beforeend',`<div>${(window.mdTr||(x=>x))(st_)}</div>`)}
    if(p<1)requestAnimationFrame(f);else res()})()});await Promise.race([fonts,new Promise(r=>setTimeout(r,800))]);if(!bad)sx('ready');finish()}
  // 로고가 나오는 동안 누르면 건너뜀 (전원은 켜지지 않음)
- const eat=e=>{if(done)return;e.stopPropagation();e.preventDefault();if(e.type!=='keyup'&&e.type!=='pointerup')finish()};
- ['pointerdown','pointerup','keydown','keyup','click','touchstart'].forEach(t=>addEventListener(t,eat,{capture:true,passive:false}));
- const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart'].forEach(t=>removeEventListener(t,eat,{capture:true}));
+ let gated=false,ungAt=0,skipOk=false;const eat=e=>{if(done)return;e.stopPropagation();e.preventDefault();if(gated){if(e.type==='pointerup'||e.type==='keydown'||e.type==='touchend')ungate();return}
+  if(ungAt){if(e.timeStamp<ungAt+250)return;if(e.type==='pointerdown'||e.type==='keydown'||e.type==='touchstart')skipOk=true;if(!skipOk)return}if(e.type!=='keyup'&&e.type!=='pointerup'&&e.type!=='touchend')finish()};
+ ['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>addEventListener(t,eat,{capture:true,passive:false}));
+ const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>removeEventListener(t,eat,{capture:true}));
  const fin0=finish;finish=function(){fin0();setTimeout(off,120)};
  const bad=again&&(LS.get('splashBad')==='1'||Math.random()<.35);
  // ── WebGL 시그니처 (안 되면 CSS 버전)
  let GLS=null;function glStop(){if(GLS){try{GLS.stop()}catch(e){}GLS=null}}
  function hasGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
- function loadGL(){return new Promise(res=>{if(window.MDGL)return res(true);const s=document.createElement('script');s.src='mdgl.js';s.async=true;s.onload=()=>res(!!window.MDGL);s.onerror=()=>res(false);document.head.appendChild(s);setTimeout(()=>res(!!window.MDGL),5000)})}
+ let glP=null;function loadGL(){return glP||(glP=new Promise(res=>{if(window.MDGL)return res(true);const s=document.createElement('script');s.src='mdgl.js';s.async=true;s.onload=()=>res(!!window.MDGL);s.onerror=()=>res(false);document.head.appendChild(s);setTimeout(()=>res(!!window.MDGL),5000)}))}
  function glDump(){const W_=innerWidth,H_=innerHeight,nz=document.createElement('canvas');nz.className='sp-noise';nz.width=160;nz.height=90;sp.appendChild(nz);const nc=nz.getContext('2d');
   const dump=document.createElement('pre');dump.className='sp-dump';sp.appendChild(dump);const cols=Math.ceil(W_/7.3),rows=Math.ceil(H_/14)+2;
   const HX='0123456789ABCDEF',MSG=['!! CORE-13 MEMORY FAULT !!','KARLY.EXE · ELLI.EXE ESCAPED','!! CONTAINMENT BREACH !!','ERR 0xDEAD_BEEF','FATAL: WORKSHOP.SYS'];
@@ -234,5 +236,12 @@
   try{const lowQ=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4;GLS=mdSigGL(host,{q:lowQ?.75:1,bad,onCue:cue,isDone:()=>done})}catch(e){console.warn('GL',e);host.remove();sp.classList.remove('glm');return false}
   GLS.play(k,()=>{if(done)return;endDump&&endDump();if(bad){glStop();host.remove();world.style.transform='none';sp.classList.add('flat');load(1400,true)}else{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>finish());setTimeout(finish,700)}});
   return true}
- (async()=>{const k=again?.8:1;const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)})();
+ async function startSig(){const k=again?.8:1;const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)}
+ // 브라우저가 소리를 막는 환경(맥·아이폰 사파리 등): 한 번 눌러야 소리가 풀리므로 시작 화면을 먼저 보여줌
+ let gateEl=null;
+ function ungate(){if(!gated)return;gated=false;ungAt=performance.now();SX=mkSX(true);if(gateEl){gateEl.classList.add('go');setTimeout(()=>gateEl&&gateEl.remove(),500)}startSig()}
+ if(!SX&&LS.get('snd')!=='0'&&VOL.intro>0&&(window.AudioContext||window.webkitAudioContext)){gated=true;if(!LS.get('sigCss')&&hasGL())loadGL();
+  gateEl=document.createElement('div');gateEl.className='sp-gate';gateEl.innerHTML='<i class="sp-gorb"></i><b>눌러서 시작</b><small>소리와 함께 시작해요</small>';sp.appendChild(gateEl)}
+ else startSig();
+
 })();

@@ -1,26 +1,25 @@
 // ---------- 멜트다운 순간 연출 ----------
-// ① 직전 빌드업(폭발 3초 전: 화면이 노심 쪽으로 어두워지며 카운트다운)
+// ① 직전 빌드업(폭발 3초 전: 화면이 노심 쪽으로 어두워지며 빨려 듦)
 // ② 폭발(섬광 · 창 일그러짐 · CRT 과부하 노이즈) → ③ 옛날 TV처럼 가로줄로 접히며 꺼짐
 // ④ 여파(어둠 속 노심 잔상 + 붉은 사고 보고서) → 화면을 누르거나 잠시 뒤 재가동
 // 겹들은 <html> 바로 아래에 둠: 꺼짐 연출에서 body 전체를 접어도 함께 접히지 않게
 window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMedia('(prefers-reduced-motion: reduce)');
  const el=(c,html)=>{const e=document.createElement('div');e.className=c;e.setAttribute('aria-hidden','true');if(html)e.innerHTML=html;H.appendChild(e);return e};
- const pre=el('mm-pre','<b class="mm-cd"></b>'),cd=pre.querySelector('.mm-cd');
+ const pre=el('mm-pre');
  const fl=el('mm-flash'),tear=el('mm-tear'),dot=el('mm-dot');
  const nz=document.createElement('canvas');nz.className='mm-noise';nz.width=240;nz.height=136;H.appendChild(nz);const ng=nz.getContext('2d');
  const af=el('mm-after','<i class="mm-burn"></i><pre class="mm-rep"></pre><div class="mm-tap"></div>'),burn=af.querySelector('.mm-burn'),rep=af.querySelector('.mm-rep'),tap=af.querySelector('.mm-tap');
  const tr=x=>window.mdTr?mdTr(x):x,isOn=id=>{const b=document.getElementById(id);return !b||b.classList.contains('on')};
  const perfLo=()=>window.MDP&&MDP.cur==='lo';
- let tok=0,T=[],lastCd=-1,state='idle',nzRaf=0,collapsed=false;
+ let tok=0,T=[],state='idle',nzRaf=0,collapsed=false;
  const later=(f,ms)=>{const k=tok;T.push(setTimeout(()=>{if(k===tok)f()},ms))};
  const xy=()=>{const c=window.mdCoreXY||{x:innerWidth/2,y:innerHeight*.45,R:Math.min(innerWidth,innerHeight)*.25};return c};
 
  // ① 빌드업: p 0→1, left = 폭발까지 남은 초
  function preF(p,left){if(state!=='idle'&&state!=='pre')return;
-  if(p<=0){if(state==='pre'){state='idle';pre.classList.remove('on');B.classList.remove('mm-pre-on');lastCd=-1}return}
+  if(p<=0){if(state==='pre'){state='idle';pre.classList.remove('on');B.classList.remove('mm-pre-on')}return}
   state='pre';const c=xy();pre.classList.add('on');B.classList.add('mm-pre-on');
-  pre.style.setProperty('--mx',c.x+'px');pre.style.setProperty('--my',c.y+'px');pre.style.setProperty('--mr',(c.R*1.35)+'px');pre.style.setProperty('--mp',(p*p).toFixed(3));
-  const n=Math.ceil(left);if(n!==lastCd&&n>=1&&n<=3){lastCd=n;cd.textContent=n;cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop')}}
+  pre.style.setProperty('--mx',c.x+'px');pre.style.setProperty('--my',c.y+'px');pre.style.setProperty('--mr',(c.R*1.35)+'px');pre.style.setProperty('--mp',(p*p).toFixed(3))}
 
  function noise(dur){if(perfLo())return;const t0=performance.now();nz.classList.add('on');const id=ng.createImageData(nz.width,nz.height),d=id.data;let f=0;
   (function st(t){const k=(t-t0)/dur;if(k>1||state!=='boom'){nz.classList.remove('on');return}
@@ -30,7 +29,7 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
 
  // ② 폭발 순간
  function go(){if(state==='boom'||state==='after')return;tok++;T.forEach(clearTimeout);T=[];state='boom';
-  pre.classList.remove('on');B.classList.remove('mm-pre-on');lastCd=-1;
+  pre.classList.remove('on');B.classList.remove('mm-pre-on');
   const FL=isOn('vFlash'),FX=isOn('vFx')&&!RM.matches,RF=!window.MDO||MDO.redfx;
   fl.className='mm-flash '+(FL?'w':'r');void fl.offsetWidth;fl.classList.add('on');
   B.classList.add('mm-boom');if(FX&&!perfLo())B.classList.add('mm-warp');tear.classList.add('on');noise(2100);

@@ -631,6 +631,9 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .sp-gate.go{opacity:0;pointer-events:none}
 
 /* 첫 터치로 시작했을 때: 전원 버튼이 스스로 눌림 */
-.pwr.auto .msg,.pwr.auto .mute{opacity:.35;transition:opacity .4s}
-.pwr button.pb.press{animation:pbPress .42s ease-out forwards}
-@keyframes pbPress{0%{transform:scale(1)}35%{transform:scale(.9);box-shadow:0 0 0 2px rgba(125,255,154,.9),0 0 60px rgba(125,255,154,.8)}100%{transform:scale(1.02);box-shadow:0 0 0 3px rgba(125,255,154,1),0 0 90px rgba(125,255,154,.9)}}
+
+/* 시그니처 뒤 고요한 어둠 + 대기등 (전원 버튼 화면 대신) */
+.pwr.void>*:not(.pwr-led){visibility:hidden}
+.pwr-led{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#7dff9a;opacity:0;box-shadow:0 0 10px 2px rgba(125,255,154,.6)}
+.pwr-led.on{animation:pwrLed .9s steps(1) forwards}
+@keyframes pwrLed{0%{opacity:.9}12%{opacity:.1}22%{opacity:.8}30%{opacity:.25}40%,100%{opacity:.85}}

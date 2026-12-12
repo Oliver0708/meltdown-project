@@ -205,9 +205,29 @@
   T.push(setTimeout(()=>{run(kar,kpaint,R1,0);run(elli,epaint,R2,90)},420));
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove();sx('cut')},END*1000));
   T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');sp.classList.add('flat');load(1400,true)},END*1000+380))}
- function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();glStop();if(ungAt)autoPower()},450)}
- function autoPower(){const b=document.getElementById('pwrB'),pw=document.getElementById('pwr');if(!b||!pw||pw.classList.contains('gone'))return;pw.classList.add('auto');
-  setTimeout(()=>{if(pw.classList.contains('gone'))return;b.classList.add('press');setTimeout(()=>{try{if(!pw.classList.contains('gone'))b.click()}catch(e){}},420)},1300)}
+ function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();glStop();voidBoot()},450)}
+ // 시그니처 뒤: 고요한 어둠 → 공허한 울림 → 대기등 → 릴레이 철컥 → 기존 CRT 켜짐과 부팅 오프닝
+ function voidBoot(){const pw=document.getElementById('pwr');if(!pw||pw.classList.contains('gone')||typeof powerOn!=='function')return;
+  pw.classList.add('void');const snd=LS.get('snd')!=='0'&&VOL.intro>0;
+  try{if(snd&&typeof aInit==='function')aInit()}catch(e){}
+  try{if(snd&&typeof AC!=='undefined'&&AC)voidSound(AC)}catch(e){}
+  const led=document.createElement('i');led.className='pwr-led';pw.appendChild(led);setTimeout(()=>led.classList.add('on'),1550);
+  setTimeout(()=>{led.remove();pw.classList.remove('void');if(!pw.classList.contains('gone'))powerOn(snd)},2450)}
+ function voidSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.5*Math.min(1.5,VOL.intro);o.connect(A.destination);
+  const env=(g,a,h,r,v,st)=>{g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+a);g.gain.setValueAtTime(v,st+a+h);g.gain.linearRampToValueAtTime(0,st+a+h+r)};
+  // 아주 낮은 웅웅거림
+  [41,61.7,82.4].forEach((f,i)=>{const s_=A.createOscillator(),g=A.createGain();s_.frequency.value=f;s_.detune.value=(i-1)*6;env(g,1.6,.55,.18,[.16,.08,.03][i],t);s_.connect(g);g.connect(o);s_.start(t);s_.stop(t+2.6)});
+  // 텅 빈 공간의 공기와 울림
+  const nb=A.createBuffer(1,A.sampleRate*3,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const nz=(type,f,q,v,f2)=>{const n=A.createBufferSource();n.buffer=nb;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.linearRampToValueAtTime(f2,t+2.3);fl.Q.value=q;const g=A.createGain();env(g,1.4,.75,.2,v,t);n.connect(fl);fl.connect(g);g.connect(o);n.start(t);n.stop(t+2.6)};
+  nz('lowpass',180,.7,.22);nz('bandpass',320,14,.06,260);nz('bandpass',870,16,.035,980);
+  // 멀리서 금속이 '팅' 울리고 메아리
+  [0,.38,.76].forEach((dl,k)=>[1240,1873,2690].forEach((f,j)=>{const s_=A.createOscillator(),g=A.createGain();s_.frequency.value=f;const st=t+.95+dl,v=(.02/(j+1))*Math.pow(.45,k);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+.01);g.gain.exponentialRampToValueAtTime(.0001,st+1.8);s_.connect(g);g.connect(o);s_.start(st);s_.stop(st+1.9)}));
+  // 대기등 '틱'
+  {const st=t+1.5,s_=A.createOscillator(),g=A.createGain();s_.frequency.value=2400;g.gain.setValueAtTime(.025,st);g.gain.exponentialRampToValueAtTime(.0001,st+.05);s_.connect(g);g.connect(o);s_.start(st);s_.stop(st+.06)}
+  // 릴레이 철컥
+  {const st=t+2.32,n=A.createBufferSource();n.buffer=nb;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1600;const g=A.createGain();g.gain.setValueAtTime(.5,st);g.gain.exponentialRampToValueAtTime(.001,st+.07);n.connect(fl);fl.connect(g);g.connect(o);n.start(st);n.stop(st+.1);
+   const s_=A.createOscillator(),g2=A.createGain();s_.frequency.setValueAtTime(130,st);s_.frequency.exponentialRampToValueAtTime(55,st+.12);g2.gain.setValueAtTime(.4,st);g2.gain.exponentialRampToValueAtTime(.001,st+.14);s_.connect(g2);g2.connect(o);s_.start(st);s_.stop(st+.16)}}
  // 로딩: 실제로 글꼴과 노심 화면 준비를 기다림
  async function load(ms,bad){sp.classList.add('ld');const steps=bad?['<b class="sp-bad">[ !! ] MEMORY CORRUPTION DETECTED</b>','[ OK ] AUDIO ENGINE · RECOVERED','[ OK ] FORMULA SET 13/13','<b class="sp-bad">[ !! ] KARLY.EXE · 응답 없음 (도망감)</b>']:['[ OK ] AUDIO ENGINE','[ OK ] FORMULA SET 13/13','[ OK ] CORE TELEMETRY','[ OK ] KARLY.EXE'];if(bad)sp.classList.add('bad');const t0=performance.now();
   const fonts=(document.fonts&&document.fonts.ready||Promise.resolve()).catch(()=>{});let k=0;

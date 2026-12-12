@@ -302,7 +302,7 @@
  (async()=>{const bar=tt.querySelector('.tt-lbar i'),lt=tt.querySelector('.tt-ltx'),tr=window.mdTr||(x=>x);const set=(p,t)=>{bar.style.width=p+'%';lt.textContent=tr(t)+' · '+p+'%'};
   const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
   try{set(6,'엔진 불러오는 중');const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();
-   try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1});window.__city3=c3;cityUse(c3);requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
+   try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1,refl:lv==='hi'?.5:lv==='mid'?.32:0});window.__city3=c3;cityUse(c3);requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
    if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}

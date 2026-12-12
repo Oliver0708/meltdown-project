@@ -140,7 +140,9 @@ window.mdCore3D=function(cv,opt){
   for(let i=0;i<NP;i++){const p=ps[i];p.y+=p.v*pv;if(p.y>12){p.y=0;p.a=Math.random()*6.283;p.r=Math.sqrt(Math.random())*U}pp[i*3]=Math.cos(p.a)*p.r;pp[i*3+1]=p.y;pp[i*3+2]=Math.sin(p.a)*p.r}pG.attributes.position.needsUpdate=true;
   R.render(S,cam)}
  function stop(){R.dispose()}
- return {frame,stop,box:()=>[BW,BH]}
+ // 미리 데우기: 숨은 것까지 잠깐 켜서 셰이더를 컴파일하고 한 번 그려 둠 (첫 화면에서 멈칫하지 않게)
+ function warm(){try{if(!BW)box(160);const hid=[];S.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});R.compile(S,cam);R.render(S,cam);hid.forEach(o=>o.visible=false)}catch(e){console.warn('C3D warm',e)}}
+ return {frame,stop,warm,box:()=>[BW,BH]}
 };
 
 // ── 소리 분석 (본편 재생): 스네어·하이햇 감지 + 음량. 결과는 SV2에 (2D·3D 노심이 함께 사용)

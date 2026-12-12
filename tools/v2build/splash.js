@@ -219,6 +219,8 @@
    try{if(typeof powerOn==='function')powerOn(snd);else document.getElementById('pwrB').click()}catch(e){try{document.getElementById('pwrB').click()}catch(e2){}}
    pw.classList.add('gone');setTimeout(()=>{pw.classList.remove('void');document.body.classList.remove('sig-on');window.__mdSig=0},1600);
    setTimeout(()=>{const crt=document.getElementById('crt');if(crt&&!crt.classList.contains('on')&&typeof boot==='function'&&!booting){try{boot()}catch(e){}}},1500)},VB*1000)}
+ // 본편 화면이 뜨는 순간(부팅을 건너뛴 경우 포함) 노심을 바로 보이게: 1.6초 타이머를 기다리지 않음
+ {const mo=new MutationObserver(()=>{const B=document.body;if(B.classList.contains('ui-in')&&(B.classList.contains('sig-on')||window.__mdSig)){B.classList.remove('sig-on');window.__mdSig=0;const p_=document.getElementById('pwr');p_&&p_.classList.remove('void')}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
  function walkSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.55*Math.min(1.5,VOL.intro);o.connect(A.destination);
   const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const pan=p=>{if(A.createStereoPanner){const n=A.createStereoPanner();n.pan.value=p;n.connect(o);return n}return o};
@@ -300,7 +302,7 @@
   const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
   try{set(6,'엔진 불러오는 중');const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();set(38,'공방 장면 준비 중');await fr();
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
-   if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}set(90,'글꼴 확인 중');
+   if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}
   set(100,'준비 완료');await new Promise(r=>setTimeout(r,280));tt.classList.remove('ld');tt.classList.add('rdy');sx('blip')})();
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>tt.addEventListener(t,e=>e.stopPropagation()));

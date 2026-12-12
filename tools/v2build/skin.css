@@ -94,7 +94,7 @@ body.vshow .vhud{left:28px}
 .vmode b{display:block;font-size:13px}.vmode span{font:12px var(--sans);opacity:.65}.vmode.on{background:var(--acc);color:#000;text-shadow:none}
 /* ---------- 휴대폰 ---------- */
 @media (max-width:760px){
- .vhead{left:10px;right:10px}.vbrand b{font-size:12px;letter-spacing:.06em}.vbrand .vbadge{display:none}.vbrand{padding:6px 10px;min-height:42px}.vhbtns .wide{display:none}.vbtn.ib{width:42px;min-height:42px}
+ .vhead{left:10px;right:10px}.vbrand b{font-size:12px;letter-spacing:.06em}.vbrand .vbadge{display:none}.vbrand{padding:6px 10px;min-height:42px}.vhbtns .wide{width:42px;min-height:42px;padding:0;font-size:0;justify-content:center}.vhbtns .wide::before{content:'?';font-size:17px;font-weight:700}.vbtn.ib{width:42px;min-height:42px}
  .veq{top:calc(64px + env(safe-area-inset-top))}.veq .f{font-size:13px}.veq .n{font-size:10px}
  .vhud{display:none}
  .vpanel{left:8px;right:8px;width:auto;top:auto;bottom:calc(140px + env(safe-area-inset-bottom));height:50vh;padding:10px 8px 8px}

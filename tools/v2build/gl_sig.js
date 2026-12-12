@@ -53,7 +53,7 @@ window.mdSigGL=function(host,opt){
    for(let i=0;i<40;i++){g.fillStyle=KC;g.globalAlpha=.6+rnd()*.4;const a=rnd()*6.28,r=.52+rnd()*.12;g.beginPath();g.arc(w/2+Math.cos(a)*w*r,h/2+Math.sin(a)*h*r,1+rnd()*5,0,6.283);g.fill()}g.globalAlpha=1});
  const sealT=tex(sealMk(0)),sealT2=opt.bad?tex(sealMk(1)):null;
  // 도장 고무면: 좌우 반전된 양각
- const rubC=cv(1024,640,(g,w,h)=>{g.fillStyle='#c8344f';g.fillRect(0,0,w,h);g.save();g.translate(w,0);g.scale(-1,1);sealDraw(g,w,h,'#ff7f98');g.restore()});
+ const rubC=cv(1024,640,(g,w,h)=>{g.fillStyle='#b8304a';g.fillRect(0,0,w,h);g.save();g.translate(w,0);g.scale(-1,1);sealDraw(g,w,h,'#e8364f');g.restore();g.fillStyle='rgba(120,10,30,.25)';for(let i=0;i<300;i++)g.fillRect(rnd()*w,rnd()*h,2+rnd()*6,2+rnd()*6)});
  const rubT=tex(rubC);
  // ── 재질
  const M=(o)=>new T3.MeshPhysicalMaterial(o);
@@ -130,14 +130,28 @@ window.mdSigGL=function(host,opt){
  paper.add(pL,hinge);sh(paper);S.add(paper);
  // 낙관 (종이 위에 젖은 잉크 → 마름)
  const SEW=27,SEH=SEW*.625;const sealM=M({map:sealT,transparent:true,roughness:.15,clearcoat:1,clearcoatRoughness:.05,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:0});
- const seal=new T3.Mesh(new T3.PlaneGeometry(SEW,SEH),sealM);seal.rotation.x=-Math.PI/2;seal.position.set(0,.03,0);seal.receiveShadow=true;paper.add(seal);
+ const sealG=new T3.PlaneGeometry(SEW,SEH,24,14);sealG.rotateX(-Math.PI/2);const seal=new T3.Mesh(sealG,sealM);seal.position.set(0,.03,0);
+ const INK={rev:{value:0},bleed:{value:0}};
+ sealM.onBeforeCompile=sh_=>{sh_.uniforms.uRev=INK.rev;sh_.uniforms.uBleed=INK.bleed;
+  sh_.fragmentShader=sh_.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRev,uBleed;float vh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vh(i),vh(i+vec2(1,0)),f.x),mix(vh(i+vec2(0,1)),vh(i+vec2(1,1)),f.x),f.y);}')
+   .replace('#include <map_fragment>','#include <map_fragment>\n{vec2 c=vMapUv-.5;c.x*=1.6;float d=length(c);float n=vn(vMapUv*14.)*.6+vn(vMapUv*41.)*.3;float e=uRev*1.25-d-n*.22;float m=smoothstep(0.,.045,e);\nvec2 o=vec2(uBleed*.0042,uBleed*.0067);float bl=(texture2D(map,vMapUv+o).a+texture2D(map,vMapUv-o).a+texture2D(map,vMapUv+vec2(o.x,-o.y)).a+texture2D(map,vMapUv+vec2(-o.x,o.y)).a)*.25;\ndiffuseColor.a=max(diffuseColor.a,bl*.5*uBleed)*m;diffuseColor.rgb*=mix(.72,1.,smoothstep(0.,.14,e));}')};
+ sealM.customProgramCacheKey=()=>'mdInk';seal.receiveShadow=true;paper.add(seal);
+ const bend=[pL,pR,seal].map(m=>{const a=m.geometry.attributes.position;return {m,a,b:Float32Array.from(a.array)}});
+ let curlDone=0;
+ function deform(t,pf,uf,land,th){const fl=t>=3&&t<4.6?(1-pf):0,ct=Math.cos(th),rest=cl((t-4.6)/1.2);
+  const Y=(gx,gz)=>{let y=0;if(fl>0)y+=fl*(1.9*Math.sin(gx*.22+t*8.5)*(Math.abs(gx)/21)+1.1*Math.sin(gz*.3-t*6.3));
+   if(land>0&&land<1)y+=.6*Math.max(0,Math.sin(Math.abs(gx)*.35-land*14))*(1-land)*cl(Math.abs(gx)/8);
+   y+=rest*(.5*Math.pow(cl((Math.abs(gx)-16)/5),2)+.32*Math.pow(cl((Math.abs(gz)-11)/4),2)+.1*Math.exp(-gx*gx/1.4));return y};
+  for(const B of bend){const a=B.a,b=B.b,ox=B.m===pL?-PW/4:B.m===pR?PW/4:0;for(let i=0;i<a.count;i++){const lx=b[i*3]+ox,lz=b[i*3+2];let y;
+    if(B.m===pR){const gx=lx*ct;y=(t>4.3?Math.max(0,Y(gx,lz)):Y(gx,lz))*ct+Math.sin(uf*Math.PI)*-3.2*Math.pow(lx/21,2)}else y=t>4.3?Math.max(0,Y(lx,lz)):Y(lx,lz);a.array[i*3+1]=y}
+   a.needsUpdate=true;B.m.geometry.computeVertexNormals()}}
  // 잉크 튐 + 먼지 퍼프
  // ── 3D 도장
  const stamp=new T3.Group(),stampIn=new T3.Group();stamp.add(stampIn);S.add(stamp);
  const BW=SEW+1.6,BD=SEH+1.4,RUB=.9,WOOD=3.4,NR=2.4,NH=10,KR=5.2;
  const stWood=woodT.clone();stWood.repeat.set(1.1,.7);stWood.needsUpdate=true;
  const mStW=M({map:stWood,color:0xffe0bf,roughness:.42,clearcoat:.7,clearcoatRoughness:.25});
- const rub=new T3.Mesh(new T3.BoxGeometry(BW,RUB,BD),[...Array(6)].map((_,i)=>i===3?new T3.MeshStandardMaterial({map:rubT,roughness:.6}):new T3.MeshStandardMaterial({color:0xe2445f,roughness:.55})));rub.position.y=RUB/2;
+ const rub=new T3.Mesh(new T3.BoxGeometry(BW,RUB,BD),[...Array(6)].map((_,i)=>i===3?M({map:rubT,roughness:.35,clearcoat:1,clearcoatRoughness:.08}):new T3.MeshStandardMaterial({color:0xe2445f,roughness:.55})));rub.position.y=RUB/2;
  const base=new T3.Mesh(new G.RoundedBoxGeometry(BW,WOOD,BD,4,.7),mStW);base.position.y=RUB+WOOD/2;
  const lab=new T3.Mesh(new T3.BoxGeometry(BW*.82,.12,BD*.14),M({color:0xff7f98,roughness:.35,clearcoat:.8}));lab.position.set(0,RUB+WOOD+.04,BD*.3);
  const neck=lathe([[NR*1.5,0],[NR*1.5,.5],[NR,1.4],[NR*.9,NH*.55],[NR*1.05,NH*.62],[NR*.82,NH*.7],[NR*.95,NH],[0,NH]],mStW,40);neck.position.y=RUB+WOOD;
@@ -208,6 +222,7 @@ window.mdSigGL=function(host,opt){
    {let mn=0;for(const cx of [-PW/2,0])for(const cz of [-PH/2,PH/2]){v3.set(cx,0,cz).applyEuler(paper.rotation);mn=Math.min(mn,v3.y)}paper.position.y=Math.max(paper.position.y,.06-mn)}
    const land=seg(t,4.55,4.75);if(land>0){paper.position.x+=Math.sin(land*Math.PI)*.4;}}
   const uf=E.o(seg(t,4.62,5.4));hinge.rotation.z=Math.max(0,lerp(Math.PI*.995,0,uf));hinge.position.y=.03*(1-uf)+.01;
+  if(t>=3&&t<6.2){deform(t,pf,uf,seg(t,4.55,5.1),hinge.rotation.z);curlDone=0}else if(t>=6.2&&!curlDone){deform(6.2,1,1,1,0);curlDone=1}
   // 도장: 오른쪽 위에서 호를 그리며 → 준비 동작 → 쾅 → 들림
   const sa=seg(t,5.45,6.25),sb=seg(t,6.25,6.5),sc=seg(t,6.5,6.62),sl=seg(t,7.2,8.5);stamp.visible=t>=5.45&&t<8.6;
   if(stamp.visible){let x,y,z,rz,rx;const ea=E.o(sa);x=lerp(36,0,ea);z=lerp(-30,0,ea);y=lerp(60,7,ea)+Math.sin(ea*Math.PI)*12;rz=lerp(.5,-.04,ea);rx=lerp(-.35,.06,ea);
@@ -219,7 +234,7 @@ window.mdSigGL=function(host,opt){
    const sq=seg(t,6.62,6.9);stampIn.scale.set(1+Math.sin(sq*Math.PI)*.03,1-Math.sin(sq*Math.PI)*.12,1+Math.sin(sq*Math.PI)*.03)}
   if(!stamp.visible)stBlob.material.opacity=0;
   // 낙관: 쾅 순간 찍히고, 들리며 드러남 → 젖은 광택이 마름
-  const rv=seg(t,7.25,7.8);sealM.opacity=t<6.62?0:lerp(.25,1,E.o(rv));seal.scale.setScalar(lerp(.985,1,E.o(rv)));
+  sealM.opacity=t<6.62?0:1;INK.rev.value=t<6.62?0:t<7.22?.32:lerp(.3,1,E.io(seg(t,7.2,8.7)));INK.bleed.value=E.o(seg(t,7.3,10));
   const dry=seg(t,7.4,10.4);sealM.clearcoat=1-dry;sealM.roughness=lerp(.12,.78,dry);
   // 먼지 퍼프
   const pu=seg(t,6.62,7.5);pM.opacity=pu>0&&pu<1?(1-pu)*.55:0;for(let i=0;i<NP;i++){const p=pV[i],e=E.o(pu);const ca=Math.cos(-.12),sa_=Math.sin(-.12);const lx=p[0]+p[2]*e,lz=p[1]+p[3]*e;pP[i*3]=lx*ca+lz*sa_;pP[i*3+1]=.3+p[4]*e*2;pP[i*3+2]=-lx*sa_+lz*ca}pG.attributes.position.needsUpdate=true;

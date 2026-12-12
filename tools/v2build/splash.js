@@ -23,26 +23,47 @@
   (function f(){const p=Math.min(1,(performance.now()-t0)/dur);kar.style.top=(y0+(y-y0)*p*p)+'px';
    if(p<1)requestAnimationFrame(f);else{kar.classList.add('land');try{karPaint(kar,'happy',false)}catch(e){}
     T.push(setTimeout(()=>{try{karPaint(kar,'blink',false)}catch(e){}},520),setTimeout(()=>{try{karPaint(kar,'happy',false)}catch(e){}},640))}})()}
- // ── 오류로 깨지는 끝: 노이즈 · 오류 덤프 · 칼리 도망 · 뚝 끊김
- function glitchOut(){sp.classList.add('gl');const W_=innerWidth,H_=innerHeight;
+ // ── 오류로 깨지는 끝: 칼리가 로고를 붙잡고 버티다 감전 → 글자가 와르르 무너짐 → 칼리 도망 → "&" 마지막 낙하 → 뚝 끊김
+ function glitchOut(){sp.classList.add('gl');const W_=innerWidth,H_=innerHeight,logo=sp.querySelector('.sp-logo'),LR=()=>logo.getBoundingClientRect();
   const nz=document.createElement('canvas');nz.className='sp-noise';nz.width=160;nz.height=90;sp.appendChild(nz);const nc=nz.getContext('2d');
   const dump=document.createElement('pre');dump.className='sp-dump';sp.appendChild(dump);const cols=Math.ceil(W_/7.3),rows=Math.ceil(H_/14)+2;
-  const HX='0123456789ABCDEF',MSG=['!! CORE-13 MEMORY FAULT !!','SEGMENTATION FAULT 0x00C0RE13','KARLY.EXE NOT RESPONDING','STACK OVERFLOW · REACTOR.SYS','!! CONTAINMENT BREACH !!','ERR 0xDEAD_BEEF','FATAL: ROD CONTROL LOST'];
+  const HX='0123456789ABCDEF',MSG=['!! CORE-13 MEMORY FAULT !!','SEGMENTATION FAULT 0x00C0RE13','KARLY.EXE NOT RESPONDING','STACK OVERFLOW · REACTOR.SYS','!! CONTAINMENT BREACH !!','ERR 0xDEAD_BEEF','FATAL: LOGO.SYS COLLAPSED'];
   const line=n=>{let o='';while(o.length<cols){if(Math.random()<.04*n){o+=' '+MSG[Math.random()*MSG.length|0]+' '}else{o+='0x';for(let i=0;i<4;i++)o+=HX[Math.random()*16|0];o+=Math.random()<.3?'█▓▒░'[Math.random()*4|0]:' '}}return o.slice(0,cols)};
-  const L=[],t0=performance.now();
-  (function f(){if(done)return;const e=(performance.now()-t0)/1000;if(e>2.5)return;
+  const L=[],t0=performance.now(),END=3.6;
+  (function f(){if(done)return;const e=(performance.now()-t0)/1000;if(e>END)return;
    const img=nc.createImageData(160,90);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255*(Math.random()<.5?1:.25);img.data[i]=v;img.data[i+1]=v*.55;img.data[i+2]=v*.5;img.data[i+3]=255}nc.putImageData(img,0,0);
-   nz.style.opacity=(.05+Math.min(.32,e*.18)*Math.random()).toFixed(2);
-   if(e>.75){const add=Math.min(4,1+(e-.75)*2.4|0);for(let i=0;i<add;i++)L.push(line(e));while(L.length>rows)L.shift();dump.textContent=L.join('\n')}
+   nz.style.opacity=(.04+Math.min(.3,e*.1)*Math.random()).toFixed(2);
+   if(e>1.9){const add=Math.min(4,1+(e-1.9)*2.2|0);for(let i=0;i<add;i++)L.push(line(e*.6));while(L.length>rows)L.shift();dump.textContent=L.join('\n')}
    requestAnimationFrame(f)})();
-  // 칼리: 깜짝 → 다다다 도망
-  try{karPaint(kar,'wow',false)}catch(e){}const bb=document.createElement('b');bb.className='sp-ex';bb.textContent='!';kar.parentNode.appendChild(bb);
-  bb.style.left=(parseFloat(kar.style.left)+kar.offsetWidth*.7)+'px';bb.style.top=(parseFloat(kar.style.top)-kar.offsetHeight*.45)+'px';
-  T.push(setTimeout(()=>{bb.remove();const x0=parseFloat(kar.style.left),y0=parseFloat(kar.style.top),t1=performance.now();let fr=0;
-   const iv=setInterval(()=>{try{karPaint(kar,fr++%2?'walk1':'walk2',false)}catch(e){}},70);T.push(iv);
-   (function run(){if(done)return;const e=(performance.now()-t1)/1000;const x=x0+e*e*700+e*120,hop=Math.max(0,Math.sin(e*28))*-6-Math.max(0,.18-e)*120;kar.style.left=x+'px';kar.style.top=(y0+hop)+'px';if(x<W_)requestAnimationFrame(run);else clearInterval(iv)})()},700));
-  T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove()},2500));
-  T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');load(1500,true)},2900))}
+  const kp=fr=>{try{karPaint(kar,fr,false)}catch(e){}},say=(t,ms)=>{const bb=document.createElement('b');bb.className='sp-ex';bb.textContent=t;logo.appendChild(bb);
+   const pos=()=>{bb.style.left=(parseFloat(kar.style.left)+kar.offsetWidth*.55)+'px';bb.style.top=(parseFloat(kar.style.top)-kar.offsetHeight*.5)+'px'};pos();const iv=setInterval(pos,30);T.push(setTimeout(()=>{clearInterval(iv);bb.remove()},ms),iv)};
+  // 1) 놀람
+  kp('wow');say('!',450);
+  // 2) 붙잡고 버티기
+  T.push(setTimeout(()=>{kp('held');kar.classList.add('brace');say('으읏…!',650)},450));
+  // 3) 감전
+  T.push(setTimeout(()=>{kar.classList.remove('brace');kar.classList.add('zap');say('찌릿!',550);let n=0;const iv=setInterval(()=>kp(n++%2?'wow':'held'),60);T.push(iv);
+   for(let i=0;i<10;i++){const sk=document.createElement('i');sk.className='sp-spark';sk.style.left=(parseFloat(kar.style.left)+kar.offsetWidth/2)+'px';sk.style.top=(parseFloat(kar.style.top)+kar.offsetHeight*.4)+'px';const a=Math.random()*6.28,d=30+Math.random()*50;sk.style.setProperty('--dx',Math.cos(a)*d+'px');sk.style.setProperty('--dy',Math.sin(a)*d+'px');logo.appendChild(sk);T.push(setTimeout(()=>sk.remove(),500))}
+   T.push(setTimeout(()=>{clearInterval(iv);kar.classList.remove('zap');kp('wow')},600))},1150));
+  // 4) 글자 무너짐: 글자마다 떨어지고 튕기며 바닥에 쌓임 ("&"는 마지막)
+  const ch=[];T.push(setTimeout(()=>{sp.classList.add('fall');const lr=LR(),floor=H_-28-lr.top;
+   sp.querySelectorAll('.sp-l1 span:not(.sp-amp)').forEach(sn=>{const t=sn.textContent;sn.textContent='';for(const c of t){const e=document.createElement('i');e.className='sp-ch';e.textContent=c;sn.appendChild(e)}});
+   const items=[...sp.querySelectorAll('.sp-ch')];items.sort(()=>Math.random()-.5);
+   items.forEach((e,k)=>{const r=e.getBoundingClientRect();ch.push({e,y:0,vy:0,x:0,vx:(Math.random()-.5)*90,r:0,vr:(Math.random()-.5)*500,go:1.75+k*.11,max:floor-(r.bottom-lr.top),done:0})});
+   const amp_=sp.querySelector('.sp-amp'),ar=amp_.getBoundingClientRect();ch.push({e:amp_,y:0,vy:0,x:0,vx:0,r:0,vr:160,go:3.0,max:floor-(ar.bottom-lr.top),done:0,amp:1});
+   let pt=performance.now();(function phys(){if(done)return;const now=performance.now(),dt=Math.min(.04,(now-pt)/1000);pt=now;const e=(now-t0)/1000;let live=0;
+    for(const c of ch){if(e<c.go){if(c.amp&&e>c.go-.45)c.e.style.transform=`rotate(${Math.sin(e*40)*6}deg)`;live++;continue}if(c.done)continue;live++;
+     c.vy+=1500*dt;c.y+=c.vy*dt;c.x+=c.vx*dt;c.r+=c.vr*dt;if(c.y>=c.max){c.y=c.max;if(c.vy>160){c.vy*=-.32;c.vx*=.6;c.vr*=.5}else{c.vy=0;c.vx=0;c.vr=0;c.done=1;c.r=Math.round(c.r/90)*90+(Math.random()-.5)*16}}
+     c.e.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.r.toFixed(1)}deg)`}
+    if(live&&e<END)requestAnimationFrame(phys)})()},1700));
+  // 5) 칼리: "&"에서 바닥으로 뛰어내림 → 떨어진 글자를 뛰어넘으며 도망
+  T.push(setTimeout(()=>{const lr=LR(),kh=kar.offsetHeight,fy=H_-28-lr.top-kh,x0=parseFloat(kar.style.left),y0=parseFloat(kar.style.top),t1=performance.now();let fr=0,iv=null;kar.classList.add('flip');
+   (function run(){if(done)return;const e=(performance.now()-t1)/1000;let x,y;
+    if(e<.42){const p=e/.42;x=x0-p*60;y=y0+(fy-y0)*p*p-Math.sin(p*Math.PI)*70;if(!iv)kp('wow')}
+    else{if(!iv){kar.classList.remove('flip');iv=setInterval(()=>kp(fr++%2?'walk1':'walk2'),75);T.push(iv)}const u=e-.42;x=x0-60+u*u*520+u*140;const hops=Math.max(0,Math.sin(u*9))*(u>.3&&u<1.1?46:8);y=fy-hops}
+    kar.style.left=x+'px';kar.style.top=y+'px';if(x<W_-lr.left+40&&e<3)requestAnimationFrame(run);else if(iv)clearInterval(iv)})()},1900));
+  T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove()},END*1000));
+  T.push(setTimeout(()=>{sp.classList.remove('gl','fall','cut','on');load(1500,true)},END*1000+400))}
  function finish(){if(done)return;done=true;T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>sp.remove(),450)}
  // 로딩: 실제로 글꼴과 노심 화면 준비를 기다림
  async function load(ms,bad){sp.classList.add('ld');const steps=bad?['<b class="sp-bad">[ !! ] MEMORY CORRUPTION DETECTED</b>','[ OK ] AUDIO ENGINE · RECOVERED','[ OK ] FORMULA SET 13/13','<b class="sp-bad">[ !! ] KARLY.EXE · 응답 없음 (도망감)</b>']:['[ OK ] AUDIO ENGINE','[ OK ] FORMULA SET 13/13','[ OK ] CORE TELEMETRY','[ OK ] KARLY.EXE'];if(bad)sp.classList.add('bad');const t0=performance.now();

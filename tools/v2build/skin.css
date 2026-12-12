@@ -385,3 +385,14 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 #crt.ig.c3{transform:scaleY(.025) scaleX(.85);animation:igC .22s}
 @keyframes igC{0%{filter:brightness(3) saturate(.3)}100%{filter:none}}
 #intro.igc{background:#000!important}#intro.igc>*:not(#crt):not(.skip){visibility:hidden}#intro.igc #crtBg{opacity:.5}
+
+#mdSplash.fall .sp-l1{animation:none;clip-path:none}
+.sp-ch{display:inline-block;font-style:normal;will-change:transform}
+#mdSplash .sp-amp{will-change:transform}
+.sp-kar.brace{animation:spBrace .07s steps(2) infinite}
+@keyframes spBrace{50%{transform:translate(1.5px,0) scale(1.03,.97)}}
+.sp-kar.zap{animation:spZap .06s steps(2) infinite}
+@keyframes spZap{0%{filter:brightness(3) invert(0) drop-shadow(0 0 10px #fff)}50%{filter:brightness(.6) invert(1) drop-shadow(0 0 14px #7df)}}
+.sp-kar.flip{transform:scaleX(-1)}
+.sp-spark{position:absolute;width:4px;height:4px;background:#e8fbff;box-shadow:0 0 8px #8ef;animation:spSpark .45s ease-out forwards}
+@keyframes spSpark{to{transform:translate(var(--dx),var(--dy));opacity:0}}

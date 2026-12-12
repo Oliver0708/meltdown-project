@@ -10,8 +10,7 @@ button,input,select,textarea{font-family:var(--mono)}
 #coreC{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 /* v1 화면 틀은 숨김 (기능은 그대로 살아 있음) */
 body>.bar,body>.app,body>.dock,#tabs,#showBtn,#showX,#showV,.fxl,#tour,#leverBox,.stage>.play,#gob,#recb{display:none!important}
-body::after{content:"";position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55) 100%);animation:vflk .14s steps(2) infinite}
-body.noscan::after{display:none}
+/* 예전 주사선 겹은 .cf 겹들(crtfx.js)로 대체 */
 @keyframes vflk{50%{opacity:.9}}
 @keyframes blink{50%{opacity:0}}
 /* ---------- 터미널 창 ---------- */
@@ -723,3 +722,32 @@ body.sig-on #coreC{opacity:0!important}
 .vperf button{font:700 11px var(--mono);color:var(--acc);background:#010804;border:1px solid var(--accD);border-radius:3px;padding:5px 8px;cursor:pointer}
 .vperf button.on{border-color:var(--acc);box-shadow:0 0 10px var(--accA);background:color-mix(in srgb,var(--acc) 14%,#010804)}
 #vPerfNow{opacity:.85}
+
+/* ---------- CRT 화면 질감 (.cf 겹들) ---------- */
+.cf{--cs:1;--ch:0;position:fixed;inset:0;z-index:80;pointer-events:none;display:block}
+body.noscan .cf,body.sig-on .cf{display:none}
+/* 주사선: 가는 어두운 줄 + 줄 사이 살짝 밝은 형광 */
+.cf-sl{background:repeating-linear-gradient(0deg,rgba(0,0,0,calc(.24*var(--cs))) 0 1px,transparent 1px 3px)}
+/* 형광 무늬: 세로 RGB 줄(어퍼처 그릴) */
+.cf-mk{background:repeating-linear-gradient(90deg,#ff5050 0 1px,#50ff60 1px 2px,#5068ff 2px 3px);mix-blend-mode:multiply;opacity:calc(.06*var(--cs))}
+/* 노이즈 */
+.cf-gr{inset:-200px!important;background-size:192px 192px;mix-blend-mode:overlay;opacity:calc((.10 + var(--ch)*.10)*var(--cs));animation:cfGr .5s steps(4) infinite;image-rendering:pixelated}
+@keyframes cfGr{0%{transform:translate(0,0)}25%{transform:translate(-61px,37px)}50%{transform:translate(43px,-89px)}75%{transform:translate(-97px,-23px)}}
+/* 천천히 내려가는 주사 띠 */
+.cf-rb{inset:auto 0 auto 0!important;top:0;height:26vh;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc) calc((3% + var(--ch)*5%)*var(--cs)),transparent) 50%,transparent);mix-blend-mode:screen;animation:cfRb calc(9s - var(--ch)*5s) linear infinite;will-change:transform}
+@keyframes cfRb{from{transform:translateY(-30vh)}to{transform:translateY(130vh)}}
+/* 가장자리 색 번짐 */
+.cf-ca{background:linear-gradient(90deg,rgba(255,40,110,calc(.025*var(--cs))),transparent 3.5%,transparent 96.5%,rgba(0,220,255,calc(.025*var(--cs))));mix-blend-mode:screen}
+/* 둥근 유리 모서리 + 볼록한 화면 그늘 + 은은한 깜빡임 */
+.cf-vg{border-radius:clamp(14px,3.2vmin,34px);box-shadow:0 0 0 60px #000,inset 0 0 clamp(30px,7vmin,90px) rgba(0,0,0,calc(.42*var(--cs) + .1)),inset 0 0 3px rgba(0,0,0,.9);
+ background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 58%,rgba(0,0,0,calc(.16*var(--cs))) 84%,rgba(0,0,0,calc(.42*var(--cs))) 100%);animation:cfFl 5.3s steps(1) infinite}
+@keyframes cfFl{0%,100%{opacity:1}31%{opacity:.94}32%{opacity:1}67%{opacity:.97}68%{opacity:1}}
+/* 유리 반사: 왼쪽 위 은은한 빛 + 테두리 하이라이트 */
+.cf-gl{border-radius:clamp(14px,3.2vmin,34px);background:radial-gradient(ellipse 55% 40% at 20% 6%,rgba(220,255,235,calc(.028*var(--cs))),transparent 70%),linear-gradient(128deg,rgba(220,255,235,calc(.014*var(--cs))) 0%,transparent 30%);box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.06*var(--cs))),inset 1px 0 0 rgba(255,255,255,calc(.03*var(--cs)))}
+/* 성능 '가벼움': 움직이는 겹·형광 무늬 끔 */
+body.crt-lite .cf-gr,body.crt-lite .cf-rb,body.crt-lite .cf-mk{display:none}body.crt-lite .cf-vg{animation:none}
+@media (prefers-reduced-motion:reduce){.cf-gr,.cf-rb,.cf-vg{animation:none!important}.cf-rb{display:none}}
+/* 질감 세기 버튼 */
+.vcrts{display:flex;gap:4px}
+.vcrts button{font:700 11px var(--mono);color:var(--acc);background:#010804;border:1px solid var(--accD);border-radius:3px;padding:5px 8px;cursor:pointer}
+.vcrts button.on{border-color:var(--acc);box-shadow:0 0 10px var(--accA);background:color-mix(in srgb,var(--acc) 14%,#010804)}

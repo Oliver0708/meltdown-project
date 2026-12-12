@@ -46,4 +46,4 @@
    if(hot>0){g.fillStyle=`rgba(255,255,245,${hot*.85})`;g.beginPath();g.arc(px,py,rad*.3,0,6.283);g.fill()}
    if(sir>0){g.strokeStyle=`rgba(255,50,40,${.35*sir*o.d})`;g.lineWidth=1;g.beginPath();g.arc(px,py,rad*1.05,0,6.283);g.stroke()}});
   if(on)SV2.binLen=fd.length;
-  if(C3)C3D.draw(g,{now,dt,heat,kick,melted,scr,play,col:heatCol(heat),cx:cx0+sx,cy:cy+sy,R,W,H,sir})}
+  if(window.mdCrt&&Math.abs(heat-(SV2.crh||0))>.04){SV2.crh=heat;mdCrt.heat(heat)}if(C3)C3D.draw(g,{now,dt,heat,kick,melted,scr,play,col:heatCol(heat),cx:cx0+sx,cy:cy+sy,R,W,H,sir})}

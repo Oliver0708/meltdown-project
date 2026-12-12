@@ -78,6 +78,7 @@ window.mdCore3D=function(cv,opt){
  const glowM=glowB(new T3.ShaderMaterial({side:T3.DoubleSide,uniforms:{uC:{value:new T3.Color()},uI:{value:0},uT:{value:0}},
   vertexShader:'varying vec2 vU;varying vec3 vN,vV;void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
   fragmentShader:'uniform vec3 uC;uniform float uI,uT;varying vec2 vU;varying vec3 vN,vV;void main(){float f=pow(abs(dot(vN,vV)),1.6);float k=pow(1.-vU.y,2.)*(.85+.15*sin(vU.x*40.+uT*3.));gl_FragColor=vec4(uC*f*k*uI*.35,1.);}'}));
+ const WHT=new T3.Color(1,1,1),shockM=glowB(new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})),shock=new T3.Mesh(new T3.TorusGeometry(1,.06,6,96),shockM);shock.rotation.x=Math.PI/2;shock.position.y=.15;shock.visible=false;root.add(shock);
  const pillar=new T3.Mesh(new T3.CylinderGeometry(U*.5,U*.8,8,48,1,true),glowM);pillar.position.y=4;root.add(pillar);
  const NP=q<1?140:240,pp=new Float32Array(NP*3),ps=[...Array(NP)].map(()=>({a:Math.random()*6.283,r:Math.sqrt(Math.random())*U,y:Math.random()*10,v:1+Math.random()*3}));
  const pG=new T3.BufferGeometry();pG.setAttribute('position',new T3.BufferAttribute(pp,3));const pM=glowB(new T3.PointsMaterial({map:dotT,size:.5,opacity:0}));root.add(new T3.Points(pG,pM));
@@ -96,16 +97,16 @@ window.mdCore3D=function(cv,opt){
  let W=1,H=1,BW=0,BH=0,DPR=1;
  let PV=-1;function box(Rb){const bw=Math.ceil(Rb*3.9/8)*8,bh=Math.ceil(Rb*4.0/8)*8,pv=window.MDP?MDP.v:0;if(Math.abs(bw-BW)>8||Math.abs(bh-BH)>8||pv!==PV){PV=pv;BW=bw;BH=bh;DPR=Math.min(q<1?1.25:1.6,devicePixelRatio||1)*(q<1?.85:1)*(window.MDP?MDP.L.dpr:1);R.setPixelRatio(DPR);R.setSize(BW,BH,false)}}
  const O=new T3.Object3D();let lt=0;
- function frame(st){const {now,heat,kick,melted,scr}=st,col=st.col||[120,255,170],dt=Math.min(.05,st.dt||.016),kk=kick||0,hot=Math.min(1,heat*1.1);
-  C3.setRGB(col[0]/255,col[1]/255,col[2]/255);
+ function frame(st){const {now,heat,kick,melted,scr}=st,col=st.col||[120,255,170],dt=Math.min(.05,st.dt||.016),kk=kick||0,hot=Math.min(1,heat*1.1),pre=st.pre||0,mt=st.mt??-1,mb=mt>=0?Math.exp(-mt*1.6):0;
+  C3.setRGB(col[0]/255,col[1]/255,col[2]/255);if(pre>0)C3.lerp(WHT,pre*pre*.65);if(mb>0)C3.lerp(WHT,mb*.8);
   W=st.W;H=st.H;box(st.R/(1+.06*kk));cam.aspect=W/H;
-  const pitch=(st.pitch??56)*Math.PI/180,fovY=cam.fov*Math.PI/180,ppu=st.R/U*.84*(1+.014*kk),D=(H/2)/Math.tan(fovY/2)/ppu;
-  const jx=melted?(Math.random()-.5)*.3:0,jy=melted?(Math.random()-.5)*.3:0,sw=Math.sin(now*.17)*.05;
+  const pitch=(st.pitch??56)*Math.PI/180,fovY=cam.fov*Math.PI/180,ppu=st.R/U*.84*(1+.014*kk+.1*pre*pre-.06*mb),D=(H/2)/Math.tan(fovY/2)/ppu;
+  const sk=(melted?.3:0)+mb*2.2+pre*pre*.12,jx=sk?(Math.random()-.5)*sk:0,jy=sk?(Math.random()-.5)*sk:0,sw=Math.sin(now*.17)*.05;
   cam.position.set(Math.sin(sw)*Math.cos(pitch)*D+jx,Math.sin(pitch)*D+jy,Math.cos(sw)*Math.cos(pitch)*D);cam.lookAt(jx,0,jy);
   st.bx=st.cx-BW/2;st.by=st.cy-BH*.56;cam.setViewOffset(W,H,(W/2-st.cx)+st.bx,(H/2-st.cy+st.R*.06)+st.by,BW,BH);cam.updateProjectionMatrix();
   // 수조
   waterM.uniforms.uC.value.copy(C3);waterM.uniforms.uI.value=.22+hot*.7+kk*.45+(melted?1.2:0);wt+=dt*(.45+(st.lv||0)*3.2);waterM.uniforms.uT.value=wt;const sr=st.rin||[];waterM.uniforms.uSn.value.set(sr[sr.length-1]??-9,sr[sr.length-2]??-9,sr[sr.length-3]??-9,-9);waterM.uniforms.uNow.value=now;
-  const rp=st.rip||[];waterM.uniforms.uRip.value.set(rp[rp.length-1]??-9,rp[rp.length-2]??-9,rp[rp.length-3]??-9,rp[rp.length-4]??-9);
+  const rp=st.rip||[];if(mt>=0&&mt<3)waterM.uniforms.uRip.value.set(now-mt,now-mt-.12,rp[rp.length-1]??-9,rp[rp.length-2]??-9);else waterM.uniforms.uRip.value.set(rp[rp.length-1]??-9,rp[rp.length-2]??-9,rp[rp.length-3]??-9,rp[rp.length-4]??-9);
   wallM.color.copy(C3);shellM.uniforms.uC.value.copy(C3);shellM.uniforms.uI.value=.04+.12*hot+.1*kk;rimM.color.copy(C3);rimM.opacity=.35+.35*hot+.3*kk+.6*(st.snr||0);guideM.color.copy(C3);
   // 뚜껑: 소리·킥 파동만큼 들썩 + 에너지가 크면 제멋대로 튐 + 멜트다운 땐 날아감
   const g=26,chaos=Math.max(0,hot-.55)*1.6+(melted?2:0);
@@ -135,7 +136,8 @@ window.mdCore3D=function(cv,opt){
    const ca=Math.cos(a),sa=Math.sin(a);tkP.set([ca*TR,0,sa*TR,ca*(TR+l),0,sa*(TR+l)],k*6);const bb=Math.min(1,.35+v*.65+swb*.5);tkC.set([C3.r*bb*.6,C3.g*bb*.6,C3.b*bb*.6,C3.r*bb,C3.g*bb,C3.b*bb],k*6)}
   tkG.attributes.position.needsUpdate=true;tkG.attributes.color.needsUpdate=true;
   // 빛 기둥 · 불꽃
-  glowM.uniforms.uC.value.copy(C3);glowM.uniforms.uI.value=.1+hot*1.0+kk*.5+(melted?1.5:0);glowM.uniforms.uT.value=now;pillar.scale.set(1,.5+hot*.9+kk*.3,1);pillar.position.y=4*pillar.scale.y;
+  glowM.uniforms.uC.value.copy(C3);glowM.uniforms.uI.value=.1+hot*1.0+kk*.5+(melted?1.5:0);glowM.uniforms.uT.value=now;pillar.scale.set(1+mb*.8,.5+hot*.9+kk*.3+pre*pre*1.2+mb*2.6,1+mb*.8);glowM.uniforms.uI.value+=pre*pre*.8+mb*3;pillar.position.y=4*pillar.scale.y;
+  if(mt>=0&&mt<1.6){const k=mt/1.6;shock.visible=true;const s=LIDR*.6+POOL*1.5*(1-Math.pow(1-k,3));shock.scale.set(s,s,1+k*6);shockM.color.copy(C3);shockM.opacity=(1-k)*1.4}else shock.visible=false;
   pM.color.copy(C3);pM.opacity=Math.max(0,hot-.45)*1.4+(melted?.8:0);const pv=dt*(1+hot*2);
   for(let i=0;i<NP;i++){const p=ps[i];p.y+=p.v*pv;if(p.y>12){p.y=0;p.a=Math.random()*6.283;p.r=Math.sqrt(Math.random())*U}pp[i*3]=Math.cos(p.a)*p.r;pp[i*3+1]=p.y;pp[i*3+2]=Math.sin(p.a)*p.r}pG.attributes.position.needsUpdate=true;
   R.render(S,cam)}

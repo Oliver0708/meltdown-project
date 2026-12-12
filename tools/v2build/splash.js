@@ -54,11 +54,11 @@
   <div class="sp-scr"><div class="sp-logo wd-paper"><div class="wd-sheet"></div><div class="wd-flap"></div><div class="wd-sshadow"></div>
    <div class="ws-mark wd-mark"><div class="ws-seal wd-seal"><div class="wd-chars"><canvas class="wd-ik" width="16" height="18"></canvas><b class="wd-hrt">♥</b><canvas class="wd-ie" width="16" height="18"></canvas></div>
     <div class="sp-l1 wd-t1"><span>Karly</span><span class="sp-amp">&amp;</span><span>Elli</span></div><div class="sp-l1 wd-t2"><span>WORKSHOP</span></div></div><div class="ws-ink"></div></div>
-   <div class="ws-stamp"><i class="ws-knob"></i><i class="ws-neck"></i><i class="ws-base"></i></div>
+   <div class="ws-stamp st3"></div>
    <canvas class="sp-kar" width="16" height="18"></canvas><canvas class="ws-elli" width="16" height="18"></canvas></div>
   <div class="sp-load"><div class="sp-lt">LOADING SYSTEM FILES</div><div class="sp-bar"><i></i></div><div class="sp-ls"></div></div></div></div><div class="wd-vig"></div>`;
  document.body.appendChild(sp);
- const scr=sp.querySelector('.sp-scr'),paper=sp.querySelector('.wd-paper'),mark=sp.querySelector('.wd-mark'),seal=sp.querySelector('.wd-seal'),ink=sp.querySelector('.ws-ink'),stamp=sp.querySelector('.ws-stamp'),sbase=sp.querySelector('.ws-base');
+ const scr=sp.querySelector('.sp-scr'),paper=sp.querySelector('.wd-paper'),mark=sp.querySelector('.wd-mark'),seal=sp.querySelector('.wd-seal'),ink=sp.querySelector('.ws-ink'),stamp=sp.querySelector('.ws-stamp');
  const kar=sp.querySelector('.sp-kar'),elli=sp.querySelector('.ws-elli'),ik=sp.querySelector('.wd-ik'),ie=sp.querySelector('.wd-ie'),bar=sp.querySelector('.sp-bar i'),ls=sp.querySelector('.sp-ls');
  const T=[],at=(s,f)=>T.push(setTimeout(f,s*1000));let done=false;
  const KC=[255,128,160],EC=[255,196,70];
@@ -69,6 +69,22 @@
  const wait=ms=>new Promise(r=>T.push(setTimeout(r,ms)));
  const tween=(ms,fn,ease)=>new Promise(res=>{const t0=performance.now();(function f(){if(done)return res();const p=Math.min(1,(performance.now()-t0)/ms);fn(ease?ease(p):p,p);if(p<1)requestAnimationFrame(f);else res()})()});
  const EZ={out:p=>1-Math.pow(1-p,3),in:p=>p*p,io:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,back:p=>{const c=1.5;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)}};
+ // ── 3D 도장: 고무판 · 나무 받침 · 네모 손잡이 · 동그란 머리 (종이 면 기준 위로 = +Z)
+ function box(par,x,y,z,w,d,h,c){const F=(cls,css,tf)=>{const f=document.createElement('div');f.className='sf '+cls;f.style.cssText=css+`;transform:${tf}`;par.appendChild(f)};
+  F('top',`left:${x}px;top:${y}px;width:${w}px;height:${d}px;background:${c.top}`,`translateZ(${z+h}px)`);
+  F('front',`left:${x}px;top:${y+d}px;width:${w}px;height:${h}px;background:${c.front};transform-origin:50% 0`,`translateZ(${z}px) rotateX(90deg)`);
+  F('back',`left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c.side};transform-origin:50% 0`,`translateZ(${z}px) rotateX(90deg)`);
+  F('left',`left:${x-h}px;top:${y}px;width:${h}px;height:${d}px;background:${c.side};transform-origin:100% 50%`,`translateZ(${z}px) rotateY(90deg)`);
+  F('right',`left:${x+w}px;top:${y}px;width:${h}px;height:${d}px;background:${c.side};transform-origin:0 50%`,`translateZ(${z}px) rotateY(-90deg)`)}
+ function buildStamp(W,D){stamp.innerHTML='';const rub=8,wood=Math.max(22,Math.min(40,D*.22)),nw=Math.max(30,Math.min(56,W*.15)),nh=Math.max(90,Math.min(170,D*1.15)),kd=Math.max(62,Math.min(130,W*.32));
+  const wd={top:'linear-gradient(135deg,#f6cf9c,#e3ab6f 55%,#d49a5e)',front:'linear-gradient(#d39858,#b37638)',side:'linear-gradient(90deg,#b77a3e,#9a612c)'};
+  box(stamp,0,0,0,W,D,rub,{top:'#ff5d7a',front:'linear-gradient(#ff6f8a,#d93c5c)',side:'#c8344f'});
+  box(stamp,0,0,rub,W,D,wood,wd);
+  // 받침 윗면 장식 띠 (분홍 라벨)
+  const lab=document.createElement('div');lab.className='sf lab';lab.style.cssText=`left:${W*.08}px;top:${D*.62}px;width:${W*.84}px;height:${Math.max(10,D*.12)}px;transform:translateZ(${rub+wood+.5}px)`;stamp.appendChild(lab);
+  box(stamp,W/2-nw/2,D/2-nw/2,rub+wood,nw,nw,nh,{top:'#e8b47a',front:'linear-gradient(90deg,#c48444,#f0c48e 45%,#b97a3e)',side:'linear-gradient(90deg,#a86c34,#8c5428)'});
+  const kn=document.createElement('div');kn.className='sf knob';kn.style.cssText=`left:${W/2-kd/2}px;top:${D/2-kd/2}px;width:${kd}px;height:${kd}px;transform-origin:50% 50%;transform:translateZ(${rub+wood+nh+kd*.32}px) rotateX(-30deg)`;stamp.appendChild(kn);
+  return rub+wood+nh+kd}
  function splat(){for(let i=0;i<22;i++){const d=document.createElement('i');const a=Math.random()*6.28,r=.55+Math.random()*.6,sz=3+Math.random()*9;d.style.cssText=`left:${50+Math.cos(a)*r*50}%;top:${50+Math.sin(a)*r*62}%;width:${sz}px;height:${sz}px`;ink.appendChild(d)}}
  async function wsIntro(k,bad){
   sp.classList.add('on');sx('tick');
@@ -79,11 +95,11 @@
   sx('whoosh');paper.classList.add('slide');await wait(760*k);
   sx('whoosh',1);paper.classList.add('unfold');await wait(700*k);
   // 도장 크기를 낙관에 맞추고 쾅
-  const sw=seal.offsetWidth,sh=seal.offsetHeight;stamp.style.width=(sw+24)+'px';stamp.style.height=Math.round((sh+4)/.56)+'px';
-  stamp.style.left=(seal.offsetLeft+mark.offsetLeft-12)+'px';stamp.style.top=(mark.offsetTop+seal.offsetTop+sh+2-Math.round((sh+4)/.56))+'px';
+  const sw=seal.offsetWidth,sh=seal.offsetHeight,SW=sw+24,SD=sh+20;stamp.style.width=SW+'px';stamp.style.height=SD+'px';
+  stamp.style.left=(seal.offsetLeft+mark.offsetLeft-12)+'px';stamp.style.top=(mark.offsetTop+seal.offsetTop-10)+'px';buildStamp(SW,SD);
   const ssh=sp.querySelector('.wd-sshadow');ssh.style.left=(mark.offsetLeft+seal.offsetLeft-20)+'px';ssh.style.top=(mark.offsetTop+seal.offsetTop-14)+'px';ssh.style.width=(sw+40)+'px';ssh.style.height=(sh+28)+'px';
   sp.classList.add('drop');sx('whoosh');await wait(460*k);
-  sp.classList.add('slam');sx('slam');splat();sbase.style.transform='translateX(-50%) scale(1.06,.88)';await wait(110);sbase.style.transform='';await wait(280*k);
+  sp.classList.add('slam');sx('slam');splat();stamp.classList.add('squish');await wait(130);stamp.classList.remove('squish');await wait(280*k);
   sp.classList.add('lift');sx('whoosh',1);await wait(260*k);mark.classList.add('reveal');sx('chime');
   await wait(650*k);sx('sparkle');sp.classList.add('glint');
   await wait(1300*k);

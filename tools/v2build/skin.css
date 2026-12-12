@@ -565,3 +565,13 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .wd-note{right:31vw!important;left:auto!important;bottom:15vh!important;top:auto!important;width:clamp(110px,14vw,190px)!important}
 .wd-pen{left:29vw!important;bottom:16vh!important;top:auto!important;width:clamp(170px,25vw,340px)!important}
 .wd-clip{left:62vw!important;bottom:11vh!important;top:auto!important}
+
+/* ── 3D 도장 */
+#mdSplash.wd .ws-stamp.st3{position:absolute;z-index:3;transform-style:preserve-3d;transform-origin:50% 50%;transform:translateZ(1100px);pointer-events:none;bottom:auto}
+#mdSplash.wd.drop .ws-stamp.st3{transform:translateZ(0);transition:transform .46s cubic-bezier(.62,0,.95,.45)}
+#mdSplash.wd.lift .ws-stamp.st3{transform:translateZ(1100px);transition:transform .6s cubic-bezier(.3,.1,.5,1)}
+#mdSplash.wd .ws-stamp.st3.squish{transform:translateZ(0) scale3d(1.03,1.03,.82)!important;transition:transform .06s!important}
+.st3 .sf{position:absolute;backface-visibility:visible}
+.st3 .sf.top{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.st3 .sf.lab{background:linear-gradient(#ff8fa6,#ff6f8f);border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.st3 .sf.knob{border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff1dc 0,#f3c48e 18%,#d79a5f 55%,#9c6235 92%);box-shadow:inset -6px -8px 14px rgba(80,40,10,.35)}

@@ -168,6 +168,12 @@ import json as _j
 _d=_j.load(open(B+'i18n_dict.json'));_d['r']=_j.load(open(B+'i18n_rich.json'))
 _code=open(B+'i18n.js').read().replace('__I18N__',_j.dumps(_d,ensure_ascii=False).replace('<','\\u003c'))
 _h=s.index('</head>');s=s[:_h]+'<script>'+_code+'</script>\n'+s[_h:]
+s=s.replace('<meta name="theme-color" content="#000000">','<meta name="theme-color" content="#020804">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icons/favicon-64.png">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MELTDOWN">',1)
+import datetime as _dt,os as _os
+_root=_os.path.dirname(_os.path.abspath(OUT));_ver=(_dt.datetime.utcnow()+_dt.timedelta(hours=9)).strftime('%m%d-%H%M%S')
+open(_os.path.join(_root,'sw.js'),'w').write(open(B+'sw.js').read().replace('__VER__',_ver))
+open(_os.path.join(_root,'manifest.webmanifest'),'w').write(_j.dumps({'name':'PROJECT MELTDOWN · 멜트다운 사운드 신시사이저','short_name':'MELTDOWN','description':'수식만으로 만드는 원자로 멜트다운 사운드 신시사이저','lang':'ko','start_url':'./','scope':'./','id':'./','display':'standalone','orientation':'any','background_color':'#000000','theme_color':'#020804',
+ 'icons':[{'src':'icons/icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icons/icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icons/icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},ensure_ascii=False,indent=1))
 open(OUT,'w').write(s)
 import wp_pack;print('wallpaper ->',wp_pack.make(OUT,B))
 print('built',OUT,len(s))

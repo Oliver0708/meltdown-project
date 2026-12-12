@@ -215,3 +215,17 @@ function wpBootSkip(){document.documentElement.classList.remove('wpPre');if(WPB)
 if(WP.on)setTimeout(()=>{if(!WP.noBoot)wpBoot();setTimeout(()=>document.documentElement.classList.remove('wpPre'),WP.noBoot?60:3600)},120);
 
 $v('vTutAgain').addEventListener('click',()=>{vSheet(null);setTimeout(startTut,250)});
+
+// ── 앱으로 설치 (PWA)
+let DIP=null;const isSA=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function insUpd(t){const b=$v('vInstall'),n=$v('vInstallNote');if(!b)return;const tr_=window.mdTr||(x=>x);if(isSA()){b.textContent=tr_('설치됨');b.disabled=true}if(t)n.textContent=tr_(t)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
+addEventListener('appinstalled',()=>{DIP=null;insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')});
+insUpd();
+$v('vInstall').addEventListener('click',async()=>{if(isSA())return;
+ if(DIP){DIP.prompt();try{const r=await DIP.userChoice;if(r.outcome==='accepted')insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')}catch(e){}DIP=null;return}
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(top!==self||!/github\.io$/.test(location.hostname))insUpd('사이트 주소(oliver0708.github.io/meltdown-project)에서 열어야 설치할 수 있어요');
+ else if(ios)insUpd('Safari 아래쪽 공유 버튼 → "홈 화면에 추가"를 눌러 주세요');
+ else insUpd('주소창 오른쪽의 설치 아이콘, 또는 브라우저 메뉴 → "앱 설치"를 눌러 주세요')});
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)&&!window.MD_WP&&top===self)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

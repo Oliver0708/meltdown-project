@@ -629,3 +629,8 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .sp-gorb{width:14px;height:14px;border-radius:50%;background:#ffc070;box-shadow:0 0 28px 8px rgba(255,190,110,.5);animation:spGorb 1.8s ease-in-out infinite;margin-bottom:6px}
 @keyframes spGorb{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.05)}}
 .sp-gate.go{opacity:0;pointer-events:none}
+
+/* 첫 터치로 시작했을 때: 전원 버튼이 스스로 눌림 */
+.pwr.auto .msg,.pwr.auto .mute{opacity:.35;transition:opacity .4s}
+.pwr button.pb.press{animation:pbPress .42s ease-out forwards}
+@keyframes pbPress{0%{transform:scale(1)}35%{transform:scale(.9);box-shadow:0 0 0 2px rgba(125,255,154,.9),0 0 60px rgba(125,255,154,.8)}100%{transform:scale(1.02);box-shadow:0 0 0 3px rgba(125,255,154,1),0 0 90px rgba(125,255,154,.9)}}

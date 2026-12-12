@@ -205,7 +205,9 @@
   T.push(setTimeout(()=>{run(kar,kpaint,R1,0);run(elli,epaint,R2,90)},420));
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove();sx('cut')},END*1000));
   T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');sp.classList.add('flat');load(1400,true)},END*1000+380))}
- function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();glStop()},450)}
+ function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();glStop();if(ungAt)autoPower()},450)}
+ function autoPower(){const b=document.getElementById('pwrB'),pw=document.getElementById('pwr');if(!b||!pw||pw.classList.contains('gone'))return;pw.classList.add('auto');
+  setTimeout(()=>{if(pw.classList.contains('gone'))return;b.classList.add('press');setTimeout(()=>{try{if(!pw.classList.contains('gone'))b.click()}catch(e){}},420)},1300)}
  // 로딩: 실제로 글꼴과 노심 화면 준비를 기다림
  async function load(ms,bad){sp.classList.add('ld');const steps=bad?['<b class="sp-bad">[ !! ] MEMORY CORRUPTION DETECTED</b>','[ OK ] AUDIO ENGINE · RECOVERED','[ OK ] FORMULA SET 13/13','<b class="sp-bad">[ !! ] KARLY.EXE · 응답 없음 (도망감)</b>']:['[ OK ] AUDIO ENGINE','[ OK ] FORMULA SET 13/13','[ OK ] CORE TELEMETRY','[ OK ] KARLY.EXE'];if(bad)sp.classList.add('bad');const t0=performance.now();
   const fonts=(document.fonts&&document.fonts.ready||Promise.resolve()).catch(()=>{});let k=0;
@@ -239,7 +241,8 @@
  async function startSig(){const k=again?.8:1;const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)}
  // 브라우저가 소리를 막는 환경(맥·아이폰 사파리 등): 한 번 눌러야 소리가 풀리므로 시작 화면을 먼저 보여줌
  let gateEl=null;
- function ungate(){if(!gated)return;gated=false;ungAt=performance.now();SX=mkSX(true);if(gateEl){gateEl.classList.add('go');setTimeout(()=>gateEl&&gateEl.remove(),500)}startSig()}
+ try{if(typeof aInit==='function'&&!aInit.__md){const f0=aInit;aInit=function(){if(AC&&AC.state!=='closed'){if(AC.state==='suspended')try{AC.resume()}catch(e){}return}f0()};aInit.__md=1}}catch(e){}
+ function ungate(){if(!gated)return;gated=false;ungAt=performance.now();SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}if(gateEl){gateEl.classList.add('go');setTimeout(()=>gateEl&&gateEl.remove(),500)}startSig()}
  if(!SX&&LS.get('snd')!=='0'&&VOL.intro>0&&(window.AudioContext||window.webkitAudioContext)){gated=true;if(!LS.get('sigCss')&&hasGL())loadGL();
   gateEl=document.createElement('div');gateEl.className='sp-gate';gateEl.innerHTML='<i class="sp-gorb"></i><b>눌러서 시작</b><small>소리와 함께 시작해요</small>';sp.appendChild(gateEl)}
  else startSig();

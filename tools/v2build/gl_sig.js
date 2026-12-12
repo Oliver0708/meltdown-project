@@ -6,7 +6,7 @@ window.mdSigGL=function(host,opt){
  // ── 렌더러
  const R=new T3.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
  const BUDGET=q<1?1.0e6:2.0e6;let DPR=1,fs=1;
- R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
+ R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
  R.toneMapping=T3.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.outputColorSpace=T3.SRGBColorSpace;
  R.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';host.appendChild(R.domElement);
  const S=new T3.Scene();S.background=new T3.Color(0x050302);
@@ -287,8 +287,7 @@ window.mdSigGL=function(host,opt){
  const CK=[[0,100,12,22,-24,-34,44],[1.5,94,15,20,-22,-32,40],[3.3,86,50,4,0,-2,0],[4.6,78,47,1.5,0,0,0],[6.2,74,45,0,0,0,0],[8.6,72,44,-1,0,0,0],[11.0,44,37,-4,0,-.5,0],[13,42,36,-5,0,-.5,0]];
  function camAt(t){return [t,...spl(CK,t)]}
  const SK1=[[5.45,36,60,-30,.5,-.35],[5.8,20,34,-16,.24,-.14],[6.12,3,8.5,-1.5,-.03,.05],[6.5,0,11.5,0,0,0]],SK2=[[7.2,0,0,0,0,0],[7.65,-1,5,-3,-.04,.1],[8.05,-6,26,-12,-.18,.33],[8.55,-15,82,-27,-.36,.56]];
- const DUR_=opt.bad?12.8:12.4,CUES_=opt.bad?[[.35,'tick'],[.62,'tick'],[.9,'chime'],[3.0,'whoosh'],[4.55,'thud'],[4.65,'whoosh1'],[5.45,'whoosh'],[6.62,'slam'],[7.2,'whoosh1'],[7.45,'chime'],[9.6,'glitch'],[9.62,'pop'],[9.7,'squeak'],[10.1,'boing'],[10.9,'blip'],[11.3,'boing'],[12.4,'cut']]:[[.35,'tick'],[.62,'tick'],[.9,'chime'],[3.0,'whoosh'],[4.55,'thud'],[4.65,'whoosh1'],[5.45,'whoosh'],[6.62,'slam'],[7.2,'whoosh1'],[7.45,'chime'],[9.8,'sparkle'],[11.2,'tick'],[11.75,'outro']];
- const DUR=DUR_+1.8,CUES=CUES_.filter(c=>c[0]<=3||c[0]>=5.45).map(c=>[c[0]<=3?c[0]:c[0]+1.8,c[1]]).concat([[3+2.2,'whoosh1'],[3+3.1,'whoosh1']]).sort((a,b)=>a[0]-b[0]);
+ const DUR=opt.bad?14.6:14.2,CUES=opt.bad?[[.35,'sw'],[.62,'sw'],[.9,'lampOn'],[3.0,'slide'],[4.85,'tap'],[5.2,'unfold'],[6.1,'unfold'],[7.25,'whoosh'],[8.42,'slam'],[9.0,'peel'],[9.15,'whoosh1'],[9.25,'motif'],[11.4,'glitch'],[11.42,'pop'],[11.5,'squeak'],[11.9,'boing'],[12.7,'blip'],[13.1,'boing'],[14.2,'cut']]:[[.35,'sw'],[.62,'sw'],[.9,'lampOn'],[3.0,'slide'],[4.85,'tap'],[5.2,'unfold'],[6.1,'unfold'],[7.25,'whoosh'],[8.42,'slam'],[9.0,'peel'],[9.15,'whoosh1'],[9.25,'motif'],[11.6,'sparkle'],[13.0,'lampOff'],[13.55,'outro']];
  const v3=new T3.Vector3();
  // ── 한 순간 그리기
  const PS=3,PP=4.35,EX=PP-2.55;

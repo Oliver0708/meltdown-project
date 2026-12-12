@@ -7,15 +7,48 @@
  // ── 로고 효과음: 브라우저가 클릭 전 소리를 허락할 때만 (설치한 PC 앱 등). 아니면 조용히.
  const SX=(()=>{let ac;try{if(LS.get('snd')==='0'||VOL.intro<=0)return null;ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
   if(ac.state!=='running'){try{ac.close()}catch(e){}return null}
-  const out=ac.createGain();out.gain.value=.34*Math.min(1.5,VOL.intro);const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;out.connect(cp);cp.connect(ac.destination);
+  const out=ac.createGain();out.gain.value=.55*Math.min(1.5,VOL.intro);const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;out.connect(cp);cp.connect(ac.destination);
   const NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),nd=NB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   const T0=()=>ac.currentTime;
   function env(g,t,a,h,r,v){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+h);g.gain.exponentialRampToValueAtTime(.0001,t+a+h+r)}
   function tone({f=440,f2,type='sine',a=.005,h=0,r=.15,v=.3,at=0,dest=out,q}){const t=T0()+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+h+r);env(g,t,a,h,r,v);o.connect(g);g.connect(dest);o.start(t);o.stop(t+a+h+r+.05);return o}
   function noise({a=.005,h=0,r=.1,v=.3,at=0,bp,q=1,bp2,lp,dest=out}){const t=T0()+at,n=ac.createBufferSource();n.buffer=NB;n.loop=true;let node=n;if(bp){const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(bp,t);if(bp2)f.frequency.exponentialRampToValueAtTime(bp2,t+a+h+r);f.Q.value=q;node.connect(f);node=f}if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;node.connect(f);node=f}
    const g=ac.createGain();env(g,t,a,h,r,v);node.connect(g);g.connect(dest);n.start(t,Math.random()*.5);n.stop(t+a+h+r+.05);return g}
-  let stat=null;
+  let stat=null,amb=[];
+  // 필터 체인 소음: [{t:'bandpass',f,f2,q}] 순서대로
+  function fnoise({chain=[],a=.005,h=0,r=.1,v=.3,at=0,dest=out,curve}){const t=T0()+at,n=ac.createBufferSource();n.buffer=NB;n.loop=true;let node=n;const d=a+h+r;
+   for(const c of chain){const f=ac.createBiquadFilter();f.type=c.t;f.frequency.setValueAtTime(c.f,t);if(c.f2)f.frequency.exponentialRampToValueAtTime(c.f2,t+d);f.Q.value=c.q||.7;node.connect(f);node=f}
+   const g=ac.createGain();if(curve){g.gain.setValueAtTime(0,t);g.gain.setValueCurveAtTime(curve.map(x=>x*v),t,d)}else env(g,t,a,h,r,v);node.connect(g);g.connect(dest);n.start(t,Math.random()*.8);n.stop(t+d+.05);return g}
+  // 오르골 음: 기음 + 빨리 사라지는 배음
+  function mbox(f,at,v){tone({f,a:.002,r:1.6,v,at});tone({f:f*2.005,a:.002,r:.5,v:v*.35,at});tone({f:f*3.01,a:.001,r:.18,v:v*.18,at});tone({f:f*5.4,a:.001,r:.05,v:v*.1,at})}
+  function hold(node,g){amb.push({node,g})}
   return{
+   // 방 공기: 낮은 실내 웅웅거림 + 먼 도시
+   room(){const t=T0(),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.2);g.connect(out);
+    const n=ac.createBufferSource();n.buffer=NB;n.loop=true;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;const ng=ac.createGain();ng.gain.value=.08;n.connect(lp);lp.connect(ng);ng.connect(g);n.start(t);
+    const n2=ac.createBufferSource();n2.buffer=NB;n2.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.4;const g2=ac.createGain();g2.gain.value=.008;n2.connect(bp);bp.connect(g2);g2.connect(g);n2.start(t,.3);
+    hold([n,n2],g)},
+   // 스위치 딸깍 (작은 것은 깜빡임)
+   sw(soft){const v=(soft?.6:1)*1.5;fnoise({chain:[{t:'bandpass',f:3800,q:2.2}],a:.0005,r:.012,v:.45*v});tone({f:1350,type:'triangle',a:.0005,r:.03,v:.1*v});fnoise({chain:[{t:'bandpass',f:420,q:3}],a:.001,r:.045,v:.28*v,at:.004})},
+   // 작업등 켜짐: 딸깍 + 전구 '팅' + 은은한 웅 + 따뜻한 화음 패드
+   lampOn(){this.sw();tone({f:5200,a:.001,r:.35,v:.012,at:.03});const t=T0(),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+2.4);g.connect(out);const os=[];
+    [[120,.012,'sine'],[240,.005,'sine'],[360,.002,'sine']].forEach(([f,v,ty])=>{const o=ac.createOscillator(),gg=ac.createGain();o.type=ty;o.frequency.value=f;gg.gain.value=v;o.connect(gg);gg.connect(g);o.start(t);os.push(o)});
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(g);[174.6,220,261.6,329.6].forEach((f,i)=>[-4,4].forEach(dt=>{const o=ac.createOscillator(),gg=ac.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=dt;gg.gain.value=.0055;o.connect(gg);gg.connect(lp);o.start(t+i*.12);os.push(o)}));
+    hold(os,g)},
+   // 종이가 나무 책상을 스침 (빠르게 시작해 천천히 멈춤)
+   slide(d){d=d||1.9;const N=48,c=[...Array(N)].map((_,i)=>{const p=i/(N-1);return Math.min(1,p*14)*Math.pow(1-p,1.6)*(.8+Math.random()*.4)});
+    fnoise({chain:[{t:'bandpass',f:2600,f2:900,q:.8}],a:0,r:d,v:.34,curve:c});fnoise({chain:[{t:'highpass',f:5200}],a:0,r:d,v:.1,curve:c});fnoise({chain:[{t:'lowpass',f:300}],a:0,r:d,v:.2,curve:c})},
+   tap(){fnoise({chain:[{t:'lowpass',f:700}],a:.002,r:.06,v:.45});fnoise({chain:[{t:'bandpass',f:2400,q:1}],a:.001,r:.03,v:.2})},
+   // 종이 펼침: 바스락 알갱이 + 공기 + 툭 내려앉음
+   unfold(){for(let i=0;i<18;i++){const p=Math.random();fnoise({chain:[{t:'bandpass',f:2000+Math.random()*4500,q:4+Math.random()*5}],a:.001,r:.008+Math.random()*.02,v:(.3+Math.random()*.45)*Math.sin(Math.PI*(.15+p*.8)),at:.05+p*.8})}
+    fnoise({chain:[{t:'bandpass',f:900,f2:380,q:.6}],a:.25,r:.55,v:.22});fnoise({chain:[{t:'lowpass',f:500}],a:.002,r:.07,v:.4,at:.86})},
+   // 들어 올릴 때 잉크가 '쩍'
+   peel(){fnoise({chain:[{t:'bandpass',f:900,f2:3200,q:3}],a:.015,r:.11,v:.6});tone({f:520,f2:1500,a:.002,r:.06,v:.1,at:.06})},
+   // 공방 시그니처 멜로디 (오르골)
+   motif(){[[659.3,0],[830.6,.16],[987.8,.32],[1318.5,.56],[1244.5,.78],[987.8,.94]].forEach(([f,d])=>mbox(f,d,.12));mbox(1661.2,1.18,.085);mbox(659.3*2,1.18,.07)},
+   // 작업등 꺼짐: 딸깍 + 웅·패드·방 공기 잦아듦
+   lampOff(){this.sw();this.roomOff(.9)},
+   roomOff(s){const t=T0();amb.forEach(({node,g})=>{try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+(s||.3));(Array.isArray(node)?node:[node]).forEach(o=>o.stop(t+(s||.3)+.05))}catch(e){}});amb=[]},
    on(){tone({f:38,f2:55,type:'sawtooth',a:.25,h:.5,r:1.2,v:.22});tone({f:7800,type:'sine',a:.3,h:.6,r:.9,v:.025});noise({bp:2400,q:.7,a:.002,r:.12,v:.35});tone({f:110,f2:55,type:'triangle',a:.002,r:.18,v:.35})},
    tick(){tone({f:1800+Math.random()*1600,type:'square',a:.001,r:.018,v:.035})},
    chime(){tone({f:659.3,a:.01,h:.05,r:1.1,v:.12});tone({f:987.8,a:.01,h:.05,r:1.3,v:.1,at:.14});tone({f:1318.5,a:.01,r:1.2,v:.04,at:.14})},
@@ -24,10 +57,12 @@
    off(){noise({bp:3000,q:.6,a:.002,r:.05,v:.3});tone({f:2400,f2:90,type:'sawtooth',a:.003,r:.3,v:.08});tone({f:70,f2:40,type:'sine',a:.002,r:.25,v:.3})},
    beep(bad){bad?tone({f:220,type:'square',a:.002,h:.06,r:.05,v:.09}):tone({f:1320,type:'square',a:.002,h:.025,r:.03,v:.05})},
    ready(){tone({f:880,a:.005,h:.04,r:.25,v:.07});tone({f:1760,a:.005,r:.3,v:.04,at:.06})},
-   whoosh(up){noise({bp:up?600:1800,bp2:up?2400:300,q:.8,a:up?.05:.3,r:up?.35:.12,v:.22})},
-   slam(){tone({f:95,f2:38,a:.002,r:.32,v:.55});noise({lp:900,a:.001,r:.12,v:.5});noise({bp:2600,q:.9,a:.001,r:.05,v:.3});tone({f:180,f2:120,type:'triangle',a:.002,r:.1,v:.2,at:.02})},
+   whoosh(up){noise({bp:up?600:1800,bp2:up?2400:300,q:.8,a:up?.05:.3,r:up?.35:.12,v:.42})},
+   slam(){tone({f:110,f2:40,a:.002,r:.45,v:.6});fnoise({chain:[{t:'highpass',f:3000}],a:.0005,r:.012,v:.35});fnoise({chain:[{t:'bandpass',f:760,q:6}],a:.001,r:.1,v:.5});fnoise({chain:[{t:'bandpass',f:2200,q:1.2}],a:.001,r:.045,v:.22});fnoise({chain:[{t:'lowpass',f:500}],a:.002,r:.2,v:.35});tone({f:180,f2:120,type:'triangle',a:.002,r:.1,v:.16,at:.02});
+    for(let i=0;i<6;i++){const at=.05+Math.random()*.32;[3150,4210,5480].forEach((f,j)=>tone({f:f*(.97+Math.random()*.06),a:.001,r:.25+Math.random()*.2,v:.012/(j+1),at}))}
+    for(let i=0;i<7;i++)fnoise({chain:[{t:'bandpass',f:1800+Math.random()*1800,q:6}],a:.001,r:.018,v:.06+Math.random()*.05,at:.03+Math.random()*.25})},
    pop(hi){tone({f:hi?880:660,f2:hi?1760:1320,a:.003,r:.12,v:.13});tone({f:hi?2640:1980,a:.002,r:.08,v:.04,at:.05})},
-   sparkle(){[0,.07,.14].forEach((d,i)=>tone({f:[1568,2093,2637][i],a:.003,r:.25,v:.05,at:d}))},
+   sparkle(){[0,.09,.18,.27].forEach((d,i)=>tone({f:[2093,2637,3136,4186][i],a:.004,r:.6,v:.045,at:d}))},
    squeak(){tone({f:900,f2:1700,type:'square',a:.002,r:.09,v:.06});tone({f:1700,f2:1100,type:'square',a:.002,r:.08,v:.05,at:.09})},
    outro(){noise({bp:900,bp2:300,q:.7,a:.05,r:.4,v:.12})},
    static(dur){const g=noise({bp:1800,q:.4,a:dur*.85,h:0,r:.05,v:.22});stat=g},
@@ -38,7 +73,7 @@
    thud(big){const p=big?1:.8+Math.random()*.6;tone({f:(big?150:260)*p,f2:(big?45:90)*p,a:.002,r:big?.35:.12,v:big?.42:.16});noise({lp:big?700:1400,a:.002,r:big?.18:.06,v:big?.35:.12})},
    step(){tone({f:900+Math.random()*200,type:'triangle',a:.001,r:.02,v:.04})},
    cut(){noise({bp:4000,q:.5,a:.001,r:.03,v:.4});tone({f:1800,f2:60,type:'sawtooth',a:.002,r:.35,v:.1});if(stat){try{stat.gain.cancelScheduledValues(T0());stat.gain.setValueAtTime(0,T0())}catch(e){}}},
-   close(ms){setTimeout(()=>{try{ac.close()}catch(e){}},ms||1500)}}})();
+   close(ms){this.roomOff(.4);setTimeout(()=>{try{ac.close()}catch(e){}},ms||1500)}}})();
  const sx=(k,...a)=>{if(SX)try{SX[k](...a)}catch(e){}};
  // ── 칼리&엘리 공방 시그니처: 책상 위 · 종이가 대각선으로 펼쳐짐 · 도장 쾅 (도장 안에 칼리와 엘리)
  const sp=document.createElement('div');sp.id='mdSplash';sp.className='wd';
@@ -195,7 +230,7 @@
    nz.style.opacity=(.04+Math.min(.22,e*.1)*Math.random()).toFixed(2);if(e>1.2){const add=Math.min(4,1+(e-1.2)*2.6|0);for(let i=0;i<add;i++)L.push(line(e*.7));while(L.length>rows)L.shift();dump.textContent=L.join('\n')}requestAnimationFrame(f)})();
   return ()=>{live=false;nz.remove();dump.remove()}}
  function glIntro(k,bad){const host=document.createElement('div');host.className='wd-gl';sp.prepend(host);sp.classList.add('glm','on');let endDump=null;
-  const cue=c=>{if(done)return;if(c==='whoosh1')sx('whoosh',1);else if(c==='glitch'){sx('static',3.2);endDump=glDump()}else if(c==='pop'){sx('pop');sx('pop',1)}else if(c==='cut'){sx('cut');endDump&&endDump()}else sx(c)};
+  const cue=c=>{if(done)return;if(c==='whoosh1')sx('whoosh',1);else if(c==='slide')sx('slide',1.9*k);else if(c==='lampOn'){sx('room');sx('lampOn')}else if(c==='glitch'){sx('roomOff',.15);sx('static',3.2);endDump=glDump()}else if(c==='pop'){sx('pop');sx('pop',1)}else if(c==='cut'){sx('cut');endDump&&endDump()}else sx(c)};
   try{const lowQ=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4;GLS=mdSigGL(host,{q:lowQ?.75:1,bad,onCue:cue,isDone:()=>done})}catch(e){console.warn('GL',e);host.remove();sp.classList.remove('glm');return false}
   GLS.play(k,()=>{if(done)return;endDump&&endDump();if(bad){glStop();host.remove();world.style.transform='none';sp.classList.add('flat');load(1400,true)}else{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>finish());setTimeout(finish,700)}});
   return true}

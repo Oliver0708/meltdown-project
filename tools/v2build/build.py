@@ -59,6 +59,7 @@ core=rep(core," g.strokeStyle=`rgba(${cs},.9)`;g.lineWidth=3;g.beginPath();g.arc
 core=rep(core,"g.arc(0,0,R*.98,0,6.283);g.stroke();g.setLineDash([]);","g.arc(0,0,R*.98,0,6.283);g.stroke();g.setLineDash([])}")
 core=rep(core,"{const sw=now*1.3%6.283,L=R*1.6;g.save();g.rotate(sw);","{const sw=now*1.3%6.283,L=R*1.6;if("+_C3+"){g.save();g.rotate(sw);")
 core=rep(core,"g.arc(0,0,L,-k*.045,-(k-1)*.045,false);g.closePath();g.fill()}g.restore();","g.arc(0,0,L,-k*.045,-(k-1)*.045,false);g.closePath();g.fill()}g.restore()}")
+core=rep(core,"const a=Math.PI/2+(k<36?1:-1)*(h+.5)/36*Math.PI+rot,da=","if(window.C3D&&C3D.on){C3D.tk=TK;C3D.tkr=rot;continue}const a=Math.PI/2+(k<36?1:-1)*(h+.5)/36*Math.PI+rot,da=")
 core=rep(core,' requestAnimationFrame(frame)}',' SV2.geo={cx:cx0,cy,R:R/(1+.06*kick)};if(REV.on)revealFx(g,cx0+sx,cy+sy,R,now);\n requestAnimationFrame(frame)}')   # 노심 등장 스캔 연출
 core=core.replace("const cv=$('bg')","const cv=$v('coreC')")
 core=re.sub(r'\bTH\b','VT',core)

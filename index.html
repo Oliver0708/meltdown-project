@@ -4528,7 +4528,8 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   if(rainP>.3){if(P.rainType==='run'){P.mode='run';P.cover=R_()<.5?2:1}else if(P.rainType==='hood')P.cover=1}
   const hw=halfW(cam.position.z-(lane?-3.9:10.6))+1.5;P.hw=hw+2.5;
   if(lead){P.x=lead.x-dir*(.5+R_()*.3);P.z=lead.z+(lead.z>10.6?-.6:.6);P.pal=lead;lead.pal=P;P.spd=lead.spd;P.mode=lead.mode;P.cover=lead.cover&&P.cover}
-  else{P.x=anyX?(rnd()*2-1)*hw*.9:(dir>0?-hw:hw);P.z=lane?-3.9+(rnd()-.5)*1.4:10.6+(rnd()-.5)*2.4}
+  else{P.x=anyX?(rnd()*2-1)*hw*.9:(dir>0?-hw:hw);P.z=lane?-3.9+(rnd()-.5)*1.4:10.6+(rnd()-.5)*2.4;
+   if(people.some(o=>o.lane===lane&&Math.abs(o.x-P.x)<1.6&&Math.abs(o.z-P.z)<.9)){P.on=false;return null}}
   P.z0=P.z;P.g.position.set(P.x,0,P.z);P.g.rotation.y=P.rot;P.g.scale.setScalar(P.s);S.add(P.g);people.push(P);
   if(!lead&&lane===0&&R_()<.22)spawnPerson(m,anyX,P);return P}
  function posePerson(P,dt,P1g,Dg){P.mt+=dt;
@@ -4556,9 +4557,12 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   // ── 이동
   let vT=stop||turning?0:run?(3.1+D*1.5)*P.spd:(.72+.85*u)*(1+D*1.8)*P.spd*(P.cover?1.35:1);
   // 일행이면 보조 맞추고, 앞사람이 느리면 따라가고, 마주 오면 옆으로 비켜 감
-  if(P.pal&&P.pal.on&&!stop){const ah=(P.pal.x-P.x)*P.dir;vT=P.pal.sp+Math.max(-.4,Math.min(.4,(ah-.15)*1.2))}
-  P.zT*=Math.pow(.3,dt);for(const o of people){if(o===P||o===P.pal||o.lane!==P.lane)continue;const dx=(o.x-P.x)*P.dir,dz=o.z-P.z;if(dx<=0||dx>2.6||Math.abs(dz)>.55)continue;
-   if(o.dir===P.dir){if(dx<1.3)vT=Math.min(vT,o.sp*.9)}else P.zT=(dz>0?-1:1)*.6}
+  if(P.pal&&P.pal.on&&!stop&&vT>0){const ah=(P.pal.x-P.x)*P.dir;vT=Math.max(.25,vT+Math.max(-.35,Math.min(.35,(ah-.15)*1.2)))}
+  // 앞이 막히면: 비슷한 속도면 보조를 맞추고, 멈췄거나 많이 느리면 옆으로 비켜 추월. 마주 오면 비켜 감
+  P.zT*=Math.pow(.4,dt);const want=vT;for(const o of people){if(o===P||o===P.pal||o.lane!==P.lane)continue;const dx=(o.x-P.x)*P.dir,dz=(o.z+o.zOff)-(P.z+P.zOff);if(dx<=0||dx>2.6||Math.abs(dz)>.6)continue;
+   if(o.dir===P.dir&&dx<1.4){if(o.sp>want*.65)vT=Math.min(vT,Math.max(o.sp,.3));else P.zT=(dz>0?-1:1)*.75}else if(o.dir!==P.dir)P.zT=(dz>0?-1:1)*.65}
+  // 정체 풀기: 걷는 중인데 2초 넘게 거의 안 움직이면 옆으로 빠져나감
+  if(!stop&&P.sp<.15&&want>.3){P.stuck=(P.stuck||0)+dt;if(P.stuck>2){P.zT=(P.zOff>0?-1:1)*.9;vT=Math.max(vT,.6)}}else P.stuck=0;
   P.zOff+=(P.zT-P.zOff)*Math.min(1,dt*2.5);P.g.position.z=P.z+P.zOff;
   P.sp+=(vT-P.sp)*Math.min(1,dt*4);const v=Math.max(0,P.sp);P.x+=P.dir*v*dt;P.g.position.x=P.x;
   const A=(run?.62:.2+.2*u+D*.15)*P.stride,k=6.283/(4*.91*Math.sin(A))*(run?1.15:1);P.ph+=v*dt*k;const mv=Math.min(1,v/.4),s=Math.sin(P.ph)*mv,c=Math.cos(P.ph);
@@ -4633,7 +4637,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  let W=0,H=0;function size(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,pr=Math.min(lite?1:PR,devicePixelRatio||1);if(w===W&&h===H)return;W=w;H=h;R.setPixelRatio(pr);R.setSize(W,H,false);comp.setPixelRatio(pr);comp.setSize(W,H);bloom.resolution.set(W/2,H/2);cam.aspect=W/H;if(refl)refl.getRenderTarget().setSize(Math.round(W*pr*RQ),Math.round(H*pr*RQ));
   const port=W/H<1;cam.fov=port?72:52;cam.position.set(0,port?7.5:5.6,port?27:20.5);cam.updateProjectionMatrix()}
  let swayT=rnd()*9,dbgC=null;
- function frame(){if(!run)return;requestAnimationFrame(frame);size();const t=now(),dt=Math.min(.05,t-last);last=t;swayT+=dt;
+ function frame(){if(!run)return;requestAnimationFrame(frame);size();const t=now(),dt=Math.min(.05,t-last)*(window.__cityTS||1);last=t;swayT+=dt;
   if(t-colT>.5){colT=t;const v=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'').trim();if(v){try{col.set(v)}catch(e){}}}
   mood+=(target+burst-mood)*Math.min(1,dt*1.5);if(burst>0)burst=Math.max(0,burst-dt*.45);const P=Math.max(0,mood),D=Math.max(0,-mood);
   if(dbgC){cam.position.set(dbgC[0],dbgC[1],dbgC[2]);cam.lookAt(dbgC[3],dbgC[4],dbgC[5])}else cam.lookAt(Math.sin(swayT*.11)*.6,(cam.fov>60?2.6:1.6)+Math.sin(swayT*.17)*.12,-10);
@@ -4659,7 +4663,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   start(){if(run)return;run=true;last=now();size();if(!people.length)for(let i=0;i<(lite?3:5);i++)spawnPerson(Math.max(0,mood),true);requestAnimationFrame(frame)},
   stop(){run=false},
   dispose(){run=false;try{R.dispose()}catch(e){}cv.remove()},
-  dbg(v){dbgC=v;if(!v){W=0}},get value(){return mood},canvas:cv}};
+  dbg(v){dbgC=v;if(!v){W=0}},stats(){return people.map(p=>({x:+p.x.toFixed(1),sp:+p.sp.toFixed(2),m:p.mode,l:p.lane}))},get value(){return mood},canvas:cv}};
 
 // ---------- 시작 로고: 칼리 & 엘리 공방 → 시스템 불러오기 → 전원 화면 ----------
 (function(){

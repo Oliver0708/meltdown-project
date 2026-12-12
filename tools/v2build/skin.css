@@ -707,3 +707,12 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 /* 타이틀~부팅 시작 사이에는 전원 버튼 화면을 절대 보이지 않음 */
 body.sig-on #pwr>*:not(.pwr-led){visibility:hidden!important}body.sig-on #pwr{background:#000}
 body.sig-on #coreC{opacity:0!important}
+
+/* 타이틀 로딩 */
+.tt-load{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:min(260px,70vw);transition:opacity .4s}
+.tt-lbar{width:100%;height:6px;border:1px solid color-mix(in srgb,var(--g) 50%,transparent);padding:1px}
+.tt-lbar i{display:block;height:100%;width:0;background:var(--g);box-shadow:0 0 10px var(--g);transition:width .35s ease-out}
+.tt-ltx{font-size:11px;letter-spacing:.25em;opacity:.65}
+.tt.ld .tt-menu{opacity:0;pointer-events:none;transform:translateY(6px)}
+.tt-menu{transition:opacity .5s,transform .5s}
+.tt.rdy .tt-load{opacity:0;height:0;overflow:hidden;margin:0}

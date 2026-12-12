@@ -210,14 +210,14 @@
  // 시그니처 뒤: 완전한 어둠 → 누군가 걸어와 의자에 앉고 → 컴퓨터 스위치 딸깍 → 팬·하드디스크 → '삑' → 기존 CRT 켜짐과 부팅 오프닝
  const VB=5.75;
  function pwrHide(){const pw=document.getElementById('pwr');if(pw&&!pw.classList.contains('gone'))pw.classList.add('void')}
- function voidBoot(){const pw=document.getElementById('pwr');if(!pw||pw.classList.contains('gone'))return;
+ function voidBoot(){const pw=document.getElementById('pwr');if(!pw||pw.classList.contains('gone')){window.__mdSig=0;return}
   pw.classList.add('void');const snd=LS.get('snd')!=='0'&&VOL.intro>0;
   try{if(snd&&typeof aInit==='function')aInit()}catch(e){}
   try{if(snd&&typeof AC!=='undefined'&&AC)walkSound(AC)}catch(e){}
   const led=document.createElement('i');led.className='pwr-led';pw.appendChild(led);setTimeout(()=>led.classList.add('on'),4450);
   setTimeout(()=>{led.remove();if(pw.classList.contains('gone'))return;
    try{if(typeof powerOn==='function')powerOn(snd);else document.getElementById('pwrB').click()}catch(e){try{document.getElementById('pwrB').click()}catch(e2){}}
-   pw.classList.add('gone');setTimeout(()=>{pw.classList.remove('void');document.body.classList.remove('sig-on')},1600);
+   pw.classList.add('gone');setTimeout(()=>{pw.classList.remove('void');document.body.classList.remove('sig-on');window.__mdSig=0},1600);
    setTimeout(()=>{const crt=document.getElementById('crt');if(crt&&!crt.classList.contains('on')&&typeof boot==='function'&&!booting){try{boot()}catch(e){}}},1500)},VB*1000)}
  function walkSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.55*Math.min(1.5,VOL.intro);o.connect(A.destination);
   const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -267,9 +267,12 @@
   (function f(){if(done||!live)return;const e=(performance.now()-t0)/1000;const img=nc.createImageData(160,90);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255*(Math.random()<.5?1:.25);img.data[i]=v;img.data[i+1]=v*.55;img.data[i+2]=v*.5;img.data[i+3]=255}nc.putImageData(img,0,0);
    nz.style.opacity=(.04+Math.min(.22,e*.1)*Math.random()).toFixed(2);if(e>1.2){const add=Math.min(4,1+(e-1.2)*2.6|0);for(let i=0;i<add;i++)L.push(line(e*.7));while(L.length>rows)L.shift();dump.textContent=L.join('\n')}requestAnimationFrame(f)})();
   return ()=>{live=false;nz.remove();dump.remove()}}
- function glIntro(k,bad){const host=document.createElement('div');host.className='wd-gl';sp.prepend(host);sp.classList.add('glm','on');let endDump=null;
-  const cue=c=>{if(done)return;if(c==='whoosh1')sx('whoosh',1);else if(c==='slide')sx('slide',1.9*k);else if(c==='lampOn'){sx('room');sx('lampOn')}else if(c==='glitch'){sx('roomOff',.15);sx('static',3.2);endDump=glDump()}else if(c==='pop'){sx('pop');sx('pop',1)}else if(c==='cut'){sx('cut');endDump&&endDump()}else sx(c)};
-  try{const lowQ=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4;GLS=mdSigGL(host,{q:lowQ?.75:1,bad,onCue:cue,isDone:()=>done})}catch(e){console.warn('GL',e);host.remove();sp.classList.remove('glm');return false}
+ let PRE=null;
+ function preGL(){if(PRE!==null)return PRE;if(!window.MDGL||typeof mdSigGL!=='function')return null;const host=document.createElement('div');host.className='wd-gl';host.style.visibility='hidden';sp.prepend(host);const ref={f:null};
+  try{const lowQ=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4;const G=mdSigGL(host,{q:lowQ?.75:1,bad,onCue:c=>ref.f&&ref.f(c),isDone:()=>done});PRE={host,G,ref}}catch(e){console.warn('GL',e);host.remove();PRE=false}return PRE}
+ function glIntro(k,bad){const P=PRE||preGL();if(!P)return false;const host=P.host;host.style.visibility='';sp.classList.add('glm','on');let endDump=null;
+  P.ref.f=c=>{if(done)return;if(c==='whoosh1')sx('whoosh',1);else if(c==='slide')sx('slide',1.9*k);else if(c==='lampOn'){sx('room');sx('lampOn')}else if(c==='glitch'){sx('roomOff',.15);sx('static',3.2);endDump=glDump()}else if(c==='pop'){sx('pop');sx('pop',1)}else if(c==='cut'){sx('cut');endDump&&endDump()}else sx(c)};
+  GLS=P.G;
   GLS.play(k,()=>{if(done)return;endDump&&endDump();if(bad){glStop();host.remove();world.style.transform='none';sp.classList.add('flat');load(1400,true)}else{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>finish());setTimeout(finish,700)}});
   return true}
  async function startSig(){pwrHide();const k=again?.8:1;const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)}
@@ -281,9 +284,10 @@
   try{SX&&SX.resume&&SX.resume()}catch(e){}try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state!=='running')IDLE.ac.resume()}catch(e){}}
  function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;ungAt=performance.now();unlockA();sx('slam');tt.classList.add('go');ttRun=false;setTimeout(()=>{tt.remove()},700);setTimeout(startSig,520)}
  gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');if(!LS.get('sigCss')&&hasGL())loadGL();
- const tt=document.createElement('div');tt.className='tt';
+ const tt=document.createElement('div');tt.className='tt ld';window.__mdSig=1;
  tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-scan"></div>
   <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
+   <div class="tt-load"><div class="tt-lbar"><i></i></div><span class="tt-ltx">SYSTEM LOADING</span></div>
    <nav class="tt-menu"><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
   <div class="tt-foot"><span>v2.0 · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
   <div class="tt-opt" hidden><div class="tt-win"><div class="tt-bar"><b>OPTIONS.SYS</b><span>옵션</span><button class="tt-x" data-a="back" aria-label="뒤로">×</button></div>
@@ -291,11 +295,19 @@
    <div class="tt-wfoot"><button class="tt-back" data-a="back">‹ 뒤로</button><span class="tt-hint">Esc 뒤로 · ←→ 탭</span></div></div></div>
   <div class="tt-off" hidden><i></i><b>전원이 꺼졌어요</b><small>다시 켜려면 누르세요</small></div>`;
  sp.appendChild(tt);
+ // 미리 불러오기: 엔진 → 공방 장면 → 3D 노심 → 글꼴 (끝나면 메뉴가 나타남)
+ (async()=>{const bar=tt.querySelector('.tt-lbar i'),lt=tt.querySelector('.tt-ltx'),tr=window.mdTr||(x=>x);const set=(p,t)=>{bar.style.width=p+'%';lt.textContent=tr(t)+' · '+p+'%'};
+  const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
+  try{set(6,'엔진 불러오는 중');const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();set(38,'공방 장면 준비 중');await fr();
+   if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
+   if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}set(90,'글꼴 확인 중');
+   await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}
+  set(100,'준비 완료');await new Promise(r=>setTimeout(r,280));tt.classList.remove('ld');tt.classList.add('rdy');sx('blip')})();
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>tt.addEventListener(t,e=>e.stopPropagation()));
  const ttItems=[...tt.querySelectorAll('.tt-menu button')];let ttSel=0,ttView='menu';
  const ttMark=()=>ttItems.forEach((b,i)=>b.classList.toggle('sel',i===ttSel));ttMark();
  ttItems.forEach((b,i)=>{b.addEventListener('pointerenter',()=>{if(ttSel!==i){ttSel=i;ttMark();sx('tick')}});b.addEventListener('click',()=>{ttSel=i;ttMark();ttAct(b.dataset.a)})});
- function ttAct(a){unlockA();if(a==='start')ungate();else if(a==='opt')optOpen();else if(a==='quit')ttQuit();else if(a==='back')ttBack()}
+ function ttAct(a){if(tt.classList.contains('ld'))return;unlockA();if(a==='start')ungate();else if(a==='opt')optOpen();else if(a==='quit')ttQuit();else if(a==='back')ttBack()}
  // 배경: 어둠 속에서 천천히 도는 노심 도면 + 레이더
  const tc=tt.querySelector('.tt-bg'),tg=tc.getContext('2d');let ttRun=true;
  (function draw(){if(!ttRun||done)return;const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(tc.width!==W*dpr){tc.width=W*dpr;tc.height=H*dpr}tg.setTransform(dpr,0,0,dpr,0,0);tg.clearRect(0,0,W,H);
@@ -339,7 +351,7 @@
  function ttBack(){if(ttView==='opt'){tt.querySelector('.tt-opt').hidden=true;tt.classList.remove('optv');ttView='menu';sx('tick')}else if(ttView==='off'){ttView='menu';tt.classList.remove('offv');tt.querySelector('.tt-off').hidden=true;sx('on')}}
  function ttQuit(){sx('off');try{window.close()}catch(e){}setTimeout(()=>{if(done)return;ttView='off';tt.classList.add('offv');tt.querySelector('.tt-off').hidden=false},320)}
  tt.querySelector('.tt-off').addEventListener('click',()=>ttBack());
- function ttKey(e){const k=e.key;if(ttView==='off'){ttBack();return}
+ function ttKey(e){const k=e.key;if(tt.classList.contains('ld'))return;if(ttView==='off'){ttBack();return}
   if(ttView==='opt'){const tabs=['gen','gfx','snd','info'];if(k==='Escape'||k==='Backspace')ttBack();else if(k==='ArrowRight'||k==='ArrowLeft'){optTab=tabs[(tabs.indexOf(optTab)+(k==='ArrowRight'?1:3))%4];sx('tick');optRender()}return}
   if(k==='ArrowDown'||k==='s'||k==='S'){ttSel=(ttSel+1)%ttItems.length;ttMark();sx('tick')}else if(k==='ArrowUp'||k==='w'||k==='W'){ttSel=(ttSel+ttItems.length-1)%ttItems.length;ttMark();sx('tick')}
   else if(k==='Enter'||k===' ')ttAct(ttItems[ttSel].dataset.a);else if(k==='Escape')ttSel=2,ttMark()}

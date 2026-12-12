@@ -148,5 +148,5 @@ window.C3D={on:false,k:null,cv:null,want:(()=>{try{return localStorage.getItem('
   if(window.MDGL)return go();if(!document.querySelector('script[src="mdgl.js"]')){const s=document.createElement('script');s.src='mdgl.js';s.async=true;document.head.appendChild(s)}
   let n=0;const iv=setInterval(()=>{if(window.MDGL){clearInterval(iv);go()}else if(++n>60){clearInterval(iv);this.busy=0}},250)},
  draw(g,st){if(st.R<24)return;try{st.tk=this.tk;st.tkr=this.tkr;st.rip=SV2.rip;st.rin=SV2.rin;st.hat=SV2.hat;st.hatN=SV2.hatN;st.snr=SV2.snr;st.cen=SV2.cen;st.cenE=SV2.cenE;st.lv=SV2.lv;this.k.frame(st);const [bw,bh]=this.k.box();g.drawImage(this.cv,-bw/2,-bh*.56,bw,bh)}catch(e){console.warn('C3D draw',e);this.on=false}}};
-setTimeout(()=>C3D.init(),400);
+setTimeout(()=>{if(!document.getElementById('mdSplash'))C3D.init()},400);
 {const b=document.getElementById('vCore3d');if(b){b.classList.toggle('on',C3D.want);b.addEventListener('click',()=>{C3D.set(!C3D.want);b.classList.toggle('on',C3D.want)})}}

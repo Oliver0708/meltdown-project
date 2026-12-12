@@ -3392,12 +3392,12 @@ window.mdSigGL=function(host,opt){
  const fibC=cv(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){const v=rnd()<.5?60:200;g.strokeStyle=`rgba(${v},${v},${v},.35)`;g.lineWidth=.6+rnd();const x=rnd()*w,y=rnd()*h,a=rnd()*6.28,l=3+rnd()*12;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}}),paperN=nmap(fibC,256,256,2.2);paperN.repeat.set(5,4);
  const mPaper=new T3.MeshStandardMaterial({normalMap:paperN,normalScale:new T3.Vector2(.5,.5),map:tex(paperC),color:0xd9d2c4,roughness:.92,side:T3.DoubleSide});
  // ── 책상
- const desk=new T3.Mesh(new T3.PlaneGeometry(420,300),mDesk);desk.rotation.x=-Math.PI/2;desk.receiveShadow=true;S.add(desk);
+ const desk=new T3.Mesh(new T3.PlaneGeometry(420,230),mDesk);desk.rotation.x=-Math.PI/2;desk.position.z=45;desk.receiveShadow=true;S.add(desk);
  // ── 조명: 작업등(스포트라이트) + 아주 약한 보조광
  const hemi=new T3.HemisphereLight(0x6b5848,0x120a06,.0);S.add(hemi);
  const lamp=new T3.SpotLight(0xffd29a,0,0,.6,.8,0);lamp.position.set(-40,62,-34);lamp.target.position.set(3,0,2);S.add(lamp,lamp.target);
  lamp.castShadow=true;const SM=q<1?1024:1536;lamp.shadow.mapSize.set(SM,SM);lamp.shadow.bias=-.0004;lamp.shadow.focus=1.25;lamp.shadow.normalBias=.03;lamp.shadow.camera.near=40;lamp.shadow.camera.far=220;
- const rim=new T3.DirectionalLight(0x8fb4ff,0);rim.position.set(60,40,80);S.add(rim);
+ const rim=new T3.DirectionalLight(0x8fb4ff,0);rim.position.set(30,70,-120);S.add(rim);
  // 작업등 갓 (화면 왼쪽 위 가장자리에 살짝 걸림)
  const lampG=new T3.Group();S.add(lampG);
  const mMetal=M({color:0x2c3a3a,metalness:.8,roughness:.32,clearcoat:.6});
@@ -3478,6 +3478,60 @@ window.mdSigGL=function(host,opt){
    const ring=new T3.Mesh(new T3.TorusGeometry(1.3,.16,10,32),ringM);ring.rotation.x=-Math.PI/2;ring.position.set(0,.2,-4.1);
    const ring2=new T3.Mesh(new T3.TorusGeometry(2.1,.18,10,40),ringM);ring2.rotation.x=-Math.PI/2;ring2.position.set(.8,.2,-7.2);
    k.add(body,print,ring,ring2);k.position.set(x,0,z);k.rotation.y=ry;props.add(sh(k));blob(x,z,8,8,.35)})}
+ // ── 벽 · 코르크보드 · 밤 창문 (멜트다운 냉각탑)
+ const WZ=-70,room=new T3.Group();S.add(room);
+ const wallC=cv(512,512,(g,w,h)=>{g.fillStyle='#8a7a6a';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=rnd()<.5?60:200;g.fillStyle=`rgba(${v},${v-10},${v-20},.05)`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*3)}});
+ const wallT=tex(wallC);wallT.wrapS=wallT.wrapT=T3.RepeatWrapping;wallT.repeat.set(5,2.4);
+ const wall=new T3.Mesh(new T3.PlaneGeometry(420,190),new T3.MeshStandardMaterial({map:wallT,color:0xb0a090,roughness:.95,normalMap:nmap(wallC,256,256,1.2),normalScale:new T3.Vector2(.6,.6)}));wall.material.normalMap.repeat.copy(wallT.repeat);wall.position.set(0,95,WZ);wall.receiveShadow=true;room.add(wall);
+ // 걸레받이
+ {const sk=new T3.Mesh(new T3.BoxGeometry(420,4,1.2),new T3.MeshStandardMaterial({color:0x4a3526,roughness:.7}));sk.position.set(0,2,WZ+.6);room.add(sk)}
+ // 코르크보드: 폴라로이드 · 포스트잇 · 노심 설계도 · 빨간 실
+ const corkC=cv(1100,760,(g,w,h)=>{g.fillStyle='#b98a55';g.fillRect(0,0,w,h);for(let i=0;i<26000;i++){const v=rnd();g.fillStyle=v<.5?`rgba(90,55,25,${.15+rnd()*.25})`:`rgba(235,200,150,${.1+rnd()*.2})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*2)}
+   const pins=[];const pin=(x,y,c)=>{pins.push([x,y]);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(x+4,y+5,11,0,6.283);g.fill();g.fillStyle=c;g.beginPath();g.arc(x,y,11,0,6.283);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x-3,y-4,4,0,6.283);g.fill()};
+   const card=(x,y,w_,h_,rot,draw)=>{g.save();g.translate(x,y);g.rotate(rot);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-w_/2+8,-h_/2+10,w_,h_);draw(-w_/2,-h_/2,w_,h_);g.restore()};
+   // 폴라로이드 두 장
+   [[KAR,'happy','#ff8fa6','#3b2a4a',200,230,-.08],[ELLI,'wink','#ffb83a','#20374a',390,215,.07]].forEach(([SP,fr,col,bg,x,y,r])=>card(x,y,170,200,r,(x0,y0,w_,h_)=>{g.fillStyle='#f7f4ec';g.fillRect(x0,y0,w_,h_);g.fillStyle=bg;g.fillRect(x0+12,y0+12,w_-24,w_-24);sprite(g,SP,fr,x0+22,y0+18,8.2,col);g.fillStyle='#555';g.font='italic 20px "Segoe Print","Comic Sans MS",cursive';g.textAlign='center';g.fillText(SP===KAR?'Karly ♥':'Elli ♥',x0+w_/2,y0+h_-16)}));
+   pin(200,140,'#e8364f');pin(390,122,'#3f7be0');
+   // 노심 설계도 (청사진)
+   card(760,300,380,300,.03,(x0,y0,w_,h_)=>{g.fillStyle='#1d4f8a';g.fillRect(x0,y0,w_,h_);g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;for(let i=0;i<w_;i+=19){g.beginPath();g.moveTo(x0+i,y0);g.lineTo(x0+i,y0+h_);g.stroke()}for(let i=0;i<h_;i+=19){g.beginPath();g.moveTo(x0,y0+i);g.lineTo(x0+w_,y0+i);g.stroke()}
+    g.strokeStyle='rgba(230,245,255,.9)';g.lineWidth=2.5;const cx=x0+w_*.42,cy=y0+h_*.52;[110,84,58,20].forEach(r=>{g.beginPath();g.arc(cx,cy,r,0,6.283);g.stroke()});
+    for(let i=0;i<16;i++){const a=i/16*6.283;g.beginPath();g.arc(cx+Math.cos(a)*84,cy+Math.sin(a)*84,9,0,6.283);g.stroke()}
+    g.fillStyle='rgba(230,245,255,.95)';g.font='bold 22px monospace';g.textAlign='left';g.fillText('CORE-13 · REV.2',x0+16,y0+32);g.font='15px monospace';g.fillText('CONTROL ROD ARRAY',x0+w_-180,y0+h_-60);g.fillText('MAX 2800°C',x0+w_-180,y0+h_-38);
+    g.strokeStyle='#ff5d7a';g.lineWidth=3;g.beginPath();g.arc(cx+84,cy-20,30,0,6.283);g.stroke();g.fillStyle='#ff5d7a';g.font='bold 20px "Comic Sans MS",cursive';g.fillText('여기 조심!!',cx+118,cy-50)});
+   pin(640,170,'#ffc446');pin(880,180,'#6bd36b');
+   // 포스트잇
+   [[150,520,-.1,'#ffe45c','폰트 정하기'],[330,560,.12,'#ff9fb6','엘리 간식 ✓'],[560,600,-.05,'#9fe8c9','로고 쾅!']].forEach(([x,y,r,c,t_])=>card(x,y,150,140,r,(x0,y0,w_,h_)=>{g.fillStyle=c;g.fillRect(x0,y0,w_,h_);g.fillStyle='rgba(60,40,40,.85)';g.font='bold 24px "Comic Sans MS",cursive';g.textAlign='center';g.fillText(t_,x0+w_/2,y0+h_/2+8)}));
+   pin(150,462,'#3f7be0');pin(330,500,'#e8364f');pin(560,542,'#ffc446');
+   // 빨간 실
+   g.strokeStyle='rgba(200,20,40,.85)';g.lineWidth=3;g.beginPath();g.moveTo(200,140);g.quadraticCurveTo(300,200,390,122);g.quadraticCurveTo(520,180,640,170);g.quadraticCurveTo(620,380,560,542);g.stroke();
+   pins.forEach(([x,y])=>{g.fillStyle='rgba(0,0,0,0)'});
+   // 나무 틀
+   g.strokeStyle='#5a3a22';g.lineWidth=34;g.strokeRect(17,17,w-34,h-34);g.strokeStyle='rgba(255,220,170,.15)';g.lineWidth=3;g.strokeRect(4,4,w-8,h-8)});
+ const cork=new T3.Mesh(new T3.BoxGeometry(66,45.6,1.6),[0,0,0,0,1,0].map(i=>i?new T3.MeshStandardMaterial({map:tex(corkC),roughness:.9}):new T3.MeshStandardMaterial({color:0x5a3a22,roughness:.8})));cork.position.set(-58,52,WZ+.9);cork.receiveShadow=true;room.add(cork);
+ // 창문: 밤 도시 + 멀리 냉각탑
+ const nightC=cv(800,900,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#050a1c');gr.addColorStop(.6,'#11203f');gr.addColorStop(1,'#2a2440');g.fillStyle=gr;g.fillRect(0,0,w,h);
+   for(let i=0;i<140;i++){g.fillStyle=`rgba(255,255,255,${.2+rnd()*.6})`;g.fillRect(rnd()*w,rnd()*h*.55,1.5,1.5)}
+   g.fillStyle='rgba(255,250,230,.9)';g.beginPath();g.arc(w*.78,h*.16,34,0,6.283);g.fill();g.fillStyle='#0b1530';g.beginPath();g.arc(w*.78+14,h*.16-8,30,0,6.283);g.fill();
+   // 지평선 도시 불빛 노을
+   {const hz=g.createLinearGradient(0,h*.45,0,h*.76);hz.addColorStop(0,'rgba(120,60,90,0)');hz.addColorStop(.6,'rgba(200,110,90,.35)');hz.addColorStop(1,'rgba(255,160,100,.55)');g.fillStyle=hz;g.fillRect(0,h*.45,w,h*.31)}
+   // 냉각탑 (쌍곡선 실루엣) + 수증기
+   const tw=(cx,base,hh,ww)=>{g.fillStyle='#060a16';g.beginPath();g.moveTo(cx-ww,base);g.quadraticCurveTo(cx-ww*.55,base-hh*.6,cx-ww*.72,base-hh);g.lineTo(cx+ww*.72,base-hh);g.quadraticCurveTo(cx+ww*.55,base-hh*.6,cx+ww,base);g.fill();
+    for(let i=0;i<30;i++){g.fillStyle=`rgba(200,190,210,${.05+rnd()*.07})`;g.beginPath();g.arc(cx+(rnd()-.3)*ww*1.6,base-hh-20-rnd()*140,20+rnd()*40,0,6.283);g.fill()}
+    g.fillStyle='rgba(255,170,120,.18)';g.fillRect(cx-ww*.72,base-hh,ww*1.44,3)};
+   tw(w*.30,h*.74,210,80);tw(w*.52,h*.74,150,58);
+   // 도시 불빛 (흐릿한 동그라미)
+   g.fillStyle='#070b18';g.fillRect(0,h*.72,w,h);for(let i=0;i<14;i++){const bw=40+rnd()*90,bh=25+rnd()*75;g.fillRect(rnd()*w,h*.74-bh,bw,bh+400)}
+   for(let i=0;i<120;i++){const x=rnd()*w,y=h*.62+rnd()*h*.36,r=3+rnd()*14,c=[[255,200,120],[255,170,90],[150,200,255],[255,120,140]][rnd()*4|0];const gr2=g.createRadialGradient(x,y,0,x,y,r);gr2.addColorStop(0,`rgba(${c},.55)`);gr2.addColorStop(.6,`rgba(${c},.25)`);gr2.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr2;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}});
+ const WX=8,WY=53,WW=40,WH=46;
+ const glass=new T3.Mesh(new T3.PlaneGeometry(WW,WH),new T3.MeshBasicMaterial({map:tex(nightC),color:0xc0c8dc}));glass.position.set(WX,WY,WZ+.2);room.add(glass);
+ {const fm=new T3.MeshStandardMaterial({color:0xe9e2d6,roughness:.6}),bar=(w_,h_,x,y)=>{const b=new T3.Mesh(new T3.BoxGeometry(w_,h_,2.2),fm);b.position.set(WX+x,WY+y,WZ+1.1);room.add(b)};
+  bar(WW+5,2.6,0,WH/2+1.3);bar(WW+5,2.6,0,-WH/2-1.3);bar(2.6,WH,-WW/2-1.3,0);bar(2.6,WH,WW/2+1.3,0);bar(1.4,WH,0,0);bar(WW,1.4,0,4);
+  const sill=new T3.Mesh(new T3.BoxGeometry(WW+10,1.6,6),fm);sill.position.set(WX,WY-WH/2-3.4,WZ+3);sill.castShadow=true;room.add(sill)}
+ // 냉각탑 경고등 (창 위에 붙은 빛)
+ const towerL=new T3.Sprite(new T3.SpriteMaterial({map:null,color:0xff3040,transparent:true,blending:T3.AdditiveBlending,depthWrite:false,opacity:0}));towerL.position.set(WX-WW/2+WW*.30,WY+WH/2-WH*(1-(1-.74)-210/900)-0.0,WZ+.4);towerL.scale.set(3.2,3.2,1);room.add(towerL);
+ towerL.position.y=WY+WH/2-WH*((900*.74-210)/900);
+ // 달빛 + 벽에 번지는 작업등 빛
+ const wallGlow=new T3.PointLight(0xffb070,0,95,1.3);wallGlow.position.set(-36,70,WZ+16);S.add(wallGlow);
  // ── 종이 (반으로 접혀 내려와 펼쳐짐)
  const PW=42,PH=30,paper=new T3.Group(),half=(u0)=>{const gm=new T3.PlaneGeometry(PW/2,PH,24,16);const uv=gm.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,u0+uv.getX(i)*.5);gm.rotateX(-Math.PI/2);return gm};
  const pL=new T3.Mesh(half(0),mPaper);pL.position.x=-PW/4;const hinge=new T3.Group();const pR=new T3.Mesh(half(.5),mPaper);pR.position.x=PW/4;hinge.add(pR);
@@ -3527,7 +3581,7 @@ window.mdSigGL=function(host,opt){
  const BT=9.9;
  // ── 먼지 입자 (작업등 빛줄기 안)
  const dotC=cv(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});const dotT=tex(dotC);
- halo.material.map=dotT;halo.material.needsUpdate=true;
+ halo.material.map=dotT;halo.material.needsUpdate=true;towerL.material.map=dotT;towerL.material.needsUpdate=true;
  const ND=q<1?90:200,dP=new Float32Array(ND*3),dS=[];for(let i=0;i<ND;i++){dS.push([rnd()*70-38,rnd()*60+2,rnd()*60-34,rnd()*6.28,.3+rnd()*.7])}
  const dG=new T3.BufferGeometry();dG.setAttribute('position',new T3.BufferAttribute(dP,3));
  const dM=new T3.PointsMaterial({map:dotT,size:.38,color:0xffe2b8,transparent:true,opacity:0,depthWrite:false,blending:T3.AdditiveBlending});const dust=new T3.Points(dG,dM);S.add(dust);
@@ -3555,7 +3609,7 @@ window.mdSigGL=function(host,opt){
  const cl=x=>x<0?0:x>1?1:x,seg=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,e)=>a+(b-a)*e;
  const E={o:p=>1-Math.pow(1-p,3),i:p=>p*p*p,io:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,s:p=>p*p*(3-2*p),back:p=>{const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)}};
  // 카메라 키프레임 [t, 거리, 내려다보는 각도, 좌우 회전, 목표 x, z]
- const CK=[[0,96,14,30,-30,-30,40],[1.5,90,17,27,-28,-28,36],[3.3,86,50,4,0,-2,0],[4.6,78,47,1.5,0,0,0],[6.2,74,45,0,0,0,0],[8.6,72,44,-1,0,0,0],[11.0,44,37,-4,0,-.5,0],[13,42,36,-5,0,-.5,0]];
+ const CK=[[0,100,12,22,-24,-34,44],[1.5,94,15,20,-22,-32,40],[3.3,86,50,4,0,-2,0],[4.6,78,47,1.5,0,0,0],[6.2,74,45,0,0,0,0],[8.6,72,44,-1,0,0,0],[11.0,44,37,-4,0,-.5,0],[13,42,36,-5,0,-.5,0]];
  function camAt(t){let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1],e=E.io(seg(t,a[0],b[0]));return a.map((v,j)=>lerp(v,b[j],e))}
  const DUR=opt.bad?12.8:12.4,CUES=opt.bad?[[.35,'tick'],[.62,'tick'],[.9,'chime'],[3.0,'whoosh'],[4.55,'thud'],[4.65,'whoosh1'],[5.45,'whoosh'],[6.62,'slam'],[7.2,'whoosh1'],[7.45,'chime'],[9.6,'glitch'],[9.62,'pop'],[9.7,'squeak'],[10.1,'boing'],[10.9,'blip'],[11.3,'boing'],[12.4,'cut']]:[[.35,'tick'],[.62,'tick'],[.9,'chime'],[3.0,'whoosh'],[4.55,'thud'],[4.65,'whoosh1'],[5.45,'whoosh'],[6.62,'slam'],[7.2,'whoosh1'],[7.45,'chime'],[9.8,'sparkle'],[11.2,'tick'],[11.75,'outro']];
  const v3=new T3.Vector3();
@@ -3565,7 +3619,8 @@ window.mdSigGL=function(host,opt){
   // 작업등: 딸깍딸깍 깜빡이다 켜짐 → 마지막에 꺼짐
   let L=0;if(t>.35&&t<.45)L=.35;else if(t>.62&&t<.68)L=.25;else if(t>=.9)L=E.o(seg(t,.9,2.2));
   if(t>11.2){L=t<11.32?.4:t<11.42?.15:t<11.5?.5:Math.max(0,1-seg(t,11.5,11.75))}
-  lamp.intensity=L*3.6;hemi.intensity=.03+L*.10;rim.intensity=L*.18;bulbM.emissiveIntensity=L*6;mIn.emissiveIntensity=L*1.6;halo.material.opacity=L*.8;shaftM.uniforms.uI.value=L*(opt.bad&&t>9.6?(Math.sin(t*53)>-.6?1:.2):1);shaftM.uniforms.uT.value=t;S.environmentIntensity=.04+L*.14;
+  lamp.intensity=L*3.6;hemi.intensity=.03+L*.10;rim.intensity=.25+L*.1;wallGlow.intensity=L*38;
+  {const bb=opt.bad&&t>9.6,ph=bb?(t*6.5)%1:(t*.8)%1;towerL.material.opacity=bb?(ph<.5?1:.1):(ph<.18?.95:.06);towerL.scale.setScalar(bb?4.6:3.2)}bulbM.emissiveIntensity=L*6;mIn.emissiveIntensity=L*1.6;halo.material.opacity=L*.8;shaftM.uniforms.uI.value=L*(opt.bad&&t>9.6?(Math.sin(t*53)>-.6?1:.2):1);shaftM.uniforms.uT.value=t;S.environmentIntensity=.04+L*.14;
   grade.uniforms.uT.value=(t*24|0)%97;grade.uniforms.uFade.value=cl((t-11.75)/.5);
   // 카메라 (+ 쾅 흔들림)
   const c=camAt(t),D=Math.max(c[1]*fitK,(SEW/2+2.5)/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)),pt=c[2]*Math.PI/180,yw=c[3]*Math.PI/180;let jx=0,jy=0;const sk=seg(t,6.62,7.1);if(sk>0&&sk<1){const a=(1-sk)*(1-sk)*.9;jx=Math.sin(t*90)*a;jy=Math.cos(t*77)*a}

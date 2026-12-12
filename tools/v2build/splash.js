@@ -284,7 +284,8 @@
  // ── 타이틀 화면: PROJECT MELTDOWN · 시작 / 옵션 / 종료 (시작을 누르는 터치로 소리도 풀림)
  let unl=false;function unlockA(){if(!unl){unl=true;if(!SX)SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}}
   try{SX&&SX.resume&&SX.resume()}catch(e){}try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state!=='running')IDLE.ac.resume()}catch(e){}}
- function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;ungAt=performance.now();unlockA();sx('slam');tt.classList.add('go');ttRun=false;setTimeout(()=>{tt.remove()},700);setTimeout(startSig,520)}
+ function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;const BU=CITY?900:0;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
+ setTimeout(()=>{tt.classList.add('go');ttRun=false;setTimeout(()=>{CITY&&CITY.stop();tt.remove()},700);setTimeout(startSig,520)},BU)}
  gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');if(!LS.get('sigCss')&&hasGL())loadGL();
  const tt=document.createElement('div');tt.className='tt ld';window.__mdSig=1;
  tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-scan"></div>
@@ -306,21 +307,14 @@
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}
   set(100,'준비 완료');await new Promise(r=>setTimeout(r,280));tt.classList.remove('ld');tt.classList.add('rdy');sx('blip')})();
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>tt.addEventListener(t,e=>e.stopPropagation()));
+ let ttTouched=false;const ttMood=i=>{try{CITY&&CITY.mood(i==null?0:[1,0,-1][i])}catch(e){}};
  const ttItems=[...tt.querySelectorAll('.tt-menu button')];let ttSel=0,ttView='menu';
- const ttMark=()=>ttItems.forEach((b,i)=>b.classList.toggle('sel',i===ttSel));ttMark();
- ttItems.forEach((b,i)=>{b.addEventListener('pointerenter',()=>{if(ttSel!==i){ttSel=i;ttMark();sx('tick')}});b.addEventListener('click',()=>{ttSel=i;ttMark();ttAct(b.dataset.a)})});
+ const ttMark=()=>{ttItems.forEach((b,i)=>b.classList.toggle('sel',i===ttSel));if(ttTouched)ttMood(ttSel)};ttMark();
+ ttItems.forEach((b,i)=>{b.addEventListener('pointerenter',()=>{ttTouched=true;if(ttSel!==i){ttSel=i;ttMark();sx('tick')}else ttMood(i)});b.addEventListener('click',()=>{ttSel=i;ttMark();ttAct(b.dataset.a)})});
  function ttAct(a){if(tt.classList.contains('ld'))return;unlockA();if(a==='start')ungate();else if(a==='opt')optOpen();else if(a==='quit')ttQuit();else if(a==='back')ttBack()}
- // 배경: 어둠 속에서 천천히 도는 노심 도면 + 레이더
- const tc=tt.querySelector('.tt-bg'),tg=tc.getContext('2d');let ttRun=true;
- (function draw(){if(!ttRun||done)return;const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(tc.width!==W*dpr){tc.width=W*dpr;tc.height=H*dpr}tg.setTransform(dpr,0,0,dpr,0,0);tg.clearRect(0,0,W,H);
-  const col=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'#7dff9a').trim()||'#7dff9a',t=performance.now()/1000,cx=W*.5,cy=H*.5,R=Math.min(W,H)*.46;
-  tg.strokeStyle=col;tg.fillStyle=col;tg.lineWidth=1;
-  [1,.82,.64,.4].forEach((k,i)=>{tg.globalAlpha=.07+.03*i;tg.setLineDash(i%2?[2,6]:[14,8]);tg.lineDashOffset=t*(i%2?-12:8);tg.beginPath();tg.arc(cx,cy,R*k,0,6.283);tg.stroke()});tg.setLineDash([]);
-  for(let i=0;i<24;i++){const a=i/24*6.283+t*.05,r=R*.73;tg.globalAlpha=.06+.05*Math.max(0,Math.sin(t*1.3+i*.7));tg.beginPath();tg.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,R*.035,0,6.283);tg.stroke()}
-  for(let i=0;i<60;i++){const a=i/60*6.283;tg.globalAlpha=.08;const r1=R*1.04,r2=R*(i%5?1.07:1.11);tg.beginPath();tg.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);tg.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);tg.stroke()}
-  const sw=t*.7%6.283,gr=tg.createConicGradient?tg.createConicGradient(sw-.9,cx,cy):null;if(gr){gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.14,col);gr.addColorStop(.145,'rgba(0,0,0,0)');tg.globalAlpha=.07;tg.fillStyle=gr;tg.beginPath();tg.arc(cx,cy,R*1.02,0,6.283);tg.fill();tg.fillStyle=col}
-  const pg=tg.createRadialGradient(cx,cy,0,cx,cy,R*.55);pg.addColorStop(0,col);pg.addColorStop(1,'rgba(0,0,0,0)');tg.globalAlpha=.06+.025*Math.sin(t*1.7);tg.fillStyle=pg;tg.fillRect(0,0,W,H);tg.globalAlpha=1;
-  requestAnimationFrame(draw)})();
+ // 배경: 원자로가 전기를 대는 도시 (시작=불이 들어옴 · 종료=정전)
+ const tc=tt.querySelector('.tt-bg');let ttRun=true;const CITY=window.mdCity?mdCity(tc):null;CITY&&CITY.start();
+ tt.querySelector('.tt-menu').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ttMood(null)});
  // 로고 지지직
  (function gl(){if(!ttRun||done)return;const l=tt.querySelector('.tt-logo');l.classList.add('gl');setTimeout(()=>l.classList.remove('gl'),140+Math.random()*120);T.push(setTimeout(gl,2600+Math.random()*3800))})();
  // 옵션: 기존 설정 화면의 항목을 그대로 조작 (값이 하나로 유지됨)
@@ -353,7 +347,7 @@
  function ttBack(){if(ttView==='opt'){tt.querySelector('.tt-opt').hidden=true;tt.classList.remove('optv');ttView='menu';sx('tick')}else if(ttView==='off'){ttView='menu';tt.classList.remove('offv');tt.querySelector('.tt-off').hidden=true;sx('on')}}
  function ttQuit(){sx('off');try{window.close()}catch(e){}setTimeout(()=>{if(done)return;ttView='off';tt.classList.add('offv');tt.querySelector('.tt-off').hidden=false},320)}
  tt.querySelector('.tt-off').addEventListener('click',()=>ttBack());
- function ttKey(e){const k=e.key;if(tt.classList.contains('ld'))return;if(ttView==='off'){ttBack();return}
+ function ttKey(e){const k=e.key;if(tt.classList.contains('ld'))return;if(!ttTouched&&/^Arrow(Up|Down)$/.test(k)){ttTouched=true;ttMood(ttSel)}if(ttView==='off'){ttBack();return}
   if(ttView==='opt'){const tabs=['gen','gfx','snd','info'];if(k==='Escape'||k==='Backspace')ttBack();else if(k==='ArrowRight'||k==='ArrowLeft'){optTab=tabs[(tabs.indexOf(optTab)+(k==='ArrowRight'?1:3))%4];sx('tick');optRender()}return}
   if(k==='ArrowDown'||k==='s'||k==='S'){ttSel=(ttSel+1)%ttItems.length;ttMark();sx('tick')}else if(k==='ArrowUp'||k==='w'||k==='W'){ttSel=(ttSel+ttItems.length-1)%ttItems.length;ttMark();sx('tick')}
   else if(k==='Enter'||k===' ')ttAct(ttItems[ttSel].dataset.a);else if(k==='Escape')ttSel=2,ttMark()}

@@ -14,13 +14,14 @@ window.mdCore3D=function(cv,opt){
  function lines(pts,mat,cols){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(pts,3));if(cols)g.setAttribute('color',new T3.Float32BufferAttribute(cols,3));return new T3.LineSegments(g,mat)}
  const circ=(r,y,n,out)=>{for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283;out.push(Math.cos(a)*r,y,Math.sin(a)*r,Math.cos(b)*r,y,Math.sin(b)*r)}return out};
  // ── 수조: 물속에서 올라오는 체렌코프 빛 + 일렁이는 빛 무늬 + 킥 물결
- const waterM=glowB(new T3.ShaderMaterial({uniforms:{uC:{value:new T3.Color()},uI:{value:.4},uT:{value:0},uRip:{value:new T3.Vector4(-9,-9,-9,-9)},uNow:{value:0},uR:{value:POOL},uL:{value:LIDR}},
+ const waterM=glowB(new T3.ShaderMaterial({uniforms:{uC:{value:new T3.Color()},uI:{value:.4},uT:{value:0},uRip:{value:new T3.Vector4(-9,-9,-9,-9)},uSn:{value:new T3.Vector4(-9,-9,-9,-9)},uNow:{value:0},uR:{value:POOL},uL:{value:LIDR}},
   vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform vec3 uC;uniform float uI,uT,uNow,uR,uL;uniform vec4 uRip;varying vec2 vP;
+  fragmentShader:`uniform vec3 uC;uniform float uI,uT,uNow,uR,uL;uniform vec4 uRip,uSn;varying vec2 vP;
    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
    float rip(float t0,float r){float e=uNow-t0;if(e<0.||e>1.6)return 0.;float rr=e*1.9*${U.toFixed(1)};return exp(-pow((r-rr)/1.1,2.))*(1.-e/1.6);}
+   float sn(float t0,float r){float e=uNow-t0;if(e<0.||e>.45)return 0.;float rr=(1.-e*2.2)*uR;return exp(-pow((r-rr)/.9,2.))*(1.-e/.45);}
    void main(){float r=length(vP)/uR;if(r>1.)discard;vec2 q=vP*.95;float c=n(q+vec2(uT*.5,uT*.4))*n(q*1.9-vec2(uT*.45,-uT*.3));c=pow(c,1.6)*2.2;
-    float rr=length(vP);float w=rip(uRip.x,rr)+rip(uRip.y,rr)+rip(uRip.z,rr)+rip(uRip.w,rr);
+    float rr=length(vP);float w=rip(uRip.x,rr)+rip(uRip.y,rr)+rip(uRip.z,rr)+rip(uRip.w,rr)+1.3*(sn(uSn.x,rr)+sn(uSn.y,rr)+sn(uSn.z,rr));
     float core=exp(-r*r*2.2);float edge=smoothstep(.96,1.,r);float cl=smoothstep(.55,1.,c);vec3 col=uC*(core*.5+cl*1.1+c*.1+w*1.8)*uI+uC*edge*.12;gl_FragColor=vec4(col,1.);}`}));
  const deep=new T3.Mesh(new T3.CircleGeometry(POOL*1.035,128),new T3.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.78,depthWrite:false}));deep.rotation.x=-Math.PI/2;deep.position.y=-.16;deep.renderOrder=-2;root.add(deep);
  const water=new T3.Mesh(new T3.CircleGeometry(POOL,128),waterM);water.rotation.x=-Math.PI/2;water.position.y=-.12;root.add(water);
@@ -66,6 +67,17 @@ window.mdCore3D=function(cv,opt){
  const pillar=new T3.Mesh(new T3.CylinderGeometry(U*.5,U*.8,8,48,1,true),glowM);pillar.position.y=4;root.add(pillar);
  const NP=q<1?140:240,pp=new Float32Array(NP*3),ps=[...Array(NP)].map(()=>({a:Math.random()*6.283,r:Math.sqrt(Math.random())*U,y:Math.random()*10,v:1+Math.random()*3}));
  const pG=new T3.BufferGeometry();pG.setAttribute('position',new T3.BufferAttribute(pp,3));const pM=glowB(new T3.PointsMaterial({map:dotT,size:.5,opacity:0}));root.add(new T3.Points(pG,pM));
+ // ── 하이햇: 바깥 뚜껑 위 작은 불꽃
+ const NS=60,spP=new Float32Array(NS*3),spC=new Float32Array(NS*3),spk=[...Array(NS)].map(()=>({l:0,x:0,y:0,z:0,vy:0}));let spI=0,lastHat=0;
+ const spG=new T3.BufferGeometry();spG.setAttribute('position',new T3.BufferAttribute(spP,3));spG.setAttribute('color',new T3.BufferAttribute(spC,3));
+ const spM=glowB(new T3.PointsMaterial({map:dotT,size:.75,vertexColors:true,opacity:1}));root.add(new T3.Points(spG,spM));
+ const outer=caps.filter(c=>Math.hypot(c.x,c.z)>LIDR*.55);
+ // ── 음 높이: 상판 위를 도는 빛줄기 (높은 음 ↔ 낮은 음 방향)
+ const beamM=glowB(new T3.ShaderMaterial({uniforms:{uC:{value:new T3.Color()},uA:{value:0},uI:{value:0}},
+  vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 uC;uniform float uA,uI;varying vec2 vP;void main(){float a=atan(vP.y,vP.x);float d=abs(atan(sin(a-uA),cos(a-uA)));float r=length(vP)/'+LIDR.toFixed(1)+';float k=exp(-d*d*9.)*smoothstep(1.02,.2,r)*(.35+.65*r);gl_FragColor=vec4(uC*k*uI,1.);}'}));
+ const beam=new T3.Mesh(new T3.CircleGeometry(LIDR*1.02,96),beamM);beam.rotation.x=-Math.PI/2;beam.position.y=CH+.06;root.add(beam);
+ let wt=0;
  // ── 크기·카메라: 노심 둘레 상자만 그림
  let W=1,H=1,BW=0,BH=0,DPR=1;
  function box(Rb){const bw=Math.ceil(Rb*3.9/8)*8,bh=Math.ceil(Rb*4.0/8)*8;if(Math.abs(bw-BW)>8||Math.abs(bh-BH)>8){BW=bw;BH=bh;DPR=Math.min(q<1?1.25:1.6,devicePixelRatio||1)*(q<1?.85:1);R.setPixelRatio(DPR);R.setSize(BW,BH,false)}}
@@ -73,14 +85,14 @@ window.mdCore3D=function(cv,opt){
  function frame(st){const {now,heat,kick,melted,scr}=st,col=st.col||[120,255,170],dt=Math.min(.05,st.dt||.016),kk=kick||0,hot=Math.min(1,heat*1.1);
   C3.setRGB(col[0]/255,col[1]/255,col[2]/255);
   W=st.W;H=st.H;box(st.R/(1+.06*kk));cam.aspect=W/H;
-  const pitch=(st.pitch??56)*Math.PI/180,fovY=cam.fov*Math.PI/180,ppu=st.R/U*.84,D=(H/2)/Math.tan(fovY/2)/ppu;
+  const pitch=(st.pitch??56)*Math.PI/180,fovY=cam.fov*Math.PI/180,ppu=st.R/U*.84*(1+.014*kk),D=(H/2)/Math.tan(fovY/2)/ppu;
   const jx=melted?(Math.random()-.5)*.3:0,jy=melted?(Math.random()-.5)*.3:0,sw=Math.sin(now*.17)*.05;
   cam.position.set(Math.sin(sw)*Math.cos(pitch)*D+jx,Math.sin(pitch)*D+jy,Math.cos(sw)*Math.cos(pitch)*D);cam.lookAt(jx,0,jy);
   st.bx=st.cx-BW/2;st.by=st.cy-BH*.56;cam.setViewOffset(W,H,(W/2-st.cx)+st.bx,(H/2-st.cy+st.R*.06)+st.by,BW,BH);cam.updateProjectionMatrix();
   // 수조
-  waterM.uniforms.uC.value.copy(C3);waterM.uniforms.uI.value=.22+hot*.7+kk*.45+(melted?1.2:0);waterM.uniforms.uT.value=now;waterM.uniforms.uNow.value=now;
+  waterM.uniforms.uC.value.copy(C3);waterM.uniforms.uI.value=.22+hot*.7+kk*.45+(melted?1.2:0);wt+=dt*(.45+(st.lv||0)*3.2);waterM.uniforms.uT.value=wt;const sr=st.rin||[];waterM.uniforms.uSn.value.set(sr[sr.length-1]??-9,sr[sr.length-2]??-9,sr[sr.length-3]??-9,-9);waterM.uniforms.uNow.value=now;
   const rp=st.rip||[];waterM.uniforms.uRip.value.set(rp[rp.length-1]??-9,rp[rp.length-2]??-9,rp[rp.length-3]??-9,rp[rp.length-4]??-9);
-  wallM.color.copy(C3);shellM.uniforms.uC.value.copy(C3);shellM.uniforms.uI.value=.04+.12*hot+.1*kk;rimM.color.copy(C3);rimM.opacity=.35+.35*hot+.3*kk;guideM.color.copy(C3);
+  wallM.color.copy(C3);shellM.uniforms.uC.value.copy(C3);shellM.uniforms.uI.value=.04+.12*hot+.1*kk;rimM.color.copy(C3);rimM.opacity=.35+.35*hot+.3*kk+.6*(st.snr||0);guideM.color.copy(C3);
   // 뚜껑: 소리·킥 파동만큼 들썩 + 에너지가 크면 제멋대로 튐 + 멜트다운 땐 날아감
   const g=26,chaos=Math.max(0,hot-.55)*1.6+(melted?2:0);
   for(let i=0;i<NC;i++){const c=caps[i],o=c.rod,e=o.sp||0,w=o.rp||0,b=o.b??.3;
@@ -88,7 +100,7 @@ window.mdCore3D=function(cv,opt){
    else if(c.y<.01&&c.v<=0&&Math.random()<dt*(e*w*6+chaos*e*.8)){c.v=2+e*3+chaos*3*Math.random()}
    c.v-=g*dt;c.y+=c.v*dt;if(c.y<0){c.y=0;c.v=c.v<-3&&!melted?-c.v*.25:0;if(!melted){c.rx*=.5;c.rz*=.5}}
    if(!melted){c.rx*=Math.pow(.02,dt);c.rz*=Math.pow(.02,dt)}
-   const lift=e*.35+w*.55+c.y,lit=c.ctl?Math.min(1.2,c.crod.lit||0):0;
+   const lift=e*.35+w*.55+c.y-kk*.09*(1-o.d*.6),lit=c.ctl?Math.min(1.2,c.crod.lit||0):0;
    O.position.set(c.x,CH/2+lift,c.z);O.rotation.set(c.rx*.3+(c.y>0?Math.sin(c.ph+now*9)*.08*Math.min(1,c.y):0),0,c.rz*.3);O.scale.set(1,1,1);O.updateMatrix();capsM.setMatrixAt(i,O.matrix);
    const br=c.ctl?.45+lit*1.2+(scr>0?scr:0):.28+b*1.0+lift*.8+(o.hot||0)*.35;if(o.sc>0&&!c.ctl)tc.setRGB(1,.75,.35).multiplyScalar(.4+o.sc);else if(c.ctl)tc.copy(C3).lerp(tc2.setRGB(1,1,1),.35).multiplyScalar(br);else tc.copy(C3).multiplyScalar(br);capsM.setColorAt(i,tc);
    O.position.set(c.x,.02,c.z);O.rotation.set(0,0,0);O.scale.setScalar(.8+lift*.9);O.updateMatrix();leak.setMatrixAt(i,O.matrix);tc.copy(C3).multiplyScalar(Math.min(1.8,.14+lift*2+b*.4+lit*.7+hot*.25));leak.setColorAt(i,tc)}
@@ -97,6 +109,12 @@ window.mdCore3D=function(cv,opt){
   const ins=Math.max(scr||0,1-Math.min(1,heat*1.15));
   ctlCaps.forEach((c,i)=>{const lit=Math.min(1.2,c.crod.lit||0),top=CH+.1+(1-ins)*5.6+(melted?Math.sin(now*30+i)*.3:0);O.position.set(c.x,top/2,c.z);O.rotation.set(0,0,0);O.scale.set(1,top,1);O.updateMatrix();ctlM.setMatrixAt(i,O.matrix);tc.copy(C3).multiplyScalar(.3+.9*lit+(scr>0?1.2*scr:0));ctlM.setColorAt(i,tc)});
   ctlM.instanceMatrix.needsUpdate=true;ctlM.instanceColor.needsUpdate=true;
+  // 하이햇 불꽃
+  if((st.hatN||0)!==lastHat){const nn=Math.min(8,((st.hatN||0)-lastHat)*5);lastHat=st.hatN||0;for(let j=0;j<nn&&outer.length;j++){const c=outer[Math.random()*outer.length|0],p=spk[spI++%NS];p.l=1;p.x=c.x+(Math.random()-.5)*.3;p.z=c.z+(Math.random()-.5)*.3;p.y=CH+.2;p.vy=1+Math.random()*2.5}}
+  for(let j=0;j<NS;j++){const p=spk[j];if(p.l>0){p.l-=dt*3.2;p.y+=p.vy*dt;p.vy-=dt*4}const a=Math.max(0,p.l);spP[j*3]=p.x;spP[j*3+1]=p.y;spP[j*3+2]=p.z;const wv=.55+.45*a;spC[j*3]=(C3.r*(1-wv)+wv)*a*1.4;spC[j*3+1]=(C3.g*(1-wv)+wv)*a*1.4;spC[j*3+2]=(C3.b*(1-wv)+wv)*a*1.4}
+  spG.attributes.position.needsUpdate=true;spG.attributes.color.needsUpdate=true;
+  // 음 높이 빛줄기
+  beamM.uniforms.uC.value.copy(C3);const ta=Math.PI/2-((st.cen??.5)-.5)*Math.PI*1.6;beamM.uniforms.uA.value=-ta;beamM.uniforms.uI.value=st.play?Math.min(.9,(st.cenE||0)*1.4):0;
   // 눈금 고리
   const TK=st.tk,rot=st.tkr||0,swa=now*1.3%6.283;
   for(let k=0;k<72;k++){const h=k<36?k:71-k,v=TK?TK[k]:0,a=Math.PI/2+(k<36?1:-1)*(h+.5)/36*Math.PI+rot,da=((swa-a)%6.283+6.283)%6.283,swb=da<1.2?(1-da/1.2):0,l=(k%6?.45:1)+v*3.2+swb*.5;
@@ -110,6 +128,17 @@ window.mdCore3D=function(cv,opt){
  function stop(){R.dispose()}
  return {frame,stop,box:()=>[BW,BH]}
 };
+
+// ── 소리 분석 (본편 재생): 스네어·하이햇 감지 + 음량. 결과는 SV2에 (2D·3D 노심이 함께 사용)
+window.mdMX=function(fd,ny,now,dt){mdMX.sv=SV2;const M=mdMX.s||(mdMX.s={pv:{},av:{sn:.02,hh:.01},lsn:-9,lhh:-9});
+ SV2.hat=(SV2.hat||0)*Math.pow(.004,dt);SV2.snr=(SV2.snr||0)*Math.pow(.01,dt);if(!fd){SV2.lv=(SV2.lv||0)*.9;return}
+ const n=fd.length,band=(f0,f1)=>{const i0=Math.max(1,Math.floor(f0/ny*n)),i1=Math.min(n-1,Math.ceil(f1/ny*n));let s=0;for(let i=i0;i<=i1;i++){const v=fd[i]/255;s+=v*v}return s/Math.max(1,i1-i0+1)};
+ const body=band(160,360),noise=band(1600,5200),hh=band(7000,15000),all=band(40,12000);SV2.lv=Math.sqrt(all);
+ const fx=(k,v)=>{const h=M.pv[k]||(M.pv[k]=[]);h.push([now,v]);while(h.length>2&&h[1][0]<=now-.05)h.shift();const p=h[0][0]<=now-.03?h[0][1]:v;return Math.max(0,v-p)};
+ const fsn=fx('b',body)*.6+fx('n',noise)*1.4,fhh=fx('h',hh);
+ M.av.sn+=(fsn-M.av.sn)*.05;M.av.hh+=(fhh-M.av.hh)*.05;
+ if(fsn>Math.max(.012,M.av.sn*2.6)&&noise>.02&&now-M.lsn>.13){M.lsn=now;SV2.snr=Math.min(1,fsn*14);(SV2.rin=SV2.rin||[]).push(now);if(SV2.rin.length>3)SV2.rin.shift();SV2.snN=(SV2.snN||0)+1}
+ if(fhh>Math.max(.006,M.av.hh*2.4)&&hh>.008&&now-M.lhh>.06){M.lhh=now;SV2.hat=Math.min(1,.35+fhh*30);SV2.hatN=(SV2.hatN||0)+1}};
 // ── 앱 연결: 3D 엔진을 백그라운드에서 받고, 노심 그리기 중간에 3D 그림을 끼워 넣음
 window.C3D={on:false,k:null,cv:null,want:(()=>{try{return localStorage.getItem('mdv2-core3d')!=='0'}catch(e){return true}})(),
  set(v){this.want=v;try{localStorage.setItem('mdv2-core3d',v?'1':'0')}catch(e){}if(v)this.init();else this.on=false},
@@ -118,6 +147,6 @@ window.C3D={on:false,k:null,cv:null,want:(()=>{try{return localStorage.getItem('
   this.busy=1;const go=()=>{try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods});this.on=this.want}catch(e){console.warn('C3D',e);this.on=false}};
   if(window.MDGL)return go();if(!document.querySelector('script[src="mdgl.js"]')){const s=document.createElement('script');s.src='mdgl.js';s.async=true;document.head.appendChild(s)}
   let n=0;const iv=setInterval(()=>{if(window.MDGL){clearInterval(iv);go()}else if(++n>60){clearInterval(iv);this.busy=0}},250)},
- draw(g,st){if(st.R<24)return;try{st.tk=this.tk;st.tkr=this.tkr;st.rip=SV2.rip;this.k.frame(st);const [bw,bh]=this.k.box();g.drawImage(this.cv,-bw/2,-bh*.56,bw,bh)}catch(e){console.warn('C3D draw',e);this.on=false}}};
+ draw(g,st){if(st.R<24)return;try{st.tk=this.tk;st.tkr=this.tkr;st.rip=SV2.rip;st.rin=SV2.rin;st.hat=SV2.hat;st.hatN=SV2.hatN;st.snr=SV2.snr;st.cen=SV2.cen;st.cenE=SV2.cenE;st.lv=SV2.lv;this.k.frame(st);const [bw,bh]=this.k.box();g.drawImage(this.cv,-bw/2,-bh*.56,bw,bh)}catch(e){console.warn('C3D draw',e);this.on=false}}};
 setTimeout(()=>C3D.init(),400);
 {const b=document.getElementById('vCore3d');if(b){b.classList.toggle('on',C3D.want);b.addEventListener('click',()=>{C3D.set(!C3D.want);b.classList.toggle('on',C3D.want)})}}

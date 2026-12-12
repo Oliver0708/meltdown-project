@@ -103,6 +103,7 @@ core=rep(core,'function frame(){const now=performance.now()/1000,dt=Math.min(.05
 core=rep(core,'function size(){dpr=Math.min(2,devicePixelRatio||1);','function size(){dpr=Math.min(2,devicePixelRatio||1)*(window.__mdQ||1);')
 core=rep(core,'const kk=Math.max(0,lo-.42)/.58;','if(WP.live)lo=WP.lo;const kk=Math.max(0,lo-.42)/.58;')
 core=rep(core,'v=Math.max(v,kick*.35*(.5+.5*Math.sin(h*.7+now*3)));','v=Math.max(v,kick*.35*(.5+.5*Math.sin(h*.7+now*3)));if(WP.live){v=Math.max(v,((k+WP.hatN)%3===0?WP.hat*.85:WP.hat*.18)+WP.snr*.35)}')
+core=rep(core,"if(WP.live){v=Math.max(v,((k+WP.hatN)%3===0?WP.hat*.85:WP.hat*.18)+WP.snr*.35)}","if(WP.live){v=Math.max(v,((k+WP.hatN)%3===0?WP.hat*.85:WP.hat*.18)+WP.snr*.35)}else if((SV2.hat||0)>.02||(SV2.snr||0)>.02){v=Math.max(v,((k+(SV2.hatN||0))%3===0?(SV2.hat||0)*.85:(SV2.hat||0)*.18)+(SV2.snr||0)*.35)}")
 core=rep(core,'if(shake>0){sx=(Math.random()-.5)*34*shake;','if(!FXS.shake)shake=0;if(shake>0){sx=(Math.random()-.5)*34*shake;')
 core=rep(core,'if(heat>.8){sx+=','if(heat>.8&&FXS.shake){sx+=')
 core=rep(core,'if(flash>0){const f=DM?','if(!FXS.flash)flash=0;if(flash>0){const f=DM?')

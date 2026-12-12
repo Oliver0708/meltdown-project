@@ -284,7 +284,7 @@
  // ── 타이틀 화면: PROJECT MELTDOWN · 시작 / 옵션 / 종료 (시작을 누르는 터치로 소리도 풀림)
  let unl=false;function unlockA(){if(!unl){unl=true;if(!SX)SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}}
   try{SX&&SX.resume&&SX.resume()}catch(e){}try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state!=='running')IDLE.ac.resume()}catch(e){}}
- function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;const BU=CITY?900:0;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
+ function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;const BU=900;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
  setTimeout(()=>{tt.classList.add('go');ttRun=false;setTimeout(()=>{CITY&&CITY.stop();tt.remove()},700);setTimeout(startSig,520)},BU)}
  gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');if(!LS.get('sigCss')&&hasGL())loadGL();
  const tt=document.createElement('div');tt.className='tt ld';window.__mdSig=1;
@@ -301,7 +301,8 @@
  // 미리 불러오기: 엔진 → 공방 장면 → 3D 노심 → 글꼴 (끝나면 메뉴가 나타남)
  (async()=>{const bar=tt.querySelector('.tt-lbar i'),lt=tt.querySelector('.tt-ltx'),tr=window.mdTr||(x=>x);const set=(p,t)=>{bar.style.width=p+'%';lt.textContent=tr(t)+' · '+p+'%'};
   const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
-  try{set(6,'엔진 불러오는 중');const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();set(38,'공방 장면 준비 중');await fr();
+  try{set(6,'엔진 불러오는 중');const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();
+   try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1});cityUse(c3);requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
    if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}
@@ -313,7 +314,10 @@
  ttItems.forEach((b,i)=>{b.addEventListener('pointerenter',()=>{ttTouched=true;if(ttSel!==i){ttSel=i;ttMark();sx('tick')}else ttMood(i)});b.addEventListener('click',()=>{ttSel=i;ttMark();ttAct(b.dataset.a)})});
  function ttAct(a){if(tt.classList.contains('ld'))return;unlockA();if(a==='start')ungate();else if(a==='opt')optOpen();else if(a==='quit')ttQuit();else if(a==='back')ttBack()}
  // 배경: 원자로가 전기를 대는 도시 (시작=불이 들어옴 · 종료=정전)
- const tc=tt.querySelector('.tt-bg');let ttRun=true;const CITY=window.mdCity?mdCity(tc):null;CITY&&CITY.start();
+ const tc=tt.querySelector('.tt-bg');let ttRun=true;
+ // 도시는 엔진을 불러온 뒤 3D로 (못 쓰면 2D). 그 전까지 고른 분위기는 기억해 뒀다가 넘김
+ let CITY0=null,cityT=0;const CITY={mood(v){cityT=v;CITY0&&CITY0.mood(v)},burst(){CITY0&&CITY0.burst()},stop(){if(CITY0){CITY0.stop();CITY0.dispose&&setTimeout(()=>CITY0.dispose(),50)}}};
+ function cityUse(c){CITY0=c;c.mood(cityT);c.start()}
  tt.querySelector('.tt-menu').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ttMood(null)});
  // 로고 지지직
  (function gl(){if(!ttRun||done)return;const l=tt.querySelector('.tt-logo');l.classList.add('gl');setTimeout(()=>l.classList.remove('gl'),140+Math.random()*120);T.push(setTimeout(gl,2600+Math.random()*3800))})();

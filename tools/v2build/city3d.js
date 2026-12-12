@@ -1,0 +1,161 @@
+// ---------- 타이틀 배경 (3D): 원자로가 전기를 대는 밤의 도시 ----------
+// 비에 젖은 거리 · 길 건너 건물들 · 끝없이 이어지는 도시. 마지막에 모니터 형광색 한 가지로 물들여 CRT 감시 화면처럼
+// mood: -1 정전(텅 빈 거리) · 0 침울(구부정한 사람, 우산, 희미한 폰, 낡은 차, 비) · 1 전기가 돌아온 활기찬 도시
+window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lite=!!opt.lite,PR=opt.pr||1.5;
+ const cv=document.createElement('canvas');cv.className='tt-bg3';host.insertBefore(cv,host.firstChild);
+ const R=new T.WebGLRenderer({canvas:cv,antialias:!lite,alpha:false,powerPreference:'high-performance'});R.setClearColor(0x000000,1);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+ const S=new T.Scene();S.fog=new T.FogExp2(0x000000,.012);const cam=new T.PerspectiveCamera(42,1,.1,600);
+ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const now=()=>performance.now()/1000;let target=0,prevT=0,tChg=0,mood=0,burst=0,run=false,last=now(),col=new T.Color('#7dff9a'),colT=0;
+ const tgt=d=>(now()-tChg>d?target:prevT);
+ const fogU={uFogD:{value:.012},uFogC:{value:new T.Color(0,0,0)}};
+ // ── 건물 셰이더: 창문 격자를 셰이더로. 창마다 문턱값이 있어 전력(uPw)이 오르면 하나씩 켜짐
+ const bVS=`attribute float aPw;attribute float aSeed;varying vec3 vW;varying vec3 vN;varying float vPw;varying float vSeed;varying float vFog;varying vec2 vUv;
+  void main(){vec4 w=modelMatrix*${'instanceMatrix'}*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix*instanceMatrix)*normal);vPw=aPw;vSeed=aSeed;vUv=uv;vec4 mv=viewMatrix*w;vFog=-mv.z;gl_Position=projectionMatrix*mv;}`;
+ const bFS=`uniform float uT;uniform float uFogD;uniform vec3 uFogC;uniform float uWin;varying vec3 vW;varying vec3 vN;varying float vPw;varying float vSeed;varying float vFog;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+vSeed*13.7)*43758.5453);}
+  void main(){vec3 c=vec3(.022,.024,.027);float up=step(.6,vN.y);
+   vec2 q=abs(vN.x)>.5?vec2(vW.z,vW.y):vec2(vW.x,vW.y);q.y-=1.2;vec2 cell=floor(q/vec2(2.1,3.3)*uWin);vec2 f=fract(q/vec2(2.1,3.3)*uWin);
+   float win=step(.16,f.x)*step(f.x,.84)*step(.2,f.y)*step(f.y,.82)*step(0.,q.y)*(1.-up);
+   float th=h(cell),lit=step(th,mix(.07,.66,clamp(vPw,0.,1.))*(1.-clamp(-vPw,0.,1.)));
+   float fl=step(.93,h(cell+7.))*step(vPw,.45)*step(.3,sin(uT*(6.+th*9.)+th*40.));lit*=1.-fl;
+   float warm=.25+1.1*h(cell+3.)*h(cell+11.),blind=.7+.3*step(.5,h(cell+5.))*smoothstep(.3,.7,f.y);
+   vec3 glass=vec3(.02,.025,.03)+vec3(.05)*smoothstep(.2,.9,f.y)*(.3+.7*h(cell+9.));
+   c=mix(c,glass,win);c+=win*lit*vec3(1.,.82,.6)*warm*blind*(.32+.3*clamp(vPw,0.,1.));
+   float fb=(1.-step(.06,fract(q.y/3.3)))*(1.-up)*step(0.,q.y),pil=(1.-step(.05,fract(q.x/6.3)))*(1.-up);c+=vec3(.03)*fb+vec3(.02)*pil;c+=vec3(.012)*smoothstep(0.,40.,vW.y)*(1.-up);
+   c+=up*vec3(.01);float fg=1.-exp(-uFogD*uFogD*vFog*vFog);gl_FragColor=vec4(mix(c,uFogC,fg),1.);}`;
+ function towers(list){const geo=new T.BoxGeometry(1,1,1);geo.translate(0,.5,0);const n=list.length,m=new T.ShaderMaterial({uniforms:{uT:{value:0},uWin:{value:1},...fogU},vertexShader:bVS,fragmentShader:bFS});
+  const im=new T.InstancedMesh(geo,m,n),pw=new Float32Array(n),sd=new Float32Array(n),O=new T.Object3D();
+  list.forEach((b,i)=>{O.position.set(b.x,0,b.z);O.scale.set(b.w,b.h,b.d);O.updateMatrix();im.setMatrixAt(i,O.matrix);sd[i]=rnd()*10});
+  geo.setAttribute('aPw',new T.InstancedBufferAttribute(pw,1));geo.setAttribute('aSeed',new T.InstancedBufferAttribute(sd,1));S.add(im);return {im,pw,list,m}}
+ // 길 건너 건물 줄 + 뒤쪽 도시 세 겹
+ const rows=[];const row=(z,xs,wmin,wmax,hmin,hmax,dmin,dmax)=>{const L=[];let x=-xs;while(x<xs){const w=wmin+rnd()*(wmax-wmin);L.push({x:x+w/2,z:z-(dmin+rnd()*(dmax-dmin))/2,w:w*.96,h:hmin+rnd()*(hmax-hmin),d:dmin+rnd()*(dmax-dmin)});x+=w}return L};
+ const front=row(-6,70,7,15,10,32,8,12),mid=row(-34,140,9,20,20,60,10,16),back=row(-80,260,12,26,35,110,14,20),far=row(-150,420,16,34,50,170,18,24);
+ [front,mid,back,far].forEach(L=>L.forEach(b=>b.dly=Math.min(1.6,Math.abs(b.x)/60)+(b.z<-60?.25:0)));
+ const TW=[towers(front),towers(mid),towers(back),towers(far)];
+ // 바닥: 젖은 도로 · 인도
+ const roadM=new T.MeshStandardMaterial({color:0x07080a,roughness:.22,metalness:.35});const road=new T.Mesh(new T.PlaneGeometry(400,40),roadM);road.rotation.x=-Math.PI/2;road.position.set(0,0,4);S.add(road);
+ const swM=new T.MeshStandardMaterial({color:0x101114,roughness:.55,metalness:.1});
+ const sw1=new T.Mesh(new T.BoxGeometry(400,.18,4.2),swM);sw1.position.set(0,.09,10.6);S.add(sw1);const sw2=new T.Mesh(new T.BoxGeometry(400,.18,3.4),swM);sw2.position.set(0,.09,-3.9);S.add(sw2);
+ const laneM=new T.MeshBasicMaterial({color:0x6a6a60});for(let x=-60;x<60;x+=6){const l=new T.Mesh(new T.PlaneGeometry(2.8,.14),laneM);l.rotation.x=-Math.PI/2;l.position.set(x,.012,3.9);S.add(l)}
+ // 빛 번짐용 텍스처(원형 그라디언트)
+ const gC=document.createElement('canvas');gC.width=gC.height=128;{const g=gC.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)}
+ const glowT=new T.CanvasTexture(gC);
+ const sC=document.createElement('canvas');sC.width=32;sC.height=256;{const g=sC.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.15,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,32,256);const h=g.createLinearGradient(0,0,32,0);h.addColorStop(0,'rgba(0,0,0,1)');h.addColorStop(.5,'rgba(0,0,0,0)');h.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=h;g.fillRect(0,0,32,256)}
+ const streakT=new T.CanvasTexture(sC);
+ const addM=(c,o,tex)=>new T.MeshBasicMaterial({color:c,map:tex||glowT,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,fog:false});
+ // 젖은 바닥에 길게 비친 빛줄기
+ const streak=(x,z,w,len,c,o)=>{const m=new T.Mesh(new T.PlaneGeometry(w,len),addM(c,o,streakT));m.rotation.x=-Math.PI/2;m.position.set(x,.02,z+len/2);S.add(m);return m};
+ // ── 가로등
+ const poleM=new T.MeshStandardMaterial({color:0x141518,roughness:.6,metalness:.6});const lamps=[];
+ const lampPts=[];for(let x=-30;x<=30;x+=12)lampPts.push([x+(rnd()-.5)*2,9.1]);for(let x=-30;x<=30;x+=15)lampPts.push([x+(rnd()-.5)*3,-2.6]);
+ lampPts.forEach(([x,z],i)=>{const gp=new T.Group();gp.position.set(x,0,z);const near=z>0,dir=near?-1:1;
+  const pole=new T.Mesh(new T.CylinderGeometry(.08,.12,6.2,8),poleM);pole.position.y=3.1;gp.add(pole);const arm=new T.Mesh(new T.BoxGeometry(.12,.1,1.6),poleM);arm.position.set(0,6.1,dir*.8);gp.add(arm);
+  const head=new T.Mesh(new T.BoxGeometry(.5,.16,.7),poleM);head.position.set(0,6.0,dir*1.5);gp.add(head);
+  const bulbM=new T.MeshBasicMaterial({color:0xfff1d6});const bulb=new T.Mesh(new T.BoxGeometry(.42,.05,.6),bulbM);bulb.position.set(0,5.9,dir*1.5);gp.add(bulb);
+  const halo=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0xfff1d6,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.8}));halo.scale.set(3.2,3.2,1);halo.position.set(0,5.85,dir*1.5);gp.add(halo);
+  const coneM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uA:{value:.0}},vertexShader:'varying float vY;void main(){vY=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uA;varying float vY;void main(){float k=clamp((vY+2.9)/5.8,0.,1.);gl_FragColor=vec4(vec3(1.,.95,.84)*uA*k*k*.1,1.);}'});
+  const cone=new T.Mesh(new T.ConeGeometry(2.6,5.8,24,1,true),coneM);cone.position.set(0,3.0,dir*1.5);gp.add(cone);
+  const pool=new T.Mesh(new T.CircleGeometry(3.2,32),addM(0xfff1d6,.0));pool.rotation.x=-Math.PI/2;pool.position.set(0,.03,dir*1.5);gp.add(pool);
+  const st=streak(x,z+dir*1.5,1.6,near?3:14,0xfff1d6,0);
+  const pl=i%3===0&&!lite?new T.PointLight(0xffe7c4,0,22,1.6):null;if(pl){pl.position.set(x,5.7,z+dir*1.5);S.add(pl)}
+  S.add(gp);lamps.push({bulbM,halo,coneM,pool,st,pl,th:rnd(),fl:rnd()<.45,dly:Math.min(1.6,Math.abs(x)/60),pw:0})});
+ // ── 네온 간판 (길 건너 건물 1층 · 세로 간판)
+ const neons=[];const NT=['HOTEL','24H','BAR','CAFE','OPEN','NOODLES','ARCADE','PHARMACY','KARAOKE','DINER'];
+ front.forEach(b=>{if(rnd()<.6&&Math.abs(b.x)<60){const txt=NT[rnd()*NT.length|0],vert=rnd()<.4,c=document.createElement('canvas');c.width=vert?96:512;c.height=vert?512:128;const g=c.getContext('2d');
+  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=7;g.shadowColor='#fff';g.shadowBlur=14;g.strokeRect(10,10,c.width-20,c.height-20);g.font=`700 ${vert?64:78}px "Courier New",monospace`;g.textAlign='center';g.textBaseline='middle';
+  if(vert){[...txt].slice(0,6).forEach((ch,k,a)=>g.fillText(ch,48,256+(k-(a.length-1)/2)*74))}else g.fillText(txt,256,68);
+  const tex=new T.CanvasTexture(c),w=vert?1.1:Math.min(b.w*.7,5.5),h=vert?5:w/4,m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
+  m.position.set(b.x+(vert?(rnd()-.5)*b.w*.6:0),vert?7+rnd()*5:4.2+rnd()*1.5,b.z+b.d/2+.15);S.add(m);
+  const gl=new T.Sprite(new T.SpriteMaterial({map:glowT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));gl.scale.set(w*2.2,h*2.6,1);gl.position.copy(m.position);gl.position.z+=.2;S.add(gl);
+  neons.push({m,gl,st:streak(m.position.x,-2.2,w*.6,10,0xffffff,0),th:.3+rnd()*.5,dly:b.dly,pw:0,ph:rnd()*9})}});
+ // ── 사람: 관절 있는 실루엣. u=허리 편 정도
+ const rimSh=(m,k)=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n float rimF=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.2);totalEmissiveRadiance+=vec3('+k+')*rimF;')};return m};
+ const bodyM=rimSh(new T.MeshStandardMaterial({color:0x1a1b1e,roughness:.6,metalness:.1}),'.55'),skinM=rimSh(new T.MeshStandardMaterial({color:0x34302c,roughness:.7}),'.45');
+ const cyl=(r1,r2,h)=>{const g=new T.CylinderGeometry(r1,r2,h,8);g.translate(0,-h/2,0);return g};
+ const G_={th:cyl(.11,.085,.46),sh:cyl(.08,.06,.46),ua:cyl(.07,.058,.3),fa:cyl(.058,.05,.28),tor:new T.CylinderGeometry(.21,.17,.6,10),head:new T.SphereGeometry(.125,12,10),coat:new T.CylinderGeometry(.2,.3,.55,10,1,true),umb:new T.SphereGeometry(.62,18,8,0,6.283,0,1.25),stick:cyl(.012,.012,.85),phone:new T.BoxGeometry(.07,.13,.012)};
+ function mkPerson(){const P={g:new T.Group(),u:0,ph:rnd()*6,s:.92+rnd()*.16};const L=(geo,m)=>new T.Mesh(geo,m||bodyM);
+  P.hip=new T.Group();P.hip.position.y=.95;P.g.add(P.hip);P.tor=new T.Group();P.hip.add(P.tor);const tor=L(G_.tor);tor.position.y=.3;P.tor.add(tor);
+  if(rnd()<.5){const c=L(G_.coat);c.position.y=-.05;P.hip.add(c)}
+  P.neck=new T.Group();P.neck.position.y=.62;P.tor.add(P.neck);const hd=L(G_.head,skinM);hd.position.y=.14;P.neck.add(hd);
+  P.legs=[0,1].map(i=>{const t=new T.Group();t.position.set(0,0,i?.09:-.09);P.hip.add(t);t.add(L(G_.th));const k=new T.Group();k.position.y=-.46;t.add(k);k.add(L(G_.sh));return {t,k}});
+  P.arms=[0,1].map(i=>{const s=new T.Group();s.position.set(0,.56,i?.2:-.2);P.tor.add(s);s.add(L(G_.ua));const e=new T.Group();e.position.y=-.3;s.add(e);e.add(L(G_.fa));return {s,e}});
+  P.phoneM=new T.MeshBasicMaterial({color:0xffffff});const ph=new T.Mesh(G_.phone,P.phoneM);ph.position.set(.02,-.28,0);P.arms[1].e.add(ph);
+  P.glow=new T.Sprite(new T.SpriteMaterial({map:glowT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.4}));P.glow.scale.set(.7,.7,1);ph.add(P.glow);
+  P.umb=null;if(rnd()<.55){const u=new T.Group();const st=L(G_.stick);st.position.y=.85;u.add(st);const top=new T.Mesh(G_.umb,rimSh(new T.MeshStandardMaterial({color:0x1c1d22,roughness:.35,metalness:.3,side:T.DoubleSide}),'.4'));top.position.y=.85;u.add(top);u.position.set(.22,.62,-.14);P.hip.add(u);P.umb=u;P.umbTop=top}
+  return P}
+ const people=[],NPOOL=lite?8:14,pool=[...Array(NPOOL)].map(mkPerson);
+ // 화면에 보이는 가로 범위(거리 d에서)
+ const halfW=d=>Math.tan(cam.fov*Math.PI/360)*cam.aspect*d;
+ function spawnPerson(m,anyX){const P=pool.find(p=>!p.on);if(!P)return;const lane=rnd()<.7?0:1,dir=rnd()<.5?1:-1;P.on=true;P.dir=dir;P.lane=lane;P.u=Math.max(0,m)*.7;const hw=halfW(cam.position.z-(lane?-3.9:10.6))+1.5;P.hw=hw+2;P.x=anyX?(rnd()*2-1)*hw*.9:(dir>0?-hw:hw);P.z=lane?-3.9+(rnd()-.5)*1.4:10.6+(rnd()-.5)*2.4;P.g.position.set(P.x,.18,P.z);P.g.rotation.y=dir>0?0:Math.PI;P.g.scale.setScalar(P.s);S.add(P.g);people.push(P)}
+ function posePerson(P,dt,P1,D){P.u+=(P1-P.u)*Math.min(1,dt*(P1>P.u?1.3:.7));const u=P.u,v=(.75+.85*u)*(1+D*1.8);P.x+=P.dir*v*dt;P.g.position.x=P.x;P.ph+=dt*v*3.6;
+  const s=Math.sin(P.ph),A=.32+.18*u;P.legs[0].t.rotation.z=s*A;P.legs[1].t.rotation.z=-s*A;P.legs[0].k.rotation.z=-Math.max(0,-Math.sin(P.ph-.6))*.7;P.legs[1].k.rotation.z=-Math.max(0,Math.sin(P.ph-.6))*.7;
+  P.hip.position.y=.95+Math.abs(Math.cos(P.ph))*.03;P.tor.rotation.z=-(.42*(1-u)+.03);P.neck.rotation.z=-(.75*(1-u)+.05);
+  P.arms[0].s.rotation.z=P.umb?.35:-s*.35*(.4+u);P.arms[0].e.rotation.z=P.umb?1.5:.15;
+  P.arms[1].s.rotation.z=.15+.45*u;P.arms[1].e.rotation.z=.9+.9*u;
+  P.phoneM.color.setScalar(.25+.95*u);P.glow.material.opacity=.15+.55*u;
+  if(P.umb){const k=Math.max(0,1-u*1.25);P.umbTop.scale.set(.1+.9*k,1+.5*(1-k),.1+.9*k);P.umbTop.position.y=.85-.35*(1-k);P.umb.visible=u<.97}
+  if(P.x<-P.hw||P.x>P.hw){P.on=false;S.remove(P.g);return false}return true}
+ // ── 차: nice=1 매끈한 쿠페 / 0 낡은 박스 세단
+ const carM=[new T.MeshStandardMaterial({color:0x17181b,roughness:.55,metalness:.4}),new T.MeshStandardMaterial({color:0x1d2026,roughness:.18,metalness:.9})],glassM=new T.MeshStandardMaterial({color:0x050608,roughness:.08,metalness:.9}),tireM=new T.MeshStandardMaterial({color:0x050505,roughness:.9});
+ function mkCar(nice){const C={g:new T.Group(),nice};const RB=G.RoundedBoxGeometry;
+  const body=new T.Mesh(new RB(nice?4.6:4.1,nice?.62:.9,1.9,3,nice?.22:.08),carM[nice]);body.position.y=nice?.55:.72;C.g.add(body);
+  const cab=new T.Mesh(new RB(nice?2.2:2.3,nice?.5:.78,1.7,3,nice?.25:.06),glassM);cab.position.set(nice?-.25:-.2,nice?1.05:1.5,0);if(nice)cab.scale.set(1,1,.95);C.g.add(cab);
+  for(const wx of [-1.35,1.35])for(const wz of [-.92,.92]){const w=new T.Mesh(new T.CylinderGeometry(.36,.36,.25,14),tireM);w.rotation.x=Math.PI/2;w.position.set(wx,.36,wz);C.g.add(w)}
+  const hlM=new T.MeshBasicMaterial({color:0xffffff});C.hl=[];[-.65,.65].forEach((z,i)=>{if(!nice&&i)return;const h=new T.Mesh(new T.BoxGeometry(.06,nice?.08:.2,nice?.5:.3),hlM);h.position.set(nice?2.3:2.06,nice?.62:.75,z);C.g.add(h);const s=new T.Sprite(new T.SpriteMaterial({map:glowT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:nice?1:.5}));s.scale.set(nice?2.2:1.2,nice?1.2:.9,1);s.position.copy(h.position);s.position.x+=.15;C.g.add(s)});
+  const tl=new T.Mesh(new T.BoxGeometry(.05,.08,nice?1.6:.25),new T.MeshBasicMaterial({color:nice?0xff5050:0x803030}));tl.position.set(nice?-2.3:-2.06,nice?.68:.8,0);C.g.add(tl);
+  const beamM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uA:{value:nice?.5:.18}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uA;varying vec2 vU;void main(){float k=(1.-vU.x)*(1.-abs(vU.y-.5)*2.);gl_FragColor=vec4(vec3(1.)*uA*k*k,1.);}'});
+  const beam=new T.Mesh(new T.PlaneGeometry(nice?16:7,nice?3.2:2.2),beamM);beam.rotation.x=-Math.PI/2;beam.position.set(nice?2.3+8:2.06+3.5,.05,0);C.g.add(beam);
+  C.st=streak(0,0,1.4,nice?9:4,0xffffff,nice?.35:.12);return C}
+ const cars=[];
+ function spawnCar(m){const nice=m>.55?1:0,dir=rnd()<.5?1:-1,C=mkCar(nice);C.dir=dir;C.hw=halfW(cam.position.z-4)+6;C.x=dir>0?-C.hw:C.hw;C.z=dir>0?5.6:1.8;C.v=nice?15+rnd()*6:5+rnd()*2;C.g.position.set(C.x,0,C.z);C.g.rotation.y=dir>0?0:Math.PI;S.add(C.g);cars.push(C)}
+ function moveCar(C,dt,t){C.x+=C.dir*C.v*dt;C.g.position.x=C.x;if(!C.nice){C.g.position.y=Math.abs(Math.sin(t*9+C.x))*.03;C.g.rotation.z=Math.sin(t*5)*.008}C.st.position.set(C.x+C.dir*2.4,.02,C.z+4.5);C.st.rotation.z=0;
+  if(C.x<-C.hw-2||C.x>C.hw+2){S.remove(C.g);S.remove(C.st);C.g.traverse(o=>{o.geometry&&o.geometry.dispose()});return false}return true}
+ // ── 비: 화면 앞 공간에 떨어지는 빗줄기 (셰이더로 순환)
+ const NR=lite?700:1600,rp=new Float32Array(NR*6);for(let i=0;i<NR;i++){const x=(rnd()-.5)*70,y=rnd()*22,z=-6+rnd()*22;rp.set([x,y,z,x-.05,y-.55,z],i*6)}
+ const rG=new T.BufferGeometry();rG.setAttribute('position',new T.BufferAttribute(rp,3));
+ const rainM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uA:{value:.0}},vertexShader:'uniform float uT;varying float vA;void main(){vec3 p=position;p.y=mod(p.y-uT*14.,22.);vA=smoothstep(0.,2.,p.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'uniform float uA;varying float vA;void main(){gl_FragColor=vec4(vec3(.5,.55,.6)*uA*vA*.45,1.);}'});
+ S.add(new T.LineSegments(rG,rainM));
+ // ── 하늘: 도시 불빛이 낮은 구름에 번짐
+ const skyM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{uP:{value:0}},vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uP;varying vec3 vP;void main(){float y=normalize(vP).y;float k=exp(-max(y,0.)*7.);gl_FragColor=vec4(vec3(.55,.5,.45)*k*(.02+.09*uP),1.);}'});
+ const sky=new T.Mesh(new T.SphereGeometry(500,24,12),skyM);S.add(sky);
+ S.add(new T.HemisphereLight(0x8090a0,0x000000,.06));const moon=new T.DirectionalLight(0x9fb0c8,.12);moon.position.set(-20,40,30);S.add(moon);
+ // ── 후처리: 블룸 → 형광 단색 + 비네트 + 잡음 + 번쩍
+ const comp=new G.EffectComposer(R);comp.addPass(new G.RenderPass(S,cam));
+ const bloom=new G.UnrealBloomPass(new T.Vector2(256,256),.6,.45,.32);if(!lite)comp.addPass(bloom);
+ const tint=new G.ShaderPass({uniforms:{tDiffuse:{value:null},uC:{value:new T.Color()},uT:{value:0},uF:{value:0},uD:{value:0}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 uC;uniform float uT;uniform float uF;uniform float uD;varying vec2 vU;
+   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+   void main(){vec3 c=texture2D(tDiffuse,vU).rgb;float l=dot(c,vec3(.299,.587,.114));vec3 m=uC*l*1.15+vec3(1.)*smoothstep(.9,2.4,l)*.35;
+    vec2 d=vU-.5;m*=1.-dot(d,d)*1.25;vec2 tq=vec2((vU.x-.5)*1.5,vU.y-.55);m*=1.-.55*exp(-dot(tq,tq)*10.);m+=(h(vU*vec2(913.,577.)+uT)-.5)*.035;m*=1.-uD*.55;m+=uC*uF*.9+vec3(uF*.25);gl_FragColor=vec4(max(m,0.),1.);}`});
+ comp.addPass(tint);comp.addPass(new G.OutputPass());
+ // 화면 크기 · 카메라: 가로는 길 건너 건물을 정면으로, 세로는 뒤로 물러나 넓게
+ let W=0,H=0;function size(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,pr=Math.min(lite?1:PR,devicePixelRatio||1);if(w===W&&h===H)return;W=w;H=h;R.setPixelRatio(pr);R.setSize(W,H,false);comp.setPixelRatio(pr);comp.setSize(W,H);bloom.resolution.set(W/2,H/2);cam.aspect=W/H;
+  const port=W/H<1;cam.fov=port?72:52;cam.position.set(0,port?7.5:5.6,port?27:20.5);cam.updateProjectionMatrix()}
+ let swayT=rnd()*9;
+ function frame(){if(!run)return;requestAnimationFrame(frame);size();const t=now(),dt=Math.min(.05,t-last);last=t;swayT+=dt;
+  if(t-colT>.5){colT=t;const v=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'').trim();if(v){try{col.set(v)}catch(e){}}}
+  mood+=(target+burst-mood)*Math.min(1,dt*1.5);if(burst>0)burst=Math.max(0,burst-dt*.45);const P=Math.max(0,mood),D=Math.max(0,-mood);
+  cam.lookAt(Math.sin(swayT*.11)*.6,(cam.fov>60?2.6:1.6)+Math.sin(swayT*.17)*.12,-10);
+  // 건물 전력: 가운데서부터 시간차로
+  TW.forEach(tw=>{let ch=false;tw.list.forEach((b,i)=>{const tg=tgt(b.dly);const p=tw.pw[i];const np=p+(tg+Math.min(.3,burst*.3)-p)*Math.min(1,dt*(tg>p?2.2:1.4));if(Math.abs(np-p)>1e-4){tw.pw[i]=np;ch=true}});if(ch)tw.im.geometry.attributes.aPw.needsUpdate=true;tw.m.uniforms.uT.value=t});
+  // 가로등
+  lamps.forEach(l=>{const tg=tgt(l.dly);l.pw+=(tg-l.pw)*Math.min(1,dt*2);const p=l.pw;let on=p>-.35&&l.th<.55+.6*p;if(on&&p<.4&&l.fl&&Math.sin(t*(11+l.th*13))>.25)on=false;const k=on?(.55+.45*Math.max(0,p)):0;
+   l.bulbM.color.setScalar(.08+k);l.halo.material.opacity=.6*k;l.coneM.uniforms.uA.value=k;l.pool.material.opacity=.2*k;l.st.material.opacity=.3*k;if(l.pl)l.pl.intensity=k*10});
+  // 네온
+  neons.forEach(n=>{const tg=tgt(n.dly);n.pw+=(tg-n.pw)*Math.min(1,dt*2);const p=n.pw;let on=p>n.th;if(on&&p<n.th+.15&&Math.sin(t*23+n.ph)>0)on=false;const k=on?1:0,o=n.m.material.opacity;n.m.material.opacity=o+(k-o)*Math.min(1,dt*12);n.gl.material.opacity=n.m.material.opacity*.35;n.st.material.opacity=n.m.material.opacity*.3});
+  // 사람
+  const rate=mood<0?.7*(1+mood):.7+1.5*P;if(Math.random()<rate*dt)spawnPerson(P);for(let i=people.length-1;i>=0;i--)if(!posePerson(people[i],dt,P,D))people.splice(i,1);
+  // 차
+  const cr=mood<-.2?0:.1+.32*P;if(Math.random()<cr*dt&&cars.length<3)spawnCar(P);for(let i=cars.length-1;i>=0;i--)if(!moveCar(cars[i],dt,t))cars.splice(i,1);
+  // 날씨 · 하늘 · 안개
+  rainM.uniforms.uT.value=t;rainM.uniforms.uA.value=Math.max(0,.55-P*.9)*(1-D*.3);skyM.uniforms.uP.value=P;
+  const fd=.011+.012*(1-P)+.01*D;S.fog.density=fd;fogU.uFogD.value=fd;const fc=(.018+.03*P)*(1-D*.8);S.fog.color.setRGB(fc,fc*.97,fc*.92);fogU.uFogC.value.copy(S.fog.color);roadM.roughness=.18+.25*P;
+  bloom.strength=.45+.4*P+burst*.9;tint.uniforms.uC.value.copy(col);tint.uniforms.uT.value=t%10;tint.uniforms.uF.value=Math.max(0,burst-.55)*.9;tint.uniforms.uD.value=D;
+  comp.render()}
+ return {mood(v){if(v===target)return;prevT=target;target=v;tChg=now()},
+  burst(){prevT=target;target=1;tChg=now()-.6;burst=1},
+  start(){if(run)return;run=true;last=now();size();if(!people.length)for(let i=0;i<(lite?3:5);i++)spawnPerson(Math.max(0,mood),true);requestAnimationFrame(frame)},
+  stop(){run=false},
+  dispose(){run=false;try{R.dispose()}catch(e){}cv.remove()},
+  get value(){return mood},canvas:cv}};

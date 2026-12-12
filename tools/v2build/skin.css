@@ -793,3 +793,8 @@ body.mm-over #coreC{filter:brightness(1.7) contrast(1.3)}
 .mm-after.green .mm-tap{color:var(--acc)}
 .mm-tap.on{animation:blink 1.1s steps(1) infinite}
 @media (prefers-reduced-motion:reduce){.mm-tear,body.mm-warp .vwin{animation:none!important}}
+
+/* 타이틀 3D 도시 */
+.tt-bg3{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.4s ease}
+.tt-bg3.on{opacity:1}
+.tt.go .tt-bg3{animation:ttOut .55s cubic-bezier(.6,0,.4,1) forwards}

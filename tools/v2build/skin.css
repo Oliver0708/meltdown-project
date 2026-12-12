@@ -330,3 +330,29 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 #wpStable b{display:block;font-size:clamp(20px,2.4vw,34px);letter-spacing:.55em;margin-right:-.55em;text-shadow:0 0 14px var(--acc),0 0 30px var(--acc)}
 #wpStable span{display:block;margin-top:6px;font-size:clamp(11px,.9vw,14px);letter-spacing:.3em;opacity:.8}
 #wpStable.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── 시작 로고: 칼리 & 엘리 공방 */
+#mdSplash{position:fixed;inset:0;z-index:2147482000;background:#000;display:grid;place-items:center;color:var(--acc);font-family:var(--mono);transition:opacity .45s;user-select:none;-webkit-user-select:none}
+#mdSplash.out{opacity:0;pointer-events:none}
+#mdSplash::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.sp-scr{position:relative;width:min(92vw,780px);height:min(62vh,420px);display:grid;place-items:center;opacity:0;transform:scaleY(.004) scaleX(0)}
+#mdSplash.on .sp-scr{animation:spOn .45s cubic-bezier(.2,.8,.2,1) forwards}
+#mdSplash.off .sp-scr{opacity:1;transform:none;animation:spOff .38s ease-in forwards}
+@keyframes spOn{0%{opacity:1;transform:scaleY(.004) scaleX(0);filter:brightness(5)}45%{opacity:1;transform:scaleY(.004) scaleX(1);filter:brightness(5)}100%{opacity:1;transform:none;filter:none}}
+@keyframes spOff{0%{opacity:1;transform:none}55%{opacity:1;transform:scaleY(.004) scaleX(1);filter:brightness(5)}100%{opacity:0;transform:scaleY(.004) scaleX(0)}}
+.sp-logo{position:relative;text-align:center;text-shadow:0 0 12px var(--acc),0 0 34px rgba(125,255,154,.45)}
+.sp-l1{font-size:clamp(30px,6.6vw,68px);font-weight:700;letter-spacing:.12em;white-space:nowrap}
+.sp-amp{display:inline-block;color:#fff;text-shadow:0 0 14px var(--acc),0 0 30px var(--acc)}
+.sp-l2{font-size:clamp(11px,1.35vw,16px);letter-spacing:.42em;margin-top:12px;opacity:.85}
+.sp-l3{font-size:clamp(12px,1.4vw,16px);margin-top:10px;letter-spacing:.24em;opacity:0;transition:opacity .6s;font-family:var(--sans)}
+#mdSplash.sub .sp-l3{opacity:.75}
+.sp-kar{position:absolute;left:0;top:-300px;width:clamp(48px,5.6vw,72px);height:auto;aspect-ratio:16/18;image-rendering:pixelated;opacity:0;transform-origin:50% 100%;filter:brightness(1.5) drop-shadow(0 0 8px rgba(125,255,154,.6))}
+.sp-kar.land{animation:spLand .34s ease-out}
+@keyframes spLand{0%{transform:scale(1.28,.72)}55%{transform:scale(.92,1.1)}100%{transform:none}}
+.sp-load{display:none;width:min(84vw,440px);font-size:13px;letter-spacing:.16em;text-shadow:0 0 8px rgba(125,255,154,.6)}
+#mdSplash.ld .sp-logo{display:none}#mdSplash.ld .sp-load{display:block}#mdSplash.ld .sp-scr{opacity:1;transform:none;animation:none}
+.sp-lt::after{content:'_';animation:wpbc .7s steps(1) infinite}
+.sp-bar{height:12px;border:1px solid var(--acc);margin:14px 0 12px;padding:2px;box-shadow:0 0 10px rgba(125,255,154,.25)}
+.sp-bar i{display:block;height:100%;width:0;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.sp-ls{font-size:12px;opacity:.75;line-height:1.75;min-height:7em}
+.pwr .pres{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font:600 11px/1 var(--mono);letter-spacing:.32em;color:var(--acc);opacity:.45}

@@ -1,7 +1,7 @@
 // 터미널 색(지금 강조색) 가져오기
 function karCol(){const el=document.querySelector('#vtx h4');let s=el?getComputedStyle(el).color:'';if(!s||!tutOn)s=getComputedStyle(document.documentElement).getPropertyValue('--acc')||'';const m=s.match(/\d+(\.\d+)?/g);return m&&m.length>=3?m.slice(0,3).map(Number):[125,255,154]}
-function karPaint(cv,fr,bg){if(!cv)return;const g2=cv.getContext('2d'),R=KAR.fr[fr]||KAR.fr.stand,A=karCol(),C=v=>`rgb(${A.map(a=>Math.round(Math.min(255,a*v+(255-a)*Math.max(0,v-.9)*4))).join(',')})`;
- g2.clearRect(0,0,KAR.w,KAR.h);if(bg){g2.fillStyle=C(.1);g2.fillRect(0,0,KAR.w,KAR.h)}for(let y=0;y<KAR.h;y++){const r=R[y];for(let x=0;x<KAR.w;x++){const v=KAR.lv[r[x]];if(v!=null){g2.fillStyle=C(v);g2.fillRect(x,y,1,1)}}}}
+function karPaint(cv,fr,bg,col,SP){if(!cv)return;SP=SP||KAR;const g2=cv.getContext('2d'),R=SP.fr[fr]||SP.fr.stand,A=col||karCol(),C=v=>`rgb(${A.map(a=>Math.round(Math.min(255,a*v+(255-a)*Math.max(0,v-.9)*4))).join(',')})`;
+ g2.clearRect(0,0,SP.w,SP.h);if(bg){g2.fillStyle=C(.1);g2.fillRect(0,0,SP.w,SP.h)}for(let y=0;y<SP.h;y++){const r=R[y];for(let x=0;x<SP.w;x++){const v=SP.lv[r[x]];if(v!=null){g2.fillStyle=C(v);g2.fillRect(x,y,1,1)}}}}
 // ── 튜토리얼 카드 속 칼리
 const KMAP={idle:'stand',blink:'blink',talk:'talk',happy:'happy',wow:'wow',wave:'happy'};
 function karDraw(ex){karPaint($v('vKarly'),KMAP[ex]||ex,true);KAR.cur=ex}

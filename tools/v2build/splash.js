@@ -24,6 +24,12 @@
    off(){noise({bp:3000,q:.6,a:.002,r:.05,v:.3});tone({f:2400,f2:90,type:'sawtooth',a:.003,r:.3,v:.08});tone({f:70,f2:40,type:'sine',a:.002,r:.25,v:.3})},
    beep(bad){bad?tone({f:220,type:'square',a:.002,h:.06,r:.05,v:.09}):tone({f:1320,type:'square',a:.002,h:.025,r:.03,v:.05})},
    ready(){tone({f:880,a:.005,h:.04,r:.25,v:.07});tone({f:1760,a:.005,r:.3,v:.04,at:.06})},
+   whoosh(up){noise({bp:up?600:1800,bp2:up?2400:300,q:.8,a:up?.05:.3,r:up?.35:.12,v:.22})},
+   slam(){tone({f:95,f2:38,a:.002,r:.32,v:.55});noise({lp:900,a:.001,r:.12,v:.5});noise({bp:2600,q:.9,a:.001,r:.05,v:.3});tone({f:180,f2:120,type:'triangle',a:.002,r:.1,v:.2,at:.02})},
+   pop(hi){tone({f:hi?880:660,f2:hi?1760:1320,a:.003,r:.12,v:.13});tone({f:hi?2640:1980,a:.002,r:.08,v:.04,at:.05})},
+   sparkle(){[0,.07,.14].forEach((d,i)=>tone({f:[1568,2093,2637][i],a:.003,r:.25,v:.05,at:d}))},
+   squeak(){tone({f:900,f2:1700,type:'square',a:.002,r:.09,v:.06});tone({f:1700,f2:1100,type:'square',a:.002,r:.08,v:.05,at:.09})},
+   outro(){noise({bp:900,bp2:300,q:.7,a:.05,r:.4,v:.12})},
    static(dur){const g=noise({bp:1800,q:.4,a:dur*.85,h:0,r:.05,v:.22});stat=g},
    blip(){tone({f:1200,f2:1800,type:'square',a:.002,r:.06,v:.07})},
    rumble(d){tone({f:46,type:'sawtooth',a:.05,h:d,r:.2,v:.12});noise({lp:220,a:.05,h:d,r:.2,v:.18})},
@@ -34,25 +40,30 @@
    cut(){noise({bp:4000,q:.5,a:.001,r:.03,v:.4});tone({f:1800,f2:60,type:'sawtooth',a:.002,r:.35,v:.1});if(stat){try{stat.gain.cancelScheduledValues(T0());stat.gain.setValueAtTime(0,T0())}catch(e){}}},
    close(ms){setTimeout(()=>{try{ac.close()}catch(e){}},ms||1500)}}})();
  const sx=(k,...a)=>{if(SX)try{SX[k](...a)}catch(e){}};
- const sp=document.createElement('div');sp.id='mdSplash';
- sp.innerHTML=`<div class="sp-scr"><div class="sp-logo"><canvas class="sp-kar" width="16" height="18"></canvas>
-  <div class="sp-l1"><span>KARLY</span> <span class="sp-amp">&amp;</span> <span>ELLI</span></div>
-  <div class="sp-l2">W O R K S H O P</div><div class="sp-l3">칼리&amp;엘리 공방</div></div>
+ const sp=document.createElement('div');sp.id='mdSplash';sp.className='ws';
+ sp.innerHTML=`<svg width="0" height="0" style="position:absolute"><filter id="wsInk"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+  <div class="ws-paper"></div><div class="sp-scr"><div class="sp-logo ws-logo">
+   <canvas class="sp-kar" width="16" height="18"></canvas><canvas class="ws-elli" width="16" height="18"></canvas>
+   <div class="ws-mark"><div class="ws-seal"><div class="sp-l1"><span>칼리</span><span class="sp-amp">&amp;</span><span>엘리</span></div><div class="sp-l1 ws-r2"><span>공방</span></div></div><div class="ws-ink"></div></div>
+   <div class="ws-stamp"><i class="ws-knob"></i><i class="ws-neck"></i><i class="ws-base"></i></div>
+   <div class="sp-l2">KARLY &amp; ELLI WORKSHOP</div></div>
   <div class="sp-load"><div class="sp-lt">LOADING SYSTEM FILES</div><div class="sp-bar"><i></i></div><div class="sp-ls"></div></div></div>`;
  document.body.appendChild(sp);
+ const KC=[255,128,160],EC=[255,196,70],elli=sp.querySelector('.ws-elli');
+ const kpaint=fr=>{try{karPaint(kar,fr,false,KC)}catch(e){}},epaint=fr=>{try{karPaint(elli,fr,false,EC,ELLI)}catch(e){}};
  const scr=sp.querySelector('.sp-scr'),kar=sp.querySelector('.sp-kar'),amp=sp.querySelector('.sp-amp'),bar=sp.querySelector('.sp-bar i'),ls=sp.querySelector('.sp-ls');
  const T=[],at=(s,f)=>T.push(setTimeout(f,s*1000));let done=false;
- // 로고 글자: 잠깐 뒤섞였다가 제자리
- const G='#%&@$*+=<>/\\|01';
- function decode(el,dur){const src=el.textContent,t0=performance.now();const iv=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/dur);let o='';
-  for(let i=0;i<src.length;i++){const c=src[i];o+=c===' '||i/src.length<p*1.15-.1?c:G[Math.random()*G.length|0]}el.textContent=o;if(el.classList.contains('sp-l2')===false&&Math.random()<.55)sx('tick');if(p>=1){el.textContent=src;clearInterval(iv)}},40);T.push(iv)}
- // 칼리: 위에서 떨어져 "&" 위에 콩 착지
- function drop(dur){const r=amp.getBoundingClientRect(),lr=sp.querySelector('.sp-logo').getBoundingClientRect(),kw=kar.offsetWidth,kh=kar.offsetHeight;
-  const x=r.left+r.width/2-lr.left-kw/2,y=r.top-lr.top-kh+Math.round(r.height*.18);kar.style.left=x+'px';
-  try{karPaint(kar,'wow',false)}catch(e){}kar.style.opacity=1;const t0=performance.now(),y0=-lr.top-kh-20;sx('fall',dur/1000);
-  (function f(){const p=Math.min(1,(performance.now()-t0)/dur);kar.style.top=(y0+(y-y0)*p*p)+'px';
-   if(p<1)requestAnimationFrame(f);else{kar.classList.add('land');sx('land');try{karPaint(kar,'happy',false)}catch(e){}
-    T.push(setTimeout(()=>{try{karPaint(kar,'blink',false)}catch(e){}},520),setTimeout(()=>{try{karPaint(kar,'happy',false)}catch(e){}},640))}})()}
+ // ── 도장 쾅: 떨어짐 → 쾅 → 들림 → 낙관 → 칼리·엘리 빼꼼
+ const logo0=sp.querySelector('.sp-logo'),mark=sp.querySelector('.ws-mark'),ink=sp.querySelector('.ws-ink');
+ function stampDrop(){const sr=sp.querySelector('.ws-seal').getBoundingClientRect(),l2=sp.querySelector('.sp-l2');logo0.style.setProperty('--sw',sr.width+'px');logo0.style.setProperty('--sh',sr.height+'px');logo0.style.setProperty('--l2h',(l2.offsetHeight+parseFloat(getComputedStyle(l2).marginTop))+'px');sp.classList.add('drop');sx('whoosh')}
+ function stampSlam(){sp.classList.add('slam');sx('slam');
+  for(let i=0;i<22;i++){const d=document.createElement('i');const a=Math.random()*6.28,r=.55+Math.random()*.55,sz=3+Math.random()*9;d.style.cssText=`left:${50+Math.cos(a)*r*50}%;top:${50+Math.sin(a)*r*62}%;width:${sz}px;height:${sz}px`;ink.appendChild(d)}}
+ function stampLift(){sp.classList.add('lift');sx('whoosh',1)}
+ function peek(cv,side,paint,fr,ms){const sr=sp.querySelector('.ws-seal').getBoundingClientRect(),lr=logo0.getBoundingClientRect(),w=cv.offsetWidth,h=cv.offsetHeight;
+  const x1=side<0?sr.left-lr.left-w*.78:sr.right-lr.left-w*.22,x0=side<0?x1+w*.85:x1-w*.85,y=sr.top-lr.top+sr.height*.5-h*.58;
+  cv.style.top=y+'px';cv.style.left=x0+'px';cv.style.opacity=1;paint(fr);const t0=performance.now();sx('pop',side>0);
+  (function f(){const p=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-p,3)+Math.sin(p*Math.PI)*.08;cv.style.left=(x0+(x1-x0)*e)+'px';cv.style.setProperty('--rot',(side*(1-p)*-14).toFixed(1)+'deg');if(p<1&&!done)requestAnimationFrame(f)})()}
+ function hearts(){sx('sparkle');for(let i=0;i<7;i++){const h=document.createElement('b');h.className='ws-hrt';h.textContent=i%3?'✦':'♥';h.style.left=(i%2?(70+Math.random()*28):(Math.random()*28))+'%';h.style.top=(-10+Math.random()*40)+'%';h.style.animationDelay=(i*.06)+'s';logo0.appendChild(h);T.push(setTimeout(()=>h.remove(),1600))}}
  // ── 오류로 깨지는 끝: 칼리가 로고를 붙잡고 버티다 감전 → 글자가 와르르 무너짐 → 칼리 도망 → "&" 마지막 낙하 → 뚝 끊김
  function glitchOut(){sp.classList.add('gl');sx('static',3.4);const W_=innerWidth,H_=innerHeight,logo=sp.querySelector('.sp-logo'),LR=()=>logo.getBoundingClientRect();
   const nz=document.createElement('canvas');nz.className='sp-noise';nz.width=160;nz.height=90;sp.appendChild(nz);const nc=nz.getContext('2d');
@@ -65,7 +76,7 @@
    nz.style.opacity=(.04+Math.min(.3,e*.1)*Math.random()).toFixed(2);
    if(e>1.9){const add=Math.min(4,1+(e-1.9)*2.2|0);for(let i=0;i<add;i++)L.push(line(e*.6));while(L.length>rows)L.shift();dump.textContent=L.join('\n')}
    requestAnimationFrame(f)})();
-  const kp=fr=>{try{karPaint(kar,fr,false)}catch(e){}},say=(t,ms)=>{const bb=document.createElement('b');bb.className='sp-ex';bb.textContent=t;logo.appendChild(bb);
+  const kp=kpaint,say=(t,ms)=>{const bb=document.createElement('b');bb.className='sp-ex';bb.textContent=t;logo.appendChild(bb);
    const pos=()=>{bb.style.left=(parseFloat(kar.style.left)+kar.offsetWidth*.55)+'px';bb.style.top=(parseFloat(kar.style.top)-kar.offsetHeight*.5)+'px'};pos();const iv=setInterval(pos,30);T.push(setTimeout(()=>{clearInterval(iv);bb.remove()},ms),iv)};
   // ── 칼리: 하나의 물리 루프로 자연스럽게 (중력 · 착지 찌그러짐 · 바라보는 방향 · 달리기 가속 · 글자 뛰어넘기)
   const K={x:parseFloat(kar.style.left),y:parseFloat(kar.style.top),vx:0,vy:0,dir:1,ground:parseFloat(kar.style.top),mode:'perch',sq:0,fr:0,ft:0};
@@ -82,6 +93,11 @@
    K.sq=Math.max(0,K.sq-dt*5);const sq=K.sq>0?Math.sin(K.sq*Math.PI)*.22:0,st=K.mode==='air'?Math.min(.12,Math.abs(K.vy)/5000):0;
    kar.style.left=K.x+'px';kar.style.top=K.y+'px';const br=kar.classList.contains('brace');kar.style.setProperty('--sx',((br?1.08:1)+sq-st).toFixed(3));kar.style.setProperty('--sy',((br?.88:1)-sq+st).toFixed(3));
    requestAnimationFrame(kloop)})();
+  // 엘리: "히익!" 하고 반대쪽으로 통통 도망
+  {epaint('blink');const eb=document.createElement('b');eb.className='sp-ex';eb.textContent=(window.mdTr||(x=>x))('히익!');logo.appendChild(eb);sx('squeak');
+   const ex0=parseFloat(elli.style.left)||0,ey0=parseFloat(elli.style.top)||0,t1=performance.now();let fr=0;const iv=setInterval(()=>epaint(fr++%2?'stand':'blink'),90);T.push(iv);
+   (function er(){if(done)return;const e=(performance.now()-t1)/1000;const x=ex0+(e>.35?(e-.35)*(e-.35)*900+(e-.35)*160:0),y=ey0-Math.abs(Math.sin(e*13))*(e>.35?16:4);elli.style.left=x+'px';elli.style.top=y+'px';eb.style.left=(x+elli.offsetWidth*.4)+'px';eb.style.top=(y-elli.offsetHeight*.45)+'px';
+    if(e>1)eb.remove();if(x<innerWidth&&e<3)requestAnimationFrame(er);else clearInterval(iv)})()}
   // 1) 놀람: 제자리에서 움찔 뛰었다 내려옴
   kp('wow');say('!',500);sx('blip');K.mode='hop';K.after='perch';K.vy=-300;
   // 2) 버티기: 몸을 낮추고 "&"를 붙잡고 부들부들
@@ -94,7 +110,7 @@
   const ch=[];T.push(setTimeout(()=>{sp.classList.add('fall');const lr=LR(),floor=H_-28-lr.top;
    sp.querySelectorAll('.sp-l1 span:not(.sp-amp)').forEach(sn=>{const t=sn.textContent;sn.textContent='';for(const c of t){const e=document.createElement('i');e.className='sp-ch';e.textContent=c;sn.appendChild(e)}});
    const items=[...sp.querySelectorAll('.sp-ch')];items.sort(()=>Math.random()-.5);
-   items.forEach((e,k)=>{const r=e.getBoundingClientRect();ch.push({e,y:0,vy:0,x:0,vx:(Math.random()-.5)*90,r:0,vr:(Math.random()-.5)*500,go:1.75+k*.11,max:floor-(r.bottom-lr.top),done:0})});
+   items.forEach((e,k)=>{if(e.closest('.ws-r2'))k+=items.length;const r=e.getBoundingClientRect();ch.push({e,y:0,vy:0,x:0,vx:(Math.random()-.5)*90,r:0,vr:(Math.random()-.5)*500,go:1.75+k*.11,max:floor-(r.bottom-lr.top),done:0})});
    const amp_=sp.querySelector('.sp-amp'),ar=amp_.getBoundingClientRect();ch.push({e:amp_,y:0,vy:0,x:0,vx:0,r:0,vr:160,go:3.0,max:floor-(ar.bottom-lr.top),done:0,amp:1});
    let pt=performance.now();(function phys(){if(done)return;const now=performance.now(),dt=Math.min(.04,(now-pt)/1000);pt=now;const e=(now-t0)/1000;let live=0;
     for(const c of ch){if(e<c.go){if(c.amp&&e>c.go-.45)c.e.style.transform=`rotate(${Math.sin(e*40)*6}deg)`;live++;continue}if(c.done)continue;live++;
@@ -116,10 +132,9 @@
  const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart'].forEach(t=>removeEventListener(t,eat,{capture:true}));
  const fin0=finish;finish=function(){fin0();setTimeout(off,120)};
  const k=again?.7:1,bad=again&&(LS.get('splashBad')==='1'||Math.random()<.35);
- at(.4*k,()=>{sp.classList.add('on');sx('on')});
- at(.75*k,()=>sp.querySelectorAll('.sp-l1 span,.sp-l2').forEach(el=>decode(el,1100*k)));
- at(1.7*k,()=>{sp.classList.add('sub');sx('chime')});
- at(2.1*k,()=>drop(again?480:620));
- if(bad)at(4.1*k,glitchOut);
- else{at(4.7*k,()=>{sp.classList.add('off');sx('off')});at(5.15*k,()=>{sp.classList.remove('on','off');load(again?900:1700)})}
+ at(.15*k,()=>sp.classList.add('on'));
+ at(.55*k,stampDrop);at(.97*k,stampSlam);at(1.3*k,stampLift);
+ at(1.7*k,()=>{sp.classList.add('sub');sx('chime')});at(2.05*k,()=>peek(kar,-1,kpaint,'stand',520));at(2.35*k,()=>peek(elli,1,epaint,'stand',520));at(2.95*k,()=>{kpaint('happy');epaint('wink');hearts()});at(3.35*k,()=>kpaint('blink'));at(3.5*k,()=>kpaint('happy'));
+  if(bad)at(3.9*k,glitchOut);
+ else{at(4.6*k,()=>{sp.classList.add('out');sx('outro')});at(5.15*k,()=>{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>finish());setTimeout(finish,900)})}
 })();

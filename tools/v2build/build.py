@@ -59,6 +59,16 @@ core,s=rep2(core,s,'function toggle(){','function toggle(){const tn_=performance
 core,s=rep2(core,s,'function noteOn(id,semi){if(KBN.has(id))return;','function noteOn(id,semi){if(KBN.has(id))return;if(window.MDP&&KBN.size>=MDP.L.voices){const o_=KBN.keys().next().value;noteOff(o_)}')   # 건반 동시 발음 수 제한
 core,s=rep2(core,s,'if(parts.length>800)parts.splice(0,parts.length-800);','{const pm_=window.MDP?MDP.L.parts:800;if(parts.length>pm_)parts.splice(0,parts.length-pm_)}')
 core,s=rep2(core,s,'SV.parts.length<500;','SV.parts.length<(window.MDP?MDP.L.parts*.6:500);')
+# 가이거 클릭: 빠르면 낱개 클릭은 상한까지만, 넘치는 몫은 미리 만든 '지글 바닥' 반복음의 크기로 (1초 900개씩 소리 부품 만들던 렉 해결)
+core,s=rep2(core,s,"if(clicksSec){if(nextClick<now)nextClick=now;while(nextClick<now+.1){const s=ctx.createBufferSource();s.buffer=N.click;const cg=ctx.createGain();cg.gain.value=.4+Math.random()*.6;s.connect(cg).connect(N.gb);s.start(nextClick);nextClick+=-Math.log(1-Math.random())/lam}}else nextClick=now;",
+ "if(clicksSec){const li=Math.min(lam,window.MDP?MDP.L.clk:90);if(nextClick<now)nextClick=now;while(nextClick<now+.1){const s=ctx.createBufferSource();s.buffer=N.click;const cg=ctx.createGain();cg.gain.value=.4+Math.random()*.6;s.connect(cg).connect(N.gb);s.start(nextClick);nextClick+=-Math.log(1-Math.random())/li}gBed(lam-li,now)}else{nextClick=now;gBed(0,now)}")
+core,s=rep2(core,s,"function tick(){","function gBed(e,now){if(!N)return;if(!N.bed){if(!(e>0))return;const sr=ctx.sampleRate,c=N.click.getChannelData(0);N.bed=[120,600].map(d=>{const L=sr*3|0,bf=ctx.createBuffer(1,L,sr),o=bf.getChannelData(0);let t=Math.random()*sr/d;while(t<L){const a=.4+Math.random()*.6,p0=t|0;for(let i=0;i<c.length;i++)o[(p0+i)%L]+=c[i]*a;t+=-Math.log(1-Math.random())/d*sr}const sr_=ctx.createBufferSource();sr_.buffer=bf;sr_.loop=true;const g=ctx.createGain();g.gain.value=0;sr_.connect(g).connect(N.gb);sr_.start(ctx.currentTime,Math.random()*3);return g})}\n e=Math.max(0,e||0);const w=e<=120?0:e>=600?1:(e-120)/480;N.bed[0].gain.setTargetAtTime(Math.sqrt((1-w)*e/120),now,.05);N.bed[1].gain.setTargetAtTime(Math.sqrt(w*e/600),now,.05)}\nfunction tick(){")
+# 출력 그래프: 바뀐 게 없으면 다시 안 그리고, 재생 중엔 두 프레임에 한 번
+core,s=rep2(core,s,"cv.innerHTML=`<defs><linearGradient id=\"tz\">","const h_=`<defs><linearGradient id=\"tz\">")
+core,s=rep2(core,s,"</text>`}\nnew ResizeObserver(drawCurve)","</text>`;if(h_!==cv.__h){cv.__h=h_;cv.innerHTML=h_}}\nnew ResizeObserver(drawCurve)")
+core,s=rep2(core,s,"if(!$('p-play').hidden)drawXY();drawCurve();drawSpec()}","if(!$('p-play').hidden)drawXY();if((loop.n=(loop.n||0)+1)%2===0)drawCurve();drawSpec()}")
+# 화면 효과: 매 프레임 문서 루트에 CSS 값 6개를 쓰던 것 (v2에선 쓰는 곳이 모두 숨겨져 있음) → 쓰지 않음. 페이지 전체 스타일 재계산이 매 프레임 일어나던 렉
+core,s=rep2(core,s,"function fxFrame(now,p,el){","function fxFrame(now,p,el){if(fxFrame.v2===undefined){const a_=document.querySelector('.app');fxFrame.v2=!!a_&&!a_.getClientRects().length}const RS=fxFrame.v2?{setProperty(){}}:document.documentElement.style;")
 core=rep(core,open(B+'old_alarm.txt').read(),open(B+'alarm.js').read())   # 경보 연출
 core=rep(core,'const fd=SV2.fd,on=fd&&ctx&&timer','const fd=SV2.fd,on=fd&&(ctx&&timer||WP.live)')
 # 3D 노심이 켜지면 2D의 용기 테두리·플라즈마 고리·레이더는 그리지 않음 (3D가 대신)

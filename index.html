@@ -811,27 +811,26 @@ body.sig-on #coreC{opacity:0!important}
 /* ---------- CRT 화면 질감 (.cf 겹들) ---------- */
 .cf{--cs:1;--ch:0;position:fixed;inset:0;z-index:80;pointer-events:none;display:block}
 body.noscan .cf,body.sig-on .cf{display:none}
-/* 주사선: 가는 어두운 줄 + 줄 사이 살짝 밝은 형광 */
-.cf-sl{background:repeating-linear-gradient(0deg,rgba(0,0,0,calc(.24*var(--cs))) 0 1px,transparent 1px 3px)}
-/* 형광 무늬: 세로 RGB 줄(어퍼처 그릴) */
-.cf-mk{background:repeating-linear-gradient(90deg,#ff5050 0 1px,#50ff60 1px 2px,#5068ff 2px 3px);mix-blend-mode:multiply;opacity:calc(.06*var(--cs))}
-/* 노이즈 */
+/* 고정 질감 한 장: 위에서부터 유리 반사 · 가장자리 색 번짐 · 볼록 그늘 · 주사선 · 세로 무늬 (모두 보통 섞기라 가벼움) */
+.cf-st{border-radius:clamp(14px,3.2vmin,34px);
+ box-shadow:0 0 0 60px #000,inset 0 0 clamp(30px,7vmin,90px) rgba(0,0,0,calc(.42*var(--cs) + .1)),inset 0 0 3px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,calc(.06*var(--cs))),inset 1px 0 0 rgba(255,255,255,calc(.03*var(--cs)));
+ background:radial-gradient(ellipse 55% 40% at 20% 6%,rgba(220,255,235,calc(.028*var(--cs))),transparent 70%),
+  linear-gradient(128deg,rgba(220,255,235,calc(.014*var(--cs))) 0%,transparent 30%),
+  linear-gradient(90deg,rgba(255,40,110,calc(.025*var(--cs))),transparent 3.5%,transparent 96.5%,rgba(0,220,255,calc(.025*var(--cs)))),
+  radial-gradient(ellipse 75% 70% at 50% 50%,transparent 58%,rgba(0,0,0,calc(.16*var(--cs))) 84%,rgba(0,0,0,calc(.42*var(--cs))) 100%),
+  repeating-linear-gradient(0deg,rgba(0,0,0,calc(.24*var(--cs))) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,transparent 0 1px,rgba(0,0,0,calc(.045*var(--cs))) 1px 2px,rgba(0,0,0,calc(.08*var(--cs))) 2px 3px);
+ animation:cfFl 5.3s steps(1) infinite}
+@keyframes cfFl{0%,100%{opacity:1}31%{opacity:.94}32%{opacity:1}67%{opacity:.97}68%{opacity:1}}
+/* 노이즈 (성능 '높음'에서만) */
 .cf-gr{inset:-200px!important;background-size:192px 192px;mix-blend-mode:overlay;opacity:calc((.10 + var(--ch)*.10)*var(--cs));animation:cfGr .5s steps(4) infinite;image-rendering:pixelated}
 @keyframes cfGr{0%{transform:translate(0,0)}25%{transform:translate(-61px,37px)}50%{transform:translate(43px,-89px)}75%{transform:translate(-97px,-23px)}}
 /* 천천히 내려가는 주사 띠 */
-.cf-rb{inset:auto 0 auto 0!important;top:0;height:26vh;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc) calc((3% + var(--ch)*5%)*var(--cs)),transparent) 50%,transparent);mix-blend-mode:screen;animation:cfRb calc(9s - var(--ch)*5s) linear infinite;will-change:transform}
+.cf-rb{inset:auto 0 auto 0!important;top:0;height:26vh;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc) calc((2.5% + var(--ch)*4%)*var(--cs)),transparent) 50%,transparent);animation:cfRb calc(9s - var(--ch)*5s) linear infinite;will-change:transform}
 @keyframes cfRb{from{transform:translateY(-30vh)}to{transform:translateY(130vh)}}
-/* 가장자리 색 번짐 */
-.cf-ca{background:linear-gradient(90deg,rgba(255,40,110,calc(.025*var(--cs))),transparent 3.5%,transparent 96.5%,rgba(0,220,255,calc(.025*var(--cs))));mix-blend-mode:screen}
-/* 둥근 유리 모서리 + 볼록한 화면 그늘 + 은은한 깜빡임 */
-.cf-vg{border-radius:clamp(14px,3.2vmin,34px);box-shadow:0 0 0 60px #000,inset 0 0 clamp(30px,7vmin,90px) rgba(0,0,0,calc(.42*var(--cs) + .1)),inset 0 0 3px rgba(0,0,0,.9);
- background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 58%,rgba(0,0,0,calc(.16*var(--cs))) 84%,rgba(0,0,0,calc(.42*var(--cs))) 100%);animation:cfFl 5.3s steps(1) infinite}
-@keyframes cfFl{0%,100%{opacity:1}31%{opacity:.94}32%{opacity:1}67%{opacity:.97}68%{opacity:1}}
-/* 유리 반사: 왼쪽 위 은은한 빛 + 테두리 하이라이트 */
-.cf-gl{border-radius:clamp(14px,3.2vmin,34px);background:radial-gradient(ellipse 55% 40% at 20% 6%,rgba(220,255,235,calc(.028*var(--cs))),transparent 70%),linear-gradient(128deg,rgba(220,255,235,calc(.014*var(--cs))) 0%,transparent 30%);box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.06*var(--cs))),inset 1px 0 0 rgba(255,255,255,calc(.03*var(--cs)))}
 /* 성능 '가벼움': 움직이는 겹·형광 무늬 끔 */
-body.crt-lite .cf-gr,body.crt-lite .cf-rb,body.crt-lite .cf-mk{display:none}body.crt-lite .cf-vg{animation:none}
-@media (prefers-reduced-motion:reduce){.cf-gr,.cf-rb,.cf-vg{animation:none!important}.cf-rb{display:none}}
+body.crt-lite .cf-rb,body.crt-nogr .cf-gr{display:none}body.crt-lite .cf-st{animation:none}
+@media (prefers-reduced-motion:reduce){.cf-gr,.cf-rb,.cf-st{animation:none!important}.cf-rb{display:none}}
 /* 질감 세기 버튼 */
 .vcrts{display:flex;gap:4px}
 .vcrts button{font:700 11px var(--mono);color:var(--acc);background:#010804;border:1px solid var(--accD);border-radius:3px;padding:5px 8px;cursor:pointer}
@@ -1629,7 +1628,7 @@ function randomize(){Object.assign(S,{growth:+R(3,9).toFixed(1),base:Math.round(
 
 const cv=$('cv');let U=0;
 function drawCurve(){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;let d='';for(let i=0;i<=120;i++){const u=i/120;d+=(i?'L':'M')+(u*W).toFixed(1)+' '+(H-8-P(u)*(H-34)).toFixed(1)}
- const x=U*W,y=H-8-P(U)*(H-34),tx=S.tStart*W,ton=S.ON.tension;cv.innerHTML=`<defs><linearGradient id="tz"><stop offset="0" stop-color="${TH.red}" stop-opacity="0"/><stop offset="1" stop-color="${TH.red}" stop-opacity=".28"/></linearGradient></defs>${ton?`<rect x="${tx}" y="0" width="${W-tx}" height="${H}" fill="url(#tz)"/><text x="${Math.min(tx+6,W-70)}" y="${H-12}" fill="#ff8a7d" font-size="12">고조 구간</text>`:''}<path d="${d} L${W} ${H} L0 ${H}Z" fill="${TH.ga}.12)"/><path d="${d}" fill="none" stroke="${TH.glow}" stroke-width="2"/><line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="${TH.red}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="${TH.red}"/><text x="${W-8}" y="${H-12}" fill="#8fb2c0" font-size="12" text-anchor="end">${S.mode=='auto'?S.dur+'초':'레버 조절 중'}</text>`}
+ const x=U*W,y=H-8-P(U)*(H-34),tx=S.tStart*W,ton=S.ON.tension;const h_=`<defs><linearGradient id="tz"><stop offset="0" stop-color="${TH.red}" stop-opacity="0"/><stop offset="1" stop-color="${TH.red}" stop-opacity=".28"/></linearGradient></defs>${ton?`<rect x="${tx}" y="0" width="${W-tx}" height="${H}" fill="url(#tz)"/><text x="${Math.min(tx+6,W-70)}" y="${H-12}" fill="#ff8a7d" font-size="12">고조 구간</text>`:''}<path d="${d} L${W} ${H} L0 ${H}Z" fill="${TH.ga}.12)"/><path d="${d}" fill="none" stroke="${TH.glow}" stroke-width="2"/><line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="${TH.red}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="${TH.red}"/><text x="${W-8}" y="${H-12}" fill="#8fb2c0" font-size="12" text-anchor="end">${S.mode=='auto'?S.dur+'초':'레버 조절 중'}</text>`;if(h_!==cv.__h){cv.__h=h_;cv.innerHTML=h_}}
 new ResizeObserver(drawCurve).observe(cv);
 let pen=null;const cxy=e=>{const r=cv.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(r.height-8-(e.clientY-r.top))/(r.height-34)))]};
 function paint(e){const [u,v]=cxy(e),n=S.pts.length-1,i=Math.round(u*n);const [pi,pv]=pen&&pen.i!=null?[pen.i,pen.v]:[i,v];const a=Math.min(i,pi),b=Math.max(i,pi);
@@ -2103,7 +2102,7 @@ try{if(localStorage.getItem('meltdown-fx')=='off')FXON=false}catch(e){}
 function fxUI(){document.body.classList.toggle('nofx',!FXON);const b=$('fxTog');b.textContent=FXON?'화면 효과 켜짐':'화면 효과 꺼짐';b.setAttribute('aria-pressed',FXON)}fxUI();
 $('fxTog').addEventListener('click',()=>{FXON=!FXON;try{localStorage.setItem('meltdown-fx',FXON?'on':'off')}catch(e){}fxUI();if(!FXON)fxReset()});
 function fxReset(){RS.setProperty('--heat',0);RS.setProperty('--alarm',0);RS.setProperty('--sx','0px');RS.setProperty('--sy','0px');RS.setProperty('--rad',0);$('flash').style.opacity=0;$('sc').parentNode.classList.remove('glitch')}
-function fxFrame(now,p,el){const heat=Math.max(0,(p-.45)/.55),G=N.curG||0;RS.setProperty('--rad',Math.min(1,p*1.05+(Math.random()-.5)*.03*p).toFixed(3));
+function fxFrame(now,p,el){if(fxFrame.v2===undefined){const a_=document.querySelector('.app');fxFrame.v2=!!a_&&!a_.getClientRects().length}const RS=fxFrame.v2?{setProperty(){}}:document.documentElement.style;const heat=Math.max(0,(p-.45)/.55),G=N.curG||0;RS.setProperty('--rad',Math.min(1,p*1.05+(Math.random()-.5)*.03*p).toFixed(3));
  if(!FXON)return;RS.setProperty('--heat',heat.toFixed(3));RS.setProperty('--pulse',(.55+.45*Math.sin(now*9)).toFixed(3));RS.setProperty('--alarm',(p>.7||G>.6?1:0));
  const sh=RM?0:(p>.82?(p-.82)*26:0)+(G>.75?(G-.75)*8:0);RS.setProperty('--sx',((Math.random()-.5)*sh).toFixed(1)+'px');RS.setProperty('--sy',((Math.random()-.5)*sh).toFixed(1)+'px');
  const sc=$('sc').parentNode;if(!RM&&G>.45&&Math.random()<.04*G){sc.classList.add('glitch');setTimeout(()=>sc.classList.remove('glitch'),70+Math.random()*90)}
@@ -2206,6 +2205,8 @@ function debrisAt(t){let f=R(1800,3600),d=R(.22,.4),a=1,tt=t;for(let n=0;n<14&&a
 function boom(t){N.boomAt=t;const s=ctx.createBufferSource();s.buffer=noiseBuf(3.5);const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(4000,t);f.frequency.exponentialRampToValueAtTime(60,t+3);s.connect(f).connect(env(t,1.4,3.4)).connect(N.pre);s.start(t);
  const o=ctx.createOscillator();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(22,t+2);o.connect(env(t,1.2,2.5)).connect(N.pre);o.start(t);o.stop(t+2.6);
  [N.dg,N.sg,N.ng,N.gg,N.kb,N.bb,N.tb,N.rg,N.rog,N.shg,N.wg,N.pg,N.dbg,N.fmb].forEach(n=>n.gain.setTargetAtTime(0,t,.04))}
+function gBed(e,now){if(!N)return;if(!N.bed){if(!(e>0))return;const sr=ctx.sampleRate,c=N.click.getChannelData(0);N.bed=[120,600].map(d=>{const L=sr*3|0,bf=ctx.createBuffer(1,L,sr),o=bf.getChannelData(0);let t=Math.random()*sr/d;while(t<L){const a=.4+Math.random()*.6,p0=t|0;for(let i=0;i<c.length;i++)o[(p0+i)%L]+=c[i]*a;t+=-Math.log(1-Math.random())/d*sr}const sr_=ctx.createBufferSource();sr_.buffer=bf;sr_.loop=true;const g=ctx.createGain();g.gain.value=0;sr_.connect(g).connect(N.gb);sr_.start(ctx.currentTime,Math.random()*3);return g})}
+ e=Math.max(0,e||0);const w=e<=120?0:e>=600?1:(e-120)/480;N.bed[0].gain.setTargetAtTime(Math.sqrt((1-w)*e/120),now,.05);N.bed[1].gain.setTargetAtTime(Math.sqrt(w*e/600),now,.05)}
 function tick(){
  if(!ctx)return;songTick(ctx.currentTime);const now=ctx.currentTime,el=Math.max(0,now-t0),tc=.04,man=S.mode=='manual';
  const u=man?S.lever:Math.min(el/S.dur,1),p=man?S.lever:P(u);U=u;N.curP=p;
@@ -2218,7 +2219,7 @@ function tick(){
  const htc=hush?.012:tc,f=S.base*2**(S.oct*p);N.o1.frequency.setTargetAtTime(f,now,tc);N.o2.frequency.setTargetAtTime(f*(1.008+.02*G),now,tc);N.curF=f;
  N.lp.frequency.setTargetAtTime(180+5000*p**1.3,now,tc);N.dg.gain.setTargetAtTime(H*E('drone')*S.drone*.35*(.3+.7*p),now,htc);
  N.gg.gain.setTargetAtTime(H*E('geiger')*S.geiger,now,htc);const lam=Math.min(3000,4+S.gRate*p);clicksSec=!hush&&E('geiger')&&S.geiger>0?lam:0;
- if(clicksSec){if(nextClick<now)nextClick=now;while(nextClick<now+.1){const s=ctx.createBufferSource();s.buffer=N.click;const cg=ctx.createGain();cg.gain.value=.4+Math.random()*.6;s.connect(cg).connect(N.gb);s.start(nextClick);nextClick+=-Math.log(1-Math.random())/lam}}else nextClick=now;
+ if(clicksSec){const li=Math.min(lam,window.MDP?MDP.L.clk:90);if(nextClick<now)nextClick=now;while(nextClick<now+.1){const s=ctx.createBufferSource();s.buffer=N.click;const cg=ctx.createGain();cg.gain.value=.4+Math.random()*.6;s.connect(cg).connect(N.gb);s.start(nextClick);nextClick+=-Math.log(1-Math.random())/li}gBed(lam-li,now)}else{nextClick=now;gBed(0,now)}
  N.sPh+=dt*.8*(1+5*S.sirenAcc*G);const sUp=1+.3*S.sirenAcc*G;
  const son=u>=S.sirenAt?Math.min(1,(u-S.sirenAt)/.1):0;N.so.frequency.setTargetAtTime((Math.sin(2*Math.PI*N.sPh)>0?880:660)*sUp,now,.008);N.sg.gain.setTargetAtTime(H*E('siren')*S.siren*.18*son,now,htc);
  N.bp.frequency.setTargetAtTime(800+3000*p,now,tc);N.ng.gain.setTargetAtTime(H*E('steam')*S.steam*.6*p*p,now,htc);
@@ -2255,7 +2256,7 @@ function loop(){raf=requestAnimationFrame(loop);if(!N)return;
  const el=Math.max(0,now-t0),p=N.curP||0;$('vP').textContent=boomed?'폭발':Math.round(p*100)+'%';$('mP').classList.toggle('hot',p>.7);
  $('vT').textContent=(S.mode=='auto'?Math.min(el,S.dur):el).toFixed(1)+'초';$('vF').textContent=boomed?'—':Math.round(N.curF||0)+' Hz';$('vG').textContent=(boomed?0:Math.round(clicksSec))+'/초';
  $('dkP').textContent='출력 '+(boomed?'폭발':Math.round(p*100)+'%');$('dkT').textContent=$('vT').textContent;if(S.mode=='auto'){const l=document.querySelector('.lv2');if(document.activeElement!==l){l.value=p;fillR(l)}}
- meters(now);fPanelDraw(now);fxFrame(now,p,el);if(VREC.on)drawFrame(now,el,p);if(!$('p-play').hidden)drawXY();drawCurve();drawSpec()}
+ meters(now);fPanelDraw(now);fxFrame(now,p,el);if(VREC.on)drawFrame(now,el,p);if(!$('p-play').hidden)drawXY();if((loop.n=(loop.n||0)+1)%2===0)drawCurve();drawSpec()}
 const lastEv=(a,now)=>{let v=null;while(a.length>1&&a[1][0]<=now)a.shift();if(a.length&&a[0][0]<=now&&now-a[0][0]<.6)v=a[0][1];return v};
 function meters(now){for(const id of LAYERS){const m=N.mon[id];m.an.getFloatTimeDomainData(m.buf);let q=0;for(let i=0;i<m.buf.length;i++)q+=m.buf[i]*m.buf[i];
   const lv=Math.min(1,Math.sqrt(Math.sqrt(q/m.buf.length)*5));m.l=m.l*.75+lv*.25;
@@ -3828,7 +3829,7 @@ window.mdSigGL=function(host,opt){
 
 // ---------- 성능 옵션: 자동 · 높음 · 보통 · 가벼움 ----------
 // 자동은 기기에 맞춰 시작하고, 재생 중 계속 버벅이면 한 단계씩 낮춤 (올리지는 않음)
-window.MDP=(()=>{const LV={hi:{dpr:1,parts:800,voices:16,fps:0,half:0},mid:{dpr:.8,parts:480,voices:10,fps:0,half:0},lo:{dpr:.6,parts:240,voices:6,fps:30,half:1}},ORD=['hi','mid','lo'];
+window.MDP=(()=>{const LV={hi:{dpr:1,parts:800,voices:16,fps:0,half:0,clk:90},mid:{dpr:.8,parts:480,voices:10,fps:0,half:0,clk:60},lo:{dpr:.6,parts:240,voices:6,fps:30,half:1,clk:40}},ORD=['hi','mid','lo'];
  let mode='auto';try{mode=localStorage.getItem('mdv2-perf')||'auto'}catch(e){}if(!(mode in LV)&&mode!=='auto')mode='auto';
  const weak=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
  const P={mode,cur:mode==='auto'?(weak?'mid':'hi'):mode,v:0,L:null,fpsMine:0,cbs:[],
@@ -3999,8 +4000,9 @@ setTimeout(()=>{if(!document.getElementById('mdSplash'))C3D.init()},400);
 
 // ---------- CRT 화면 질감: 주사선 · 형광 무늬 · 둥근 유리 · 반사 · 주사 띠 · 노이즈 ----------
 // 화면 맨 위에 덧씌우는 겹(포인터 통과). 세기 3단계, 성능 '가벼움'이면 무거운 겹은 끔
-// 겹마다 body 바로 아래에 둬야 섞기(mix-blend)가 실제 화면과 섞임 (묶음 안에 넣으면 빈 바탕과 섞여 뿌옇게 됨)
-(()=>{const L=['sl','mk','gr','rb','ca','vg','gl'].map(k=>{const i=document.createElement('i');i.className='cf cf-'+k;i.setAttribute('aria-hidden','true');document.body.appendChild(i);return i});
+// 겹은 3장: 고정 질감 1장(주사선·무늬·그늘·유리·반사를 한 장에) + 움직이는 주사 띠 + 노이즈(성능 '높음'에서만)
+// 노이즈는 화면과 섞어야 해서(overlay) body 바로 아래에 둠
+(()=>{const L=['st','rb','gr'].map(k=>{const i=document.createElement('i');i.className='cf cf-'+k;i.setAttribute('aria-hidden','true');document.body.appendChild(i);return i});
  const fx={querySelector:s=>L.find(e=>e.matches(s)),style:{setProperty:(k,v)=>L.forEach(e=>e.style.setProperty(k,v))},classList:{toggle:(c,on)=>document.body.classList.toggle('crt-'+c,on)}};
  // 노이즈 타일 (한 번만 만들어 반복)
  try{const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d'),id=g.createImageData(192,192),d=id.data;
@@ -4010,7 +4012,7 @@ setTimeout(()=>{if(!document.getElementById('mdSplash'))C3D.init()},400);
  let lvl=+(LS_('crtS')||2);if(!(lvl>=1&&lvl<=3))lvl=2;
  const CS={1:.55,2:1,3:1.6};
  function setLvl(n){lvl=n;LSS('crtS',n);fx.style.setProperty('--cs',CS[n]);document.querySelectorAll('#vCrtS button').forEach(b=>b.classList.toggle('on',+b.dataset.crts===n))}
- function perf(){fx.classList.toggle('lite',!!(window.MDP&&MDP.cur==='lo'))}
+ function perf(){const c=window.MDP?MDP.cur:'hi';fx.classList.toggle('lite',c==='lo');fx.classList.toggle('nogr',c!=='hi')}
  window.mdCrt={set:setLvl,get:()=>lvl,heat(h){fx.style.setProperty('--ch',h.toFixed(2))}};
  setLvl(lvl);perf();window.MDP&&MDP.on(perf);
  const box=document.getElementById('vCrtS');if(box){box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLvl(+b.dataset.crts)});setLvl(lvl)}

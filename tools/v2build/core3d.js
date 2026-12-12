@@ -1,6 +1,6 @@
 // ---------- 성능 옵션: 자동 · 높음 · 보통 · 가벼움 ----------
 // 자동은 기기에 맞춰 시작하고, 재생 중 계속 버벅이면 한 단계씩 낮춤 (올리지는 않음)
-window.MDP=(()=>{const LV={hi:{dpr:1,parts:800,voices:16,fps:0,half:0},mid:{dpr:.8,parts:480,voices:10,fps:0,half:0},lo:{dpr:.6,parts:240,voices:6,fps:30,half:1}},ORD=['hi','mid','lo'];
+window.MDP=(()=>{const LV={hi:{dpr:1,parts:800,voices:16,fps:0,half:0,clk:90},mid:{dpr:.8,parts:480,voices:10,fps:0,half:0,clk:60},lo:{dpr:.6,parts:240,voices:6,fps:30,half:1,clk:40}},ORD=['hi','mid','lo'];
  let mode='auto';try{mode=localStorage.getItem('mdv2-perf')||'auto'}catch(e){}if(!(mode in LV)&&mode!=='auto')mode='auto';
  const weak=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
  const P={mode,cur:mode==='auto'?(weak?'mid':'hi'):mode,v:0,L:null,fpsMine:0,cbs:[],

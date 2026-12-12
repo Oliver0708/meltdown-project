@@ -70,6 +70,8 @@ core,s=rep2(core,s,"if(!$('p-play').hidden)drawXY();drawCurve();drawSpec()}","if
 # 화면 효과: 매 프레임 문서 루트에 CSS 값 6개를 쓰던 것 (v2에선 쓰는 곳이 모두 숨겨져 있음) → 쓰지 않음. 페이지 전체 스타일 재계산이 매 프레임 일어나던 렉
 core,s=rep2(core,s,"function fxFrame(now,p,el){","function fxFrame(now,p,el){if(fxFrame.v2===undefined){const a_=document.querySelector('.app');fxFrame.v2=!!a_&&!a_.getClientRects().length}const RS=fxFrame.v2?{setProperty(){}}:document.documentElement.style;")
 core,s=rep2(core,s,"N.sg.gain.setTargetAtTime(H*E('siren')*S.siren*.18*son,now,htc);","N.sg.gain.setTargetAtTime(H*E('siren')*S.siren*.18*son*(window.MDO&&!MDO.siren?0:1),now,htc);")   # 옵션: 사이렌 끄기
+core,s=rep2(core,s,"function drawFrame(now,el,p){",open(B+'shorts.js').read()+"\nfunction drawFrameV1(now,el,p){")   # 쇼츠 영상: v2 디자인 프레임
+core,s=rep2(core,s,"if(boomed){if(now>t0+S.dur+3.6)stop();return}","if(boomed){if(now>t0+S.dur+(VREC.on?8.4:3.6))stop();return}")   # 녹화 중엔 멜트다운 여파 화면까지 담기
 core=rep(core,open(B+'old_alarm.txt').read(),open(B+'alarm.js').read())   # 경보 연출
 core=rep(core,'const fd=SV2.fd,on=fd&&ctx&&timer','const fd=SV2.fd,on=fd&&(ctx&&timer||WP.live)')
 # 3D 노심이 켜지면 2D의 용기 테두리·플라즈마 고리·레이더는 그리지 않음 (3D가 대신)

@@ -216,15 +216,22 @@ window.mdSigGL=function(host,opt){
    .replace('#include <map_fragment>','#include <map_fragment>\n{vec2 c=vMapUv-.5;c.x*=1.6;float d=length(c);float n=vn(vMapUv*14.)*.6+vn(vMapUv*41.)*.3;float e=uRev*1.25-d-n*.22;float m=smoothstep(0.,.045,e);\nvec2 o=vec2(uBleed*.0042,uBleed*.0067);float bl=(texture2D(map,vMapUv+o).a+texture2D(map,vMapUv-o).a+texture2D(map,vMapUv+vec2(o.x,-o.y)).a+texture2D(map,vMapUv+vec2(-o.x,o.y)).a)*.25;\ndiffuseColor.a=max(diffuseColor.a,bl*.5*uBleed)*m;diffuseColor.rgb*=mix(.72,1.,smoothstep(0.,.14,e));}')};
  sealM.customProgramCacheKey=()=>'mdInk';seal.receiveShadow=true;paper.add(seal);
  const bend=[pLb,pLt,pRb,pRt,seal].map(m=>{const a=m.geometry.attributes.position;return {m,a,b:Float32Array.from(a.array),ox:m.position.x,oz:m.position.z}});
+ // 부드러운 종이 펼침: 접힌 선 근처가 먼저 일어나고 끝이 늦게 따라오며 둥글게 말렸다 펴짐
+ // 평면 좌표 (x,z) → 종이 그룹 좌표. uv: 옆 펼침, uh: 위 펼침 (0=접힘, 1=펼침)
+ const fz=(u,lam,sig)=>{const p=cl(u*(1+lam)-lam*sig);return p*p*p*(p*(p*6-15)+10)};
+ const ang=(u,lam,sig)=>Math.PI*(1-fz(u,lam,sig));
+ function curve(u,lam,s,L,o){const n=Math.max(1,Math.ceil(s/1.1)),ds=s/n;let x=0,y=0;for(let k=0;k<n;k++){const a=ang(u,lam,(k+.5)*ds/L);x+=Math.cos(a)*ds;y+=Math.sin(a)*ds}const a=ang(u,lam,s/L);o[0]=x;o[1]=y;o[2]=-Math.sin(a);o[3]=Math.cos(a);return o}
+ const CV=[0,0,0,0],P3=[0,0,0];
+ function fold(x,z,uv_,uh,rest,o){let y=rest,zz=z;
+  if(z<0){const lam=.34+.14*(x/21)+.05*Math.sin(x*.4);curve(uh,lam,-z,PH/2,CV);zz=-CV[0];y=CV[1]+rest*CV[3]+.06*(1-uh)}
+  let X=x,Y=y;if(x>0){const lam=.36+.12*(zz/15)+.04*Math.sin(zz*.5);curve(uv_,lam,x,PW/2,CV);X=CV[0]+y*CV[2];Y=CV[1]+y*CV[3]+.13*(1-uv_)}
+  o[0]=X;o[1]=Y;o[2]=zz;return o}
  let curlSt=-1;
- // uv: 옆으로 펼침(0→1) · uh: 위로 펼침(0→1) · rest: 놓인 뒤 말림/접힌 자국
- function deform(uv_,uh,rest){const cR=Math.cos(hzR.rotation.x);
-  const Rs=(gx,gz)=>rest*(.5*Math.pow(cl((Math.abs(gx)-16)/5),2)+.32*Math.pow(cl((Math.abs(gz)-11)/4),2)+.1*Math.exp(-gx*gx/1.4)+.07*Math.exp(-gz*gz/1.4));
-  for(const B of bend){const a=B.a,b=B.b;for(let i=0;i<a.count;i++){const gx=b[i*3]+B.ox,gz=b[i*3+2]+B.oz;let y=Rs(gx,gz);
-    if(B.m===pRb||B.m===pRt)y+=Math.sin(uv_*Math.PI)*-3.4*Math.pow(gx/21,2)*(B.m===pRt?cR:1);
-    if(B.m===pLt||B.m===pRt)y+=Math.sin(uh*Math.PI)*-2.6*Math.pow(gz/15,2);
-    a.array[i*3+1]=(B.m===pLb||B.m===seal)?Math.max(0,y):y}
-   a.needsUpdate=true;B.m.geometry.computeVertexNormals()}}
+ function deform(uv_,uh,rest){const Rs=(gx,gz)=>rest*(.5*Math.pow(cl((Math.abs(gx)-16)/5),2)+.32*Math.pow(cl((Math.abs(gz)-11)/4),2)+.1*Math.exp(-gx*gx/1.4)+.07*Math.exp(-gz*gz/1.4));
+  for(const B of bend){const a=B.a,b=B.b;for(let i=0;i<a.count;i++){const gx=b[i*3]+B.ox,gz=b[i*3+2]+B.oz;
+    if(B.m===seal){a.array[i*3+1]=Rs(gx,gz);continue}
+    fold(gx,gz,uv_,uh,Rs(gx,gz),P3);a.array[i*3]=P3[0]-B.ox;a.array[i*3+1]=(B.m===pLb?Math.max(0,P3[1]):P3[1]);a.array[i*3+2]=P3[2]-B.oz}
+   a.needsUpdate=true;B.m.geometry.computeVertexNormals();B.m.geometry.computeBoundingSphere()}}
  // 잉크 튐 + 먼지 퍼프
  // ── 3D 도장
  const stamp=new T3.Group(),stampIn=new T3.Group();stamp.add(stampIn);S.add(stamp);
@@ -308,10 +315,8 @@ window.mdSigGL=function(host,opt){
   if(T<PS){paper.visible=false}else{paper.visible=true;
    const u=1-Math.pow(1-cl(tp/1.9),4),bx=(1-u)*(1-u)*-68+2*(1-u)*u*-26+u*u*0,bz=(1-u)*(1-u)*42+2*(1-u)*u*34+u*u*0;
    paper.position.set(bx,.04+Math.sin(u*Math.PI)*.35,bz);paper.rotation.set(0,lerp(-1.0,-.12,u),0)}
-  const uv_=E.io(seg(tp,2.2,3.15)),uh=E.io(seg(tp,3.1,4.0));
-  hinge.rotation.z=lerp(Math.PI*.996,0,uv_);hinge.position.y=lerp(.05,.012,uv_);hzR.position.y=.016*(1-uh);hzL.position.y=.016*(1-uh);
-  hzL.rotation.x=hzR.rotation.x=lerp(Math.PI*.996,0,uh);
-  if(T>=PS&&tp<2.1){if(curlSt!==0){deform(0,0,0);curlSt=0}}else if(tp>=2.1&&tp<5.3){deform(uv_,uh,cl((tp-4.0)/1.0));curlSt=1}else if(tp>=5.3&&curlSt!==2){deform(0,0,1);curlSt=2}
+  const uv_=seg(tp,2.15,3.35),uh=seg(tp,3.1,4.25);
+  if(T>=PS&&tp<2.1){if(curlSt!==0){deform(0,0,0);curlSt=0}}else if(tp>=2.1&&tp<5.4){deform(uv_,uh,cl((tp-4.1)/1.0));curlSt=1}else if(tp>=5.4&&curlSt!==2){deform(1,1,1);curlSt=2}
   // 도장: 오른쪽 위에서 호를 그리며 → 준비 동작 → 쾅 → 들림
   const sa=seg(t,5.45,6.25),sb=seg(t,6.25,6.5),sc=seg(t,6.5,6.62),sl=seg(t,7.2,8.5);stamp.visible=t>=5.45&&t<8.55;
   if(stamp.visible){let x,y,z,rz,rx;

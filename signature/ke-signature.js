@@ -1,4 +1,4 @@
-/*! Karly & Elli Workshop · 공방 시그니처 v2026.1212.1830 */
+/*! Karly & Elli Workshop · 공방 시그니처 v2026.1212.1843 */
 (function(){
 'use strict';
 var SRC=(document.currentScript&&document.currentScript.src)||'',BASE=SRC?SRC.replace(/[^\/]*$/,''):'',SELF=document.currentScript;
@@ -442,6 +442,7 @@ function makeSX(VOL,LS){
    thud(big){const p=big?1:.8+Math.random()*.6;tone({f:(big?150:260)*p,f2:(big?45:90)*p,a:.002,r:big?.35:.12,v:big?.42:.16});noise({lp:big?700:1400,a:.002,r:big?.18:.06,v:big?.35:.12})},
    step(){tone({f:900+Math.random()*200,type:'triangle',a:.001,r:.02,v:.04})},
    cut(){noise({bp:4000,q:.5,a:.001,r:.03,v:.4});tone({f:1800,f2:60,type:'sawtooth',a:.002,r:.35,v:.1});if(stat){try{stat.gain.cancelScheduledValues(T0());stat.gain.setValueAtTime(0,T0())}catch(e){}}},
+   resume(){try{if(ac.state!=='running')ac.resume()}catch(e){}},
    close(ms){this.roomOff(.4);setTimeout(()=>{try{ac.close()}catch(e){}},ms||1500)}}};
  return mkSX(true)}
 function hasGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
@@ -497,7 +498,7 @@ function play(o){
   else begin();
  });
  return busy}
-window.KESignature={play,version:'2026.1212.1830'};
+window.KESignature={play,version:'2026.1212.1843'};
 // <script src="ke-signature.js" data-autoplay data-meltdown data-egg="0.35"> 로 자동 재생
 if(SELF&&SELF.hasAttribute('data-autoplay')){const go=()=>play({meltdown:SELF.hasAttribute('data-meltdown'),easterEgg:SELF.hasAttribute('data-egg')?(+SELF.getAttribute('data-egg')||0):0,lang:SELF.getAttribute('data-lang')||'auto'});document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()}
 })();

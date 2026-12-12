@@ -11,8 +11,8 @@ async function typeHuman(txt,typo){if(window.mdTr){const t2=window.mdTr(txt);if(
   const c=txt[i++];buf+=escH(c);draw();S_.key();await sleep(c===' '||c==='/'?150+Math.random()*140:28+Math.random()*45)}}
 async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_.power();
  const full=CINE_ON&&LS.get('cine')!=='1';INTRO_P=0;const mus=powered==='snd'&&idleIntroStart(full),T0=performance.now()/1000+.06,BT=4*60/88;
- const at=b=>mus?IDLE.t0+b*BT:null,waitAt=async b=>{if(!booting)return;const ms=mus?(IDLE.t0+b*BT-IDLE.ac.currentTime)*1000:(T0+b*BT-performance.now()/1000)*1000;if(ms>0)await sleep(ms)};
- const nowBar=()=>mus?(IDLE.ac.currentTime-IDLE.t0)/BT:(performance.now()/1000-T0)/BT;
+ const at=b=>mus?IDLE.t0+b*BT:null,live=()=>mus&&IDLE.ac&&IDLE.ac.state==='running',waitAt=async b=>{if(!booting)return;const ms=live()?(IDLE.t0+b*BT-IDLE.ac.currentTime)*1000:(T0+b*BT-performance.now()/1000)*1000;if(ms>0)await sleep(ms)};
+ const nowBar=()=>live()?(IDLE.ac.currentTime-IDLE.t0)/BT:(performance.now()/1000-T0)/BT;
  const W=async b=>{await waitAt(INTRO_P+b);return booting};
  await sleep(950);if(!booting)return;S_.fanOn();
  if(full){await prologue(waitAt,mus,nowBar);if(!booting)return}

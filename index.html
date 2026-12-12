@@ -4455,29 +4455,68 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // ── 사람: 관절 있는 실루엣. u=허리 편 정도
  const rimSh=(m,k)=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n float rimF=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.2);totalEmissiveRadiance+=vec3('+k+')*rimF;')};return m};
  const bodyM=rimSh(new T.MeshStandardMaterial({color:0x1a1b1e,roughness:.6,metalness:.1}),'.55'),skinM=rimSh(new T.MeshStandardMaterial({color:0x34302c,roughness:.7}),'.45');
- const cyl=(r1,r2,h)=>{const g=new T.CylinderGeometry(r1,r2,h,8);g.translate(0,-h/2,0);return g};
- const G_={th:cyl(.11,.085,.46),sh:cyl(.08,.06,.46),ua:cyl(.07,.058,.3),fa:cyl(.058,.05,.28),tor:new T.CylinderGeometry(.21,.17,.6,10),head:new T.SphereGeometry(.125,12,10),coat:new T.CylinderGeometry(.2,.3,.55,10,1,true),umb:new T.SphereGeometry(.62,18,8,0,6.283,0,1.25),stick:cyl(.012,.012,.85),phone:new T.BoxGeometry(.07,.13,.012)};
- function mkPerson(){const P={g:new T.Group(),u:0,ph:rnd()*6,s:.92+rnd()*.16};const L=(geo,m)=>new T.Mesh(geo,m||bodyM);
-  P.hip=new T.Group();P.hip.position.y=.95;P.g.add(P.hip);P.tor=new T.Group();P.hip.add(P.tor);const tor=L(G_.tor);tor.position.y=.3;P.tor.add(tor);
-  if(rnd()<.5){const c=L(G_.coat);c.position.y=-.05;P.hip.add(c)}
-  P.neck=new T.Group();P.neck.position.y=.62;P.tor.add(P.neck);const hd=L(G_.head,skinM);hd.position.y=.14;P.neck.add(hd);
-  P.legs=[0,1].map(i=>{const t=new T.Group();t.position.set(0,0,i?.09:-.09);P.hip.add(t);t.add(L(G_.th));const k=new T.Group();k.position.y=-.46;t.add(k);k.add(L(G_.sh));return {t,k}});
-  P.arms=[0,1].map(i=>{const s=new T.Group();s.position.set(0,.56,i?.2:-.2);P.tor.add(s);s.add(L(G_.ua));const e=new T.Group();e.position.y=-.3;s.add(e);e.add(L(G_.fa));return {s,e}});
-  P.phoneM=new T.MeshBasicMaterial({color:0xffffff});const ph=new T.Mesh(G_.phone,P.phoneM);ph.position.set(.02,-.28,0);P.arms[1].e.add(ph);
-  P.glow=new T.Sprite(new T.SpriteMaterial({map:glowT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.4}));P.glow.scale.set(.7,.7,1);ph.add(P.glow);
-  P.umb=null;if(rnd()<.55){const u=new T.Group();const st=L(G_.stick);st.position.y=.85;u.add(st);const top=new T.Mesh(G_.umb,rimSh(new T.MeshStandardMaterial({color:0x1c1d22,roughness:.35,metalness:.3,side:T.DoubleSide}),'.4'));top.position.y=.85;u.add(top);u.position.set(.22,.62,-.14);P.hip.add(u);P.umb=u;P.umbTop=top}
+ const cyl=(r1,r2,h,n)=>{const g=new T.CylinderGeometry(r1,r2,h,n||10);g.translate(0,-h/2,0);return g};
+ const lathe=(pts,n)=>new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),n||14);
+ const coatM=rimSh(new T.MeshStandardMaterial({color:0x141518,roughness:.75,metalness:.05}),'.5'),pantM=rimSh(new T.MeshStandardMaterial({color:0x101113,roughness:.8}),'.42'),shoeM=rimSh(new T.MeshStandardMaterial({color:0x08090a,roughness:.4,metalness:.3}),'.35');
+ const G_={
+  tor:lathe([[.001,-.02],[.15,0],[.16,.1],[.15,.22],[.17,.36],[.2,.48],[.19,.55],[.12,.6],[.06,.62],[.001,.62]],16),
+  coat:lathe([[.13,.62],[.2,.55],[.21,.4],[.19,.22],[.2,.05],[.23,-.2],[.27,-.48],[.27,-.5]],16),
+  jacket:lathe([[.13,.62],[.21,.55],[.215,.38],[.2,.2],[.19,.06],[.2,-.06],[.19,-.08]],16),
+  pelvis:new T.SphereGeometry(.16,12,8),neck:cyl(.05,.055,.1,8),head:new T.SphereGeometry(.112,16,12),
+  hair:new T.SphereGeometry(.118,16,10,0,6.283,0,1.35),hood:new T.SphereGeometry(.16,16,10,0,6.283,0,1.9),
+  brim:new T.CylinderGeometry(.19,.19,.015,20),crown:new T.CylinderGeometry(.11,.12,.12,16),
+  th:cyl(.095,.072,.46),sh:cyl(.07,.05,.45),knee:new T.SphereGeometry(.072,10,8),shoe:new T.BoxGeometry(.26,.075,.1),
+  ua:cyl(.062,.05,.3),fa:cyl(.05,.04,.27),elb:new T.SphereGeometry(.053,10,8),hand:new T.SphereGeometry(.045,10,8),
+  pack:new G.RoundedBoxGeometry(.18,.34,.28,2,.05),bag:new G.RoundedBoxGeometry(.22,.2,.07,2,.03),strap:cyl(.012,.012,.5,4),
+  phone:new T.BoxGeometry(.075,.14,.012),
+  // 우산: 살대가 보이는 팔각 캐노피 + 대 + J자 손잡이
+  canopy:lathe([[.001,.16],[.05,.155],[.22,.12],[.4,.05],[.55,-.04],[.64,-.13]],8),
+  shaft:(()=>{const g=new T.CylinderGeometry(.011,.011,.9,6);g.translate(0,.45,0);return g})(),
+  hook:new T.TorusGeometry(.045,.012,6,12,Math.PI),tip:new T.ConeGeometry(.014,.09,6)};
+ G_.canopy.translate(0,.9,0);G_.tip.translate(0,1.1,0);
+ function mkPerson(){const P={g:new T.Group(),u:0,ph:rnd()*6,s:.9+rnd()*.2,w:.92+rnd()*.18};const L=(geo,m,p)=>{const x=new T.Mesh(geo,m||bodyM);if(p)x.position.set(...p);return x};
+  const coat=rnd()<.55,cm=coat?coatM:bodyM;
+  P.hip=new T.Group();P.hip.position.y=.93;P.g.add(P.hip);const pv=L(G_.pelvis,pantM);pv.scale.set(.8,.55,1.15);P.hip.add(pv);
+  P.tor=new T.Group();P.hip.add(P.tor);const tr=L(G_.tor,cm);tr.scale.set(.78*P.w,1,1.12*P.w);P.tor.add(tr);
+  const sk=L(coat?G_.coat:G_.jacket,cm);sk.scale.set(.8*P.w,1,1.1*P.w);P.tor.add(sk);
+  P.neck=new T.Group();P.neck.position.y=.6;P.tor.add(P.neck);P.neck.add(L(G_.neck,skinM,[0,.1,0]));
+  P.head=new T.Group();P.head.position.y=.1;P.neck.add(P.head);const hd=L(G_.head,skinM,[.01,.11,0]);hd.scale.set(.95,1.12,.9);P.head.add(hd);
+  const hv=rnd();if(hv<.3){const h=L(G_.hood,cm,[-.02,.1,0]);h.rotation.z=.35;P.head.add(h)}else if(hv<.5){P.head.add(L(G_.brim,coatM,[0,.2,0]));P.head.add(L(G_.crown,coatM,[0,.27,0]))}else{const h=L(G_.hair,pantM,[-.01,.12,0]);h.rotation.z=.4;P.head.add(h)}
+  P.legs=[-1,1].map(sd=>{const t=new T.Group();t.position.set(0,-.02,sd*.095);P.hip.add(t);t.add(L(G_.th,pantM));const k=new T.Group();k.position.y=-.46;t.add(k);k.add(L(G_.knee,pantM));k.add(L(G_.sh,pantM));
+   const f=new T.Group();f.position.y=-.45;k.add(f);f.add(L(G_.shoe,shoeM,[.06,-.02,0]));return {t,k,f}});
+  P.arms=[-1,1].map(sd=>{const s=new T.Group();s.position.set(0,.53,sd*.205*P.w);P.tor.add(s);s.add(L(G_.ua,cm));const e=new T.Group();e.position.y=-.3;s.add(e);e.add(L(G_.elb,cm));e.add(L(G_.fa,cm));
+   const hnd=new T.Group();hnd.position.y=-.28;e.add(hnd);hnd.add(L(G_.hand,skinM));return {s,e,h:hnd}});
+  if(rnd()<.35){const pk=L(G_.pack,pantM,[-.2,.3,0]);P.tor.add(pk)}else if(rnd()<.35){const b=L(G_.bag,pantM,[0,-.05,.26]);P.hip.add(b);const st=L(G_.strap,pantM,[0,.5,.14]);st.rotation.x=.5;P.tor.add(st)}
+  // 폰: 오른손
+  P.phoneM=new T.MeshBasicMaterial({color:0xffffff});const ph=new T.Mesh(G_.phone,P.phoneM);ph.position.set(.03,-.03,0);ph.rotation.z=1.2;P.arms[1].h.add(ph);
+  P.glow=new T.Sprite(new T.SpriteMaterial({map:glowT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.4}));P.glow.scale.set(.42,.42,1);ph.add(P.glow);
+  // 우산: 왼손에 쥠 (대는 늘 수직이 되게 자세마다 반대로 돌림)
+  P.umb=null;if(rnd()<.6){const u=new T.Group(),um=rimSh(new T.MeshStandardMaterial({color:0x17181c,roughness:.3,metalness:.25,side:T.DoubleSide}),'.5');
+   u.add(new T.Mesh(G_.shaft,shoeM));const cp=new T.Mesh(G_.canopy,um);u.add(cp);u.add(new T.Mesh(G_.tip,shoeM));const hk=new T.Mesh(G_.hook,shoeM);hk.position.set(.045,0,0);hk.rotation.z=Math.PI;u.add(hk);
+   P.arms[0].h.add(u);P.umb=u;P.umbTop=cp}
   return P}
  const people=[],NPOOL=lite?8:14,pool=[...Array(NPOOL)].map(mkPerson);
  // 화면에 보이는 가로 범위(거리 d에서)
  const halfW=d=>Math.tan(cam.fov*Math.PI/360)*cam.aspect*d;
  function spawnPerson(m,anyX){const P=pool.find(p=>!p.on);if(!P)return;const lane=rnd()<.7?0:1,dir=rnd()<.5?1:-1;P.on=true;P.dir=dir;P.lane=lane;P.u=Math.max(0,m)*.7;const hw=halfW(cam.position.z-(lane?-3.9:10.6))+1.5;P.hw=hw+2;P.x=anyX?(rnd()*2-1)*hw*.9:(dir>0?-hw:hw);P.z=lane?-3.9+(rnd()-.5)*1.4:10.6+(rnd()-.5)*2.4;P.g.position.set(P.x,.18,P.z);P.g.rotation.y=dir>0?0:Math.PI;P.g.scale.setScalar(P.s);S.add(P.g);people.push(P)}
- function posePerson(P,dt,P1,D){P.u+=(P1-P.u)*Math.min(1,dt*(P1>P.u?1.3:.7));const u=P.u,v=(.75+.85*u)*(1+D*1.8);P.x+=P.dir*v*dt;P.g.position.x=P.x;P.ph+=dt*v*3.6;
-  const s=Math.sin(P.ph),A=.32+.18*u;P.legs[0].t.rotation.z=s*A;P.legs[1].t.rotation.z=-s*A;P.legs[0].k.rotation.z=-Math.max(0,-Math.sin(P.ph-.6))*.7;P.legs[1].k.rotation.z=-Math.max(0,Math.sin(P.ph-.6))*.7;
-  P.hip.position.y=.95+Math.abs(Math.cos(P.ph))*.03;P.tor.rotation.z=-(.42*(1-u)+.03);P.neck.rotation.z=-(.75*(1-u)+.05);
-  P.arms[0].s.rotation.z=P.umb?.35:-s*.35*(.4+u);P.arms[0].e.rotation.z=P.umb?1.5:.15;
-  P.arms[1].s.rotation.z=.15+.45*u;P.arms[1].e.rotation.z=.9+.9*u;
-  P.phoneM.color.setScalar(.25+.95*u);P.glow.material.opacity=.15+.55*u;
-  if(P.umb){const k=Math.max(0,1-u*1.25);P.umbTop.scale.set(.1+.9*k,1+.5*(1-k),.1+.9*k);P.umbTop.position.y=.85-.35*(1-k);P.umb.visible=u<.97}
+ function posePerson(P,dt,P1,D){P.u+=(P1-P.u)*Math.min(1,dt*(P1>P.u?1.3:.7));const u=P.u,v=(.72+.85*u)*(1+D*1.8);P.x+=P.dir*v*dt;P.g.position.x=P.x;P.ph+=dt*v*(3.9-.4*u);
+  const s=Math.sin(P.ph),c=Math.cos(P.ph),A=.2+.2*u+D*.15;
+  P.legs[0].t.rotation.z=s*A;P.legs[1].t.rotation.z=-s*A;
+  const kn=i=>-(.08+Math.max(0,(i?-1:1)*Math.sin(P.ph-1.1))*(.55+.25*u));P.legs[0].k.rotation.z=kn(0);P.legs[1].k.rotation.z=kn(1);
+  P.legs.forEach(l=>l.f.rotation.z=-(l.t.rotation.z+l.k.rotation.z)*.85);
+  P.hip.position.y=.93-.035*(1-u)+Math.abs(c)*.028;P.hip.rotation.y=s*.1;
+  P.tor.rotation.y=-s*.16;P.tor.rotation.z=-(.36*(1-u)+.04);P.tor.position.x=.0;
+  P.neck.rotation.z=-(.38*(1-u)+.12*u);P.head.rotation.z=-(.42*(1-u)+.18*u);
+  P.arms.forEach(a=>a.s.position.x=.05*(1-u));
+  // 우산 쥔 팔: 펴면 가슴 앞으로 들어 올리고, 접으면 옆으로 늘어뜨림
+  const ar0=P.arms[0],ar1=P.arms[1];let open=0;
+  if(P.umb){open=Math.max(0,Math.min(1,1-u*1.25));ar0.s.rotation.z=.55*open+(-s*.25)*(1-open);ar0.e.rotation.z=1.45*open+.15*(1-open);ar0.s.rotation.x=-.25*open;
+   const tot=P.tor.rotation.z+ar0.s.rotation.z+ar0.e.rotation.z;P.umb.rotation.z=-tot+(1-open)*Math.PI+.3*open;P.umb.rotation.x=.25*open;
+   P.umbTop.scale.set(.08+.92*open,1+.45*(1-open),.08+.92*open);}
+  else{ar0.s.rotation.z=-s*(.28+.3*u);ar0.e.rotation.z=.18+.25*u}
+  // 폰 든 팔: 구부정하면 허리춤, 꼿꼿하면 가슴 높이
+  ar1.s.rotation.z=.12+.3*u;ar1.s.rotation.x=.18;ar1.e.rotation.z=.95+.75*u;
+  P.phoneM.color.setScalar(.22+.98*u);P.glow.material.opacity=.1+.42*u;
   if(P.x<-P.hw||P.x>P.hw){P.on=false;S.remove(P.g);return false}return true}
  // ── 차: nice=1 매끈한 쿠페 / 0 낡은 박스 세단
  const carM=[new T.MeshStandardMaterial({color:0x17181b,roughness:.55,metalness:.4}),new T.MeshStandardMaterial({color:0x1d2026,roughness:.18,metalness:.9})],glassM=new T.MeshStandardMaterial({color:0x050608,roughness:.08,metalness:.9}),tireM=new T.MeshStandardMaterial({color:0x050505,roughness:.9});
@@ -4515,11 +4554,11 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // 화면 크기 · 카메라: 가로는 길 건너 건물을 정면으로, 세로는 뒤로 물러나 넓게
  let W=0,H=0;function size(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,pr=Math.min(lite?1:PR,devicePixelRatio||1);if(w===W&&h===H)return;W=w;H=h;R.setPixelRatio(pr);R.setSize(W,H,false);comp.setPixelRatio(pr);comp.setSize(W,H);bloom.resolution.set(W/2,H/2);cam.aspect=W/H;
   const port=W/H<1;cam.fov=port?72:52;cam.position.set(0,port?7.5:5.6,port?27:20.5);cam.updateProjectionMatrix()}
- let swayT=rnd()*9;
+ let swayT=rnd()*9,dbgC=null;
  function frame(){if(!run)return;requestAnimationFrame(frame);size();const t=now(),dt=Math.min(.05,t-last);last=t;swayT+=dt;
   if(t-colT>.5){colT=t;const v=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'').trim();if(v){try{col.set(v)}catch(e){}}}
   mood+=(target+burst-mood)*Math.min(1,dt*1.5);if(burst>0)burst=Math.max(0,burst-dt*.45);const P=Math.max(0,mood),D=Math.max(0,-mood);
-  cam.lookAt(Math.sin(swayT*.11)*.6,(cam.fov>60?2.6:1.6)+Math.sin(swayT*.17)*.12,-10);
+  if(dbgC){cam.position.set(dbgC[0],dbgC[1],dbgC[2]);cam.lookAt(dbgC[3],dbgC[4],dbgC[5])}else cam.lookAt(Math.sin(swayT*.11)*.6,(cam.fov>60?2.6:1.6)+Math.sin(swayT*.17)*.12,-10);
   // 건물 전력: 가운데서부터 시간차로
   TW.forEach(tw=>{let ch=false;tw.list.forEach((b,i)=>{const tg=tgt(b.dly);const p=tw.pw[i];const np=p+(tg+Math.min(.3,burst*.3)-p)*Math.min(1,dt*(tg>p?2.2:1.4));if(Math.abs(np-p)>1e-4){tw.pw[i]=np;ch=true}});if(ch)tw.im.geometry.attributes.aPw.needsUpdate=true;tw.m.uniforms.uT.value=t});
   // 가로등
@@ -4541,7 +4580,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   start(){if(run)return;run=true;last=now();size();if(!people.length)for(let i=0;i<(lite?3:5);i++)spawnPerson(Math.max(0,mood),true);requestAnimationFrame(frame)},
   stop(){run=false},
   dispose(){run=false;try{R.dispose()}catch(e){}cv.remove()},
-  get value(){return mood},canvas:cv}};
+  dbg(v){dbgC=v;if(!v){W=0}},get value(){return mood},canvas:cv}};
 
 // ---------- 시작 로고: 칼리 & 엘리 공방 → 시스템 불러오기 → 전원 화면 ----------
 (function(){
@@ -4847,7 +4886,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  (async()=>{const bar=tt.querySelector('.tt-lbar i'),lt=tt.querySelector('.tt-ltx'),tr=window.mdTr||(x=>x);const set=(p,t)=>{bar.style.width=p+'%';lt.textContent=tr(t)+' · '+p+'%'};
   const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
   try{set(6,'엔진 불러오는 중');const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();
-   try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1});cityUse(c3);requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
+   try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1});window.__city3=c3;cityUse(c3);requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
    if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}

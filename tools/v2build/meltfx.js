@@ -13,6 +13,35 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
  const perfLo=()=>window.MDP&&MDP.cur==='lo';
  let tok=0,T=[],state='idle',nzRaf=0,collapsed=false;
  const later=(f,ms)=>{const k=tok;T.push(setTimeout(()=>{if(k===tok)f()},ms))};
+ // ── 효과음: 엔진 소리 길(N.out)로 내보내서 쇼츠 녹화에도 담김. 엔진이 꺼져 있으면 조작음 컨텍스트로
+ const eng=()=>{try{if(typeof ctx!=='undefined'&&ctx&&ctx.state!=='closed'&&N&&N.out)return {c:ctx,o:N.out}}catch(e){}try{if(typeof ua==='function'){const c=ua();if(c)return {c,o:c.destination}}}catch(e){}return null};
+ let hum=null;
+ const nbuf=(c,s)=>{const b=c.createBuffer(1,c.sampleRate*s|0,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+ const env=(c,g,t,a,v,r)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+r)};
+ function sfx(k){const E=eng();if(!E)return;const c=E.c,o=E.o,t=c.currentTime+.01;
+  if(k==='collapse'){
+   // 지직 → 쿵(브라운관 꺼짐) → 고주파 휘파람이 떨어지며 사라짐
+   const n=c.createBufferSource();n.buffer=nbuf(c,.3);const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=.8;const ng=c.createGain();env(c,ng,t,.005,.35,.18);n.connect(bp).connect(ng).connect(o);n.start(t);
+   const th=c.createOscillator();th.type='sine';th.frequency.setValueAtTime(140,t+.05);th.frequency.exponentialRampToValueAtTime(32,t+.5);const tg=c.createGain();env(c,tg,t+.05,.006,.9,.45);th.connect(tg).connect(o);th.start(t+.05);th.stop(t+.7);
+   const wh=c.createOscillator();wh.type='triangle';wh.frequency.setValueAtTime(8200,t+.1);wh.frequency.exponentialRampToValueAtTime(2400,t+1.6);const wg=c.createGain();env(c,wg,t+.1,.02,.05,1.5);wh.connect(wg).connect(o);wh.start(t+.1);wh.stop(t+1.8);
+   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600;const n2=c.createBufferSource();n2.buffer=nbuf(c,.5);const g2=c.createGain();env(c,g2,t+.05,.01,.5,.35);n2.connect(lp).connect(g2).connect(o);n2.start(t+.05)}
+  else if(k==='hum'){humOff();
+   // 꺼진 모니터에 남은 전원 웅웅거림 + 가끔 타닥
+   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.8);g.connect(o);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.connect(g);
+   const os=[60,120,180].map((f,i)=>{const x=c.createOscillator();x.type=i?'sine':'sawtooth';x.frequency.value=f;const xg=c.createGain();xg.gain.value=[.5,.35,.2][i];x.connect(xg).connect(lp);x.start(t);return x});
+   const cr=c.createBufferSource();cr.buffer=(()=>{const b=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<14;i++){const p0=Math.random()*d.length|0;for(let k=0;k<160&&p0+k<d.length;k++)d[p0+k]=(Math.random()*2-1)*Math.pow(1-k/160,3)*.8}return b})();cr.loop=true;const cg=c.createGain();cg.gain.value=.18;cr.connect(cg).connect(g);cr.start(t);
+   hum={g,os,cr,c}}
+  else if(k==='tick'){
+   // 보고서 찍히는 소리 (도트 프린터처럼 짧게 탁)
+   const n=c.createBufferSource();n.buffer=TB(c);const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200+Math.random()*1400;bp.Q.value=2.5;const g=c.createGain();g.gain.value=.07+Math.random()*.05;n.connect(bp).connect(g).connect(o);n.start(t)}
+  else if(k==='boot'){
+   // 재가동: 쿵 + 고주파가 차오름 + 소자(디가우스) 웅~
+   const th=c.createOscillator();th.type='sine';th.frequency.setValueAtTime(45,t);th.frequency.exponentialRampToValueAtTime(90,t+.25);const tg=c.createGain();env(c,tg,t,.01,.7,.4);th.connect(tg).connect(o);th.start(t);th.stop(t+.6);
+   const wh=c.createOscillator();wh.type='sine';wh.frequency.setValueAtTime(3000,t);wh.frequency.exponentialRampToValueAtTime(8600,t+.5);const wg=c.createGain();env(c,wg,t+.02,.25,.03,.6);wh.connect(wg).connect(o);wh.start(t);wh.stop(t+1);
+   const dg=c.createOscillator();dg.type='sawtooth';dg.frequency.value=60;const am=c.createGain();env(c,am,t+.08,.03,.22,.75);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;const lfo=c.createOscillator();lfo.frequency.value=9;const lg=c.createGain();lg.gain.value=.1;lfo.connect(lg).connect(am.gain);dg.connect(lp).connect(am).connect(o);dg.start(t+.08);lfo.start(t+.08);dg.stop(t+1);lfo.stop(t+1)}}
+ let tbC=null,tbB=null;const TB=c=>{if(tbC!==c){tbC=c;const b=c.createBuffer(1,c.sampleRate*.012|0,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);tbB=b}return tbB};
+ function humOff(){if(!hum)return;const h=hum;hum=null;try{const t=h.c.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,.08);setTimeout(()=>{try{h.os.forEach(x=>x.stop());h.cr.stop()}catch(e){}},600)}catch(e){}}
+
  const xy=()=>{const c=window.mdCoreXY||{x:innerWidth/2,y:innerHeight*.45,R:Math.min(innerWidth,innerHeight)*.25};return c};
 
  // ① 빌드업: p 0→1, left = 폭발까지 남은 초
@@ -39,13 +68,13 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
   // ④ 여파
   later(()=>after(RF),2650)}
 
- function collapse(){B.classList.remove('mm-warp');tear.classList.remove('on');nz.classList.remove('on');
+ function collapse(){sfx('collapse');B.classList.remove('mm-warp');tear.classList.remove('on');nz.classList.remove('on');
   if(RM.matches){B.style.transition='opacity .4s';B.style.opacity='0';collapsed=true;return}
   B.style.transformOrigin='50% 50%';collapsed=true;
   try{B.animate([{transform:'scale(1,1)',filter:'brightness(1)'},{transform:'scale(1,.004)',filter:'brightness(2.4)',offset:.55},{transform:'scale(.0,.004)',filter:'brightness(3)'}],{duration:420,easing:'cubic-bezier(.6,0,.4,1)',fill:'forwards'})}catch(e){B.style.transform='scale(0,.004)'}
   dot.classList.remove('on');void dot.offsetWidth;dot.classList.add('on')}
 
- function after(RF){state='after';af.classList.toggle('green',!RF);const c=xy();
+ function after(RF){state='after';sfx('hum');af.classList.toggle('green',!RF);const c=xy();
   burn.style.setProperty('--mx',c.x+'px');burn.style.setProperty('--my',c.y+'px');burn.style.setProperty('--mr',c.R+'px');
   af.classList.add('on');rep.textContent='';tap.textContent='';
   const t=new Date(),ts=t.toTimeString().slice(0,8);
@@ -59,11 +88,11 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
   let li=0,ci=0;const k=tok;
   (function ty(){if(k!==tok)return;if(li>=L.length){tap.textContent=tr('화면을 누르면 재가동')+' ▸';tap.classList.add('on');later(reboot,4200);return}
    const line=L[li];ci=Math.min(line.length,ci+3);rep.textContent=L.slice(0,li).join('\n')+(li?'\n':'')+line.slice(0,ci);
-   if(ci>=line.length){li++;ci=0;T.push(setTimeout(ty,li===1?260:90))}else T.push(setTimeout(ty,14))})();
+   if(line.length&&(ci%6<3))sfx('tick');if(ci>=line.length){li++;ci=0;T.push(setTimeout(ty,li===1?260:90))}else T.push(setTimeout(ty,14))})();
   af.onpointerdown=()=>{if(state==='after')reboot()}}
 
  // 재가동: 점 → 가로줄 → 화면 (CRT 켜짐)
- function reboot(){if(state==='idle')return;tok++;T.forEach(clearTimeout);T=[];cancelAnimationFrame(nzRaf);const was=state;state='idle';
+ function reboot(){if(state==='idle')return;humOff();const wasAfter=state==='after'||collapsed;if(wasAfter)sfx('boot');try{if(typeof ctx!=='undefined'&&ctx&&typeof boomed!=='undefined'&&boomed&&typeof stop==='function')setTimeout(()=>{try{if(ctx&&boomed)stop()}catch(e){}},1150)}catch(e){}tok++;T.forEach(clearTimeout);T=[];cancelAnimationFrame(nzRaf);const was=state;state='idle';
   af.classList.remove('on');af.onpointerdown=null;tap.classList.remove('on');pre.classList.remove('on');tear.classList.remove('on');nz.classList.remove('on');dot.classList.remove('on');
   B.classList.remove('mm-boom','mm-warp','mm-over','mm-pre-on');
   if(collapsed){collapsed=false;B.getAnimations().forEach(a=>{try{a.cancel()}catch(e){}});B.style.transform='';B.style.filter='';

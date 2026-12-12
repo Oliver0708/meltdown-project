@@ -40,142 +40,85 @@
    cut(){noise({bp:4000,q:.5,a:.001,r:.03,v:.4});tone({f:1800,f2:60,type:'sawtooth',a:.002,r:.35,v:.1});if(stat){try{stat.gain.cancelScheduledValues(T0());stat.gain.setValueAtTime(0,T0())}catch(e){}}},
    close(ms){setTimeout(()=>{try{ac.close()}catch(e){}},ms||1500)}}})();
  const sx=(k,...a)=>{if(SX)try{SX[k](...a)}catch(e){}};
- const sp=document.createElement('div');sp.id='mdSplash';sp.className='ws';
- sp.innerHTML=`<svg width="0" height="0" style="position:absolute"><filter id="wsInk"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
-  <div class="ws-paper"></div><div class="ws-lamp"></div><div class="sp-scr"><div class="sp-logo ws-logo"><div class="ws-pad"><i></i></div><div class="ws-shadow"></div>
-   <canvas class="sp-kar" width="16" height="18"></canvas><canvas class="ws-elli" width="16" height="18"></canvas>
-   <div class="ws-mark"><div class="ws-seal"><div class="sp-l1"><span>칼리</span><span class="sp-amp">&amp;</span><span>엘리</span></div><div class="sp-l1 ws-r2"><span>공방</span></div></div><div class="ws-ink"></div></div>
+ // ── 칼리&엘리 공방 시그니처: 책상 위 · 종이가 대각선으로 펼쳐짐 · 도장 쾅 (도장 안에 칼리와 엘리)
+ const sp=document.createElement('div');sp.id='mdSplash';sp.className='wd';
+ const PENCIL=(c,e)=>`<g><rect x="-7" y="0" width="14" height="150" rx="2" fill="${c}"/><rect x="-7" y="0" width="5" height="150" fill="rgba(255,255,255,.25)"/><polygon points="-7,150 7,150 0,176" fill="#f3d2a2"/><polygon points="-2.5,165 2.5,165 0,176" fill="#3a2a2a"/><rect x="-7" y="-14" width="14" height="10" fill="#cfd4da"/><rect x="-7" y="-26" width="14" height="13" rx="4" fill="${e}"/></g>`;
+ sp.innerHTML=`<svg width="0" height="0" style="position:absolute"><filter id="wsInk"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></svg>
+  <div class="wd-desk"></div>
+  <svg class="wd-it wd-cup" viewBox="0 0 260 300"><g transform="translate(70,40) rotate(-14)">${PENCIL('#ffcb3d','#ff8fa3')}</g><g transform="translate(118,22) rotate(4)"><rect x="-6" y="0" width="12" height="160" rx="3" fill="#4f7cff"/><rect x="-6" y="0" width="4" height="160" fill="rgba(255,255,255,.3)"/><rect x="-7" y="-30" width="14" height="34" rx="5" fill="#2c4fc9"/><rect x="5" y="-26" width="4" height="40" rx="2" fill="#cfd8ff"/></g><g transform="translate(160,44) rotate(18)"><rect x="-9" y="-30" width="18" height="190" rx="5" fill="#7ee0a8"/><rect x="-9" y="-30" width="18" height="34" rx="5" fill="#3fb37a"/></g><g transform="translate(96,60) rotate(-4)">${PENCIL('#ff8a5c','#ffd1dc')}</g>
+   <ellipse cx="128" cy="150" rx="92" ry="26" fill="#5fc4c8"/><path d="M36 150 L48 268 Q128 296 208 268 L220 150 Z" fill="#6fd3d6"/><path d="M36 150 L48 268 Q60 274 72 277 L62 150Z" fill="rgba(255,255,255,.22)"/><ellipse cx="128" cy="150" rx="92" ry="26" fill="none" stroke="#3aa3a8" stroke-width="5"/><ellipse cx="128" cy="152" rx="80" ry="19" fill="#2f8f93"/><path d="M110 200 q18 -16 36 0 q-18 22 -36 0z" fill="#fff" opacity=".7"/></svg>
+  <svg class="wd-it wd-mug" viewBox="0 0 240 220"><ellipse cx="112" cy="200" rx="86" ry="14" fill="rgba(80,40,20,.18)"/><path d="M190 90 q48 4 44 46 q-4 38 -48 34" fill="none" stroke="#ff9db0" stroke-width="16"/><rect x="34" y="40" width="160" height="150" rx="24" fill="#ffb3c1"/><ellipse cx="114" cy="44" rx="80" ry="22" fill="#ff9db0"/><ellipse cx="114" cy="46" rx="68" ry="16" fill="#7a4a32"/><ellipse cx="100" cy="42" rx="20" ry="5" fill="#a0694a"/><path d="M90 110 q12 -14 24 0 q12 -14 24 0 q0 18 -24 32 q-24 -14 -24 -32z" fill="#fff" opacity=".85"/></svg>
+  <svg class="wd-it wd-note" viewBox="0 0 220 220"><g transform="rotate(8 110 110)"><rect x="24" y="30" width="170" height="164" fill="rgba(80,40,20,.15)"/><rect x="18" y="22" width="170" height="164" fill="#fff07a"/><path d="M18 22 h170 v26 h-170z" fill="#ffe34a"/><g fill="#ffb52e" transform="translate(70,82) scale(1.3)"><ellipse cx="20" cy="26" rx="9" ry="7.5"/><circle cx="10" cy="15" r="3.8"/><circle cx="16.5" cy="9.5" r="3.8"/><circle cx="23.5" cy="9.5" r="3.8"/><circle cx="30" cy="15" r="3.8"/></g><path d="M44 158 q30 -12 60 0 t60 0" stroke="#e0a400" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>
+  <svg class="wd-it wd-pen" viewBox="0 0 420 120"><g transform="rotate(-16 210 60)"><rect x="40" y="48" width="300" height="20" rx="4" fill="#ffd04a"/><rect x="40" y="48" width="300" height="7" fill="rgba(255,255,255,.3)"/><polygon points="340,48 340,68 378,58" fill="#f3d2a2"/><polygon points="366,54 366,62 378,58" fill="#3a2a2a"/><rect x="20" y="48" width="22" height="20" fill="#cfd4da"/><rect x="2" y="48" width="20" height="20" rx="6" fill="#ff8fa3"/></g></svg>
+  <svg class="wd-it wd-clip" viewBox="0 0 200 120"><path d="M30 70 h110 a22 22 0 0 0 0 -44 h-100 a14 14 0 0 0 0 28 h90" fill="none" stroke="#b9c4d0" stroke-width="7" stroke-linecap="round"/><g transform="translate(110,70) rotate(24)"><rect x="0" y="0" width="70" height="34" rx="6" fill="#ff9db0"/><rect x="0" y="0" width="28" height="34" rx="6" fill="#7ab8ff"/></g></svg>
+  <div class="sp-scr"><div class="sp-logo wd-paper"><div class="wd-sheet"></div><div class="wd-flap"></div>
+   <div class="ws-mark wd-mark"><div class="ws-seal wd-seal"><div class="wd-chars"><canvas class="wd-ik" width="16" height="18"></canvas><b class="wd-hrt">♥</b><canvas class="wd-ie" width="16" height="18"></canvas></div>
+    <div class="sp-l1 wd-t1"><span>Karly</span><span class="sp-amp">&amp;</span><span>Elli</span></div><div class="sp-l1 wd-t2"><span>WORKSHOP</span></div></div><div class="ws-ink"></div></div>
    <div class="ws-stamp"><i class="ws-knob"></i><i class="ws-neck"></i><i class="ws-base"></i></div>
-   <div class="sp-l2">KARLY &amp; ELLI WORKSHOP</div></div>
+   <canvas class="sp-kar" width="16" height="18"></canvas><canvas class="ws-elli" width="16" height="18"></canvas></div>
   <div class="sp-load"><div class="sp-lt">LOADING SYSTEM FILES</div><div class="sp-bar"><i></i></div><div class="sp-ls"></div></div></div>`;
  document.body.appendChild(sp);
- const KC=[255,128,160],EC=[255,196,70],elli=sp.querySelector('.ws-elli');
- const kpaint=fr=>{try{karPaint(kar,fr,false,KC)}catch(e){}},epaint=fr=>{try{karPaint(elli,fr,false,EC,ELLI)}catch(e){}};
- const scr=sp.querySelector('.sp-scr'),kar=sp.querySelector('.sp-kar'),amp=sp.querySelector('.sp-amp'),bar=sp.querySelector('.sp-bar i'),ls=sp.querySelector('.sp-ls');
+ const scr=sp.querySelector('.sp-scr'),paper=sp.querySelector('.wd-paper'),mark=sp.querySelector('.wd-mark'),seal=sp.querySelector('.wd-seal'),ink=sp.querySelector('.ws-ink'),stamp=sp.querySelector('.ws-stamp'),sbase=sp.querySelector('.ws-base');
+ const kar=sp.querySelector('.sp-kar'),elli=sp.querySelector('.ws-elli'),ik=sp.querySelector('.wd-ik'),ie=sp.querySelector('.wd-ie'),bar=sp.querySelector('.sp-bar i'),ls=sp.querySelector('.sp-ls');
  const T=[],at=(s,f)=>T.push(setTimeout(f,s*1000));let done=false;
- // ── 칼리&엘리가 직접 도장을 찍는 이야기
- const logo0=sp.querySelector('.sp-logo'),mark=sp.querySelector('.ws-mark'),ink=sp.querySelector('.ws-ink'),stamp=sp.querySelector('.ws-stamp'),sbase=sp.querySelector('.ws-base'),pad=sp.querySelector('.ws-pad'),shd=sp.querySelector('.ws-shadow'),l2=sp.querySelector('.sp-l2');
+ const KC=[255,128,160],EC=[255,196,70];
+ const kpaint=fr=>{try{karPaint(kar,fr,false,KC)}catch(e){}},epaint=fr=>{try{karPaint(elli,fr,false,EC,ELLI)}catch(e){}};
+ // 도장 잉크로 찍힌 캐릭터: 어두운 부분은 진하게, 밝은 부분은 비움
+ function inkPaint(cv,SP,fr){const g=cv.getContext('2d'),R=SP.fr[fr]||SP.fr.stand;g.clearRect(0,0,16,18);for(let y=0;y<SP.h;y++)for(let x=0;x<SP.w;x++){const v=SP.lv[R[y][x]];if(v==null)continue;const a=v<.35?1:v<.8?.55:v<.97?.2:0;if(a){g.fillStyle=`rgba(255,93,122,${a})`;g.fillRect(x,y,1,1)}}}
+ inkPaint(ik,KAR,'happy');inkPaint(ie,ELLI,'wink');
  const wait=ms=>new Promise(r=>T.push(setTimeout(r,ms)));
  const tween=(ms,fn,ease)=>new Promise(res=>{const t0=performance.now();(function f(){if(done)return res();const p=Math.min(1,(performance.now()-t0)/ms);fn(ease?ease(p):p,p);if(p<1)requestAnimationFrame(f);else res()})()});
- const EZ={out:p=>1-Math.pow(1-p,3),in:p=>p*p,io:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,back:p=>{const c=1.6;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)}};
- const P=(el,x,y)=>{el.style.left=x+'px';el.style.top=y+'px'};const X=el=>parseFloat(el.style.left)||0,Y=el=>parseFloat(el.style.top)||0;
- const say=(cv,t,ms)=>{const bb=document.createElement('b');bb.className='sp-ex ws-say';bb.textContent=(window.mdTr||(x=>x))(t);logo0.appendChild(bb);const iv=setInterval(()=>{bb.style.left=(X(cv)+cv.offsetWidth*.5)+'px';bb.style.top=(Y(cv)-cv.offsetHeight*.42)+'px'},30);T.push(iv,setTimeout(()=>{clearInterval(iv);bb.remove()},ms))};
- const face=(cv,d)=>cv.style.setProperty('--fx',d);
- // 걷기(칼리) · 통통 뛰기(엘리)
- async function walkTo(cv,paint,x1,ms,hop){const x0=X(cv),y0=Y(cv);let fr=0;const iv=setInterval(()=>{paint(hop?(fr++%2?'stand':'blink'):(fr++%2?'walk1':'walk2'));if(!hop||fr%2)sx('step')},hop?150:110);T.push(iv);
-  await tween(ms,(e,p)=>{P(cv,x0+(x1-x0)*e,y0-(hop?Math.abs(Math.sin(p*Math.PI*4))*cv.offsetHeight*.28:Math.abs(Math.sin(p*Math.PI*6))*3))});clearInterval(iv);paint('stand')}
- async function jumpTo(cv,x1,y1,ms,h){const x0=X(cv),y0=Y(cv);sx('boing');await tween(ms,(e,p)=>{P(cv,x0+(x1-x0)*p,y0+(y1-y0)*p-Math.sin(p*Math.PI)*h);cv.style.setProperty('--sy',(1+Math.sin(p*Math.PI)*.08).toFixed(3));cv.style.setProperty('--sx',(1-Math.sin(p*Math.PI)*.06).toFixed(3))});
-  squash(cv)}
- function squash(cv){tween(220,(e,p)=>{const q=Math.sin(p*Math.PI)*.2;cv.style.setProperty('--sx',(1+q).toFixed(3));cv.style.setProperty('--sy',(1-q).toFixed(3))})}
- function shadowAt(cx,y,w,alpha){shd.style.left=(cx-w/2)+'px';shd.style.top=(y-w*.06)+'px';shd.style.width=w+'px';shd.style.height=(w*.12)+'px';shd.style.opacity=alpha}
- function splat(){for(let i=0;i<24;i++){const d=document.createElement('i');const a=Math.random()*6.28,r=.55+Math.random()*.6,sz=3+Math.random()*10;d.style.cssText=`left:${50+Math.cos(a)*r*50}%;top:${50+Math.sin(a)*r*64}%;width:${sz}px;height:${sz}px`;ink.appendChild(d)}}
- const PAW='<svg viewBox="0 0 40 40"><ellipse cx="20" cy="26" rx="9" ry="7.5"/><circle cx="10" cy="15" r="3.8"/><circle cx="16.5" cy="9.5" r="3.8"/><circle cx="23.5" cy="9.5" r="3.8"/><circle cx="30" cy="15" r="3.8"/></svg>';
- function paws(){const sr=sp.querySelector('.ws-seal').getBoundingClientRect(),lr=logo0.getBoundingClientRect(),cx=sr.left-lr.left+sr.width/2,cy=sr.top-lr.top+sr.height/2,rx=sr.width*.62,ry=sr.height*.95;
-  [200,232,264,296,328,160,128,96].forEach((deg,i)=>T.push(setTimeout(()=>{const a=deg*Math.PI/180,p=document.createElement('i');p.className='ws-paw'+(i%2?' y':'');p.innerHTML=PAW;p.style.left=(cx+Math.cos(a)*rx)+'px';p.style.top=(cy+Math.sin(a)*ry)+'px';p.style.setProperty('--r',(deg+90+(Math.random()-.5)*20)+'deg');logo0.appendChild(p);sx('pop',i%2)},i*150)))}
- function hearts(){sx('sparkle');for(let i=0;i<9;i++){const h=document.createElement('b');h.className='ws-hrt';h.textContent=i%3?'✦':'♥';h.style.left=(i%2?(68+Math.random()*30):(Math.random()*30))+'%';h.style.top=(-12+Math.random()*44)+'%';h.style.animationDelay=(i*.07)+'s';logo0.appendChild(h);T.push(setTimeout(()=>h.remove(),1800))}}
- async function story(sp_,bad){const k=sp_;const lr=logo0.getBoundingClientRect(),seal=sp.querySelector('.ws-seal'),sr=seal.getBoundingClientRect();
-  const sx0=sr.left-lr.left,sy0=sr.top-lr.top,sw=sr.width,sh=sr.height,scx=sx0+sw/2;
-  const cw=kar.offsetWidth,ch=kar.offsetHeight;
-  // 도장 크기 = 낙관 크기
-  const stW=sw+26,stH=Math.round((sh+4)/.56);stamp.style.width=stW+'px';stamp.style.height=stH+'px';
-  const padW=Math.min(stW*.9,lr.width*.9),padH=Math.max(22,sh*.32),padY=sy0+sh+(l2.offsetHeight+20)+Math.max(70,ch*.9);
-  pad.style.width=padW+'px';pad.style.height=padH+'px';P(pad,scx-padW/2,lr.height+200);
-  const floorY=padY+padH-ch;   // 캐릭터가 서는 높이 (잉크패드 바닥선)
-  const stampX=scx-stW/2,stampAt=yBottom=>yBottom-stH;   // 도장 밑면이 yBottom에 닿는 top 값
-  P(stamp,stampX,-lr.top-stH-40);
-  // 1) 작업등 켜기
-  sp.classList.add('on');sx('tick');await wait(140*k);sp.classList.add('lampOn');sx('tick');await wait(120*k);sp.classList.remove('lampOn');await wait(110*k);sp.classList.add('lampOn');sx('chime');await wait(450*k);
-  // 2) 잉크패드 등장 · 칼리와 엘리 입장
-  sx('pop');await tween(420*k,e=>P(pad,scx-padW/2,lr.height+200+(padY-lr.height-200)*e),EZ.back);
-  face(kar,1);face(elli,-1);P(kar,-lr.left-cw-10,floorY);P(elli,innerWidth-lr.left+10,floorY);kar.style.opacity=1;elli.style.opacity=1;kpaint('stand');epaint('stand');
-  await Promise.all([walkTo(kar,kpaint,scx-padW/2-cw*.9,1250*k),walkTo(elli,epaint,scx+padW/2-cw*.1,1250*k,1)]);
-  // 3) 도장이 내려와 잉크 콕콕
-  kpaint('wow');epaint('stand');sx('whoosh');const hover=stampAt(padY)-60;
-  await tween(520*k,e=>{P(stamp,stampX,(-lr.top-stH-40)+(hover-(-lr.top-stH-40))*e);shadowAt(scx,padY,stW*(.5+.4*e),.25*e)},EZ.out);
-  say(elli,'콕! 콕!',1300);
-  for(let i=0;i<2;i++){await tween(150*k,e=>P(stamp,stampX,hover+(stampAt(padY)+4-hover)*e),EZ.in);sx('thud');sbase.style.transform='translateX(-50%) scale(1.05,.9)';pad.classList.add('hit');await wait(90);sbase.style.transform='';pad.classList.remove('hit');await tween(190*k,e=>P(stamp,stampX,stampAt(padY)+4+(hover-stampAt(padY)-4)*e),EZ.out)}
-  // 4) 도장이 낙관 자리 위로 떠오르고, 둘이 손잡이에 올라탐
-  const above=stampAt(sy0+sh+2)-Math.max(44,sh*.4);sx('whoosh',1);
-  await tween(620*k,e=>{P(stamp,stampX,hover+(above-hover)*e);shadowAt(scx,sy0+sh+2,stW*(.5+.3*e),.18+.1*e)},EZ.io);
-  const knobY=()=>Y(stamp)-ch+stH*.04,knobL=()=>scx-cw*1.02,knobR=()=>scx+cw*.02;
-  kpaint('stand');await jumpTo(kar,knobL(),knobY(),520*k,ch*1.2);await jumpTo(elli,knobR(),knobY(),520*k,ch*1.2);
-  say(elli,'하나~ 둘~!',1200);await wait(450*k);
-  // 살짝 들썩 (준비 동작)
-  await tween(380*k,e=>{const d=-Math.sin(e*Math.PI)*16;P(stamp,stampX,above+d);P(kar,knobL(),knobY());P(elli,knobR(),knobY())});
-  // 5) 둘이 뛰어올라 밟으면 쾅!
-  kpaint('wow');epaint('happy');sx('boing');const y0=knobY();
-  await tween(300*k,(e,p)=>{const h=Math.sin(p*Math.PI)*ch*.9;P(kar,knobL(),y0-h);P(elli,knobR(),y0-h)});
-  const slamY=stampAt(sy0+sh+2);
-  await tween(110,e=>{P(stamp,stampX,above+(slamY-above)*e);P(kar,knobL(),knobY());P(elli,knobR(),knobY());shadowAt(scx,sy0+sh+2,stW*(.8+.2*e),.28)},EZ.in);
-  sp.classList.add('slam');sx('slam');splat();sbase.style.transform='translateX(-50%) scale(1.06,.88)';squash(kar);squash(elli);kpaint('happy');shd.style.opacity=0;
-  await wait(120);sbase.style.transform='';await wait(380*k);
-  // 6) 도장이 들리고 둘은 양옆으로 뛰어내림 → 낙관이 번지며 드러남
-  const kX=sx0-cw*.85,eX=sx0+sw-cw*.15,standY=sy0+sh*.5-ch*.58;
-  const lift=tween(900*k,e=>P(stamp,stampX,slamY+(-lr.top-stH-60-slamY)*e),EZ.in);sx('whoosh',1);
-  await Promise.all([jumpTo(kar,kX,standY,560*k,ch*.9),jumpTo(elli,eX,standY,560*k,ch*.9),lift]);
-  mark.classList.add('reveal');
-  // 7) 글자 타이핑 · 발바닥 도장 · 인사
-  sp.classList.add('sub');sx('chime');const full=l2.dataset.t||(l2.dataset.t=l2.textContent);l2.textContent='';for(let i=1;i<=full.length;i++){l2.textContent=full.slice(0,i);if(full[i-1]!==' ')sx('tick');await wait(45)}
-  pad.classList.add('away');paws();await wait(1300*k);
-  kpaint('happy');epaint('wink');hearts();squash(kar);squash(elli);await wait(420*k);kpaint('blink');await wait(130);kpaint('happy');
-  await wait(900*k);
-  if(bad){glitchOut();return}
+ const EZ={out:p=>1-Math.pow(1-p,3),in:p=>p*p,io:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,back:p=>{const c=1.5;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)}};
+ function splat(){for(let i=0;i<22;i++){const d=document.createElement('i');const a=Math.random()*6.28,r=.55+Math.random()*.6,sz=3+Math.random()*9;d.style.cssText=`left:${50+Math.cos(a)*r*50}%;top:${50+Math.sin(a)*r*62}%;width:${sz}px;height:${sz}px`;ink.appendChild(d)}}
+ async function wsIntro(k,bad){
+  sp.classList.add('on');sx('tick');
+  // 책상 위 물건들이 하나씩 자리 잡음
+  [...sp.querySelectorAll('.wd-it')].forEach((el,i)=>T.push(setTimeout(()=>{el.classList.add('in');sx('tick')},(200+i*110)*k)));
+  await wait(820*k);
+  // 종이: 대각선으로 미끄러져 들어와 → 부드럽게 펼쳐짐
+  sx('whoosh');paper.classList.add('slide');await wait(760*k);
+  sx('whoosh',1);paper.classList.add('unfold');await wait(700*k);
+  // 도장 크기를 낙관에 맞추고 쾅
+  const sw=seal.offsetWidth,sh=seal.offsetHeight;stamp.style.width=(sw+24)+'px';stamp.style.height=Math.round((sh+4)/.56)+'px';
+  stamp.style.left=(seal.offsetLeft+mark.offsetLeft-12)+'px';stamp.style.top=(mark.offsetTop+seal.offsetTop+sh+2-Math.round((sh+4)/.56))+'px';
+  sp.classList.add('drop');sx('whoosh');await wait(430*k);
+  sp.classList.add('slam');sx('slam');splat();sbase.style.transform='translateX(-50%) scale(1.06,.88)';await wait(110);sbase.style.transform='';await wait(280*k);
+  sp.classList.add('lift');sx('whoosh',1);await wait(260*k);mark.classList.add('reveal');sx('chime');
+  await wait(650*k);sx('sparkle');sp.classList.add('glint');
+  await wait(1300*k);
+  if(bad){scramble();return}
   sp.classList.add('out');sx('outro');await wait(560);(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>finish());setTimeout(finish,900)}
- // ── 오류로 깨지는 끝: 칼리가 로고를 붙잡고 버티다 감전 → 글자가 와르르 무너짐 → 칼리 도망 → "&" 마지막 낙하 → 뚝 끊김
- function glitchOut(){sp.classList.add('gl');pad.style.opacity=0;sx('static',3.4);const W_=innerWidth,H_=innerHeight,logo=sp.querySelector('.sp-logo'),LR=()=>logo.getBoundingClientRect();
+ // ── 멜트다운 이스터에그: 도장 속 칼리·엘리가 튀어나와 우왕좌왕 호다닥 도망
+ function scramble(){sp.classList.add('gl');sx('static',3.2);const W_=innerWidth,H_=innerHeight;
   const nz=document.createElement('canvas');nz.className='sp-noise';nz.width=160;nz.height=90;sp.appendChild(nz);const nc=nz.getContext('2d');
   const dump=document.createElement('pre');dump.className='sp-dump';sp.appendChild(dump);const cols=Math.ceil(W_/7.3),rows=Math.ceil(H_/14)+2;
-  const HX='0123456789ABCDEF',MSG=['!! CORE-13 MEMORY FAULT !!','SEGMENTATION FAULT 0x00C0RE13','KARLY.EXE NOT RESPONDING','STACK OVERFLOW · REACTOR.SYS','!! CONTAINMENT BREACH !!','ERR 0xDEAD_BEEF','FATAL: LOGO.SYS COLLAPSED'];
+  const HX='0123456789ABCDEF',MSG=['!! CORE-13 MEMORY FAULT !!','KARLY.EXE · ELLI.EXE ESCAPED','!! CONTAINMENT BREACH !!','ERR 0xDEAD_BEEF','FATAL: WORKSHOP.SYS'];
   const line=n=>{let o='';while(o.length<cols){if(Math.random()<.04*n){o+=' '+MSG[Math.random()*MSG.length|0]+' '}else{o+='0x';for(let i=0;i<4;i++)o+=HX[Math.random()*16|0];o+=Math.random()<.3?'█▓▒░'[Math.random()*4|0]:' '}}return o.slice(0,cols)};
-  const L=[],t0=performance.now(),END=3.6;
-  (function f(){if(done)return;const e=(performance.now()-t0)/1000;if(e>END)return;
-   const img=nc.createImageData(160,90);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255*(Math.random()<.5?1:.25);img.data[i]=v;img.data[i+1]=v*.55;img.data[i+2]=v*.5;img.data[i+3]=255}nc.putImageData(img,0,0);
-   nz.style.opacity=(.04+Math.min(.3,e*.1)*Math.random()).toFixed(2);
-   if(e>1.9){const add=Math.min(4,1+(e-1.9)*2.2|0);for(let i=0;i<add;i++)L.push(line(e*.6));while(L.length>rows)L.shift();dump.textContent=L.join('\n')}
-   requestAnimationFrame(f)})();
-  const kp=kpaint,say=(t,ms)=>{const bb=document.createElement('b');bb.className='sp-ex';bb.textContent=t;logo.appendChild(bb);
-   const pos=()=>{bb.style.left=(parseFloat(kar.style.left)+kar.offsetWidth*.55)+'px';bb.style.top=(parseFloat(kar.style.top)-kar.offsetHeight*.5)+'px'};pos();const iv=setInterval(pos,30);T.push(setTimeout(()=>{clearInterval(iv);bb.remove()},ms),iv)};
-  // ── 칼리: 하나의 물리 루프로 자연스럽게 (중력 · 착지 찌그러짐 · 바라보는 방향 · 달리기 가속 · 글자 뛰어넘기)
-  const K={x:parseFloat(kar.style.left),y:parseFloat(kar.style.top),vx:0,vy:0,dir:1,ground:parseFloat(kar.style.top),mode:'perch',sq:0,fr:0,ft:0};
-  const setFace=d=>{K.dir=d;kar.style.setProperty('--fx',d<0?-1:1)};setFace(1);
-  const land=()=>{K.sq=1;K.vy=0};
-  let kt=performance.now();
-  (function kloop(){if(done)return;const now=performance.now(),dt=Math.min(.04,(now-kt)/1000);kt=now;const lr=LR(),floor=H_-28-lr.top-kar.offsetHeight;
-   if(K.mode==='air'||K.mode==='hop'){K.vy+=1900*dt;K.x+=K.vx*dt;K.y+=K.vy*dt;const g=K.mode==='hop'?K.ground:floor;if(K.vy>0&&K.y>=g){K.y=g;land();sx('step');sx('step');K.mode=K.after||'perch';K.after=null}}
-   else if(K.mode==='run'){K.vx+=(K.dir*560-K.vx)*Math.min(1,dt*2.6);K.x+=K.vx*dt;K.y=floor;K.ft+=dt*(4+Math.abs(K.vx)/60);
-    if(K.ft>1){K.ft=0;K.fr^=1;kp(K.fr?'walk1':'walk2');sx('step')}
-    // 앞에 떨어진 글자가 있으면 폴짝
-    const kx=lr.left+K.x+kar.offsetWidth/2;for(const c of ch){if(!c.done||c.jumped)continue;const r=c.e.getBoundingClientRect(),cx=(r.left+r.right)/2,ahead=(cx-kx)*K.dir;if(ahead>8&&ahead<70){c.jumped=1;K.mode='air';K.after='run';K.vy=-430;kp('wow');sx('blip');break}}
-    if((K.dir>0&&lr.left+K.x>W_+20)||(K.dir<0&&lr.left+K.x<-kar.offsetWidth-20)){kar.style.opacity=0;return}}
-   K.sq=Math.max(0,K.sq-dt*5);const sq=K.sq>0?Math.sin(K.sq*Math.PI)*.22:0,st=K.mode==='air'?Math.min(.12,Math.abs(K.vy)/5000):0;
-   kar.style.left=K.x+'px';kar.style.top=K.y+'px';const br=kar.classList.contains('brace');kar.style.setProperty('--sx',((br?1.08:1)+sq-st).toFixed(3));kar.style.setProperty('--sy',((br?.88:1)-sq+st).toFixed(3));
-   requestAnimationFrame(kloop)})();
-  // 엘리: "히익!" 하고 반대쪽으로 통통 도망
-  {epaint('blink');const eb=document.createElement('b');eb.className='sp-ex';eb.textContent=(window.mdTr||(x=>x))('히익!');logo.appendChild(eb);sx('squeak');
-   const ex0=parseFloat(elli.style.left)||0,ey0=parseFloat(elli.style.top)||0,t1=performance.now();let fr=0;const iv=setInterval(()=>epaint(fr++%2?'stand':'blink'),90);T.push(iv);
-   (function er(){if(done)return;const e=(performance.now()-t1)/1000;const x=ex0+(e>.35?(e-.35)*(e-.35)*900+(e-.35)*160:0),y=ey0-Math.abs(Math.sin(e*13))*(e>.35?16:4);elli.style.left=x+'px';elli.style.top=y+'px';eb.style.left=(x+elli.offsetWidth*.4)+'px';eb.style.top=(y-elli.offsetHeight*.45)+'px';
-    if(e>1)eb.remove();if(x<innerWidth&&e<3)requestAnimationFrame(er);else clearInterval(iv)})()}
-  // 1) 놀람: 제자리에서 움찔 뛰었다 내려옴
-  kp('wow');say('!',500);sx('blip');K.mode='hop';K.after='perch';K.vy=-300;
-  // 2) 버티기: 몸을 낮추고 "&"를 붙잡고 부들부들
-  T.push(setTimeout(()=>{kp('held');kar.classList.add('brace');say('으읏…!',650);sx('rumble',.65)},560));
-  // 3) 감전 → "앗! 따가워!" 하며 그대로 뒤로 튕겨 나감
-  T.push(setTimeout(()=>{kar.classList.remove('brace');kar.classList.add('zap');kp('wow');sx('zap');
-   for(let i=0;i<12;i++){const sk=document.createElement('i');sk.className='sp-spark';sk.style.left=(K.x+kar.offsetWidth/2)+'px';sk.style.top=(K.y+kar.offsetHeight*.55)+'px';const a=Math.random()*6.28,d=30+Math.random()*60;sk.style.setProperty('--dx',Math.cos(a)*d+'px');sk.style.setProperty('--dy',Math.sin(a)*d+'px');logo.appendChild(sk);T.push(setTimeout(()=>sk.remove(),500))}
-   T.push(setTimeout(()=>{kar.classList.remove('zap');say('앗! 따가워!',1100);setFace(-1);K.mode='air';K.after='run';K.vx=-230;K.vy=-640;sx('boing')},230))},1250));
-  // 4) 글자 무너짐: 글자마다 떨어지고 튕기며 바닥에 쌓임 ("&"는 마지막)
-  const ch=[];T.push(setTimeout(()=>{sp.classList.add('fall');const lr=LR(),floor=H_-28-lr.top;
-   sp.querySelectorAll('.sp-l1 span:not(.sp-amp)').forEach(sn=>{const t=sn.textContent;sn.textContent='';for(const c of t){const e=document.createElement('i');e.className='sp-ch';e.textContent=c;sn.appendChild(e)}});
-   const items=[...sp.querySelectorAll('.sp-ch')];items.sort(()=>Math.random()-.5);
-   items.forEach((e,k)=>{if(e.closest('.ws-r2'))k+=items.length;const r=e.getBoundingClientRect();ch.push({e,y:0,vy:0,x:0,vx:(Math.random()-.5)*90,r:0,vr:(Math.random()-.5)*500,go:1.75+k*.11,max:floor-(r.bottom-lr.top),done:0})});
-   const amp_=sp.querySelector('.sp-amp'),ar=amp_.getBoundingClientRect();ch.push({e:amp_,y:0,vy:0,x:0,vx:0,r:0,vr:160,go:3.0,max:floor-(ar.bottom-lr.top),done:0,amp:1});
-   let pt=performance.now();(function phys(){if(done)return;const now=performance.now(),dt=Math.min(.04,(now-pt)/1000);pt=now;const e=(now-t0)/1000;let live=0;
-    for(const c of ch){if(e<c.go){if(c.amp&&e>c.go-.45)c.e.style.transform=`rotate(${Math.sin(e*40)*6}deg)`;live++;continue}if(c.done)continue;live++;
-     c.vy+=1500*dt;c.y+=c.vy*dt;c.x+=c.vx*dt;c.r+=c.vr*dt;if(c.y>=c.max){c.y=c.max;if(!c.hit){c.hit=1;sx('thud',!!c.amp)}if(c.vy>160){c.vy*=-.32;c.vx*=.6;c.vr*=.5}else{c.vy=0;c.vx=0;c.vr=0;c.done=1;c.r=Math.round(c.r/90)*90+(Math.random()-.5)*16}}
-     c.e.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.r.toFixed(1)}deg)`}
-    if(live&&e<END)requestAnimationFrame(phys)})()},1700));
+  const L=[],t0=performance.now(),END=3.0;
+  (function f(){if(done)return;const e=(performance.now()-t0)/1000;if(e>END)return;const img=nc.createImageData(160,90);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255*(Math.random()<.5?1:.25);img.data[i]=v;img.data[i+1]=v*.55;img.data[i+2]=v*.5;img.data[i+3]=255}nc.putImageData(img,0,0);
+   nz.style.opacity=(.05+Math.min(.3,e*.12)*Math.random()).toFixed(2);if(e>1.4){const add=Math.min(4,1+(e-1.4)*2.6|0);for(let i=0;i<add;i++)L.push(line(e*.7));while(L.length>rows)L.shift();dump.textContent=L.join('\n')}requestAnimationFrame(f)})();
+  // 잉크 그림 → 살아 있는 캐릭터로 툭
+  const pr=paper.getBoundingClientRect(),pos=cv=>{const r=cv.getBoundingClientRect();return[r.left-pr.left,r.top-pr.top]};
+  // 회전된 종이 좌표: 캔버스 위치를 종이 안 오프셋으로
+  const off=el=>{let x=0,y=0,n=el;while(n&&n!==paper){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return[x,y]};
+  const [kx,ky]=off(ik),[ex,ey]=off(ie),cw=ik.offsetWidth,chh=ik.offsetHeight;
+  [[kar,kx,ky,kpaint],[elli,ex,ey,epaint]].forEach(([cv,x,y,pt])=>{cv.style.width=cw+'px';cv.style.left=x+'px';cv.style.top=y+'px';cv.style.opacity=1;pt('wow')});
+  ik.style.opacity=0;ie.style.opacity=0;sx('pop');sx('pop',1);
+  const say=(cv,t,ms)=>{const bb=document.createElement('b');bb.className='sp-ex';bb.textContent=(window.mdTr||(x=>x))(t);paper.appendChild(bb);const iv=setInterval(()=>{bb.style.left=(parseFloat(cv.style.left)+cw*.55)+'px';bb.style.top=(parseFloat(cv.style.top)-chh*.4)+'px'},25);T.push(iv,setTimeout(()=>{clearInterval(iv);bb.remove()},ms))};
+  say(kar,'!!',600);say(elli,'히익!',700);sx('squeak');
+  // 각자의 경로: [x, y, 걸리는 시간ms, 점프높이] — 종이 기준 (종이가 기울어져 있어 대각선으로 달림)
+  const PW=paper.offsetWidth,PH=paper.offsetHeight,base=ky,lo=PH-chh*.7;
+  const R1=[[kx,ky-chh*.5,180,40],[PW*.86,base,380,0],[PW*.92,base,90,0],[PW*.18,lo,520,30],[PW*.42,ky-chh*.9,300,70],[PW*.05,base,330,0],[-W_*.6,base,520,0]];
+  const R2=[[ex,ey-chh*.5,200,46],[PW*.95,lo,360,0],[PW*.08,base,600,0],[PW*.6,ey-chh*1.1,320,90],[PW*.9,lo,260,0],[PW+W_*.6,lo,520,0]];
+  function run(cv,pt,route,delay){let fr=0,dir=1;const iv=setInterval(()=>pt(fr++%2?'walk1':'walk2'),55);T.push(iv);
+   return (async()=>{await wait(delay);for(const [x1,y1,ms,h] of route){if(done)return;const x0=parseFloat(cv.style.left),y0=parseFloat(cv.style.top);const d=x1>=x0?1:-1;if(d!==dir){dir=d;cv.style.setProperty('--fx',d);sx('blip')}if(h)sx('boing');
+     await tween(ms,(e,p)=>{cv.style.left=(x0+(x1-x0)*e)+'px';cv.style.top=(y0+(y1-y0)*e-Math.sin(p*Math.PI)*h)+'px';cv.style.setProperty('--sk',(-d*Math.min(1,Math.abs(x1-x0)/ms)*10).toFixed(1)+'deg')},EZ.io);
+     // 지나간 글자 툭 튀기
+     sp.querySelectorAll('.wd-t1 span,.wd-t2 span').forEach(sn=>{const r=sn.getBoundingClientRect(),c=cv.getBoundingClientRect();if(Math.abs((r.left+r.right)/2-(c.left+c.right)/2)<r.width/2+20&&Math.abs((r.top+r.bottom)/2-(c.top+c.bottom)/2)<80){sn.classList.remove('bump');void sn.offsetWidth;sn.classList.add('bump');sx('step')}})}
+    clearInterval(iv)})()}
+  T.push(setTimeout(()=>{run(kar,kpaint,R1,0);run(elli,epaint,R2,90)},420));
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove();sx('cut')},END*1000));
-  T.push(setTimeout(()=>{sp.classList.remove('gl','fall','cut','on');load(1500,true)},END*1000+400))}
+  T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');load(1400,true)},END*1000+380))}
  function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>sp.remove(),450)}
  // 로딩: 실제로 글꼴과 노심 화면 준비를 기다림
  async function load(ms,bad){sp.classList.add('ld');const steps=bad?['<b class="sp-bad">[ !! ] MEMORY CORRUPTION DETECTED</b>','[ OK ] AUDIO ENGINE · RECOVERED','[ OK ] FORMULA SET 13/13','<b class="sp-bad">[ !! ] KARLY.EXE · 응답 없음 (도망감)</b>']:['[ OK ] AUDIO ENGINE','[ OK ] FORMULA SET 13/13','[ OK ] CORE TELEMETRY','[ OK ] KARLY.EXE'];if(bad)sp.classList.add('bad');const t0=performance.now();
@@ -189,5 +132,5 @@
  const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart'].forEach(t=>removeEventListener(t,eat,{capture:true}));
  const fin0=finish;finish=function(){fin0();setTimeout(off,120)};
  const bad=again&&(LS.get('splashBad')==='1'||Math.random()<.35);
- story(again?.72:1,bad);
+ wsIntro(again?.8:1,bad);
 })();

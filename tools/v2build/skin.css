@@ -467,3 +467,59 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .ws-say{z-index:5;font-family:var(--sans)!important;font-size:clamp(13px,2.2vw,17px)!important;color:#5a2b2b!important;background:#fff;border:2px solid #ffb3c1;border-radius:12px;padding:3px 9px;transform:translate(-50%,-100%);text-shadow:none!important;animation:wsSay .22s cubic-bezier(.2,1.4,.4,1)!important}
 @keyframes wsSay{0%{transform:translate(-50%,-80%) scale(.5);opacity:0}100%{transform:translate(-50%,-100%) scale(1);opacity:1}}
 .ws-knob{height:26%!important;width:30%!important}.ws-neck{top:18%!important;height:28%!important;width:14%!important}.ws-base{height:56%!important;background:linear-gradient(#e8b47a 0 66%,#9c6435 66% 73%,var(--ink) 73%)!important}
+/* ── 공방 시그니처 v3: 책상 위 · 종이 펼침 · 도장 */
+#mdSplash.wd{background:#000;--ink:#ff5d7a}
+#mdSplash.wd::after{display:none}
+#mdSplash.wd .sp-scr{opacity:1;transform:none;animation:none;width:100vw;height:100vh;display:grid;place-items:center}
+.wd-desk{position:absolute;inset:0;opacity:0;transition:opacity .55s;background:
+ radial-gradient(ellipse 75% 70% at 50% 45%,rgba(255,236,200,.35),rgba(60,25,5,.42) 100%),
+ repeating-linear-gradient(90deg,rgba(90,45,15,.10) 0 2px,transparent 2px 190px),
+ repeating-linear-gradient(1.5deg,rgba(255,255,255,.05) 0 3px,transparent 3px 11px),
+ linear-gradient(#dca673,#c98d58)}
+#mdSplash.wd.on .wd-desk{opacity:1}
+.wd-it{position:absolute;opacity:0;filter:drop-shadow(0 8px 6px rgba(70,30,10,.28));transform:translateY(-18px) scale(.86);transition:opacity .35s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+.wd-it.in{opacity:1;transform:none}
+.wd-cup{left:-1vw;top:-3vh;width:clamp(130px,21vw,250px)}
+.wd-mug{right:2.5vw;top:3vh;width:clamp(100px,14vw,190px)}
+.wd-note{right:3vw;bottom:4vh;width:clamp(100px,14vw,180px)}
+.wd-pen{left:1vw;bottom:5vh;width:clamp(170px,27vw,360px)}
+.wd-clip{left:38vw;bottom:1.5vh;width:clamp(80px,10vw,140px)}
+.wd-paper{position:relative;width:min(86vw,640px);aspect-ratio:1.48/1;display:grid;place-items:center;opacity:0;transform:translate(46vw,62vh) rotate(-38deg) scale(.45);text-shadow:none}
+#mdSplash.wd .wd-paper.slide{opacity:1;transform:rotate(-7deg);transition:transform .78s cubic-bezier(.2,.85,.25,1),opacity .2s}
+.wd-sheet,.wd-flap{position:absolute;top:0;height:100%;background:linear-gradient(rgba(120,170,230,.10) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,120,140,.18) 2px,transparent 2px) 46px 0/100% 100% no-repeat,#fffdf7}
+.wd-sheet{left:0;width:100%;box-shadow:0 22px 34px rgba(70,30,10,.32),0 2px 0 rgba(0,0,0,.05);clip-path:inset(0 0 0 50%);transition:clip-path .62s cubic-bezier(.45,0,.3,1)}
+.wd-flap{left:0;width:50%;transform-origin:100% 50%;transform:perspective(1400px) rotateY(178deg);transition:transform .62s cubic-bezier(.45,0,.3,1),opacity .2s .6s;box-shadow:inset -30px 0 40px rgba(120,80,40,.18)}
+.wd-paper.unfold .wd-sheet{clip-path:inset(0)}.wd-paper.unfold .wd-flap{transform:perspective(1400px) rotateY(0deg);opacity:0}
+.wd-mark{position:relative;z-index:2;opacity:0}
+#mdSplash.wd.slam .wd-mark{opacity:1;clip-path:circle(0% at 50% 55%)}
+#mdSplash.wd .wd-mark.reveal{clip-path:circle(85% at 50% 55%);transition:clip-path .75s cubic-bezier(.3,.7,.3,1)}
+.wd-seal{position:relative;padding:clamp(10px,2vw,16px) clamp(18px,3.6vw,30px) clamp(8px,1.6vw,12px);border:clamp(4px,.8vw,6px) solid var(--ink);border-radius:18px;text-align:center;filter:url(#wsInk);box-shadow:inset 0 0 0 3px #fffdf7,inset 0 0 0 5px rgba(255,93,122,.5);overflow:hidden}
+.wd-chars{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,1.4vw,12px);margin-bottom:2px}
+.wd-chars canvas{width:clamp(44px,7.6vw,70px);height:auto;aspect-ratio:16/18;image-rendering:pixelated}
+.wd-hrt{color:var(--ink);font-size:clamp(16px,2.6vw,24px);margin-bottom:18%}
+#mdSplash.wd .sp-l1{font-family:var(--sans);font-weight:800;color:var(--ink);white-space:nowrap;letter-spacing:.02em;line-height:1.05}
+#mdSplash.wd .wd-t1{font-size:clamp(28px,6vw,50px)}
+#mdSplash.wd .wd-t2{font-size:clamp(12px,2.2vw,18px);letter-spacing:.6em;margin-right:-.6em;margin-top:3px}
+#mdSplash.wd .sp-amp{color:#ffa31a;margin:0 .14em}
+#mdSplash.wd .sp-l1 span{display:inline-block}
+.wd .bump,#mdSplash .bump{animation:wdBump .38s cubic-bezier(.2,1.4,.4,1)}
+@keyframes wdBump{35%{transform:translateY(-16px) rotate(-10deg)}100%{transform:none}}
+#mdSplash.wd .ws-stamp{position:absolute;z-index:3;transform:translateY(-150vh);pointer-events:none;bottom:auto}
+#mdSplash.wd.drop .ws-stamp{transform:none;transition:transform .42s cubic-bezier(.6,0,.95,.5)}
+#mdSplash.wd.lift .ws-stamp{transform:translateY(-150vh);transition:transform .58s cubic-bezier(.3,.1,.5,1)}
+#mdSplash.wd.slam:not(.lift) .sp-scr{animation:wsShake .26s}
+#mdSplash.wd.glint .wd-seal::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);transform:translateX(-120%);animation:wdGlint .9s ease-out forwards}
+@keyframes wdGlint{to{transform:translateX(120%)}}
+#mdSplash.wd.out{opacity:0;transition:opacity .5s}
+#mdSplash.wd .sp-kar,#mdSplash.wd .ws-elli{position:absolute;z-index:4;top:0;height:auto;aspect-ratio:16/18;image-rendering:pixelated;opacity:0;filter:drop-shadow(0 3px 0 rgba(70,30,10,.25));transform:skewX(var(--sk,0deg)) scale(var(--fx,1),1)}
+/* 이스터에그: 책상이 타들어 감 */
+#mdSplash.wd.gl .wd-desk{filter:invert(1) hue-rotate(150deg) brightness(.24) contrast(1.4)}
+#mdSplash.wd.gl .wd-it{filter:brightness(.32) saturate(.4)}
+#mdSplash.wd.gl .wd-sheet{filter:brightness(.28) sepia(1) hue-rotate(-30deg) saturate(3)}
+#mdSplash.wd.gl .wd-seal{border-color:#ff3a4a;box-shadow:none}
+#mdSplash.wd.gl .sp-l1{color:#ffd0c8}
+#mdSplash.wd.cut .wd-desk,#mdSplash.wd.cut .wd-it,#mdSplash.wd.ld .wd-desk,#mdSplash.wd.ld .wd-it{display:none}
+#mdSplash.wd .sp-ex{z-index:6}
+#mdSplash.wd .sp-amp{text-shadow:none}
+#mdSplash.wd .wd-t1{font-size:clamp(34px,7.4vw,64px)}#mdSplash.wd .wd-t2{font-size:clamp(13px,2.6vw,21px)}
+.wd-chars canvas{width:clamp(54px,9.6vw,90px)}

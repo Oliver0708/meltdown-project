@@ -170,6 +170,15 @@ _d=_j.load(open(B+'i18n_dict.json'));_d['r']=_j.load(open(B+'i18n_rich.json'))
 _code=open(B+'i18n.js').read().replace('__I18N__',_j.dumps(_d,ensure_ascii=False).replace('<','\\u003c'))
 _h=s.index('</head>');s=s[:_h]+'<script>'+_code+'</script>\n'+s[_h:]
 s=s.replace('<meta name="theme-color" content="#000000">','<meta name="theme-color" content="#020804">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icons/favicon-64.png">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MELTDOWN">',1)
+_U='https://oliver0708.github.io/meltdown-project/'
+_og=('<meta name="description" content="수식만으로 만드는 원자로 멜트다운 사운드 신시사이저. 분위기를 고르고 재생한 뒤 큰 손잡이로 리믹스하고, MP3·쇼츠 영상으로 저장하세요.">\n'
+ '<meta property="og:type" content="website"><meta property="og:site_name" content="KARLY &amp; ELLI WORKSHOP">\n'
+ '<meta property="og:title" content="PROJECT MELTDOWN · 멜트다운 사운드 신시사이저">\n'
+ '<meta property="og:description" content="수식만으로 만드는 원자로 멜트다운 사운드. 분위기 고르고 ▶ 재생, 손잡이로 리믹스, MP3·영상 저장, 배경화면까지.">\n'
+ '<meta property="og:url" content="'+_U+'"><meta property="og:image" content="'+_U+'icons/og-image.png">\n'
+ '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="녹색 원자로 노심과 PROJECT MELTDOWN 제목">\n'
+ '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+_U+'icons/og-image.png">\n')
+s=s.replace('<link rel="manifest"',_og+'<link rel="manifest"',1)
 import datetime as _dt,os as _os
 _root=_os.path.dirname(_os.path.abspath(OUT));_ver=(_dt.datetime.utcnow()+_dt.timedelta(hours=9)).strftime('%m%d-%H%M%S')
 open(_os.path.join(_root,'sw.js'),'w').write(open(B+'sw.js').read().replace('__VER__',_ver))

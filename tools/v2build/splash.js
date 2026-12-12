@@ -235,7 +235,7 @@
    while(k<steps.length&&p>=(k+1)/(steps.length+.4)){const st_=steps[k++];sx('beep',/!!/.test(st_));ls.insertAdjacentHTML('beforeend',`<div>${(window.mdTr||(x=>x))(st_)}</div>`)}
    if(p<1)requestAnimationFrame(f);else res()})()});await Promise.race([fonts,new Promise(r=>setTimeout(r,800))]);if(!bad)sx('ready');finish()}
  // 로고가 나오는 동안 누르면 건너뜀 (전원은 켜지지 않음)
- let gated=false,ungAt=0,skipOk=false;const eat=e=>{if(done)return;e.stopPropagation();e.preventDefault();if(gated){if(e.type==='pointerup'||e.type==='keydown'||e.type==='touchend')ungate();return}
+ let gated=false,ungAt=0,skipOk=false;const eat=e=>{if(done)return;if(gated){if(e.type==='keydown'||e.type==='keyup'){e.stopPropagation();e.preventDefault();if(e.type==='keydown'){unlockA();ttKey(e)}}else if(e.type==='pointerup'||e.type==='touchend'||e.type==='click')unlockA();return}e.stopPropagation();e.preventDefault();
   if(ungAt){if(e.timeStamp<ungAt+250)return;if(e.type==='pointerdown'||e.type==='keydown'||e.type==='touchstart')skipOk=true;if(!skipOk)return}if(e.type!=='keyup'&&e.type!=='pointerup'&&e.type!=='touchend')finish()};
  ['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>addEventListener(t,eat,{capture:true,passive:false}));
  const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>removeEventListener(t,eat,{capture:true}));
@@ -262,9 +262,71 @@
  // 브라우저가 소리를 막는 환경(맥·아이폰 사파리 등): 한 번 눌러야 소리가 풀리므로 시작 화면을 먼저 보여줌
  let gateEl=null;
  try{if(typeof aInit==='function'&&!aInit.__md){const f0=aInit;aInit=function(){if(AC&&AC.state!=='closed'){if(AC.state==='suspended')try{AC.resume()}catch(e){}return}f0()};aInit.__md=1}}catch(e){}
- function ungate(){if(!gated)return;gated=false;ungAt=performance.now();SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}if(gateEl){gateEl.classList.add('go');setTimeout(()=>gateEl&&gateEl.remove(),500)}startSig()}
- if(!SX&&LS.get('snd')!=='0'&&VOL.intro>0&&(window.AudioContext||window.webkitAudioContext)){gated=true;if(!LS.get('sigCss')&&hasGL())loadGL();
-  gateEl=document.createElement('div');gateEl.className='sp-gate';gateEl.innerHTML='<i class="sp-gorb"></i><b>눌러서 시작</b><small>소리와 함께 시작해요</small>';sp.appendChild(gateEl)}
- else startSig();
+ // ── 타이틀 화면: PROJECT MELTDOWN · 시작 / 옵션 / 종료 (시작을 누르는 터치로 소리도 풀림)
+ let unl=false;function unlockA(){if(unl)return;unl=true;if(!SX)SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}}
+ function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;ungAt=performance.now();unlockA();sx('slam');tt.classList.add('go');ttRun=false;setTimeout(()=>{tt.remove()},700);setTimeout(startSig,520)}
+ gated=true;window.__mdTitle=1;if(!LS.get('sigCss')&&hasGL())loadGL();
+ const tt=document.createElement('div');tt.className='tt';
+ tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-scan"></div>
+  <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
+   <nav class="tt-menu"><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
+  <div class="tt-foot"><span>v2.0 · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
+  <div class="tt-opt" hidden><div class="tt-win"><div class="tt-bar"><b>OPTIONS.SYS</b><span>옵션</span><button class="tt-x" data-a="back" aria-label="뒤로">×</button></div>
+   <div class="tt-tabs"><button data-tab="gen">일반</button><button data-tab="gfx">그래픽</button><button data-tab="snd">소리</button><button data-tab="info">정보</button></div><div class="tt-body"></div>
+   <div class="tt-wfoot"><button class="tt-back" data-a="back">‹ 뒤로</button><span class="tt-hint">Esc 뒤로 · ←→ 탭</span></div></div></div>
+  <div class="tt-off" hidden><i></i><b>전원이 꺼졌어요</b><small>다시 켜려면 누르세요</small></div>`;
+ sp.appendChild(tt);
+ ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>tt.addEventListener(t,e=>e.stopPropagation()));
+ const ttItems=[...tt.querySelectorAll('.tt-menu button')];let ttSel=0,ttView='menu';
+ const ttMark=()=>ttItems.forEach((b,i)=>b.classList.toggle('sel',i===ttSel));ttMark();
+ ttItems.forEach((b,i)=>{b.addEventListener('pointerenter',()=>{if(ttSel!==i){ttSel=i;ttMark();sx('tick')}});b.addEventListener('click',()=>{ttSel=i;ttMark();ttAct(b.dataset.a)})});
+ function ttAct(a){unlockA();if(a==='start')ungate();else if(a==='opt')optOpen();else if(a==='quit')ttQuit();else if(a==='back')ttBack()}
+ // 배경: 어둠 속에서 천천히 도는 노심 도면 + 레이더
+ const tc=tt.querySelector('.tt-bg'),tg=tc.getContext('2d');let ttRun=true;
+ (function draw(){if(!ttRun||done)return;const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(tc.width!==W*dpr){tc.width=W*dpr;tc.height=H*dpr}tg.setTransform(dpr,0,0,dpr,0,0);tg.clearRect(0,0,W,H);
+  const col=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'#7dff9a').trim()||'#7dff9a',t=performance.now()/1000,cx=W*.5,cy=H*.5,R=Math.min(W,H)*.46;
+  tg.strokeStyle=col;tg.fillStyle=col;tg.lineWidth=1;
+  [1,.82,.64,.4].forEach((k,i)=>{tg.globalAlpha=.07+.03*i;tg.setLineDash(i%2?[2,6]:[14,8]);tg.lineDashOffset=t*(i%2?-12:8);tg.beginPath();tg.arc(cx,cy,R*k,0,6.283);tg.stroke()});tg.setLineDash([]);
+  for(let i=0;i<24;i++){const a=i/24*6.283+t*.05,r=R*.73;tg.globalAlpha=.06+.05*Math.max(0,Math.sin(t*1.3+i*.7));tg.beginPath();tg.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,R*.035,0,6.283);tg.stroke()}
+  for(let i=0;i<60;i++){const a=i/60*6.283;tg.globalAlpha=.08;const r1=R*1.04,r2=R*(i%5?1.07:1.11);tg.beginPath();tg.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);tg.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);tg.stroke()}
+  const sw=t*.7%6.283,gr=tg.createConicGradient?tg.createConicGradient(sw-.9,cx,cy):null;if(gr){gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.14,col);gr.addColorStop(.145,'rgba(0,0,0,0)');tg.globalAlpha=.07;tg.fillStyle=gr;tg.beginPath();tg.arc(cx,cy,R*1.02,0,6.283);tg.fill();tg.fillStyle=col}
+  const pg=tg.createRadialGradient(cx,cy,0,cx,cy,R*.55);pg.addColorStop(0,col);pg.addColorStop(1,'rgba(0,0,0,0)');tg.globalAlpha=.06+.025*Math.sin(t*1.7);tg.fillStyle=pg;tg.fillRect(0,0,W,H);tg.globalAlpha=1;
+  requestAnimationFrame(draw)})();
+ // 로고 지지직
+ (function gl(){if(!ttRun||done)return;const l=tt.querySelector('.tt-logo');l.classList.add('gl');setTimeout(()=>l.classList.remove('gl'),140+Math.random()*120);T.push(setTimeout(gl,2600+Math.random()*3800))})();
+ // 옵션: 기존 설정 화면의 항목을 그대로 조작 (값이 하나로 유지됨)
+ const $q=q=>document.querySelector(q),isOn=id=>{const b=document.getElementById(id);return !!(b&&b.classList.contains('on'))};
+ const OPT={
+  gen:[{k:'seg',l:'언어',d:'LANGUAGE',get:()=>window.MD_LANG||'ko',o:[['ko','한국어'],['en','English']],set:v=>{window.mdSetLang&&window.mdSetLang(v)}},
+   {k:'seg',l:'근무 모드',d:'화면 밝기와 섬광 세기',get:()=>{const b=$q('#vModes .vmode.on');return b?b.dataset.m:'0'},o:[['0','☀ 주간 근무'],['1','☾ 야간 근무']],set:v=>{const b=$q(`#vModes .vmode[data-m="${v}"]`);b&&b.click()}},
+   {k:'sw',id:'vIntro',l:'시작할 때 인트로',d:'PROJECT MELTDOWN 부팅 화면'},{k:'sw',id:'vPet',l:'칼리 산책',d:'가끔 칼리가 화면을 돌아다녀요'}],
+  gfx:[{k:'swatch',l:'모니터 색',d:'터미널 형광 색'},{k:'sw',id:'vScan',l:'주사선 효과',d:'모니터 줄무늬와 깜빡임'},{k:'sw',id:'vFx',l:'화면 흔들림',d:'폭발 · 경보 · 저음 때 화면이 흔들려요'},{k:'sw',id:'vFlash',l:'섬광',d:'폭발 · 경보 때 화면이 번쩍여요'},
+   {k:'lsw',key:'sigCss',inv:true,l:'3D 공방 시그니처',d:'끄면 가벼운 2D 버전으로 나와요'}],
+  snd:[{k:'sw',id:'vSnd',l:'조작음',d:'버튼을 누를 때 옛날 키보드·확인음이 나요'},{k:'rng',id:'vVolIdle',l:'대기 음악 볼륨',d:'멈춰 있을 때 흐르는 음악'},{k:'rng',id:'vVolIntro',l:'인트로 소리 볼륨',d:'부팅 음악과 효과음'}],
+  info:[{k:'info'}]};
+ let optTab='gen';const ob=tt.querySelector('.tt-body');
+ function optRender(){tt.querySelectorAll('.tt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===optTab));ob.innerHTML='';
+  for(const r of OPT[optTab]){const row=document.createElement('div');row.className='tt-row';
+   if(r.k==='info'){row.className='tt-info';row.innerHTML=`<div class="tt-ilogo">PROJECT <b>MELTDOWN</b></div><div>멜트다운 사운드 신시사이저 · v2.0</div>
+     <dl><dt>만든 곳</dt><dd>Karly &amp; Elli Workshop</dd><dt>안내</dt><dd>칼리 · 엘리</dd><dt>소리</dt><dd>13가지 원자로 공식으로 만든 신시사이저</dd><dt>빌드</dt><dd>${(document.querySelector('meta[name=md-build]')||{}).content||'v2.0'}</dd></dl>
+     <a class="tt-btn" href="../v1/">예전 버전(v1) 열기</a>`;ob.appendChild(row);continue}
+   row.innerHTML=`<div><b>${r.l}</b><small>${r.d}</small></div><div class="tt-ctl"></div>`;const c=row.querySelector('.tt-ctl');
+   if(r.k==='sw'||r.k==='lsw'){const on=r.k==='sw'?isOn(r.id):(LS.get(r.key)==='1')!==!!r.inv;const b=document.createElement('button');b.className='tt-sw'+(on?' on':'');b.innerHTML='<i></i>';
+    b.onclick=()=>{if(r.k==='sw'){const el=document.getElementById(r.id);el&&el.click()}else{const cur=LS.get(r.key)==='1';LS.set(r.key,cur?'0':'1')}sx('tick');setTimeout(optRender,30)};c.appendChild(b)}
+   else if(r.k==='seg'){const cur=r.get();r.o.forEach(([v,t])=>{const b=document.createElement('button');b.className='tt-seg'+(cur===v?' on':'');b.textContent=t;b.onclick=()=>{r.set(v);sx('tick');setTimeout(optRender,30)};c.appendChild(b)})}
+   else if(r.k==='swatch'){document.querySelectorAll('#vSwatches .vswatch').forEach(sw=>{const b=document.createElement('button');b.className='tt-swatch'+(sw.classList.contains('on')?' on':'');b.title=sw.textContent.trim();b.innerHTML=sw.querySelector('i')?sw.querySelector('i').outerHTML:'';b.onclick=()=>{sw.click();sx('tick');setTimeout(optRender,30)};c.appendChild(b)})}
+   else if(r.k==='rng'){const src=document.getElementById(r.id);if(!src)continue;const i_=document.createElement('input');i_.type='range';i_.min=src.min;i_.max=src.max;i_.step=src.step;i_.value=src.value;const v=document.createElement('span');v.textContent=src.value+'%';
+    i_.oninput=()=>{src.value=i_.value;src.dispatchEvent(new Event('input',{bubbles:true}));src.dispatchEvent(new Event('change',{bubbles:true}));v.textContent=i_.value+'%'};c.append(i_,v)}
+   ob.appendChild(row)}}
+ tt.querySelectorAll('.tt-tabs button').forEach(b=>b.onclick=()=>{optTab=b.dataset.tab;sx('tick');optRender()});
+ tt.querySelectorAll('[data-a="back"]').forEach(b=>b.onclick=()=>ttAct('back'));
+ function optOpen(){ttView='opt';optRender();tt.querySelector('.tt-opt').hidden=false;tt.classList.add('optv');sx('whoosh',1)}
+ function ttBack(){if(ttView==='opt'){tt.querySelector('.tt-opt').hidden=true;tt.classList.remove('optv');ttView='menu';sx('tick')}else if(ttView==='off'){ttView='menu';tt.classList.remove('offv');tt.querySelector('.tt-off').hidden=true;sx('on')}}
+ function ttQuit(){sx('off');try{window.close()}catch(e){}setTimeout(()=>{if(done)return;ttView='off';tt.classList.add('offv');tt.querySelector('.tt-off').hidden=false},320)}
+ tt.querySelector('.tt-off').addEventListener('click',()=>ttBack());
+ function ttKey(e){const k=e.key;if(ttView==='off'){ttBack();return}
+  if(ttView==='opt'){const tabs=['gen','gfx','snd','info'];if(k==='Escape'||k==='Backspace')ttBack();else if(k==='ArrowRight'||k==='ArrowLeft'){optTab=tabs[(tabs.indexOf(optTab)+(k==='ArrowRight'?1:3))%4];sx('tick');optRender()}return}
+  if(k==='ArrowDown'||k==='s'||k==='S'){ttSel=(ttSel+1)%ttItems.length;ttMark();sx('tick')}else if(k==='ArrowUp'||k==='w'||k==='W'){ttSel=(ttSel+ttItems.length-1)%ttItems.length;ttMark();sx('tick')}
+  else if(k==='Enter'||k===' ')ttAct(ttItems[ttSel].dataset.a);else if(k==='Escape')ttSel=2,ttMark()}
 
 })();

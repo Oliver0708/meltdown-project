@@ -637,3 +637,69 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .pwr-led{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#7dff9a;opacity:0;box-shadow:0 0 10px 2px rgba(125,255,154,.6)}
 .pwr-led.on{animation:pwrLed .9s steps(1) forwards}
 @keyframes pwrLed{0%{opacity:.9}12%{opacity:.1}22%{opacity:.8}30%{opacity:.25}40%,100%{opacity:.85}}
+
+/* ── 타이틀 화면: PROJECT MELTDOWN */
+.tt{--g:var(--glow,#7dff9a);position:absolute;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 50%,rgba(10,40,20,.9),#010402 70%);color:var(--g);font-family:var(--mono,"Courier New",monospace);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.tt-bg{position:absolute;inset:0;width:100%;height:100%}
+.tt-scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;animation:ttFlk 6s steps(1) infinite}
+.tt::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.75) 100%)}
+@keyframes ttFlk{0%,100%{opacity:1}47%{opacity:.85}48%{opacity:1}}
+.tt-main{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);z-index:2;transition:opacity .35s,filter .35s}
+.tt-logo{display:flex;flex-direction:column;align-items:center;line-height:1;text-shadow:0 0 12px var(--g),0 0 40px color-mix(in srgb,var(--g) 50%,transparent)}
+.tt-l1{font-size:clamp(14px,2.6vw,24px);letter-spacing:.9em;padding-left:.9em;opacity:.8;margin-bottom:clamp(6px,1.2vh,12px)}
+.tt-l2{position:relative;font-weight:900;font-size:clamp(42px,11vw,124px);letter-spacing:.08em;padding-left:.08em}
+.tt-l2::before,.tt-l2::after{content:attr(data-t);position:absolute;inset:0;opacity:0;pointer-events:none}
+.tt-logo.gl .tt-l2{transform:translateX(2px) skewX(-4deg)}
+.tt-logo.gl .tt-l2::before{opacity:.75;color:#ff5a7a;transform:translate(-5px,1px);clip-path:inset(18% 0 52% 0);text-shadow:none}
+.tt-logo.gl .tt-l2::after{opacity:.75;color:#7ae8ff;transform:translate(5px,-1px);clip-path:inset(60% 0 12% 0);text-shadow:none}
+.tt-sub{font-size:clamp(11px,1.5vw,14px);letter-spacing:.45em;padding-left:.45em;opacity:.55;margin-bottom:clamp(12px,4vh,40px)}
+.tt-menu{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:min(260px,70vw)}
+.tt-menu button{position:relative;background:none;border:0;color:var(--g);font:700 clamp(16px,2.4vw,20px)/1 var(--mono,monospace);letter-spacing:.5em;padding:14px 0 14px .5em;cursor:pointer;opacity:.5;transition:opacity .15s,letter-spacing .2s,text-shadow .2s}
+.tt-menu button.sel{opacity:1;letter-spacing:.6em;text-shadow:0 0 10px var(--g)}
+.tt-menu button.sel::before{content:'▶';position:absolute;left:8%;top:50%;transform:translateY(-50%);font-size:.7em;animation:ttCar 1s steps(1) infinite}
+.tt-menu button.sel::after{content:'';position:absolute;left:20%;right:20%;bottom:6px;height:1px;background:var(--g);box-shadow:0 0 8px var(--g);opacity:.6}
+@keyframes ttCar{50%{opacity:0}}
+.tt-foot{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;font-size:10px;letter-spacing:.3em;opacity:.4;z-index:2}
+@media (hover:none){.tt-foot .tt-hint{display:none}}
+.tt.go .tt-main,.tt.go .tt-foot,.tt.go .tt-bg{animation:ttOut .55s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes ttOut{0%{transform:none;filter:none;opacity:1}55%{transform:scale(1,.006);filter:brightness(5);opacity:1}100%{transform:scale(0,.006);opacity:0}}
+.tt.go{background:#000;transition:background .5s}
+/* 옵션 창 */
+.tt.optv .tt-main{opacity:.12;filter:blur(2px)}
+.tt-opt{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px}
+.tt-opt[hidden],.tt-off[hidden]{display:none}
+.tt-win{width:min(620px,100%);max-height:min(640px,calc(100vh - 32px));display:flex;flex-direction:column;background:rgba(2,12,6,.92);border:1px solid color-mix(in srgb,var(--g) 55%,transparent);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 40px color-mix(in srgb,var(--g) 18%,transparent);animation:ttWin .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes ttWin{0%{transform:scale(1,.02);filter:brightness(3)}100%{transform:none;filter:none}}
+.tt-bar{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--g) 35%,transparent);font-size:12px;letter-spacing:.15em}
+.tt-bar b{background:var(--g);color:#021;padding:2px 6px}.tt-bar span{flex:1;opacity:.7}
+.tt-x{background:none;border:1px solid color-mix(in srgb,var(--g) 40%,transparent);color:var(--g);width:28px;height:24px;cursor:pointer;font:16px/1 var(--mono,monospace)}
+.tt-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
+.tt-tabs button,.tt-seg,.tt-btn,.tt-back{background:transparent;border:1px solid color-mix(in srgb,var(--g) 40%,transparent);color:var(--g);font:700 13px/1 var(--mono,monospace);letter-spacing:.15em;padding:11px 6px;cursor:pointer;white-space:nowrap;text-decoration:none;text-align:center}
+.tt-tabs button.on,.tt-seg.on{background:var(--g);color:#021;box-shadow:0 0 14px color-mix(in srgb,var(--g) 50%,transparent)}
+.tt-body{overflow:auto;padding:4px 14px 10px;flex:1}
+.tt-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px dashed color-mix(in srgb,var(--g) 22%,transparent)}
+.tt-row b{display:block;font-size:14px;letter-spacing:.06em}.tt-row small{display:block;font-size:11px;opacity:.55;margin-top:4px;letter-spacing:.02em}
+.tt-ctl{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+.tt-seg{padding:9px 10px;font-size:12px}
+.tt-sw{position:relative;width:52px;height:26px;border:1px solid color-mix(in srgb,var(--g) 55%,transparent);background:transparent;cursor:pointer}
+.tt-sw i{position:absolute;left:3px;top:3px;width:18px;height:18px;background:color-mix(in srgb,var(--g) 35%,transparent);transition:left .15s,background .15s}
+.tt-sw.on i{left:29px;background:var(--g);box-shadow:0 0 10px var(--g)}
+.tt-swatch{width:30px;height:30px;border-radius:50%;border:1px solid color-mix(in srgb,var(--g) 30%,transparent);background:none;padding:3px;cursor:pointer}
+.tt-swatch i{display:block;width:100%;height:100%;border-radius:50%}
+.tt-swatch.on{border-color:var(--g);box-shadow:0 0 10px var(--g)}
+.tt-ctl input[type=range]{width:min(160px,34vw);accent-color:var(--g)}
+.tt-ctl span{font-size:12px;width:42px;text-align:right}
+.tt-info{padding:16px 2px;line-height:1.7;font-size:13px}
+.tt-ilogo{font-size:20px;letter-spacing:.3em;margin-bottom:4px}.tt-ilogo b{font-weight:900}
+.tt-info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0 18px;font-size:12px}.tt-info dt{opacity:.55}.tt-info dd{margin:0}
+.tt-btn{display:inline-block;padding:11px 14px}
+.tt-wfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid color-mix(in srgb,var(--g) 25%,transparent);font-size:10px;letter-spacing:.2em}
+.tt-wfoot .tt-hint{opacity:.45}@media (hover:none){.tt-wfoot .tt-hint{display:none}}
+.tt-back{padding:9px 14px}
+/* 종료: CRT가 꺼진 화면 */
+.tt.offv .tt-main,.tt.offv .tt-foot,.tt.offv .tt-bg,.tt.offv .tt-scan{animation:ttOut .5s cubic-bezier(.6,0,.4,1) forwards}
+.tt.offv{background:#000}
+.tt-off{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;animation:ttOffIn 1.4s .4s both}
+.tt-off i{width:5px;height:5px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 8px 2px rgba(255,90,60,.6);margin-bottom:10px}
+.tt-off b{font-size:12px;letter-spacing:.4em;opacity:.55}.tt-off small{font-size:10px;letter-spacing:.3em;opacity:.3}
+@keyframes ttOffIn{0%{opacity:0}100%{opacity:1}}

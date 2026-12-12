@@ -37,14 +37,29 @@
    requestAnimationFrame(f)})();
   const kp=fr=>{try{karPaint(kar,fr,false)}catch(e){}},say=(t,ms)=>{const bb=document.createElement('b');bb.className='sp-ex';bb.textContent=t;logo.appendChild(bb);
    const pos=()=>{bb.style.left=(parseFloat(kar.style.left)+kar.offsetWidth*.55)+'px';bb.style.top=(parseFloat(kar.style.top)-kar.offsetHeight*.5)+'px'};pos();const iv=setInterval(pos,30);T.push(setTimeout(()=>{clearInterval(iv);bb.remove()},ms),iv)};
-  // 1) 놀람
-  kp('wow');say('!',450);
-  // 2) 붙잡고 버티기
-  T.push(setTimeout(()=>{kp('held');kar.classList.add('brace');say('으읏…!',650)},450));
-  // 3) 감전
-  T.push(setTimeout(()=>{kar.classList.remove('brace');kar.classList.add('zap');say('찌릿!',550);let n=0;const iv=setInterval(()=>kp(n++%2?'wow':'held'),60);T.push(iv);
-   for(let i=0;i<10;i++){const sk=document.createElement('i');sk.className='sp-spark';sk.style.left=(parseFloat(kar.style.left)+kar.offsetWidth/2)+'px';sk.style.top=(parseFloat(kar.style.top)+kar.offsetHeight*.4)+'px';const a=Math.random()*6.28,d=30+Math.random()*50;sk.style.setProperty('--dx',Math.cos(a)*d+'px');sk.style.setProperty('--dy',Math.sin(a)*d+'px');logo.appendChild(sk);T.push(setTimeout(()=>sk.remove(),500))}
-   T.push(setTimeout(()=>{clearInterval(iv);kar.classList.remove('zap');kp('wow')},600))},1150));
+  // ── 칼리: 하나의 물리 루프로 자연스럽게 (중력 · 착지 찌그러짐 · 바라보는 방향 · 달리기 가속 · 글자 뛰어넘기)
+  const K={x:parseFloat(kar.style.left),y:parseFloat(kar.style.top),vx:0,vy:0,dir:1,ground:parseFloat(kar.style.top),mode:'perch',sq:0,fr:0,ft:0};
+  const setFace=d=>{K.dir=d;kar.style.setProperty('--fx',d<0?-1:1)};setFace(1);
+  const land=()=>{K.sq=1;K.vy=0};
+  let kt=performance.now();
+  (function kloop(){if(done)return;const now=performance.now(),dt=Math.min(.04,(now-kt)/1000);kt=now;const lr=LR(),floor=H_-28-lr.top-kar.offsetHeight;
+   if(K.mode==='air'||K.mode==='hop'){K.vy+=1900*dt;K.x+=K.vx*dt;K.y+=K.vy*dt;const g=K.mode==='hop'?K.ground:floor;if(K.vy>0&&K.y>=g){K.y=g;land();K.mode=K.after||'perch';K.after=null}}
+   else if(K.mode==='run'){K.vx+=(K.dir*560-K.vx)*Math.min(1,dt*2.6);K.x+=K.vx*dt;K.y=floor;K.ft+=dt*(4+Math.abs(K.vx)/60);
+    if(K.ft>1){K.ft=0;K.fr^=1;kp(K.fr?'walk1':'walk2')}
+    // 앞에 떨어진 글자가 있으면 폴짝
+    const kx=lr.left+K.x+kar.offsetWidth/2;for(const c of ch){if(!c.done||c.jumped)continue;const r=c.e.getBoundingClientRect(),cx=(r.left+r.right)/2,ahead=(cx-kx)*K.dir;if(ahead>8&&ahead<70){c.jumped=1;K.mode='air';K.after='run';K.vy=-430;kp('wow');break}}
+    if((K.dir>0&&lr.left+K.x>W_+20)||(K.dir<0&&lr.left+K.x<-kar.offsetWidth-20)){kar.style.opacity=0;return}}
+   K.sq=Math.max(0,K.sq-dt*5);const sq=K.sq>0?Math.sin(K.sq*Math.PI)*.22:0,st=K.mode==='air'?Math.min(.12,Math.abs(K.vy)/5000):0;
+   kar.style.left=K.x+'px';kar.style.top=K.y+'px';const br=kar.classList.contains('brace');kar.style.setProperty('--sx',((br?1.08:1)+sq-st).toFixed(3));kar.style.setProperty('--sy',((br?.88:1)-sq+st).toFixed(3));
+   requestAnimationFrame(kloop)})();
+  // 1) 놀람: 제자리에서 움찔 뛰었다 내려옴
+  kp('wow');say('!',500);K.mode='hop';K.after='perch';K.vy=-300;
+  // 2) 버티기: 몸을 낮추고 "&"를 붙잡고 부들부들
+  T.push(setTimeout(()=>{kp('held');kar.classList.add('brace');say('으읏…!',650)},560));
+  // 3) 감전 → "앗! 따가워!" 하며 그대로 뒤로 튕겨 나감
+  T.push(setTimeout(()=>{kar.classList.remove('brace');kar.classList.add('zap');kp('wow');
+   for(let i=0;i<12;i++){const sk=document.createElement('i');sk.className='sp-spark';sk.style.left=(K.x+kar.offsetWidth/2)+'px';sk.style.top=(K.y+kar.offsetHeight*.55)+'px';const a=Math.random()*6.28,d=30+Math.random()*60;sk.style.setProperty('--dx',Math.cos(a)*d+'px');sk.style.setProperty('--dy',Math.sin(a)*d+'px');logo.appendChild(sk);T.push(setTimeout(()=>sk.remove(),500))}
+   T.push(setTimeout(()=>{kar.classList.remove('zap');say('앗! 따가워!',1100);setFace(-1);K.mode='air';K.after='run';K.vx=-230;K.vy=-640},230))},1250));
   // 4) 글자 무너짐: 글자마다 떨어지고 튕기며 바닥에 쌓임 ("&"는 마지막)
   const ch=[];T.push(setTimeout(()=>{sp.classList.add('fall');const lr=LR(),floor=H_-28-lr.top;
    sp.querySelectorAll('.sp-l1 span:not(.sp-amp)').forEach(sn=>{const t=sn.textContent;sn.textContent='';for(const c of t){const e=document.createElement('i');e.className='sp-ch';e.textContent=c;sn.appendChild(e)}});
@@ -56,12 +71,6 @@
      c.vy+=1500*dt;c.y+=c.vy*dt;c.x+=c.vx*dt;c.r+=c.vr*dt;if(c.y>=c.max){c.y=c.max;if(c.vy>160){c.vy*=-.32;c.vx*=.6;c.vr*=.5}else{c.vy=0;c.vx=0;c.vr=0;c.done=1;c.r=Math.round(c.r/90)*90+(Math.random()-.5)*16}}
      c.e.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.r.toFixed(1)}deg)`}
     if(live&&e<END)requestAnimationFrame(phys)})()},1700));
-  // 5) 칼리: "&"에서 바닥으로 뛰어내림 → 떨어진 글자를 뛰어넘으며 도망
-  T.push(setTimeout(()=>{const lr=LR(),kh=kar.offsetHeight,fy=H_-28-lr.top-kh,x0=parseFloat(kar.style.left),y0=parseFloat(kar.style.top),t1=performance.now();let fr=0,iv=null;kar.classList.add('flip');
-   (function run(){if(done)return;const e=(performance.now()-t1)/1000;let x,y;
-    if(e<.42){const p=e/.42;x=x0-p*60;y=y0+(fy-y0)*p*p-Math.sin(p*Math.PI)*70;if(!iv)kp('wow')}
-    else{if(!iv){kar.classList.remove('flip');iv=setInterval(()=>kp(fr++%2?'walk1':'walk2'),75);T.push(iv)}const u=e-.42;x=x0-60+u*u*520+u*140;const hops=Math.max(0,Math.sin(u*9))*(u>.3&&u<1.1?46:8);y=fy-hops}
-    kar.style.left=x+'px';kar.style.top=y+'px';if(x<W_-lr.left+40&&e<3)requestAnimationFrame(run);else if(iv)clearInterval(iv)})()},1900));
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove()},END*1000));
   T.push(setTimeout(()=>{sp.classList.remove('gl','fall','cut','on');load(1500,true)},END*1000+400))}
  function finish(){if(done)return;done=true;T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>sp.remove(),450)}

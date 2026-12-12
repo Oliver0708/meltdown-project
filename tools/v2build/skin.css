@@ -442,3 +442,28 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 #mdSplash.ws.ld .ws-paper{opacity:0}
 #mdSplash.ws .sp-ex{color:#3a1d1d;text-shadow:0 0 6px #fff}#mdSplash.ws.gl .sp-ex{color:#fff;text-shadow:0 0 10px #ff3040}
 .sp-ex{white-space:nowrap}
+
+/* 공방 시그니처 · 이야기 버전 */
+.ws-lamp{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(255,226,170,.55),rgba(255,200,130,.12) 55%,rgba(60,30,10,.35) 100%);mix-blend-mode:multiply;transition:opacity .08s}
+#mdSplash.ws .ws-paper{opacity:0}
+#mdSplash.ws.on .ws-paper{opacity:.25}
+#mdSplash.ws.lampOn .ws-paper{opacity:1}#mdSplash.ws.lampOn .ws-lamp{opacity:1}
+#mdSplash.ws.gl .ws-lamp{opacity:0}
+.ws-logo{width:min(92vw,520px)!important}
+#mdSplash.ws .ws-stamp{left:0;top:0;bottom:auto;transform:none!important;transition:none!important}
+#mdSplash.ws .ws-base{transition:transform .08s}
+.ws-pad{position:absolute;z-index:1;border-radius:14px;background:linear-gradient(#5b3a2e 0 18%,#ff5d7a 18% 80%,#c83a58 80%);box-shadow:0 6px 0 rgba(120,60,40,.25),inset 0 3px 0 rgba(255,255,255,.25);transition:opacity .4s,transform .4s}
+.ws-pad i{position:absolute;inset:26% 8% 26%;border-radius:8px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 4px,transparent 4px 9px)}
+.ws-pad.hit{transform:scaleY(.86)}.ws-pad.away{opacity:0;transform:translateY(40px)}
+.ws-shadow{position:absolute;z-index:0;border-radius:50%;background:radial-gradient(rgba(110,50,30,.35),transparent 70%);opacity:0;pointer-events:none}
+#mdSplash.ws .ws-mark{opacity:0}
+#mdSplash.ws.slam .ws-mark{opacity:1;clip-path:circle(0% at 50% 55%);animation:none}
+#mdSplash.ws .ws-mark.reveal{clip-path:circle(80% at 50% 55%);transition:clip-path .7s cubic-bezier(.3,.7,.3,1)}
+#mdSplash.ws.slam:not(.lift) .ws-base{animation:none}
+#mdSplash.ws .sp-l2{transition:opacity .3s}
+.ws-paw{position:absolute;z-index:2;width:clamp(20px,3.4vw,30px);height:clamp(20px,3.4vw,30px);margin:-15px 0 0 -15px;fill:#ff6f8f;opacity:0;transform:rotate(var(--r)) scale(1.8);animation:wsPaw .28s cubic-bezier(.2,1.4,.4,1) forwards}
+.ws-paw.y{fill:#ffb52e}.ws-paw svg{width:100%;height:100%;display:block}
+@keyframes wsPaw{to{opacity:.85;transform:rotate(var(--r)) scale(1)}}
+.ws-say{z-index:5;font-family:var(--sans)!important;font-size:clamp(13px,2.2vw,17px)!important;color:#5a2b2b!important;background:#fff;border:2px solid #ffb3c1;border-radius:12px;padding:3px 9px;transform:translate(-50%,-100%);text-shadow:none!important;animation:wsSay .22s cubic-bezier(.2,1.4,.4,1)!important}
+@keyframes wsSay{0%{transform:translate(-50%,-80%) scale(.5);opacity:0}100%{transform:translate(-50%,-100%) scale(1);opacity:1}}
+.ws-knob{height:26%!important;width:30%!important}.ws-neck{top:18%!important;height:28%!important;width:14%!important}.ws-base{height:56%!important;background:linear-gradient(#e8b47a 0 66%,#9c6435 66% 73%,var(--ink) 73%)!important}

@@ -108,7 +108,8 @@ intro=rep(intro,"setTimeout(()=>{it.remove();moveInd($('seg1'));moveInd($('seg2'
 intro=rep(intro,"addEventListener('keydown',e=>{if(introDone)return;if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()});",
  "addEventListener('keydown',e=>{if(introDone)return;e.stopImmediatePropagation();if(apRes&&/^(y|Y|ㅛ|Enter| )$/.test(e.key)){e.preventDefault();approve('user');return}if(e.target&&e.target.id==='opIn'){if(e.key==='Enter'){e.preventDefault();opSubmit()}if(e.key!=='Escape')return}if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()},true);")
 ba=intro.index('async function boot(){');bb=intro.index('function ignite(){',ba)
-intro=intro[:ba]+open(B+'boot.js').read()+intro[bb:]
+_boot=open(B+'prologue.js').read()+open(B+'boot_main.js').read();open(B+'boot.js','w').write(_boot)
+intro=intro[:ba]+_boot+intro[bb:]
 intro=rep(intro,'AM=AC.createGain();AM.gain.value=.55;','AM=AC.createGain();AM.gain.value=.55*VOL.intro;')   # 인트로 소리 음량
 intro=rep(intro,"setTimeout(()=>{try{AC.close()}catch(e){}},2600)","(EGG_LOCK&&setTimeout(()=>{try{AC.close()}catch(e){}},2600))")   # 인트로 소리판은 닫지 않음 (CORE-13 통신음이 재사용)
 intro=rep(intro,"let powered=false;function powerOn(withSound){if(powered)return;powered=true;","let powered=false;function powerOn(withSound){if(powered)return;powered=withSound?'snd':'mute';")

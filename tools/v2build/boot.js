@@ -248,7 +248,7 @@ function shakeCrt(lv){const c=$('crt');c.classList.remove('sh1','sh2');void c.of
 async function spin(base,ms){const f='|/-\\';let i=0;const end=performance.now()+ms;while(performance.now()<end){if(!booting)return;buf=base+`<span class="dim2">${f[i++%4]}</span>`;draw(false);await sleep(80)}buf=base;draw()}
 async function dots(n,ms){for(let i=0;i<n;i++){if(!booting)return;buf+='.';draw();S_.tick();await sleep(ms)}}
 // 사람이 치듯: 단어 단위로 몰아치고, 중간에 오타 내고 지움
-async function typeHuman(txt,typo){let i=0;while(i<txt.length){if(!booting)return;
+async function typeHuman(txt,typo){if(window.mdTr){const t2=window.mdTr(txt);if(t2!==txt){txt=t2;typo=null}}let i=0;while(i<txt.length){if(!booting)return;
   if(typo&&i===typo[0]){for(const c of typo[1]){buf+=escH(c);draw();S_.key();await sleep(40+Math.random()*30)}await sleep(260);for(let k=0;k<typo[1].length;k++){buf=buf.slice(0,-1);draw();S_.key();await sleep(70)}await sleep(120);typo=null}
   const c=txt[i++];buf+=escH(c);draw();S_.key();await sleep(c===' '||c==='/'?150+Math.random()*140:28+Math.random()*45)}}
 async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_.power();
@@ -296,13 +296,29 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
  {const D=Math.max(0,Math.ceil(nowBar()+.3-6));if(D){INTRO_P+=D;if(mus){IDLE.off=INTRO_P;IDLE.gapA=(INTRO_P+7)*16+12;IDLE.gapB=(INTRO_P+8)*16}}}
  // ── 6: 점화 시퀀스 — 수치 폭주, 경고가 점점 빨리 쏟아짐
  if(!await W(6))return;if(mus)idleStage(5);const head=buf.split('\n').slice(-3).join('\n');buf=head+'\n<span class="am">노심 점화 시퀀스 개시 ▶</span>\n\n';draw();S_.armed();crt.style.setProperty('--heat',.15);
- {const top=buf,WARN=['출력 급상승','냉각수 압력 저하','제어봉 한계 접근','중성자속 임계 초과','노심 온도 경고','차폐 전압 불안정'];let warns=[],wn=0,cd='',nextW=performance.now()+700,gap=650,lastC=0;
-  const cdAt=[[7,'3'],[7.25,'2'],[7.5,'1']];
-  while(true){if(!booting)return;const nb=nowBar()-INTRO_P;if(nb>=7.72)break;const prog=Math.max(0,Math.min(1,(nb-6)/1.72));
-   const temp=Math.round(310+prog*prog*2600),pw=Math.round(12+prog*prog*290);crt.style.setProperty('--heat',(.15+prog*.85).toFixed(2));
-   if(performance.now()>=nextW){warns.push(`<span class="warn">  WARNING: ${WARN[wn++%WARN.length]} · ${pw}%</span>`);if(warns.length>7)warns.shift();S_.bad();if(prog>.35)shakeCrt(1);gap=Math.max(70,gap*.72);nextW=performance.now()+gap}
-   for(const [b,n] of cdAt)if(nb>=b&&lastC<b){lastC=b;cd+=`<span class="am">${n}.. </span>`;S_.count(660);shakeCrt(2)}
-   buf=top+`  CORE TEMP <span class="am">${String(temp).padStart(5)}K</span>   OUTPUT <span class="${pw>100?'warn':'am'}">${String(pw).padStart(4)}%</span>\n\n`+warns.join('\n')+'\n\n'+cd;draw();await sleep(45)}}
+ {const WARN=['출력 급상승','냉각수 압력 저하','제어봉 한계 접근','중성자속 임계 초과','노심 온도 경고','차폐 전압 불안정'],tr_=window.mdTr||(x=>x);
+  // 큰 점화 계기판: 온도 · 출력 막대 · 경고 상자 · 경고 홍수 · 위험 줄무늬 · 큰 카운트다운
+  const hud=document.createElement('div');hud.id='igHud';hud.innerHTML=`<div class="ig-haz t"></div><div class="ig-haz b"></div><div class="ig-spam"></div>
+   <div class="ig-box"><div class="ig-top">REACTOR IGNITION SEQUENCE<i></i></div>
+   <div class="ig-m"><span>CORE TEMP</span><b class="ig-tv">310</b><em>K</em><div class="ig-bar"><u></u></div></div>
+   <div class="ig-m"><span>OUTPUT</span><b class="ig-pv">12</b><em>%</em><div class="ig-bar p"><u></u><s></s></div></div>
+   <div class="ig-warns"></div></div><div class="ig-cd"></div>`;$('intro').appendChild(hud);
+  const q=c=>hud.querySelector(c),tv=q('.ig-tv'),pv=q('.ig-pv'),tb=q('.ig-bar u'),pb=q('.ig-bar.p u'),po=q('.ig-bar.p s'),wl=q('.ig-warns'),sp=q('.ig-spam'),cdE=q('.ig-cd');
+  requestAnimationFrame(()=>hud.classList.add('on'));
+  let wn=0,nextW=performance.now()+650,gap=600,lastC=0;const cdAt=[[7,'3'],[7.25,'2'],[7.5,'1']],mob=innerWidth<700,maxW=mob?4:5;
+  const col=p=>p<.45?'var(--acc)':p<.75?'#ffb347':'#ff4a4a';
+  while(true){if(!booting){hud.remove();return}const nb=nowBar()-INTRO_P;if(nb>=7.72)break;const prog=Math.max(0,Math.min(1,(nb-6)/1.72));
+   const temp=Math.round(310+prog*prog*2600),pw=Math.round(12+prog*prog*290);crt.style.setProperty('--heat',(.15+prog*.85).toFixed(2));hud.style.setProperty('--p',prog.toFixed(3));
+   const jt=prog>.5?Math.round((Math.random()-.5)*prog*40):0;tv.textContent=temp+jt;pv.textContent=pw;tv.style.color=col(prog);pv.style.color=col(Math.min(1,pw/160));
+   tb.style.width=Math.min(100,temp/2910*100)+'%';tb.style.background=col(prog);pb.style.width=Math.min(100,pw)+'%';pb.style.background=col(Math.min(1,pw/160));po.style.width=Math.max(0,Math.min(100,(pw-100)/2))+'%';
+   if(prog>.45)hud.classList.add('haz');if(prog>.7)hud.classList.add('crit');
+   if(performance.now()>=nextW){const w=document.createElement('div');w.className='ig-w';w.innerHTML=`<b>⚠ WARNING</b><span>${escH(tr_(WARN[wn++%WARN.length]))}</span><i>${pw}%</i>`;wl.prepend(w);
+    while(wl.children.length>maxW)wl.lastChild.remove();[...wl.children].forEach((c,i)=>c.style.opacity=Math.max(.25,1-i*.2).toFixed(2));
+    if(gap<260){const row=document.createElement('div');row.textContent=('WARNING ▲ '+tr_(WARN[wn%WARN.length])+' ▲ ').repeat(8);sp.prepend(row);while(sp.children.length>40)sp.lastChild.remove()}
+    S_.bad();if(prog>.35)shakeCrt(1);hud.classList.remove('hit');void hud.offsetWidth;hud.classList.add('hit');gap=Math.max(70,gap*.74);nextW=performance.now()+gap}
+   for(const [b,n] of cdAt)if(nb>=b&&lastC<b){lastC=b;cdE.textContent=n;cdE.classList.remove('igGo');void cdE.offsetWidth;cdE.classList.add('igGo');S_.count(660);shakeCrt(2)}
+   await sleep(33)}
+  hud.remove()}
  // ── 7.75: 한 박자 완전한 정적 (음악도 비어 있음)
  buf='';draw(false);crt.classList.add('blank');
  await waitAt(INTRO_P+8-1.32/BT);if(!booting)return;S_.ignite();
@@ -332,7 +348,7 @@ function revealFx(g,cx,cy,R,now){const t=now-REV.t0,A=REV.A,B=REV.B,a0=-Math.PI/
  if(edge&&edge.s!=null){const a=a0+edge.s,L=R*1.7,bg=g.createLinearGradient(0,0,Math.cos(a)*L,Math.sin(a)*L);bg.addColorStop(0,'rgba(255,255,255,.95)');bg.addColorStop(1,`rgba(${cs},0)`);g.strokeStyle=bg;g.lineWidth=3;g.shadowColor=`rgb(${cs})`;g.shadowBlur=16;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*L,Math.sin(a)*L);g.stroke();g.shadowBlur=0;
   rods.forEach((o,i)=>{if(REV.pinged.has(i))return;const an=((Math.atan2(o.y,o.x)-a0)%6.283+6.283)%6.283;if(an<=edge.s){REV.pinged.add(i);REV.pings.push({x:o.x*R,y:o.y*R,l:1,c:o.ctl});if(REV.n++%5===0)S_.tick()}})}
  REV.pings=REV.pings.filter(p=>{p.l-=.045;const rr=R*.062*(1+(1-p.l)*1.6);g.strokeStyle=p.c?`rgba(255,190,90,${p.l})`:`rgba(255,255,255,${p.l})`;g.lineWidth=1.6;g.beginPath();g.arc(p.x,p.y,rr,0,6.283);g.stroke();g.fillStyle=`rgba(${cs},${p.l*.35})`;g.fill();return p.l>0});
- if(t>=A+B&&!REV.locked){REV.locked=true;kick=1;ring(1);ring();shake=.45;flash=.3;S_.count(990);setTimeout(()=>S_.count(1320),70)}
+ if(t>=A+B&&!REV.locked){REV.locked=true;if(WP.on){kick=.55;ring(1);shake=.12;flash=.06}else{kick=1;ring(1);ring();shake=.45;flash=.3}S_.count(990);setTimeout(()=>S_.count(1320),70)}
  if(REV.locked){const p=Math.min(1,(t-A-B)/.6);g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=3*(1-p)+1;g.beginPath();g.arc(0,0,R*(1.06+p*.9),0,6.283);g.stroke()}
  g.restore()}
 // ---------- 타이틀 해독: 깨진 기호가 왼쪽부터 제자리를 찾아 고정 ----------

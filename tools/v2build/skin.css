@@ -371,3 +371,37 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 @keyframes spCut{0%{transform:scaleX(1);opacity:1}100%{transform:scaleX(0);opacity:0}}
 #mdSplash.bad .sp-load{color:#ffb0a8}.sp-bad{color:#ff5a5a;text-shadow:0 0 8px rgba(255,60,60,.7);font-weight:600}
 #mdSplash.bad .sp-bar{border-color:#ff5a5a}#mdSplash.bad .sp-bar i{background:linear-gradient(90deg,#ff5a5a,var(--acc))}
+
+/* ── 점화 시퀀스 계기판 */
+#igHud{position:fixed;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center;font-family:var(--mono);opacity:0;transition:opacity .25s;--p:0}
+#igHud.on{opacity:1}
+#igHud::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(255,30,30,calc(var(--p)*.38)) 100%);animation:igPulse .5s ease-in-out infinite alternate}
+@keyframes igPulse{to{opacity:.55}}
+.ig-box{position:relative;width:min(92vw,760px);padding:clamp(16px,3vw,28px);border:1px solid rgba(255,90,90,calc(.25 + var(--p)*.6));background:rgba(4,6,5,.72);box-shadow:0 0 calc(10px + var(--p)*40px) rgba(255,40,40,calc(var(--p)*.5)),inset 0 0 30px rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+.ig-top{font-size:clamp(11px,1.5vw,14px);letter-spacing:.32em;color:#ffb347;margin-bottom:clamp(10px,2vw,18px);display:flex;align-items:center;gap:10px}
+.ig-top i{width:10px;height:10px;border-radius:50%;background:#ff3a3a;box-shadow:0 0 12px #ff3a3a;animation:igBlink .4s steps(1) infinite}
+@keyframes igBlink{50%{opacity:.15}}
+.ig-m{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:4px 12px;margin-bottom:clamp(10px,1.8vw,16px)}
+.ig-m span{font-size:clamp(11px,1.6vw,15px);letter-spacing:.2em;opacity:.8;color:var(--acc)}
+.ig-m b{justify-self:end;font-size:clamp(40px,9vw,86px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 0 18px currentColor;transition:color .3s}
+.ig-m em{font-style:normal;font-size:clamp(16px,3vw,26px);opacity:.8;color:var(--acc)}
+.ig-bar{grid-column:1/-1;position:relative;height:clamp(8px,1.4vw,12px);border:1px solid rgba(255,255,255,.25);overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(255,255,255,.07) 9px 10px)}
+.ig-bar u{position:absolute;left:0;top:0;bottom:0;width:0;box-shadow:0 0 12px currentColor;text-decoration:none}
+.ig-bar s{position:absolute;right:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(-45deg,#ff2a2a 0 6px,#ffcf2a 6px 12px);animation:igSlide .35s linear infinite;text-decoration:none}
+@keyframes igSlide{to{background-position:17px 0}}
+.ig-warns{display:flex;flex-direction:column;gap:6px;min-height:calc(4 * clamp(30px,4.2vw,40px))}
+.ig-w{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:clamp(5px,1vw,8px) 12px;border-left:4px solid #ff3a3a;background:linear-gradient(90deg,rgba(255,40,40,.28),rgba(255,40,40,.04));color:#ffd6d0;font-size:clamp(13px,2.3vw,18px);animation:igIn .22s cubic-bezier(.2,1.4,.4,1)}
+.ig-w b{color:#ff5a4a;letter-spacing:.12em;font-size:.82em}.ig-w i{font-style:normal;color:#ffb347;font-variant-numeric:tabular-nums}
+@keyframes igIn{0%{transform:translateX(-60px) skewX(-25deg);opacity:0;filter:brightness(3)}60%{transform:translateX(6px) skewX(5deg);opacity:1}100%{transform:none}}
+#igHud.hit .ig-box{animation:igHit .18s}
+@keyframes igHit{0%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}100%{transform:none}}
+.ig-spam{position:absolute;inset:0;overflow:hidden;font-size:11px;line-height:13px;color:rgba(255,60,60,.16);white-space:nowrap;letter-spacing:.08em}
+.ig-haz{position:absolute;left:-20%;right:-20%;height:clamp(16px,3vh,28px);background:repeating-linear-gradient(-45deg,#ffcf2a 0 18px,#111 18px 36px);opacity:0;transition:transform .4s cubic-bezier(.2,1.2,.4,1),opacity .3s;animation:igHz 1s linear infinite}
+.ig-haz.t{top:0;transform:translateY(-110%)}.ig-haz.b{bottom:0;transform:translateY(110%)}
+#igHud.haz .ig-haz{opacity:.85;transform:none}
+@keyframes igHz{to{background-position:51px 0}}
+#igHud.crit .ig-box{border-color:#ff3a3a;animation:igCrit .12s steps(2) infinite}
+@keyframes igCrit{50%{box-shadow:0 0 60px rgba(255,40,40,.7),inset 0 0 40px rgba(255,0,0,.25)}}
+.ig-cd{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(150px,42vw,380px);font-weight:900;color:#fff;text-shadow:0 0 30px #ff3a3a,0 0 80px #ff3a3a,-6px 0 rgba(255,0,60,.8),6px 0 rgba(0,220,255,.6);opacity:0;font-family:var(--mono)}
+.ig-cd.igGo{animation:igCd .62s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes igCd{0%{transform:scale(2.6);opacity:0}18%{transform:scale(.92);opacity:1}30%{transform:scale(1.04)}70%{opacity:1}100%{transform:scale(.96);opacity:0}}

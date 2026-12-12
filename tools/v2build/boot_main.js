@@ -54,19 +54,35 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
  {const D=Math.max(0,Math.ceil(nowBar()+.3-6));if(D){INTRO_P+=D;if(mus){IDLE.off=INTRO_P;IDLE.gapA=(INTRO_P+7)*16+12;IDLE.gapB=(INTRO_P+8)*16}}}
  // ── 6: 점화 시퀀스 — 수치 폭주, 경고가 점점 빨리 쏟아짐
  if(!await W(6))return;if(mus)idleStage(5);const head=buf.split('\n').slice(-3).join('\n');buf=head+'\n<span class="am">노심 점화 시퀀스 개시 ▶</span>\n\n';draw();S_.armed();crt.style.setProperty('--heat',.15);
- {const top=buf,WARN=['출력 급상승','냉각수 압력 저하','제어봉 한계 접근','중성자속 임계 초과','노심 온도 경고','차폐 전압 불안정'];let warns=[],wn=0,cd='',nextW=performance.now()+700,gap=650,lastC=0;
-  const cdAt=[[7,'3'],[7.25,'2'],[7.5,'1']];
-  while(true){if(!booting)return;const nb=nowBar()-INTRO_P;if(nb>=7.72)break;const prog=Math.max(0,Math.min(1,(nb-6)/1.72));
-   const temp=Math.round(310+prog*prog*2600),pw=Math.round(12+prog*prog*290);crt.style.setProperty('--heat',(.15+prog*.85).toFixed(2));
-   if(performance.now()>=nextW){warns.push(`<span class="warn">  WARNING: ${WARN[wn++%WARN.length]} · ${pw}%</span>`);if(warns.length>7)warns.shift();S_.bad();if(prog>.35)shakeCrt(1);gap=Math.max(70,gap*.72);nextW=performance.now()+gap}
-   for(const [b,n] of cdAt)if(nb>=b&&lastC<b){lastC=b;cd+=`<span class="am">${n}.. </span>`;S_.count(660);shakeCrt(2)}
-   buf=top+`  CORE TEMP <span class="am">${String(temp).padStart(5)}K</span>   OUTPUT <span class="${pw>100?'warn':'am'}">${String(pw).padStart(4)}%</span>\n\n`+warns.join('\n')+'\n\n'+cd;draw();await sleep(45)}}
+ {const WARN=['출력 급상승','냉각수 압력 저하','제어봉 한계 접근','중성자속 임계 초과','노심 온도 경고','차폐 전압 불안정'],tr_=window.mdTr||(x=>x);
+  // 큰 점화 계기판: 온도 · 출력 막대 · 경고 상자 · 경고 홍수 · 위험 줄무늬 · 큰 카운트다운
+  const hud=document.createElement('div');hud.id='igHud';hud.innerHTML=`<div class="ig-haz t"></div><div class="ig-haz b"></div><div class="ig-spam"></div>
+   <div class="ig-box"><div class="ig-top">REACTOR IGNITION SEQUENCE<i></i></div>
+   <div class="ig-m"><span>CORE TEMP</span><b class="ig-tv">310</b><em>K</em><div class="ig-bar"><u></u></div></div>
+   <div class="ig-m"><span>OUTPUT</span><b class="ig-pv">12</b><em>%</em><div class="ig-bar p"><u></u><s></s></div></div>
+   <div class="ig-warns"></div></div><div class="ig-cd"></div>`;$('intro').appendChild(hud);
+  const q=c=>hud.querySelector(c),tv=q('.ig-tv'),pv=q('.ig-pv'),tb=q('.ig-bar u'),pb=q('.ig-bar.p u'),po=q('.ig-bar.p s'),wl=q('.ig-warns'),sp=q('.ig-spam'),cdE=q('.ig-cd');
+  requestAnimationFrame(()=>hud.classList.add('on'));
+  let wn=0,nextW=performance.now()+650,gap=600,lastC=0;const cdAt=[[7,'3'],[7.25,'2'],[7.5,'1']],mob=innerWidth<700,maxW=mob?4:5;
+  const col=p=>p<.45?'var(--acc)':p<.75?'#ffb347':'#ff4a4a';
+  while(true){if(!booting){hud.remove();return}const nb=nowBar()-INTRO_P;if(nb>=7.72)break;const prog=Math.max(0,Math.min(1,(nb-6)/1.72));
+   const temp=Math.round(310+prog*prog*2600),pw=Math.round(12+prog*prog*290);crt.style.setProperty('--heat',(.15+prog*.85).toFixed(2));hud.style.setProperty('--p',prog.toFixed(3));
+   const jt=prog>.5?Math.round((Math.random()-.5)*prog*40):0;tv.textContent=temp+jt;pv.textContent=pw;tv.style.color=col(prog);pv.style.color=col(Math.min(1,pw/160));
+   tb.style.width=Math.min(100,temp/2910*100)+'%';tb.style.background=col(prog);pb.style.width=Math.min(100,pw)+'%';pb.style.background=col(Math.min(1,pw/160));po.style.width=Math.max(0,Math.min(100,(pw-100)/2))+'%';
+   if(prog>.45)hud.classList.add('haz');if(prog>.7)hud.classList.add('crit');
+   if(performance.now()>=nextW){const w=document.createElement('div');w.className='ig-w';w.innerHTML=`<b>⚠ WARNING</b><span>${escH(tr_(WARN[wn++%WARN.length]))}</span><i>${pw}%</i>`;wl.prepend(w);
+    while(wl.children.length>maxW)wl.lastChild.remove();[...wl.children].forEach((c,i)=>c.style.opacity=Math.max(.25,1-i*.2).toFixed(2));
+    if(gap<260){const row=document.createElement('div');row.textContent=('WARNING ▲ '+tr_(WARN[wn%WARN.length])+' ▲ ').repeat(8);sp.prepend(row);while(sp.children.length>40)sp.lastChild.remove()}
+    S_.bad();if(prog>.35)shakeCrt(1);hud.classList.remove('hit');void hud.offsetWidth;hud.classList.add('hit');gap=Math.max(70,gap*.74);nextW=performance.now()+gap}
+   for(const [b,n] of cdAt)if(nb>=b&&lastC<b){lastC=b;cdE.textContent=n;cdE.classList.remove('igGo');void cdE.offsetWidth;cdE.classList.add('igGo');S_.count(660);shakeCrt(2)}
+   await sleep(33)}
+  hud.remove()}
  // ── 7.75: 한 박자 완전한 정적 (음악도 비어 있음)
  buf='';draw(false);crt.classList.add('blank');
  await waitAt(INTRO_P+8-1.32/BT);if(!booting)return;S_.ignite();
  await waitAt(INTRO_P+8);if(!booting)return;crt.classList.remove('blank');crt.style.setProperty('--heat',0);buf='<span class="warn">IGNITION.</span>';draw(false);S_.count(1320);S_.fanOff();if(mus){idleStage(6);idleHit(IDLE.ac.currentTime+.01)}
  crt.classList.add('dim');const it=$('intro');it.classList.add('lift');it.classList.add('boom');setTimeout(()=>it.classList.remove('boom'),1600);coreReveal(BT*.5);
- const h=$('ih'),sub=it.querySelector('.ititle .sub2'),subT=sub.textContent;if(window.mdTr)subT=window.mdTr(subT);sub.textContent='';
+ const h=$('ih'),sub=it.querySelector('.ititle .sub2'),subT=sub.textContent;sub.textContent='';
  await waitAt(INTRO_P+8.75);if(!booting)return;it.classList.add('s2');await titleDecode(h);if(!booting)return;
  h.dataset.t=h.textContent;h.classList.remove('slice');void h.offsetWidth;h.classList.add('slice');S_.chime();shakeCrt(1);
  await waitAt(INTRO_P+9.5);if(!booting)return;it.classList.add('s3');for(let i=0;i<subT.length;i++){if(!booting)return;sub.innerHTML=escH(subT.slice(0,i+1))+'<span class="tcur"></span>';if(subT[i]!==' ')S_.key();await sleep(42+Math.random()*30)}

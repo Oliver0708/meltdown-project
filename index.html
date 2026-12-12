@@ -3533,9 +3533,10 @@ window.mdSigGL=function(host,opt){
  // 달빛 + 벽에 번지는 작업등 빛
  const wallGlow=new T3.PointLight(0xffb070,0,95,1.3);wallGlow.position.set(-36,70,WZ+16);S.add(wallGlow);
  // ── 종이 (반으로 접혀 내려와 펼쳐짐)
- const PW=42,PH=30,paper=new T3.Group(),half=(u0)=>{const gm=new T3.PlaneGeometry(PW/2,PH,24,16);const uv=gm.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,u0+uv.getX(i)*.5);gm.rotateX(-Math.PI/2);return gm};
- const pL=new T3.Mesh(half(0),mPaper);pL.position.x=-PW/4;const hinge=new T3.Group();const pR=new T3.Mesh(half(.5),mPaper);pR.position.x=PW/4;hinge.add(pR);
- paper.add(pL,hinge);sh(paper);S.add(paper);
+ const PW=42,PH=30,paper=new T3.Group(),quad=(u0,v0)=>{const gm=new T3.PlaneGeometry(PW/2,PH/2,18,12);const uv=gm.attributes.uv;for(let i=0;i<uv.count;i++){uv.setX(i,u0+uv.getX(i)*.5);uv.setY(i,v0+uv.getY(i)*.5)}gm.rotateX(-Math.PI/2);return gm};
+ const pLb=new T3.Mesh(quad(0,0),mPaper);pLb.position.set(-PW/4,0,PH/4);const hzL=new T3.Group(),pLt=new T3.Mesh(quad(0,.5),mPaper);pLt.position.set(-PW/4,0,-PH/4);hzL.add(pLt);
+ const hinge=new T3.Group(),pRb=new T3.Mesh(quad(.5,0),mPaper);pRb.position.set(PW/4,0,PH/4);const hzR=new T3.Group(),pRt=new T3.Mesh(quad(.5,.5),mPaper);pRt.position.set(PW/4,0,-PH/4);hzR.add(pRt);hinge.add(pRb,hzR);
+ paper.add(pLb,hzL,hinge);sh(paper);S.add(paper);
  // 낙관 (종이 위에 젖은 잉크 → 마름)
  const SEW=27,SEH=SEW*.625;const sealM=M({map:sealT,transparent:true,roughness:.15,clearcoat:1,clearcoatRoughness:.05,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:0});
  const sealG=new T3.PlaneGeometry(SEW,SEH,24,14);sealG.rotateX(-Math.PI/2);const seal=new T3.Mesh(sealG,sealM);seal.position.set(0,.03,0);
@@ -3544,14 +3545,15 @@ window.mdSigGL=function(host,opt){
   sh_.fragmentShader=sh_.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRev,uBleed;float vh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vh(i),vh(i+vec2(1,0)),f.x),mix(vh(i+vec2(0,1)),vh(i+vec2(1,1)),f.x),f.y);}')
    .replace('#include <map_fragment>','#include <map_fragment>\n{vec2 c=vMapUv-.5;c.x*=1.6;float d=length(c);float n=vn(vMapUv*14.)*.6+vn(vMapUv*41.)*.3;float e=uRev*1.25-d-n*.22;float m=smoothstep(0.,.045,e);\nvec2 o=vec2(uBleed*.0042,uBleed*.0067);float bl=(texture2D(map,vMapUv+o).a+texture2D(map,vMapUv-o).a+texture2D(map,vMapUv+vec2(o.x,-o.y)).a+texture2D(map,vMapUv+vec2(-o.x,o.y)).a)*.25;\ndiffuseColor.a=max(diffuseColor.a,bl*.5*uBleed)*m;diffuseColor.rgb*=mix(.72,1.,smoothstep(0.,.14,e));}')};
  sealM.customProgramCacheKey=()=>'mdInk';seal.receiveShadow=true;paper.add(seal);
- const bend=[pL,pR,seal].map(m=>{const a=m.geometry.attributes.position;return {m,a,b:Float32Array.from(a.array)}});
- let curlDone=0;
- function deform(t,pf,uf,land,th){const fl=t>=3&&t<4.6?(1-pf):0,ct=Math.cos(th),rest=cl((t-4.6)/1.2);
-  const Y=(gx,gz)=>{let y=0;if(fl>0)y+=fl*(1.9*Math.sin(gx*.22+t*8.5)*(Math.abs(gx)/21)+1.1*Math.sin(gz*.3-t*6.3));
-   if(land>0&&land<1)y+=.6*Math.max(0,Math.sin(Math.abs(gx)*.35-land*14))*(1-land)*cl(Math.abs(gx)/8);
-   y+=rest*(.5*Math.pow(cl((Math.abs(gx)-16)/5),2)+.32*Math.pow(cl((Math.abs(gz)-11)/4),2)+.1*Math.exp(-gx*gx/1.4));return y};
-  for(const B of bend){const a=B.a,b=B.b,ox=B.m===pL?-PW/4:B.m===pR?PW/4:0;for(let i=0;i<a.count;i++){const lx=b[i*3]+ox,lz=b[i*3+2];let y;
-    if(B.m===pR){const gx=lx*ct;y=(t>4.3?Math.max(0,Y(gx,lz)):Y(gx,lz))*ct+Math.sin(uf*Math.PI)*-3.2*Math.pow(lx/21,2)}else y=t>4.3?Math.max(0,Y(lx,lz)):Y(lx,lz);a.array[i*3+1]=y}
+ const bend=[pLb,pLt,pRb,pRt,seal].map(m=>{const a=m.geometry.attributes.position;return {m,a,b:Float32Array.from(a.array),ox:m.position.x,oz:m.position.z}});
+ let curlSt=-1;
+ // uv: 옆으로 펼침(0→1) · uh: 위로 펼침(0→1) · rest: 놓인 뒤 말림/접힌 자국
+ function deform(uv_,uh,rest){const cR=Math.cos(hzR.rotation.x);
+  const Rs=(gx,gz)=>rest*(.5*Math.pow(cl((Math.abs(gx)-16)/5),2)+.32*Math.pow(cl((Math.abs(gz)-11)/4),2)+.1*Math.exp(-gx*gx/1.4)+.07*Math.exp(-gz*gz/1.4));
+  for(const B of bend){const a=B.a,b=B.b;for(let i=0;i<a.count;i++){const gx=b[i*3]+B.ox,gz=b[i*3+2]+B.oz;let y=Rs(gx,gz);
+    if(B.m===pRb||B.m===pRt)y+=Math.sin(uv_*Math.PI)*-3.4*Math.pow(gx/21,2)*(B.m===pRt?cR:1);
+    if(B.m===pLt||B.m===pRt)y+=Math.sin(uh*Math.PI)*-2.6*Math.pow(gz/15,2);
+    a.array[i*3+1]=(B.m===pLb||B.m===seal)?Math.max(0,y):y}
    a.needsUpdate=true;B.m.geometry.computeVertexNormals()}}
  // 잉크 튐 + 먼지 퍼프
  // ── 3D 도장
@@ -3615,31 +3617,32 @@ window.mdSigGL=function(host,opt){
  const CK=[[0,100,12,22,-24,-34,44],[1.5,94,15,20,-22,-32,40],[3.3,86,50,4,0,-2,0],[4.6,78,47,1.5,0,0,0],[6.2,74,45,0,0,0,0],[8.6,72,44,-1,0,0,0],[11.0,44,37,-4,0,-.5,0],[13,42,36,-5,0,-.5,0]];
  function camAt(t){return [t,...spl(CK,t)]}
  const SK1=[[5.45,36,60,-30,.5,-.35],[5.8,20,34,-16,.24,-.14],[6.12,3,8.5,-1.5,-.03,.05],[6.5,0,11.5,0,0,0]],SK2=[[7.2,0,0,0,0,0],[7.65,-1,5,-3,-.04,.1],[8.05,-6,26,-12,-.18,.33],[8.55,-15,82,-27,-.36,.56]];
- const DUR=opt.bad?12.8:12.4,CUES=opt.bad?[[.35,'tick'],[.62,'tick'],[.9,'chime'],[3.0,'whoosh'],[4.55,'thud'],[4.65,'whoosh1'],[5.45,'whoosh'],[6.62,'slam'],[7.2,'whoosh1'],[7.45,'chime'],[9.6,'glitch'],[9.62,'pop'],[9.7,'squeak'],[10.1,'boing'],[10.9,'blip'],[11.3,'boing'],[12.4,'cut']]:[[.35,'tick'],[.62,'tick'],[.9,'chime'],[3.0,'whoosh'],[4.55,'thud'],[4.65,'whoosh1'],[5.45,'whoosh'],[6.62,'slam'],[7.2,'whoosh1'],[7.45,'chime'],[9.8,'sparkle'],[11.2,'tick'],[11.75,'outro']];
+ const DUR_=opt.bad?12.8:12.4,CUES_=opt.bad?[[.35,'tick'],[.62,'tick'],[.9,'chime'],[3.0,'whoosh'],[4.55,'thud'],[4.65,'whoosh1'],[5.45,'whoosh'],[6.62,'slam'],[7.2,'whoosh1'],[7.45,'chime'],[9.6,'glitch'],[9.62,'pop'],[9.7,'squeak'],[10.1,'boing'],[10.9,'blip'],[11.3,'boing'],[12.4,'cut']]:[[.35,'tick'],[.62,'tick'],[.9,'chime'],[3.0,'whoosh'],[4.55,'thud'],[4.65,'whoosh1'],[5.45,'whoosh'],[6.62,'slam'],[7.2,'whoosh1'],[7.45,'chime'],[9.8,'sparkle'],[11.2,'tick'],[11.75,'outro']];
+ const DUR=DUR_+1.8,CUES=CUES_.filter(c=>c[0]<=3||c[0]>=5.45).map(c=>[c[0]<=3?c[0]:c[0]+1.8,c[1]]).concat([[3+2.2,'whoosh1'],[3+3.1,'whoosh1']]).sort((a,b)=>a[0]-b[0]);
  const v3=new T3.Vector3();
  // ── 한 순간 그리기
- function renderAt(t){
+ const PS=3,PP=4.35,EX=PP-2.55;
+ function renderAt(T){const t=T<=PS?T:T<PS+PP?PS+(T-PS)*2.55/PP:T-EX,tp=T-PS;
   if((t>=2.9&&t<5.6)||(t>=5.4&&t<8.7)||(opt.bad&&t>9.5&&t<12.6))R.shadowMap.needsUpdate=true;
   // 작업등: 딸깍딸깍 깜빡이다 켜짐 → 마지막에 꺼짐
   let L=0;if(t>.35&&t<.45)L=.35;else if(t>.62&&t<.68)L=.25;else if(t>=.9)L=E.o(seg(t,.9,2.2));
   if(t>11.2){L=t<11.32?.4:t<11.42?.15:t<11.5?.5:Math.max(0,1-seg(t,11.5,11.75))}
-  lamp.intensity=L*3.6*(1+.012*Math.sin(t*23)+.008*Math.sin(t*41));hemi.intensity=.03+L*.10;rim.intensity=.25+L*.1;wallGlow.intensity=L*38;
+  lamp.intensity=L*3.6*(1+.012*Math.sin(T*23)+.008*Math.sin(T*41));hemi.intensity=.03+L*.10;rim.intensity=.25+L*.1;wallGlow.intensity=L*38;
   {const bb=opt.bad&&t>9.6,ph=bb?(t*6.5)%1:(t*.8)%1;towerL.material.opacity=bb?(ph<.5?1:.1):(ph<.18?.95:.06);towerL.scale.setScalar(bb?4.6:3.2)}bulbM.emissiveIntensity=L*6;mIn.emissiveIntensity=L*1.6;halo.material.opacity=L*.8;shaftM.uniforms.uI.value=L*(opt.bad&&t>9.6?(Math.sin(t*53)>-.6?1:.2):1);shaftM.uniforms.uT.value=t;S.environmentIntensity=.04+L*.14;
   grade.uniforms.uT.value=(t*24|0)%97;grade.uniforms.uFade.value=cl((t-11.75)/.5);
   // 카메라 (+ 쾅 흔들림)
   const c=camAt(t),D=Math.max(c[1]*fitK,(SEW/2+2.5)/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)),pt=c[2]*Math.PI/180,yw=c[3]*Math.PI/180;let jx=0,jy=0;const sk=seg(t,6.62,7.1);if(sk>0&&sk<1){const a=(1-sk)*(1-sk)*.9;jx=Math.sin(t*90)*a;jy=Math.cos(t*77)*a}
-  cam.position.set(c[4]+Math.sin(yw)*Math.cos(pt)*D+jx,c[6]+Math.sin(pt)*D+jy,c[5]+Math.cos(yw)*Math.cos(pt)*D);const hh=t*1.0;cam.position.x+=(Math.sin(hh*1.3)+Math.sin(hh*2.9+1)*.5)*.22;cam.position.y+=(Math.sin(hh*1.7+2)+Math.sin(hh*3.7)*.4)*.18;
+  cam.position.set(c[4]+Math.sin(yw)*Math.cos(pt)*D+jx,c[6]+Math.sin(pt)*D+jy,c[5]+Math.cos(yw)*Math.cos(pt)*D);const hh=T*1.0;cam.position.x+=(Math.sin(hh*1.3)+Math.sin(hh*2.9+1)*.5)*.22;cam.position.y+=(Math.sin(hh*1.7+2)+Math.sin(hh*3.7)*.4)*.18;
   cam.lookAt(c[4]+jx*.4+Math.sin(hh*.9+.5)*.25,c[6]+Math.sin(hh*1.1)*.15,c[5]);
   v3.copy(lamp.position).project(cam);{const on=v3.z<1&&Math.abs(v3.x)<1.15&&Math.abs(v3.y)<1.15;grade.uniforms.uFl.value.set(v3.x*.5+.5,v3.y*.5+.5,on?L*cl(1.2-Math.max(Math.abs(v3.x),Math.abs(v3.y))):0)}
-  // 종이: 공중에서 하늘하늘 → 착지 → 펼침
-  const pf=seg(t,3.0,4.55);if(t<3.0){paper.visible=false}else{paper.visible=true;
-   const e=E.s(pf),sway=Math.sin(pf*Math.PI*2.6)*(1-pf);
-   paper.position.set(lerp(30,0,e)+sway*7,lerp(70,0,E.o(pf))+.02,lerp(-30,0,e)+Math.cos(pf*7)*2*(1-pf));
-   paper.rotation.set(sway*.55,lerp(-1.3,-.12,e),Math.sin(pf*Math.PI*3.4)*.4*(1-pf));
-   {let mn=0;for(const cx of [-PW/2,0])for(const cz of [-PH/2,PH/2]){v3.set(cx,0,cz).applyEuler(paper.rotation);mn=Math.min(mn,v3.y)}paper.position.y=Math.max(paper.position.y,.06-mn)}
-   const land=seg(t,4.55,4.75);if(land>0){paper.position.x+=Math.sin(land*Math.PI)*.4;}}
-  const uf=E.o(seg(t,4.62,5.4));hinge.rotation.z=Math.max(0,lerp(Math.PI*.995,0,uf));hinge.position.y=.03*(1-uf)+.01;
-  if(t>=3&&t<6.2){deform(t,pf,uf,seg(t,4.55,5.1),hinge.rotation.z);curlDone=0}else if(t>=6.2&&!curlDone){deform(6.2,1,1,1,0);curlDone=1}
+  // 종이: 책상 위를 대각선으로 스르륵 미끄러져 들어옴 → 잠깐 멈춤 → 옆으로 펼침 → 위로 펼침
+  if(T<PS){paper.visible=false}else{paper.visible=true;
+   const u=1-Math.pow(1-cl(tp/1.9),4),bx=(1-u)*(1-u)*-68+2*(1-u)*u*-26+u*u*0,bz=(1-u)*(1-u)*42+2*(1-u)*u*34+u*u*0;
+   paper.position.set(bx,.04+Math.sin(u*Math.PI)*.35,bz);paper.rotation.set(0,lerp(-1.0,-.12,u),0)}
+  const uv_=E.io(seg(tp,2.2,3.15)),uh=E.io(seg(tp,3.1,4.0));
+  hinge.rotation.z=lerp(Math.PI*.996,0,uv_);hinge.position.y=lerp(.05,.012,uv_);hzR.position.y=.016*(1-uh);hzL.position.y=.016*(1-uh);
+  hzL.rotation.x=hzR.rotation.x=lerp(Math.PI*.996,0,uh);
+  if(T>=PS&&tp<2.1){if(curlSt!==0){deform(0,0,0);curlSt=0}}else if(tp>=2.1&&tp<5.3){deform(uv_,uh,cl((tp-4.0)/1.0));curlSt=1}else if(tp>=5.3&&curlSt!==2){deform(0,0,1);curlSt=2}
   // 도장: 오른쪽 위에서 호를 그리며 → 준비 동작 → 쾅 → 들림
   const sa=seg(t,5.45,6.25),sb=seg(t,6.25,6.5),sc=seg(t,6.5,6.62),sl=seg(t,7.2,8.5);stamp.visible=t>=5.45&&t<8.55;
   if(stamp.visible){let x,y,z,rz,rx;
@@ -3656,8 +3659,8 @@ window.mdSigGL=function(host,opt){
   // 먼지 퍼프
   const pu=seg(t,6.62,7.5);pM.opacity=pu>0&&pu<1?(1-pu)*.55:0;for(let i=0;i<NP;i++){const p=pV[i],e=E.o(pu);const ca=Math.cos(-.12),sa_=Math.sin(-.12);const lx=p[0]+p[2]*e,lz=p[1]+p[3]*e;pP[i*3]=lx*ca+lz*sa_;pP[i*3+1]=.3+p[4]*e*2;pP[i*3+2]=-lx*sa_+lz*ca}pG.attributes.position.needsUpdate=true;
   // 먼지 · 김
-  dM.opacity=.55*L;for(let i=0;i<ND;i++){const d=dS[i];dP[i*3]=d[0]+Math.sin(t*.4+d[3])*2;dP[i*3+1]=2+((d[1]+t*d[4]*1.6)%60);dP[i*3+2]=d[2]+Math.cos(t*.3+d[3])*2}dG.attributes.position.needsUpdate=true;
-  stM.opacity=.07*L;for(let i=0;i<NS;i++){const ph=((t*.35+i/NS)%1);stP[i*3]=38+Math.sin(ph*6+i)*1.6*ph;stP[i*3+1]=10+ph*16;stP[i*3+2]=-22+Math.cos(ph*5+i)*1.2*ph}stG.attributes.position.needsUpdate=true;
+  dM.opacity=.55*L;for(let i=0;i<ND;i++){const d=dS[i];dP[i*3]=d[0]+Math.sin(T*.4+d[3])*2;dP[i*3+1]=2+((d[1]+T*d[4]*1.6)%60);dP[i*3+2]=d[2]+Math.cos(T*.3+d[3])*2}dG.attributes.position.needsUpdate=true;
+  stM.opacity=.07*L;for(let i=0;i<NS;i++){const ph=((T*.35+i/NS)%1);stP[i*3]=38+Math.sin(ph*6+i)*1.6*ph;stP[i*3+1]=10+ph*16;stP[i*3+2]=-22+Math.cos(ph*5+i)*1.2*ph}stG.attributes.position.needsUpdate=true;
   if(opt.bad){const b=t-9.6;grade.uniforms.uG.value=b<0?0:Math.min(1,.18+b*.16+(Math.sin(t*37)>.86?.3:0)+(t>12.3?.8:0));grade.uniforms.uFade.value=t>12.62?1:0;
    if(b>0){sealM.map=sealT2;lamp.intensity*=(.55+.45*(Math.sin(t*53)>-.6?1:.15));lamp.color.setRGB(1,lerp(.82,.42,cl(b/2)),lerp(.6,.38,cl(b/2)))}
    const cy=Math.atan2(cam.position.x-0,cam.position.z-0)-paper.rotation.y;

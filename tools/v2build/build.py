@@ -52,6 +52,13 @@ core=core.replace('function frame(','const TK=new Float32Array(72),TKR={r:0};\nf
 core=rep(core,open(B+'old_rods.txt').read()+'\n',open(B+'rods.js').read())   # 연료봉 연출
 core=rep(core,open(B+'old_alarm.txt').read(),open(B+'alarm.js').read())   # 경보 연출
 core=rep(core,'const fd=SV2.fd,on=fd&&ctx&&timer','const fd=SV2.fd,on=fd&&(ctx&&timer||WP.live)')
+# 3D 노심이 켜지면 2D의 용기 테두리·플라즈마 고리·레이더는 그리지 않음 (3D가 대신)
+_C3="!(window.C3D&&C3D.on)"
+core=rep(core," for(let k=0;k<3;k++){g.strokeStyle=`rgba(${k?cs:'255,255,255'}"," if("+_C3+")for(let k=0;k<3;k++){g.strokeStyle=`rgba(${k?cs:'255,255,255'}")
+core=rep(core," g.strokeStyle=`rgba(${cs},.9)`;g.lineWidth=3;g.beginPath();g.arc(0,0,R*1.06,0,6.283);g.stroke();"," if("+_C3+"){g.strokeStyle=`rgba(${cs},.9)`;g.lineWidth=3;g.beginPath();g.arc(0,0,R*1.06,0,6.283);g.stroke();")
+core=rep(core,"g.arc(0,0,R*.98,0,6.283);g.stroke();g.setLineDash([]);","g.arc(0,0,R*.98,0,6.283);g.stroke();g.setLineDash([])}")
+core=rep(core,"{const sw=now*1.3%6.283,L=R*1.6;g.save();g.rotate(sw);","{const sw=now*1.3%6.283,L=R*1.6;if("+_C3+"){g.save();g.rotate(sw);")
+core=rep(core,"g.arc(0,0,L,-k*.045,-(k-1)*.045,false);g.closePath();g.fill()}g.restore();","g.arc(0,0,L,-k*.045,-(k-1)*.045,false);g.closePath();g.fill()}g.restore()}")
 core=rep(core,' requestAnimationFrame(frame)}',' SV2.geo={cx:cx0,cy,R:R/(1+.06*kick)};if(REV.on)revealFx(g,cx0+sx,cy+sy,R,now);\n requestAnimationFrame(frame)}')   # 노심 등장 스캔 연출
 core=core.replace("const cv=$('bg')","const cv=$v('coreC')")
 core=re.sub(r'\bTH\b','VT',core)
@@ -161,7 +168,7 @@ function v1Colors(){const b=VT.stops[0][1],r=document.documentElement.style,c='#
  r.setProperty('--glow',c);r.setProperty('--ink',c);r.setProperty('--dim',a(.6));r.setProperty('--line',a(.4));r.setProperty('--pan','rgba(0,8,4,.9)');r.setProperty('--bg','#000');r.setProperty('--yel','#ffd166');r.setProperty('--red','#ff5a3c');r.setProperty('--accD',a(.18));r.setProperty('--vline',a(DM?.32:.55));
  try{applyTheme('crt')}catch(e){}}
 """
-code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'glue_tail.js').read()
+code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'core3d.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'glue_tail.js').read()
 # v1 스크립트 블록 끝(마지막 '}\n</script>' 앞)에 넣기
 end=s.index("}\n</script>\n<script type=\"text/plain\" id=\"lamesrc\">")
 s=s[:end]+code+"\n"+s[end:]

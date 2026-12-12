@@ -315,7 +315,7 @@
   gen:[{k:'seg',l:'언어',d:'LANGUAGE',get:()=>window.MD_LANG||'ko',o:[['ko','한국어'],['en','English']],set:v=>{window.mdSetLang&&window.mdSetLang(v)}},
    {k:'seg',l:'근무 모드',d:'화면 밝기와 섬광 세기',get:()=>{const b=$q('#vModes .vmode.on');return b?b.dataset.m:'0'},o:[['0','☀ 주간 근무'],['1','☾ 야간 근무']],set:v=>{const b=$q(`#vModes .vmode[data-m="${v}"]`);b&&b.click()}},
    {k:'sw',id:'vIntro',l:'시작할 때 인트로',d:'PROJECT MELTDOWN 부팅 화면'},{k:'sw',id:'vPet',l:'칼리 산책',d:'가끔 칼리가 화면을 돌아다녀요'}],
-  gfx:[{k:'swatch',l:'모니터 색',d:'터미널 형광 색'},{k:'sw',id:'vScan',l:'주사선 효과',d:'모니터 줄무늬와 깜빡임'},{k:'sw',id:'vFx',l:'화면 흔들림',d:'폭발 · 경보 · 저음 때 화면이 흔들려요'},{k:'sw',id:'vFlash',l:'섬광',d:'폭발 · 경보 때 화면이 번쩍여요'},
+  gfx:[{k:'swatch',l:'모니터 색',d:'터미널 형광 색'},{k:'sw',id:'vCore3d',l:'3D 노심',d:'입체 원자로 · 끄면 가벼운 2D 노심'},{k:'sw',id:'vScan',l:'주사선 효과',d:'모니터 줄무늬와 깜빡임'},{k:'sw',id:'vFx',l:'화면 흔들림',d:'폭발 · 경보 · 저음 때 화면이 흔들려요'},{k:'sw',id:'vFlash',l:'섬광',d:'폭발 · 경보 때 화면이 번쩍여요'},
    {k:'lsw',key:'sigCss',inv:true,l:'3D 공방 시그니처',d:'끄면 가벼운 2D 버전으로 나와요'}],
   snd:[{k:'sw',id:'vSnd',l:'조작음',d:'버튼을 누를 때 옛날 키보드·확인음이 나요'},{k:'rng',id:'vVolIdle',l:'대기 음악 볼륨',d:'멈춰 있을 때 흐르는 음악'},{k:'rng',id:'vVolIntro',l:'인트로 소리 볼륨',d:'부팅 음악과 효과음'}],
   info:[{k:'info'}]};

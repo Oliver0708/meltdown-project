@@ -1,4 +1,4 @@
-/*! Karly & Elli Workshop · 공방 시그니처 v2026.1212.1847 */
+/*! Karly & Elli Workshop · 공방 시그니처 v2026.1212.1857 */
 (function(){
 'use strict';
 var SRC=(document.currentScript&&document.currentScript.src)||'',BASE=SRC?SRC.replace(/[^\/]*$/,''):'',SELF=document.currentScript;
@@ -498,7 +498,7 @@ function play(o){
   else begin();
  });
  return busy}
-window.KESignature={play,version:'2026.1212.1847'};
+window.KESignature={play,version:'2026.1212.1857'};
 // <script src="ke-signature.js" data-autoplay data-meltdown data-egg="0.35"> 로 자동 재생
 if(SELF&&SELF.hasAttribute('data-autoplay')){const go=()=>play({meltdown:SELF.hasAttribute('data-meltdown'),easterEgg:SELF.hasAttribute('data-egg')?(+SELF.getAttribute('data-egg')||0):0,lang:SELF.getAttribute('data-lang')||'auto'});document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()}
 })();

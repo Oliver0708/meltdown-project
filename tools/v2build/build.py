@@ -155,9 +155,9 @@ for x,y in [("$('tcard')","$v('vtcard')"),("$('tut')","$v('vtut')"),("$('spot')"
 tut=rep(tut,'const full=st.b,','const full=(window.mdTr||(x=>x))(st.b),')
 sa=tut.index("const STEPS=[");sb=tut.index("];",sa)+2
 tut=tut[:sa]+r"""const STEPS=[
- {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심인데요, 소리에 맞춰 뛰고 출력이 오를수록 달아올라요. 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'wave',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
+ {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심 뚜껑인데요, 킥이 치면 물결이 퍼지고 스네어·하이햇에도 들썩여요. 출력이 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'wave',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
  {t:'분위기 고르기',b:'먼저 분위기를 하나 골라 주세요. 누르기만 하면 소리 설정이 한 번에 바뀌어요.',el:'#pre',tab:'listen'},
- {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다가 마지막에 펑! 터져요. 루프 잼은 터지지 않고 계속 돌아서, 레버로 직접 조절하시면 돼요.',k:'wow',el:'#mode',tab:'listen'},
+ {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다가 마지막에 노심이 터지고 모니터까지 나가 버려요. 화면을 누르면 다시 켜져요. 루프 잼은 터지지 않고 계속 돌아서, 레버로 직접 조절하시면 돼요.',k:'wow',el:'#mode',tab:'listen'},
  {t:'RUN',b:'이 버튼으로 재생하고 멈춰요. 키보드 스페이스바를 눌러도 돼요!',k:'happy',el:'#go'},
  {t:'출력 레버',b:'루프 잼에서는 이 레버를 끌어서 출력을 올리고 내려요. 오른쪽 숫자는 멜트다운까지 남은 시간이에요.',el:'.vlever'},
  {t:'큰 손잡이',b:'손잡이 하나로 여러 소리가 한꺼번에 바뀌어요. 재생하면서 돌려 보세요, 꽤 재밌어요!',k:'happy',el:'#macros',tab:'listen'},
@@ -165,7 +165,8 @@ tut=tut[:sa]+r"""const STEPS=[
  {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요! 숫자 키 1~9로도 칠 수 있어요.',k:'wow',el:'#fxp',tab:'play'},
  {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장까지 여기 다 모여 있어요.',el:'#vExp'},
  {t:'야간 근무',b:'밤에 작업하실 땐 달 버튼을 눌러 주세요. 눈부신 섬광은 줄이고, 오로라랑 불씨가 떠다니는 전용 연출로 바뀌어요.',k:'happy',el:'#vDark',round:'4px'},
- {t:'화면 꾸미기',b:'마지막이에요! 톱니바퀴에서 모니터 색, 배경, 음악 볼륨, 배경화면까지 바꿀 수 있어요. 그럼 즐거운 작업 되세요! 🐾',k:'wave',el:'#vSet',round:'4px'}];"""+tut[sb:]
+ {t:'설정',b:'톱니바퀴를 누르면 설정이 나와요. 일반 · 그래픽 · 소리 · 정보, 네 칸으로 나뉘어 있어요. 화면이 버벅이면 그래픽 칸에서 성능을 낮춰 보세요.',el:'#vSet',round:'4px'},
+ {t:'경보가 부담되면',b:'사이렌은 소리 칸, 붉은 경고 띠랑 번쩍임은 그래픽 칸에서 끌 수 있어요. 배경화면이랑 앱 설치는 정보 칸에 있어요. 그럼 즐거운 작업 되세요! 🐾',k:'wave',el:'#vSet',round:'4px'}];"""+tut[sb:]
 tut=tut.replace("if(st.tab&&tab!==st.tab)setTab(st.tab);","if(st.tab&&vt!==st.tab)vTab(st.tab,1);")
 tut=tut.replace("function startTut(){openSheet(null);","function startTut(){vSheet(null);vShow(false);")
 tut=rep(tut,"c.style.left=left+'px';c.style.top=top+'px'","top=Math.max(12,Math.min(vh-ch-12,top));c.style.left=left+'px';c.style.top=top+'px'")

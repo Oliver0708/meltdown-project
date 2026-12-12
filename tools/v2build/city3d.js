@@ -135,29 +135,51 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  const people=[],NPOOL=lite?8:14,pool=[...Array(NPOOL)].map(mkPerson);
  // 화면에 보이는 가로 범위(거리 d에서)
  const halfW=d=>Math.tan(cam.fov*Math.PI/360)*cam.aspect*d;
- function spawnPerson(m,anyX){const P=pool.find(p=>!p.on);if(!P)return;const lane=rnd()<.7?0:1,dir=rnd()<.5?1:-1;P.on=true;P.dir=dir;P.lane=lane;P.u=Math.max(0,m)*.7;const hw=halfW(cam.position.z-(lane?-3.9:10.6))+1.5;P.hw=hw+2;P.x=anyX?(rnd()*2-1)*hw*.9:(dir>0?-hw:hw);P.z=lane?-3.9+(rnd()-.5)*1.4:10.6+(rnd()-.5)*2.4;P.g.position.set(P.x,0,P.z);P.g.rotation.y=dir>0?0:Math.PI;P.g.scale.setScalar(P.s);S.add(P.g);people.push(P)}
- function posePerson(P,dt,P1,D){P.u+=(P1-P.u)*Math.min(1,dt*(P1>P.u?1.3:.7));const u=P.u,v=(.72+.85*u)*(1+D*1.8);P.x+=P.dir*v*dt;P.g.position.x=P.x;
-  const A=.2+.2*u+D*.15,k=6.283/(4*.91*Math.sin(A));P.ph+=v*dt*k;const s=Math.sin(P.ph),c=Math.cos(P.ph);
+ function spawnPerson(m,anyX){const P=pool.find(p=>!p.on);if(!P)return;const lane=rnd()<.7?0:1,dir=rnd()<.5?1:-1;P.on=true;P.dir=dir;P.lane=lane;P.u=Math.max(0,m)*.7;P.mode='walk';P.mt=0;P.uo=P.umb&&rainK>.2?1:0;P.cover=0;P.look=0;P.rot=dir>0?0:Math.PI;P.sp=0;
+  if(!P.umb&&rainK>.3&&rnd()<.55){P.mode='run';P.cover=rnd()<.5?2:1}const hw=halfW(cam.position.z-(lane?-3.9:10.6))+1.5;P.hw=hw+2;P.x=anyX?(rnd()*2-1)*hw*.9:(dir>0?-hw:hw);P.z=lane?-3.9+(rnd()-.5)*1.4:10.6+(rnd()-.5)*2.4;P.g.position.set(P.x,0,P.z);P.g.rotation.y=dir>0?0:Math.PI;P.g.scale.setScalar(P.s);S.add(P.g);people.push(P)}
+ function posePerson(P,dt,P1,D){P.u+=(P1-P.u)*Math.min(1,dt*(P1>P.u?1.3:.7));const u=P.u;P.mt+=dt;
+  // ── 행동 고르기
+  const wantOpen=P.umb&&rainK>.2;
+  if(D>.3&&P.mode!=='run'){P.mode='run';P.cover=0}
+  if(!wantOpen)P.od=null;else if(P.od==null)P.od=Math.random()*2.2;
+  if(P.mode==='walk'){if(wantOpen&&P.uo<.5&&(P.od-=dt)<=0){P.mode='open';P.mt=0}else if(!P.umb&&rainK>.45&&Math.random()<dt*.25){P.mode='run';P.cover=Math.random()<.5?2:1}else if(rainK>.2&&D<.1&&Math.random()<dt*.045){P.mode='look';P.mt=0;P.lookT=1.6+Math.random()*1.6;P.back=Math.random()<.45}}
+  else if(P.mode==='open'){if(P.mt>1.25)P.mode='walk'}
+  else if(P.mode==='look'){if(P.mt>P.lookT){if(P.back){P.dir*=-1;P.rot=P.dir>0?0:Math.PI}P.mode='walk'}}
+  else if(P.mode==='run'&&rainK<.1&&D<.1&&P.cover){P.mode='walk';P.cover=0}
+  const run=P.mode==='run',stop=P.mode==='open'||P.mode==='look';
+  // 몸 방향(돌아설 때 부드럽게)
+  let dr=P.rot-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.g.rotation.y+=dr*Math.min(1,dt*5);
+  const turning=Math.abs(dr)>.3;
+  // ── 이동
+  const vT=stop||turning?0:run?(3.1+D*1.5):(.72+.85*u)*(1+D*1.8);P.sp+=(vT-P.sp)*Math.min(1,dt*4);const v=P.sp;P.x+=P.dir*v*dt;P.g.position.x=P.x;
+  const A=run?.62:.2+.2*u+D*.15,k=6.283/(4*.91*Math.sin(A))*(run?1.15:1);P.ph+=v*dt*k;const mv=Math.min(1,v/.4),s=Math.sin(P.ph)*mv,c=Math.cos(P.ph);
   P.legs[0].t.rotation.z=s*A;P.legs[1].t.rotation.z=-s*A;
-  const kn=i=>-(.05+Math.max(0,(i?-1:1)*c)*(.7+.2*u));P.legs[0].k.rotation.z=kn(0);P.legs[1].k.rotation.z=kn(1);
+  const kn=i=>-(.05+Math.max(0,(i?-1:1)*c)*mv*(run?1.35:.7+.2*u));P.legs[0].k.rotation.z=kn(0);P.legs[1].k.rotation.z=kn(1);
   P.legs.forEach(l=>l.f.rotation.z=-(l.t.rotation.z+l.k.rotation.z)*.9);
-  // 발 디딤: 빗물에 동그란 물결
-  const sg=s>0;if(sg!==P.sg){P.sg=sg;if(rainK>.08&&P.lane===0)splash(P.x+P.dir*Math.abs(Math.sin(A))*.9,P.z+(sg?.1:-.1))}
-  P.hip.position.y=.93-.035*(1-u)+(1-Math.abs(s))*.03;P.hip.rotation.y=s*.1;
-  P.tor.rotation.y=-s*.16;P.tor.rotation.z=-(.36*(1-u)+.04);
-  if(P.skirt){P.skirt.rotation.z=-P.tor.rotation.z*.75+s*.05;P.skirt.rotation.x=c*.03}
-  P.neck.rotation.z=-(.38*(1-u)+.12*u);P.head.rotation.z=-(.42*(1-u)+.18*u);
-  P.arms.forEach(a=>a.s.position.x=.05*(1-u));
+  const sg=s>0;if(sg!==P.sg&&mv>.3){P.sg=sg;if(rainK>.08&&P.lane===0)splash(P.x+P.dir*Math.abs(Math.sin(A))*.9,P.z+(sg?.1:-.1))}
+  P.hip.position.y=.93-.035*(1-u)+(1-Math.abs(s))*(run?.07:.03)*mv-(run?.04:0);P.hip.rotation.y=s*(run?.16:.1);
+  P.tor.rotation.y=-s*(run?.22:.16);P.tor.rotation.z=run?-(P.cover?.42:.3):-(.36*(1-u)+.04);
+  if(P.skirt){P.skirt.rotation.z=-P.tor.rotation.z*.75+s*(run?.12:.05);P.skirt.rotation.x=c*.03}
+  // 머리: 두리번거림
+  const lk=P.mode==='look'?Math.sin(P.mt*2.6)*.9*Math.min(1,P.mt*2):0;P.look+=(lk-P.look)*Math.min(1,dt*6);P.neck.rotation.y=P.look;
+  P.neck.rotation.z=run?-.15:-(.38*(1-u)+.12*u)*(P.mode==='look'?.3:1);P.head.rotation.z=run?-.1:-(.42*(1-u)+.18*u)*(P.mode==='look'?.2:1);
+  P.arms.forEach(a=>{a.s.position.x=.05*(1-u);a.s.rotation.x=0});
   P.faceM.opacity=.04+.3*u;
-  // 우산 쥔 팔: 펴면 가슴 앞으로 들어 올리고, 접으면 옆으로 늘어뜨림
-  const ar0=P.arms[0],ar1=P.arms[1];let open=0;
-  if(P.umb){open=Math.max(0,Math.min(1,1-u*1.25));ar0.s.rotation.z=.55*open+(-s*.25)*(1-open);ar0.e.rotation.z=1.45*open+.15*(1-open);ar0.s.rotation.x=-.25*open;
-   const tot=P.tor.rotation.z+ar0.s.rotation.z+ar0.e.rotation.z;P.umb.rotation.z=-tot+(1-open)*Math.PI+.3*open;P.umb.rotation.x=.25*open;
-   P.umbTop.scale.set(.08+.92*open,1+.45*(1-open),.08+.92*open);}
-  else{ar0.s.rotation.z=-s*(.28+.3*u);ar0.e.rotation.z=.18+.25*u}
-  // 폰 든 팔: 구부정하면 허리춤, 꼿꼿하면 가슴 높이
-  ar1.s.rotation.z=.12+.3*u;ar1.s.rotation.x=.18;ar1.e.rotation.z=.95+.75*u;
-  P.phoneM.color.setScalar(.22+.98*u);P.glow.material.opacity=.1+.42*u;
+  const ar0=P.arms[0],ar1=P.arms[1];
+  // ── 우산: 펴는 동작(들어 올림 → 팡 펼침) · 그친 비엔 걸으며 접음
+  if(P.umb){if(P.mode==='open'){const t=P.mt;P.uo=t<.45?0:Math.min(1.12,(t-.45)/.22);if(t>.67)P.uo=1+.12*Math.exp(-(t-.67)*7)*Math.cos((t-.67)*24)}
+   else if(wantOpen)P.uo=Math.min(1,P.uo+dt*2);else P.uo=Math.max(0,P.uo-dt*.8);
+   const raise=P.mode==='open'?Math.min(1,P.mt/.4):Math.min(1,P.uo*1.6),op=Math.max(0,Math.min(1.15,P.uo));
+   ar0.s.rotation.z=.55*raise+(-s*.25)*(1-raise);ar0.e.rotation.z=1.45*raise+.15*(1-raise);ar0.s.rotation.x=-.25*raise;
+   const tot=P.tor.rotation.z+ar0.s.rotation.z+ar0.e.rotation.z;P.umb.rotation.z=-tot+(1-raise)*Math.PI+.3*raise;P.umb.rotation.x=.25*raise;
+   const o=Math.max(.08,op);P.umbTop.scale.set(o,1+.45*(1-Math.min(1,op)),o)}
+  else if(P.cover){// 손으로 머리 가리기
+   ar0.s.rotation.z=2.55;ar0.e.rotation.z=1.95;ar0.s.rotation.x=-.55;
+   if(P.cover>1){ar1.s.rotation.z=2.55;ar1.e.rotation.z=1.95;ar1.s.rotation.x=.55}}
+  else{ar0.s.rotation.z=-s*(run?.9:.28+.3*u);ar0.e.rotation.z=run?1.3:.18+.25*u}
+  // 폰 든 팔: 구부정하면 허리춤, 꼿꼿하면 가슴 높이. 뛸 땐 흔듦 (두 손으로 가리면 폰은 숨김)
+  if(!(P.cover>1)){if(run&&!P.cover){ar1.s.rotation.z=s*.9;ar1.e.rotation.z=1.3}else if(run){ar1.s.rotation.z=s*.7;ar1.e.rotation.z=1.2}else{ar1.s.rotation.z=.12+.3*u;ar1.s.rotation.x=.18;ar1.e.rotation.z=.95+.75*u}}
+  const showPh=!run&&!(P.cover>1);P.phoneM.color.setScalar(showPh?.22+.98*u:.02);P.glow.material.opacity=showPh?.1+.42*u:0;
   if(P.x<-P.hw||P.x>P.hw){P.on=false;S.remove(P.g);return false}return true}
  // ── 차: nice=1 매끈한 쿠페 / 0 낡은 박스 세단
  const carM=[new T.MeshStandardMaterial({color:0x17181b,roughness:.55,metalness:.4}),new T.MeshStandardMaterial({color:0x1d2026,roughness:.18,metalness:.9})],glassM=new T.MeshStandardMaterial({color:0x050608,roughness:.08,metalness:.9}),tireM=new T.MeshStandardMaterial({color:0x050505,roughness:.9});

@@ -44,19 +44,19 @@
  const sp=document.createElement('div');sp.id='mdSplash';sp.className='wd';
  const PENCIL=(c,e)=>`<g><rect x="-7" y="0" width="14" height="150" rx="2" fill="${c}"/><rect x="-7" y="0" width="5" height="150" fill="rgba(255,255,255,.25)"/><polygon points="-7,150 7,150 0,176" fill="#f3d2a2"/><polygon points="-2.5,165 2.5,165 0,176" fill="#3a2a2a"/><rect x="-7" y="-14" width="14" height="10" fill="#cfd4da"/><rect x="-7" y="-26" width="14" height="13" rx="4" fill="${e}"/></g>`;
  sp.innerHTML=`<svg width="0" height="0" style="position:absolute"><filter id="wsInk"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></svg>
-  <div class="wd-desk"></div>
+  <div class="wd-world"><div class="wd-desk"></div>
   <svg class="wd-it wd-cup" viewBox="0 0 260 300"><g transform="translate(70,40) rotate(-14)">${PENCIL('#ffcb3d','#ff8fa3')}</g><g transform="translate(118,22) rotate(4)"><rect x="-6" y="0" width="12" height="160" rx="3" fill="#4f7cff"/><rect x="-6" y="0" width="4" height="160" fill="rgba(255,255,255,.3)"/><rect x="-7" y="-30" width="14" height="34" rx="5" fill="#2c4fc9"/><rect x="5" y="-26" width="4" height="40" rx="2" fill="#cfd8ff"/></g><g transform="translate(160,44) rotate(18)"><rect x="-9" y="-30" width="18" height="190" rx="5" fill="#7ee0a8"/><rect x="-9" y="-30" width="18" height="34" rx="5" fill="#3fb37a"/></g><g transform="translate(96,60) rotate(-4)">${PENCIL('#ff8a5c','#ffd1dc')}</g>
    <ellipse cx="128" cy="150" rx="92" ry="26" fill="#5fc4c8"/><path d="M36 150 L48 268 Q128 296 208 268 L220 150 Z" fill="#6fd3d6"/><path d="M36 150 L48 268 Q60 274 72 277 L62 150Z" fill="rgba(255,255,255,.22)"/><ellipse cx="128" cy="150" rx="92" ry="26" fill="none" stroke="#3aa3a8" stroke-width="5"/><ellipse cx="128" cy="152" rx="80" ry="19" fill="#2f8f93"/><path d="M110 200 q18 -16 36 0 q-18 22 -36 0z" fill="#fff" opacity=".7"/></svg>
   <svg class="wd-it wd-mug" viewBox="0 0 240 220"><ellipse cx="112" cy="200" rx="86" ry="14" fill="rgba(80,40,20,.18)"/><path d="M190 90 q48 4 44 46 q-4 38 -48 34" fill="none" stroke="#ff9db0" stroke-width="16"/><rect x="34" y="40" width="160" height="150" rx="24" fill="#ffb3c1"/><ellipse cx="114" cy="44" rx="80" ry="22" fill="#ff9db0"/><ellipse cx="114" cy="46" rx="68" ry="16" fill="#7a4a32"/><ellipse cx="100" cy="42" rx="20" ry="5" fill="#a0694a"/><path d="M90 110 q12 -14 24 0 q12 -14 24 0 q0 18 -24 32 q-24 -14 -24 -32z" fill="#fff" opacity=".85"/></svg>
   <svg class="wd-it wd-note" viewBox="0 0 220 220"><g transform="rotate(8 110 110)"><rect x="24" y="30" width="170" height="164" fill="rgba(80,40,20,.15)"/><rect x="18" y="22" width="170" height="164" fill="#fff07a"/><path d="M18 22 h170 v26 h-170z" fill="#ffe34a"/><g fill="#ffb52e" transform="translate(70,82) scale(1.3)"><ellipse cx="20" cy="26" rx="9" ry="7.5"/><circle cx="10" cy="15" r="3.8"/><circle cx="16.5" cy="9.5" r="3.8"/><circle cx="23.5" cy="9.5" r="3.8"/><circle cx="30" cy="15" r="3.8"/></g><path d="M44 158 q30 -12 60 0 t60 0" stroke="#e0a400" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>
   <svg class="wd-it wd-pen" viewBox="0 0 420 120"><g transform="rotate(-16 210 60)"><rect x="40" y="48" width="300" height="20" rx="4" fill="#ffd04a"/><rect x="40" y="48" width="300" height="7" fill="rgba(255,255,255,.3)"/><polygon points="340,48 340,68 378,58" fill="#f3d2a2"/><polygon points="366,54 366,62 378,58" fill="#3a2a2a"/><rect x="20" y="48" width="22" height="20" fill="#cfd4da"/><rect x="2" y="48" width="20" height="20" rx="6" fill="#ff8fa3"/></g></svg>
   <svg class="wd-it wd-clip" viewBox="0 0 200 120"><path d="M30 70 h110 a22 22 0 0 0 0 -44 h-100 a14 14 0 0 0 0 28 h90" fill="none" stroke="#b9c4d0" stroke-width="7" stroke-linecap="round"/><g transform="translate(110,70) rotate(24)"><rect x="0" y="0" width="70" height="34" rx="6" fill="#ff9db0"/><rect x="0" y="0" width="28" height="34" rx="6" fill="#7ab8ff"/></g></svg>
-  <div class="sp-scr"><div class="sp-logo wd-paper"><div class="wd-sheet"></div><div class="wd-flap"></div>
+  <div class="sp-scr"><div class="sp-logo wd-paper"><div class="wd-sheet"></div><div class="wd-flap"></div><div class="wd-sshadow"></div>
    <div class="ws-mark wd-mark"><div class="ws-seal wd-seal"><div class="wd-chars"><canvas class="wd-ik" width="16" height="18"></canvas><b class="wd-hrt">♥</b><canvas class="wd-ie" width="16" height="18"></canvas></div>
     <div class="sp-l1 wd-t1"><span>Karly</span><span class="sp-amp">&amp;</span><span>Elli</span></div><div class="sp-l1 wd-t2"><span>WORKSHOP</span></div></div><div class="ws-ink"></div></div>
    <div class="ws-stamp"><i class="ws-knob"></i><i class="ws-neck"></i><i class="ws-base"></i></div>
    <canvas class="sp-kar" width="16" height="18"></canvas><canvas class="ws-elli" width="16" height="18"></canvas></div>
-  <div class="sp-load"><div class="sp-lt">LOADING SYSTEM FILES</div><div class="sp-bar"><i></i></div><div class="sp-ls"></div></div></div>`;
+  <div class="sp-load"><div class="sp-lt">LOADING SYSTEM FILES</div><div class="sp-bar"><i></i></div><div class="sp-ls"></div></div></div></div><div class="wd-vig"></div>`;
  document.body.appendChild(sp);
  const scr=sp.querySelector('.sp-scr'),paper=sp.querySelector('.wd-paper'),mark=sp.querySelector('.wd-mark'),seal=sp.querySelector('.wd-seal'),ink=sp.querySelector('.ws-ink'),stamp=sp.querySelector('.ws-stamp'),sbase=sp.querySelector('.ws-base');
  const kar=sp.querySelector('.sp-kar'),elli=sp.querySelector('.ws-elli'),ik=sp.querySelector('.wd-ik'),ie=sp.querySelector('.wd-ie'),bar=sp.querySelector('.sp-bar i'),ls=sp.querySelector('.sp-ls');
@@ -81,7 +81,8 @@
   // 도장 크기를 낙관에 맞추고 쾅
   const sw=seal.offsetWidth,sh=seal.offsetHeight;stamp.style.width=(sw+24)+'px';stamp.style.height=Math.round((sh+4)/.56)+'px';
   stamp.style.left=(seal.offsetLeft+mark.offsetLeft-12)+'px';stamp.style.top=(mark.offsetTop+seal.offsetTop+sh+2-Math.round((sh+4)/.56))+'px';
-  sp.classList.add('drop');sx('whoosh');await wait(430*k);
+  const ssh=sp.querySelector('.wd-sshadow');ssh.style.left=(mark.offsetLeft+seal.offsetLeft-20)+'px';ssh.style.top=(mark.offsetTop+seal.offsetTop-14)+'px';ssh.style.width=(sw+40)+'px';ssh.style.height=(sh+28)+'px';
+  sp.classList.add('drop');sx('whoosh');await wait(460*k);
   sp.classList.add('slam');sx('slam');splat();sbase.style.transform='translateX(-50%) scale(1.06,.88)';await wait(110);sbase.style.transform='';await wait(280*k);
   sp.classList.add('lift');sx('whoosh',1);await wait(260*k);mark.classList.add('reveal');sx('chime');
   await wait(650*k);sx('sparkle');sp.classList.add('glint');
@@ -118,7 +119,7 @@
     clearInterval(iv)})()}
   T.push(setTimeout(()=>{run(kar,kpaint,R1,0);run(elli,epaint,R2,90)},420));
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove();sx('cut')},END*1000));
-  T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');load(1400,true)},END*1000+380))}
+  T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');sp.classList.add('flat');load(1400,true)},END*1000+380))}
  function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>sp.remove(),450)}
  // 로딩: 실제로 글꼴과 노심 화면 준비를 기다림
  async function load(ms,bad){sp.classList.add('ld');const steps=bad?['<b class="sp-bad">[ !! ] MEMORY CORRUPTION DETECTED</b>','[ OK ] AUDIO ENGINE · RECOVERED','[ OK ] FORMULA SET 13/13','<b class="sp-bad">[ !! ] KARLY.EXE · 응답 없음 (도망감)</b>']:['[ OK ] AUDIO ENGINE','[ OK ] FORMULA SET 13/13','[ OK ] CORE TELEMETRY','[ OK ] KARLY.EXE'];if(bad)sp.classList.add('bad');const t0=performance.now();

@@ -523,3 +523,45 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 #mdSplash.wd .sp-amp{text-shadow:none}
 #mdSplash.wd .wd-t1{font-size:clamp(34px,7.4vw,64px)}#mdSplash.wd .wd-t2{font-size:clamp(13px,2.6vw,21px)}
 .wd-chars canvas{width:clamp(54px,9.6vw,90px)}
+
+/* ── 시그니처 입체감: 비스듬히 내려다보는 카메라 */
+#mdSplash.wd{perspective:1100px;perspective-origin:50% 24%}
+.wd-world{position:absolute;inset:-22vh -26vw -8vh;transform-style:preserve-3d;transform-origin:50% 60%;transform:rotateX(44deg) translateZ(-160px) translateY(-6vh);transition:transform 5.5s cubic-bezier(.16,.7,.2,1)}
+#mdSplash.wd.on .wd-world{transform:rotateX(30deg) translateZ(0) translateY(-2vh)}
+#mdSplash.wd.flat .wd-world{transform:none;transition:none;inset:0}
+#mdSplash.wd .sp-scr,#mdSplash.wd .wd-paper{transform-style:preserve-3d}
+.wd-cup{left:20vw;top:12vh}.wd-mug{right:22vw;top:14vh}.wd-note{right:21vw;bottom:14vh}.wd-pen{left:19vw;bottom:13vh}.wd-clip{left:44vw;bottom:6vh}
+/* 서 있는 물건: 카메라를 향해 세움 */
+.wd-cup,.wd-mug{transform-origin:50% 92%;transform:rotateX(-30deg) translateY(-18px) scale(.86)}
+.wd-cup.in,.wd-mug.in{transform:rotateX(-30deg)}
+/* 초점 흐림: 먼 물건은 살짝, 가까운 물건은 더 */
+.wd-cup.in,.wd-mug.in{filter:drop-shadow(0 10px 8px rgba(70,30,10,.3)) blur(.4px)}
+.wd-pen.in,.wd-note.in,.wd-clip.in{filter:drop-shadow(0 6px 5px rgba(70,30,10,.28)) blur(1.1px)}
+/* 종이: 접힌 쪽이 실제로 들림 */
+.wd-flap{transform:rotateY(178deg);backface-visibility:visible}
+.wd-paper.unfold .wd-flap{transform:rotateY(0deg)}
+.wd-sheet{box-shadow:0 30px 40px rgba(60,25,5,.35),0 4px 6px rgba(60,25,5,.2)}
+/* 도장: 높은 곳에서 수직 낙하 (종이 면에서 위로 = translateZ) + 세워서 보이게 */
+#mdSplash.wd .ws-stamp{transform-origin:50% 100%;transform:translateZ(900px) rotateX(-30deg)}
+#mdSplash.wd.drop .ws-stamp{transform:translateZ(0) rotateX(-30deg);transition:transform .46s cubic-bezier(.62,0,.95,.45)}
+#mdSplash.wd.lift .ws-stamp{transform:translateZ(900px) rotateX(-30deg);transition:transform .6s cubic-bezier(.3,.1,.5,1)}
+.ws-knob{background:radial-gradient(circle at 32% 28%,#ffe2bd,#d79a5f 45%,#9c6235 85%)!important}
+.ws-neck{background:linear-gradient(90deg,#9c6235,#f0bd85 40%,#b77a44 75%,#8a552c)!important}
+.ws-base{background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 18%,transparent 80%,rgba(0,0,0,.16)),linear-gradient(#f3c48e 0 12%,#e2ab70 12% 66%,#9c6435 66% 73%,var(--ink) 73%)!important}
+.wd-sshadow{position:absolute;z-index:1;border-radius:30px;background:rgba(60,20,10,.5);filter:blur(28px);opacity:0;transform:scale(1.8)}
+#mdSplash.wd.drop .wd-sshadow{opacity:.75;transform:scale(1);filter:blur(5px);transition:opacity .46s ease-in,transform .46s cubic-bezier(.62,0,.95,.45),filter .46s ease-in}
+#mdSplash.wd.lift .wd-sshadow{opacity:0;transform:scale(1.8);filter:blur(28px);transition:all .5s ease-out}
+/* 살아난 캐릭터와 말풍선도 세워서 */
+#mdSplash.wd .sp-kar,#mdSplash.wd .ws-elli{transform-origin:50% 100%;transform:rotateX(-30deg) skewX(var(--sk,0deg)) scale(var(--fx,1),1)}
+#mdSplash.wd .sp-ex{transform:rotateX(-30deg)}
+/* 화면 가장자리 어둡게 (렌즈 느낌) */
+.wd-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 48%,transparent 55%,rgba(30,10,0,.45) 100%);opacity:0;transition:opacity .6s}
+#mdSplash.wd.on .wd-vig{opacity:1}#mdSplash.wd.flat .wd-vig,#mdSplash.wd.gl .wd-vig{opacity:0}
+/* 기울인 카메라 기준 배치 보정 (월드 상자가 화면보다 커서 그만큼 안쪽으로) */
+#mdSplash.wd .wd-world>.sp-scr{position:absolute;left:26vw;top:22vh;width:100vw;height:100vh}
+#mdSplash.wd.flat .wd-world>.sp-scr{left:0;top:0}
+.wd-cup{left:31vw!important;top:19vh!important;width:clamp(170px,25vw,320px)!important}
+.wd-mug{right:30vw!important;left:auto!important;top:23vh!important;width:clamp(130px,17vw,230px)!important}
+.wd-note{right:31vw!important;left:auto!important;bottom:15vh!important;top:auto!important;width:clamp(110px,14vw,190px)!important}
+.wd-pen{left:29vw!important;bottom:16vh!important;top:auto!important;width:clamp(170px,25vw,340px)!important}
+.wd-clip{left:62vw!important;bottom:11vh!important;top:auto!important}

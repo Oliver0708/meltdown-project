@@ -213,3 +213,5 @@ function wpBoot(){if(WPB)return;const box=document.createElement('div');box.id='
 function wpBootEnd(){if(!WPB)return;WPB.tm.forEach(x=>{clearTimeout(x);clearInterval(x)});WPB.box.remove();WPB.st.remove();WPB=null;WP.bootUntil=0;IGN=1}
 function wpBootSkip(){document.documentElement.classList.remove('wpPre');if(WPB){wpBootEnd();try{REV.on=false}catch(e){}}WP.noBoot=1}
 if(WP.on)setTimeout(()=>{if(!WP.noBoot)wpBoot();setTimeout(()=>document.documentElement.classList.remove('wpPre'),WP.noBoot?60:3600)},120);
+
+$v('vTutAgain').addEventListener('click',()=>{vSheet(null);setTimeout(startTut,250)});

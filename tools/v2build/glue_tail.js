@@ -17,3 +17,4 @@ requestAnimationFrame(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))});setTimeou
 })();
 
 document.querySelectorAll('#vLang [data-l]').forEach(b=>{b.classList.toggle('on',b.dataset.l===window.MD_LANG);b.addEventListener('click',()=>{try{window.mdSetLang(b.dataset.l)}catch(e){}})});
+

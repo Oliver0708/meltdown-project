@@ -17,3 +17,14 @@
  setLvl(lvl);perf();window.MDP&&MDP.on(perf);
  const box=document.getElementById('vCrtS');if(box){box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLvl(+b.dataset.crts)});setLvl(lvl)}
 })();
+
+// ---------- 경보 옵션(사이렌 소리 · 붉은 경보 효과) + 설정 창 탭 ----------
+window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}},s=(k,v)=>{try{localStorage.setItem('mdv2-'+k,v)}catch(e){}};
+ const O={siren:g('siren')!=='0',redfx:g('redfx')!=='0'};
+ [['vSiren','siren'],['vRedFx','redfx']].forEach(([id,k])=>{const b=document.getElementById(id);if(!b)return;b.classList.toggle('on',O[k]);
+  b.addEventListener('click',()=>{O[k]=!O[k];b.classList.toggle('on',O[k]);s(k,O[k]?'1':'0');if(k==='redfx'&&!O[k]){document.body.classList.remove('alarm','alHi')}})});
+ return O})();
+{const tb=document.getElementById('vSetTabs');if(tb){const sh=document.getElementById('vSetS');let cur='gen';try{cur=localStorage.getItem('mdv2-setTab')||'gen'}catch(e){}
+ const show=k=>{cur=k;tb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pane===k));sh.querySelectorAll('.vspane').forEach(p=>p.classList.toggle('on',p.dataset.pane===k));const sb=sh.querySelector('.vsb');if(sb)sb.scrollTop=0;try{localStorage.setItem('mdv2-setTab',k)}catch(e){}};
+ tb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.pane)});show(cur);
+ const bv=document.getElementById('vBuild'),m=document.querySelector('meta[name=md-build]');if(bv&&m)bv.textContent=m.content}}

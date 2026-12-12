@@ -750,3 +750,11 @@ body.crt-lite .cf-rb,body.crt-nogr .cf-gr{display:none}body.crt-lite .cf-st{anim
 .vcrts{display:flex;gap:4px}
 .vcrts button{font:700 11px var(--mono);color:var(--acc);background:#010804;border:1px solid var(--accD);border-radius:3px;padding:5px 8px;cursor:pointer}
 .vcrts button.on{border-color:var(--acc);box-shadow:0 0 10px var(--accA);background:color-mix(in srgb,var(--acc) 14%,#010804)}
+
+/* 설정 창 탭 */
+.vstabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 8px}
+.vstabs button{font:700 12px var(--mono);letter-spacing:.12em;color:var(--acc);background:#010804;border:1px solid var(--accD);border-radius:3px;padding:7px 0;cursor:pointer}
+.vstabs button.on{color:#000;background:var(--acc);border-color:var(--acc);box-shadow:0 0 12px var(--accA);text-shadow:none}
+.vspane{display:none}.vspane.on{display:block;animation:vsIn .18s steps(3)}
+@keyframes vsIn{from{opacity:0;transform:translateY(4px)}}
+.vbuild{font:700 11px var(--mono);opacity:.8}

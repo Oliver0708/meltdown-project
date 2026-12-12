@@ -1,9 +1,9 @@
  // ── 경보: 사이렌과 연동 · 강한 경광등 · 붉은 점멸 · 경고 띠 · 화면 간섭 · UI 반응 ──
- const sirOn=play&&N&&N.sPh!=null&&S.siren>.05&&(U||0)>=S.sirenAt,sHi=N&&N.sPh!=null?Math.sin(2*Math.PI*N.sPh)>0:Math.sin(now*5)>0;
+ const RF=!window.MDO||MDO.redfx,sirOn=play&&N&&N.sPh!=null&&S.siren>.05&&(U||0)>=S.sirenAt&&(!window.MDO||MDO.siren),sHi=N&&N.sPh!=null?Math.sin(2*Math.PI*N.sPh)>0:Math.sin(now*5)>0;
  const al=Math.min(1,Math.max(alarm>0?1:0,heat>.72?(heat-.72)*3.6:0,sirOn?.45+.55*Math.min(1,S.siren*1.6):0));if(alarm>0)alarm-=dt;
- {const k=al>.02?(Math.round(al*20)/20)+(sHi?'h':'l'):'0';if(k!==SV2.alK){SV2.alK=k;document.documentElement.style.setProperty('--al',al.toFixed(2));document.body.classList.toggle('alarm',al>.02);document.body.classList.toggle('alHi',al>.02&&sHi)}}
- if(al>.6&&!SV2.vib&&VFX){SV2.vib=1;try{navigator.vibrate&&navigator.vibrate([90,60,90,60,160])}catch(e){}}if(al<.2)SV2.vib=0;
- if(al>0){const mob=W<=760,lr=mob?16:24,ly=mob?64:70,sp=now*(4.2+al*2.5),a=al*(DM?.6:1);lamp(W*.08,ly,sp,a,lr);lamp(W*.92,ly,-sp+1.3,a,lr);lamp(W*.5,H-6,sp*.8+2.1,a*.7,lr*.8);
+ {const k=al>.02&&RF?(Math.round(al*20)/20)+(sHi?'h':'l'):'0';if(k!==SV2.alK){SV2.alK=k;document.documentElement.style.setProperty('--al',al.toFixed(2));document.body.classList.toggle('alarm',al>.02);document.body.classList.toggle('alHi',al>.02&&sHi)}}
+ if(al>.6&&!SV2.vib&&VFX&&RF){SV2.vib=1;try{navigator.vibrate&&navigator.vibrate([90,60,90,60,160])}catch(e){}}if(al<.2)SV2.vib=0;
+ if(al>0&&RF){const mob=W<=760,lr=mob?16:24,ly=mob?64:70,sp=now*(4.2+al*2.5),a=al*(DM?.6:1);lamp(W*.08,ly,sp,a,lr);lamp(W*.92,ly,-sp+1.3,a,lr);lamp(W*.5,H-6,sp*.8+2.1,a*.7,lr*.8);
   // 사이렌 높은 음마다 화면 전체가 붉게 번쩍
   if(sHi){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,20,10,${.09*a})`;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
   const pulse=.5+.5*Math.sin(now*12),v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.72);v.addColorStop(0,'rgba(255,0,0,0)');v.addColorStop(1,`rgba(255,10,0,${(.24+.34*(sHi?1:pulse*.5))*al})`);g.fillStyle=v;g.fillRect(0,0,W,H);

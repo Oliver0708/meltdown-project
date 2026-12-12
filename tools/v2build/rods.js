@@ -9,7 +9,7 @@
   if(window.mdMX)mdMX(on&&!WP.live&&play?fd:null,ny,now,dt);SV2.kPrev=kick;SV2.rip=(SV2.rip||[]).filter(t=>now-t<.9);SV2.rin=(SV2.rin||[]).filter(t=>now-t<.6);
   if(SV2.wasPlay&&!play&&!melted)SV2.scram=now;SV2.wasPlay=play;const scr=SV2.scram!=null?Math.max(0,1-(now-SV2.scram)/.7):0;SV2.scrV=scr;const C3=!!(window.C3D&&C3D.on);
   let fc=null;if(play&&fOn()){try{const a2=fActive(at);fc=a2&&a2.cur!=null&&a2.cur>=0?a2.cur:null}catch(e){}}
-  const sir=play&&N&&N.sPh!=null&&S.siren>.05&&(U||0)>=S.sirenAt?(Math.sin(2*Math.PI*N.sPh)>0?1:.35):0;
+  const sir=play&&N&&N.sPh!=null&&S.siren>.05&&(U||0)>=S.sirenAt&&(!window.MDO||MDO.siren)?(Math.sin(2*Math.PI*N.sPh)>0?1:.35):0;
   rods.forEach(o=>{if(o.d==null){o.d=Math.min(1,Math.hypot(o.x,o.y)/.93);o.ang=Math.atan2(o.y,o.x);o.sec=Math.floor(((o.ang+Math.PI/2)%6.283+6.283)%6.283/6.283*13)}
    let px=o.x*R,py=o.y*R;if(melted||heat>.9){const j=R*.012*(melted?1:(heat-.9)*10);px+=(Math.random()-.5)*j;py+=(Math.random()-.5)*j}
    if(o.ctl){const ins=Math.max(scr,1-Math.min(1,heat*1.15));o.lit=0;if(!C3){g.fillStyle=`rgba(20,24,30,${.65+.35*(1-heat)})`;g.beginPath();g.arc(px,py,rr*1.05,0,6.283);g.fill();

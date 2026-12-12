@@ -356,3 +356,18 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .sp-bar i{display:block;height:100%;width:0;background:var(--acc);box-shadow:0 0 10px var(--acc)}
 .sp-ls{font-size:12px;opacity:.75;line-height:1.75;min-height:7em}
 .pwr .pres{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font:600 11px/1 var(--mono);letter-spacing:.32em;color:var(--acc);opacity:.45}
+
+/* 시작 로고 · 오류로 깨지는 끝 */
+#mdSplash.gl .sp-l1{animation:spGl .11s steps(2) infinite;color:#ffd0c8;text-shadow:-3px 0 rgba(255,40,60,.9),3px 0 rgba(0,240,255,.7),0 0 18px rgba(255,60,60,.6)}
+#mdSplash.gl .sp-amp{color:#fff;text-shadow:-4px 0 #ff2840,4px 0 #00f0ff}
+@keyframes spGl{0%{transform:translate(0,0) skewX(0);clip-path:inset(0 0 0 0)}25%{transform:translate(-9px,2px) skewX(-8deg);clip-path:inset(18% 0 46% 0)}50%{transform:translate(7px,-3px) skewX(6deg);clip-path:inset(0 0 62% 0)}75%{transform:translate(-4px,0) skewX(3deg);clip-path:inset(52% 0 0 0)}100%{transform:translate(2px,1px);clip-path:inset(0 0 0 0)}}
+#mdSplash.gl .sp-l2,#mdSplash.gl .sp-l3{animation:spGl .17s steps(2) infinite reverse}
+.sp-noise{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;mix-blend-mode:screen;pointer-events:none;opacity:0}
+.sp-dump{position:absolute;inset:0;margin:0;padding:4px 6px;overflow:hidden;font:12px/14px var(--mono);color:rgba(255,80,80,.62);text-shadow:0 0 6px rgba(255,40,40,.5);white-space:pre;pointer-events:none;mix-blend-mode:screen}
+.sp-ex{position:absolute;font:900 22px var(--mono);color:#fff;text-shadow:0 0 10px #ff3040;animation:spEx .3s steps(2) infinite}
+@keyframes spEx{50%{transform:translateY(-4px) scale(1.15)}}
+#mdSplash.cut .sp-scr,#mdSplash.cut .sp-dump,#mdSplash.cut .sp-noise{display:none}
+#mdSplash.cut::before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:#ff3040;box-shadow:0 0 18px #ff3040,0 0 40px #ff3040;animation:spCut .3s ease-out forwards}
+@keyframes spCut{0%{transform:scaleX(1);opacity:1}100%{transform:scaleX(0);opacity:0}}
+#mdSplash.bad .sp-load{color:#ffb0a8}.sp-bad{color:#ff5a5a;text-shadow:0 0 8px rgba(255,60,60,.7);font-weight:600}
+#mdSplash.bad .sp-bar{border-color:#ff5a5a}#mdSplash.bad .sp-bar i{background:linear-gradient(90deg,#ff5a5a,var(--acc))}

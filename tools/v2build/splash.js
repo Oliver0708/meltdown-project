@@ -169,7 +169,7 @@
   T.push(setTimeout(()=>{run(kar,kpaint,R1,0);run(elli,epaint,R2,90)},420));
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove();sx('cut')},END*1000));
   T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');sp.classList.add('flat');load(1400,true)},END*1000+380))}
- function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>sp.remove(),450)}
+ function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();glStop()},450)}
  // 로딩: 실제로 글꼴과 노심 화면 준비를 기다림
  async function load(ms,bad){sp.classList.add('ld');const steps=bad?['<b class="sp-bad">[ !! ] MEMORY CORRUPTION DETECTED</b>','[ OK ] AUDIO ENGINE · RECOVERED','[ OK ] FORMULA SET 13/13','<b class="sp-bad">[ !! ] KARLY.EXE · 응답 없음 (도망감)</b>']:['[ OK ] AUDIO ENGINE','[ OK ] FORMULA SET 13/13','[ OK ] CORE TELEMETRY','[ OK ] KARLY.EXE'];if(bad)sp.classList.add('bad');const t0=performance.now();
   const fonts=(document.fonts&&document.fonts.ready||Promise.resolve()).catch(()=>{});let k=0;
@@ -182,5 +182,22 @@
  const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart'].forEach(t=>removeEventListener(t,eat,{capture:true}));
  const fin0=finish;finish=function(){fin0();setTimeout(off,120)};
  const bad=again&&(LS.get('splashBad')==='1'||Math.random()<.35);
- wsIntro(again?.8:1,bad);
+ // ── WebGL 시그니처 (안 되면 CSS 버전)
+ let GLS=null;function glStop(){if(GLS){try{GLS.stop()}catch(e){}GLS=null}}
+ function hasGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+ function loadGL(){return new Promise(res=>{if(window.MDGL)return res(true);const s=document.createElement('script');s.src='mdgl.js';s.async=true;s.onload=()=>res(!!window.MDGL);s.onerror=()=>res(false);document.head.appendChild(s);setTimeout(()=>res(!!window.MDGL),5000)})}
+ function glDump(){const W_=innerWidth,H_=innerHeight,nz=document.createElement('canvas');nz.className='sp-noise';nz.width=160;nz.height=90;sp.appendChild(nz);const nc=nz.getContext('2d');
+  const dump=document.createElement('pre');dump.className='sp-dump';sp.appendChild(dump);const cols=Math.ceil(W_/7.3),rows=Math.ceil(H_/14)+2;
+  const HX='0123456789ABCDEF',MSG=['!! CORE-13 MEMORY FAULT !!','KARLY.EXE · ELLI.EXE ESCAPED','!! CONTAINMENT BREACH !!','ERR 0xDEAD_BEEF','FATAL: WORKSHOP.SYS'];
+  const line=n=>{let o='';while(o.length<cols){if(Math.random()<.04*n){o+=' '+MSG[Math.random()*MSG.length|0]+' '}else{o+='0x';for(let i=0;i<4;i++)o+=HX[Math.random()*16|0];o+=Math.random()<.3?'█▓▒░'[Math.random()*4|0]:' '}}return o.slice(0,cols)};
+  const L=[],t0=performance.now();let live=true;
+  (function f(){if(done||!live)return;const e=(performance.now()-t0)/1000;const img=nc.createImageData(160,90);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255*(Math.random()<.5?1:.25);img.data[i]=v;img.data[i+1]=v*.55;img.data[i+2]=v*.5;img.data[i+3]=255}nc.putImageData(img,0,0);
+   nz.style.opacity=(.04+Math.min(.22,e*.1)*Math.random()).toFixed(2);if(e>1.2){const add=Math.min(4,1+(e-1.2)*2.6|0);for(let i=0;i<add;i++)L.push(line(e*.7));while(L.length>rows)L.shift();dump.textContent=L.join('\n')}requestAnimationFrame(f)})();
+  return ()=>{live=false;nz.remove();dump.remove()}}
+ function glIntro(k,bad){const host=document.createElement('div');host.className='wd-gl';sp.prepend(host);sp.classList.add('glm','on');let endDump=null;
+  const cue=c=>{if(done)return;if(c==='whoosh1')sx('whoosh',1);else if(c==='glitch'){sx('static',3.2);endDump=glDump()}else if(c==='pop'){sx('pop');sx('pop',1)}else if(c==='cut'){sx('cut');endDump&&endDump()}else sx(c)};
+  try{const lowQ=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4;GLS=mdSigGL(host,{q:lowQ?.75:1,bad,onCue:cue,isDone:()=>done})}catch(e){console.warn('GL',e);host.remove();sp.classList.remove('glm');return false}
+  GLS.play(k,()=>{if(done)return;endDump&&endDump();if(bad){glStop();host.remove();world.style.transform='none';sp.classList.add('flat');load(1400,true)}else{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>finish());setTimeout(finish,700)}});
+  return true}
+ (async()=>{const k=again?.8:1;const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)})();
 })();

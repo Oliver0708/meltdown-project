@@ -161,7 +161,7 @@ function v1Colors(){const b=VT.stops[0][1],r=document.documentElement.style,c='#
  r.setProperty('--glow',c);r.setProperty('--ink',c);r.setProperty('--dim',a(.6));r.setProperty('--line',a(.4));r.setProperty('--pan','rgba(0,8,4,.9)');r.setProperty('--bg','#000');r.setProperty('--yel','#ffd166');r.setProperty('--red','#ff5a3c');r.setProperty('--accD',a(.18));r.setProperty('--vline',a(DM?.32:.55));
  try{applyTheme('crt')}catch(e){}}
 """
-code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'glue_tail.js').read()
+code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'glue_tail.js').read()
 # v1 스크립트 블록 끝(마지막 '}\n</script>' 앞)에 넣기
 end=s.index("}\n</script>\n<script type=\"text/plain\" id=\"lamesrc\">")
 s=s[:end]+code+"\n"+s[end:]
@@ -181,6 +181,7 @@ _og=('<meta name="description" content="수식만으로 만드는 원자로 멜�
 s=s.replace('<link rel="manifest"',_og+'<link rel="manifest"',1)
 import datetime as _dt,os as _os
 _root=_os.path.dirname(_os.path.abspath(OUT));_ver=(_dt.datetime.utcnow()+_dt.timedelta(hours=9)).strftime('%m%d-%H%M%S')
+import shutil as _sh;_sh.copyfile(B+'mdgl.js',_os.path.join(_root,'mdgl.js'))
 open(_os.path.join(_root,'sw.js'),'w').write(open(B+'sw.js').read().replace('__VER__',_ver))
 open(_os.path.join(_root,'manifest.webmanifest'),'w').write(_j.dumps({'name':'PROJECT MELTDOWN · 멜트다운 사운드 신시사이저','short_name':'MELTDOWN','description':'수식만으로 만드는 원자로 멜트다운 사운드 신시사이저','lang':'ko','start_url':'./','scope':'./','id':'./','display':'standalone','orientation':'any','background_color':'#000000','theme_color':'#020804',
  'icons':[{'src':'icons/icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icons/icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icons/icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},ensure_ascii=False,indent=1))

@@ -617,3 +617,7 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .wd-mark.wet .wd-seal{animation:wdDry 2.2s ease-out forwards}
 @keyframes wdDry{0%{filter:url(#wsInk) saturate(1.5) brightness(1.06) blur(.6px)}100%{filter:url(#wsInk) saturate(1) brightness(1)}}
 #mdSplash.wd .wd-desk{inset:-90vh -40vw -20vh -40vw!important}
+
+/* 시그니처 WebGL 모드 */
+.wd-gl{position:absolute;inset:0;z-index:0;background:#050302}
+#mdSplash.glm .wd-world>*:not(.sp-scr),#mdSplash.glm .sp-scr>.wd-paper,#mdSplash.glm .wd-glow,#mdSplash.glm .wd-warm,#mdSplash.glm .wd-dark,#mdSplash.glm .wd-dust,#mdSplash.glm .wd-vig,#mdSplash.glm .wd-black{display:none!important}

@@ -791,6 +791,7 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 
 /* 타이틀~부팅 시작 사이에는 전원 버튼 화면을 절대 보이지 않음 */
 body.sig-on #pwr>*:not(.pwr-led){visibility:hidden!important}body.sig-on #pwr{background:#000}
+body.sig-on #coreC{opacity:0!important}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -3996,7 +3997,7 @@ window.mdSigGL=function(host,opt){
   const led=document.createElement('i');led.className='pwr-led';pw.appendChild(led);setTimeout(()=>led.classList.add('on'),4450);
   setTimeout(()=>{led.remove();if(pw.classList.contains('gone'))return;
    try{if(typeof powerOn==='function')powerOn(snd);else document.getElementById('pwrB').click()}catch(e){try{document.getElementById('pwrB').click()}catch(e2){}}
-   pw.classList.add('gone');setTimeout(()=>{pw.classList.remove('void');document.body.classList.remove('sig-on')},700);
+   pw.classList.add('gone');setTimeout(()=>{pw.classList.remove('void');document.body.classList.remove('sig-on')},1600);
    setTimeout(()=>{const crt=document.getElementById('crt');if(crt&&!crt.classList.contains('on')&&typeof boot==='function'&&!booting){try{boot()}catch(e){}}},1500)},VB*1000)}
  function walkSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.55*Math.min(1.5,VOL.intro);o.connect(A.destination);
   const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;

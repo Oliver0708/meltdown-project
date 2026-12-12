@@ -706,3 +706,4 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 
 /* 타이틀~부팅 시작 사이에는 전원 버튼 화면을 절대 보이지 않음 */
 body.sig-on #pwr>*:not(.pwr-led){visibility:hidden!important}body.sig-on #pwr{background:#000}
+body.sig-on #coreC{opacity:0!important}

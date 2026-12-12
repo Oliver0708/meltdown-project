@@ -3458,6 +3458,9 @@ function wpApply(k,v){try{
  if(k==='mdshake'){FXS.shake=!!v;fxSync()}
  if(k==='mdflash'){FXS.flash=!!v;fxSync()}
  if(k==='mdscan'){const on=$v('vScan').classList.contains('on');if(!!v!==on)$v('vScan').click()}
+ if(k==='mdcrt'){const lv=Math.max(0,Math.min(3,(+v)|0)),on=$v('vScan').classList.contains('on');if((lv>0)!==on)$v('vScan').click();if(lv>0&&window.mdCrt)mdCrt.set(lv)}
+ if(k==='md3d'){if(window.C3D){C3D.set(!!v);const b=document.getElementById('vCore3d');b&&b.classList.toggle('on',!!v)}}
+ if(k==='mdred'){if(window.MDO){MDO.redfx=!!v;const b=document.getElementById('vRedFx');b&&b.classList.toggle('on',!!v);if(!v)document.body.classList.remove('alarm','alHi')}}
  const num=x=>+x;
  if(k==='mdsens')WP.sens=Math.max(.3,num(v)||1);
  if(k==='mdpulse')WP.pulseG=Math.max(0,num(v));

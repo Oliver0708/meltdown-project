@@ -397,3 +397,4 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .sp-spark{position:absolute;width:4px;height:4px;background:#e8fbff;box-shadow:0 0 8px #8ef;animation:spSpark .45s ease-out forwards}
 @keyframes spSpark{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 .sp-kar{transform:scale(calc(var(--fx,1) * var(--sx,1)),var(--sy,1))}
+#vPetNow,#vTutAgain,#vInstall{white-space:nowrap;flex-shrink:0;width:auto!important}

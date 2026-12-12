@@ -482,6 +482,7 @@ body.wp:not(.wpkarly) #karPet{display:none!important}
 .sp-spark{position:absolute;width:4px;height:4px;background:#e8fbff;box-shadow:0 0 8px #8ef;animation:spSpark .45s ease-out forwards}
 @keyframes spSpark{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 .sp-kar{transform:scale(calc(var(--fx,1) * var(--sx,1)),var(--sy,1))}
+#vPetNow,#vTutAgain,#vInstall{white-space:nowrap;flex-shrink:0;width:auto!important}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}

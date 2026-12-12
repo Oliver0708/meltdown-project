@@ -1,10 +1,8 @@
-import * as THREE from 'three';
+import {ACESFilmicToneMapping,AdditiveBlending,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,CatmullRomCurve3,CircleGeometry,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,HemisphereLight,LatheGeometry,Mesh,MeshPhysicalMaterial,MeshStandardMaterial,NearestFilter,PCFSoftShadowMap,PMREMGenerator,PerspectiveCamera,PlaneGeometry,Points,PointsMaterial,RepeatWrapping,SRGBColorSpace,Scene,SphereGeometry,SpotLight,Sprite,SpriteMaterial,TorusGeometry,TubeGeometry,Vector2,Vector3,WebGLRenderer,HalfFloatType} from 'three';
 import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import {BokehPass} from 'three/examples/jsm/postprocessing/BokehPass.js';
 import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-window.MDGL={THREE,EffectComposer,RenderPass,UnrealBloomPass,BokehPass,ShaderPass,OutputPass,RoomEnvironment,RoundedBoxGeometry};
+window.MDGL={THREE:{ACESFilmicToneMapping,AdditiveBlending,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,CatmullRomCurve3,CircleGeometry,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,HemisphereLight,LatheGeometry,Mesh,MeshPhysicalMaterial,MeshStandardMaterial,NearestFilter,PCFSoftShadowMap,PMREMGenerator,PerspectiveCamera,PlaneGeometry,Points,PointsMaterial,RepeatWrapping,SRGBColorSpace,Scene,SphereGeometry,SpotLight,Sprite,SpriteMaterial,TorusGeometry,TubeGeometry,Vector2,Vector3,WebGLRenderer,HalfFloatType},EffectComposer,RenderPass,ShaderPass,OutputPass,RoomEnvironment,RoundedBoxGeometry};

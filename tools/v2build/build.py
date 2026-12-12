@@ -50,6 +50,15 @@ core=t[a:b]
 core=rep(core,'g.strokeStyle=`rgba(${cs},.55)`;g.lineWidth=1;for(let k=0;k<72;k++){const a=k/72*6.283,l=k%6?5:11;g.beginPath();g.moveTo(Math.cos(a)*R*1.3,Math.sin(a)*R*1.3);g.lineTo(Math.cos(a)*(R*1.3+l),Math.sin(a)*(R*1.3+l));g.stroke()}','{const fd=SV2.fd,on=fd&&ctx&&timer,ny=ctx?ctx.sampleRate/2:24000,rot=TKR.r+=dt*(.05+heat*.5);for(let k=0;k<72;k++){const h=k<36?k:71-k;let v=0;if(on){const f0=40*Math.pow(300,h/36),f1=40*Math.pow(300,(h+1)/36),i0=Math.max(1,Math.floor(f0/ny*fd.length)),i1=Math.max(i0+1,Math.ceil(f1/ny*fd.length));let m=0;for(let i=i0;i<i1&&i<fd.length;i++)m=Math.max(m,fd[i]);v=Math.pow(m/255,1.6)}v=Math.max(v,kick*.35*(.5+.5*Math.sin(h*.7+now*3)));TK[k]=v>TK[k]?TK[k]+(v-TK[k])*.55:TK[k]*.9;const a=Math.PI/2+(k<36?1:-1)*(h+.5)/36*Math.PI+rot,da=((sw-a)%6.283+6.283)%6.283,swb=da<1.2?(1-da/1.2):0,l=(k%6?5:11)+TK[k]*R*.24+swb*6;g.strokeStyle=`rgba(${cs},${Math.min(1,.4+TK[k]*.6+swb*.5)})`;g.lineWidth=k%6?1:1.6;g.beginPath();g.moveTo(Math.cos(a)*R*1.3,Math.sin(a)*R*1.3);g.lineTo(Math.cos(a)*(R*1.3+l),Math.sin(a)*(R*1.3+l));g.stroke()}}')   # 테두리 눈금: 소리 반응 · 스윕 잔광 · 회전
 core=core.replace('function frame(','const TK=new Float32Array(72),TKR={r:0};\nfunction frame(',1)
 core=rep(core,open(B+'old_rods.txt').read()+'\n',open(B+'rods.js').read())   # 연료봉 연출
+# ── 성능: 연타 대비 + 성능 옵션(MDP) 연결
+def rep2(c_,s_,a_,b_):
+    if c_.count(a_)==1: return c_.replace(a_,b_),s_
+    return c_,rep(s_,a_,b_)
+core,s=rep2(core,s,"else if(d.mode){S.mode=d.mode;sync();if(ctx&&S.mode=='auto'){stop();start()}}","else if(d.mode){S.mode=d.mode;sync();clearTimeout(window.__mdMT);if(ctx&&S.mode=='auto')window.__mdMT=setTimeout(()=>{if(ctx&&S.mode=='auto'){stop();start()}},200)}")   # 재생 방식 연타: 엔진을 매번 새로 만들지 않고 손을 뗀 뒤 한 번만
+core,s=rep2(core,s,'function toggle(){','function toggle(){const tn_=performance.now();if(tn_-(toggle.lt||0)<220)return;toggle.lt=tn_;')   # RUN 연타: 오디오 엔진이 겹겹이 생기는 것 방지
+core,s=rep2(core,s,'function noteOn(id,semi){if(KBN.has(id))return;','function noteOn(id,semi){if(KBN.has(id))return;if(window.MDP&&KBN.size>=MDP.L.voices){const o_=KBN.keys().next().value;noteOff(o_)}')   # 건반 동시 발음 수 제한
+core,s=rep2(core,s,'if(parts.length>800)parts.splice(0,parts.length-800);','{const pm_=window.MDP?MDP.L.parts:800;if(parts.length>pm_)parts.splice(0,parts.length-pm_)}')
+core,s=rep2(core,s,'SV.parts.length<500;','SV.parts.length<(window.MDP?MDP.L.parts*.6:500);')
 core=rep(core,open(B+'old_alarm.txt').read(),open(B+'alarm.js').read())   # 경보 연출
 core=rep(core,'const fd=SV2.fd,on=fd&&ctx&&timer','const fd=SV2.fd,on=fd&&(ctx&&timer||WP.live)')
 # 3D 노심이 켜지면 2D의 용기 테두리·플라즈마 고리·레이더는 그리지 않음 (3D가 대신)

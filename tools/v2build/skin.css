@@ -716,3 +716,10 @@ body.sig-on #coreC{opacity:0!important}
 .tt.ld .tt-menu{opacity:0;pointer-events:none;transform:translateY(6px)}
 .tt-menu{transition:opacity .5s,transform .5s}
 .tt.rdy .tt-load{opacity:0;height:0;overflow:hidden;margin:0}
+
+/* 성능 옵션 */
+.vrow-perf{flex-wrap:wrap;gap:8px}
+.vperf{display:flex;gap:4px}
+.vperf button{font:700 11px var(--mono);color:var(--acc);background:#010804;border:1px solid var(--accD);border-radius:3px;padding:5px 8px;cursor:pointer}
+.vperf button.on{border-color:var(--acc);box-shadow:0 0 10px var(--accA);background:color-mix(in srgb,var(--acc) 14%,#010804)}
+#vPerfNow{opacity:.85}

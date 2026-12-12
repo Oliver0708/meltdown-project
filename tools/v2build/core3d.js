@@ -1,3 +1,17 @@
+// ---------- 성능 옵션: 자동 · 높음 · 보통 · 가벼움 ----------
+// 자동은 기기에 맞춰 시작하고, 재생 중 계속 버벅이면 한 단계씩 낮춤 (올리지는 않음)
+window.MDP=(()=>{const LV={hi:{dpr:1,parts:800,voices:16,fps:0,half:0},mid:{dpr:.8,parts:480,voices:10,fps:0,half:0},lo:{dpr:.6,parts:240,voices:6,fps:30,half:1}},ORD=['hi','mid','lo'];
+ let mode='auto';try{mode=localStorage.getItem('mdv2-perf')||'auto'}catch(e){}if(!(mode in LV)&&mode!=='auto')mode='auto';
+ const weak=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
+ const P={mode,cur:mode==='auto'?(weak?'mid':'hi'):mode,v:0,L:null,fpsMine:0,cbs:[],
+  apply(){this.L=LV[this.cur];this.v++;const f=this.L.fps;if(!window.__mdFps||window.__mdFps===this.fpsMine){window.__mdFps=f;this.fpsMine=f}this.cbs.forEach(c=>{try{c()}catch(e){}})},
+  set(m){this.mode=m;try{localStorage.setItem('mdv2-perf',m)}catch(e){}this.cur=m==='auto'?(weak?'mid':'hi'):m;slow=0;this.apply()},
+  on(c){this.cbs.push(c)}};
+ let last=0,ema=60,slow=0;
+ function mon(t){requestAnimationFrame(mon);const dt=t-last;last=t;if(dt<=0||dt>250||document.hidden||window.__mdSig)return;ema+=(1000/dt-ema)*.05;
+  if(P.mode!=='auto'||P.cur==='lo')return;const crt=document.getElementById('crt');if(!crt||!crt.classList.contains('on'))return;
+  const cap=P.L.fps||60;if(ema<cap*.62){slow+=dt;if(slow>4000){P.cur=ORD[ORD.indexOf(P.cur)+1];slow=0;ema=60;P.apply()}}else slow=Math.max(0,slow-dt*.5)}
+ requestAnimationFrame(mon);P.apply();return P})();
 // ---------- 3D 노심: RBMK 뚜껑 상판 + 원자로 수조 (초록 형광 터미널 톤) ----------
 // mdCore3D(canvas,{q,rods}) → {frame(st), stop(), box()} · 앱의 노심 원(cx,cy,R) 둘레만 잘라 그림
 // 앱의 연료봉 배열(rods)에 담긴 값(sp 소리, rp 킥 파동, b 밝기, sc 수식 구역, lit 제어봉 점등)을 뚜껑마다 이어받음
@@ -80,7 +94,7 @@ window.mdCore3D=function(cv,opt){
  let wt=0;
  // ── 크기·카메라: 노심 둘레 상자만 그림
  let W=1,H=1,BW=0,BH=0,DPR=1;
- function box(Rb){const bw=Math.ceil(Rb*3.9/8)*8,bh=Math.ceil(Rb*4.0/8)*8;if(Math.abs(bw-BW)>8||Math.abs(bh-BH)>8){BW=bw;BH=bh;DPR=Math.min(q<1?1.25:1.6,devicePixelRatio||1)*(q<1?.85:1);R.setPixelRatio(DPR);R.setSize(BW,BH,false)}}
+ let PV=-1;function box(Rb){const bw=Math.ceil(Rb*3.9/8)*8,bh=Math.ceil(Rb*4.0/8)*8,pv=window.MDP?MDP.v:0;if(Math.abs(bw-BW)>8||Math.abs(bh-BH)>8||pv!==PV){PV=pv;BW=bw;BH=bh;DPR=Math.min(q<1?1.25:1.6,devicePixelRatio||1)*(q<1?.85:1)*(window.MDP?MDP.L.dpr:1);R.setPixelRatio(DPR);R.setSize(BW,BH,false)}}
  const O=new T3.Object3D();let lt=0;
  function frame(st){const {now,heat,kick,melted,scr}=st,col=st.col||[120,255,170],dt=Math.min(.05,st.dt||.016),kk=kick||0,hot=Math.min(1,heat*1.1);
   C3.setRGB(col[0]/255,col[1]/255,col[2]/255);
@@ -147,6 +161,10 @@ window.C3D={on:false,k:null,cv:null,want:(()=>{try{return localStorage.getItem('
   this.busy=1;const go=()=>{try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods});this.on=this.want}catch(e){console.warn('C3D',e);this.on=false}};
   if(window.MDGL)return go();if(!document.querySelector('script[src="mdgl.js"]')){const s=document.createElement('script');s.src='mdgl.js';s.async=true;document.head.appendChild(s)}
   let n=0;const iv=setInterval(()=>{if(window.MDGL){clearInterval(iv);go()}else if(++n>60){clearInterval(iv);this.busy=0}},250)},
- draw(g,st){if(st.R<24)return;try{st.tk=this.tk;st.tkr=this.tkr;st.rip=SV2.rip;st.rin=SV2.rin;st.hat=SV2.hat;st.hatN=SV2.hatN;st.snr=SV2.snr;st.cen=SV2.cen;st.cenE=SV2.cenE;st.lv=SV2.lv;this.k.frame(st);const [bw,bh]=this.k.box();g.drawImage(this.cv,-bw/2,-bh*.56,bw,bh)}catch(e){console.warn('C3D draw',e);this.on=false}}};
+ draw(g,st){if(st.R<24)return;try{st.tk=this.tk;st.tkr=this.tkr;st.rip=SV2.rip;st.rin=SV2.rin;st.hat=SV2.hat;st.hatN=SV2.hatN;st.snr=SV2.snr;st.cen=SV2.cen;st.cenE=SV2.cenE;st.lv=SV2.lv;this.acc=(this.acc||0)+(st.dt||.016);this.fc=(this.fc||0)+1;if(!(window.MDP&&MDP.L.half&&this.fc%2)){st.dt=Math.min(.05,this.acc);this.acc=0;this.k.frame(st)}const [bw,bh]=this.k.box();g.drawImage(this.cv,-bw/2,-bh*.56,bw,bh)}catch(e){console.warn('C3D draw',e);this.on=false}}};
 setTimeout(()=>{if(!document.getElementById('mdSplash'))C3D.init()},400);
 {const b=document.getElementById('vCore3d');if(b){b.classList.toggle('on',C3D.want);b.addEventListener('click',()=>{C3D.set(!C3D.want);b.classList.toggle('on',C3D.want)})}}
+
+{const box=document.getElementById('vPerf');if(box){const now=document.getElementById('vPerfNow'),NM={hi:'높음',mid:'보통',lo:'가벼움'},tr=x=>(window.mdTr?mdTr(x):x);
+ const ui=()=>{box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.perf===MDP.mode));if(now)now.textContent=MDP.mode==='auto'?tr('지금')+': '+tr(NM[MDP.cur]):''};
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MDP.set(b.dataset.perf);ui()});MDP.on(ui);ui()}}

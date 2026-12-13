@@ -42,7 +42,7 @@ window.mdCitySfx=function(o){
  function carDrop(n){const t=now();try{n.g.gain.setTargetAtTime(0,t,.2);n.eg.gain.setTargetAtTime(0,t,.2);n.s.stop(t+1);n.e.stop(t+1)}catch(e){}}
  return{
   // 첫 클릭/키 입력 뒤에 켜짐(브라우저 규칙)
-  start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.7*vol(),.6)},
+  start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.26*vol(),.6)},
   stop(){want=false;on=false;if(!ac)return;set(out.gain,0,.25);setTimeout(()=>{if(!on&&ac&&ac.state==='running')ac.suspend().catch(()=>{})},1500)},
   unlock(){if(want&&(!ac||ac.state!=='running'))this.start()},
   update(dt,s){if(!ready||!on)return;const {P,D,rainK}=s,lit=Math.max(0,P);

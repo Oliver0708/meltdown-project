@@ -3,7 +3,7 @@
 (function(){
  if(typeof WP!=='undefined'&&WP.on)return;
  let c=null,out=null,built=false,relT=8;
- const want=()=>introDone&&!document.hidden&&!window.__mdSig&&!window.__mdTitle&&LS.get('snd')!=='0'&&VOL.idle>0;
+ const want=()=>LS.get('amb')!=='0'&&introDone&&!document.hidden&&!window.__mdSig&&!window.__mdTitle&&LS.get('snd')!=='0'&&VOL.idle>0;
  function build(){c=ua();if(!c||c.state!=='running')return false;built=true;
   out=c.createGain();out.gain.value=0;out.connect(c.destination);
   const NB=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=NB.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=.997*b0+w*.03;b1=.985*b1+w*.06;b2=.9*b2+w*.2;d[i]=(b0+b1+b2)*.6}

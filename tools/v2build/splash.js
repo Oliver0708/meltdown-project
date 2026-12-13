@@ -48,6 +48,8 @@
    motif(){[[659.3,0],[830.6,.16],[987.8,.32],[1318.5,.56],[1244.5,.78],[987.8,.94]].forEach(([f,d])=>mbox(f,d,.12));mbox(1661.2,1.18,.085);mbox(659.3*2,1.18,.07)},
    // 작업등 꺼짐: 딸깍 + 웅·패드·방 공기 잦아듦
    lampOff(){this.sw();this.roomOff(.9)},
+   rainIn(){if(this._rain||!window.MD_RAIN)return;this._rain=1;const bin=atob(window.MD_RAIN),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    ac.decodeAudioData(u.buffer,b=>{const t=T0(),s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.1;s.loopEnd=b.duration-.1;const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=1100;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32*Math.min(1.5,(typeof VOL!=='undefined'?VOL.fx:1)),t+1.2);s.connect(l);l.connect(g);g.connect(out);s.start(t,Math.random()*15);this._rainG=g},()=>{})},
    roomOff(s){const t=T0();amb.forEach(({node,g})=>{try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+(s||.3));(Array.isArray(node)?node:[node]).forEach(o=>o.stop(t+(s||.3)+.05))}catch(e){}});amb=[]},
    on(){tone({f:38,f2:55,type:'sawtooth',a:.25,h:.5,r:1.2,v:.22});tone({f:7800,type:'sine',a:.3,h:.6,r:.9,v:.025});noise({bp:2400,q:.7,a:.002,r:.12,v:.35});tone({f:110,f2:55,type:'triangle',a:.002,r:.18,v:.35})},
    tick(){fnoise({chain:[{t:'bandpass',f:1700+Math.random()*300,q:1.1}],a:.001,r:.022,v:.2});tone({f:100,f2:48,a:.002,r:.1,v:.3});tone({f:56,a:.002,r:.07,v:.16})},
@@ -74,7 +76,7 @@
    step(){tone({f:900+Math.random()*200,type:'triangle',a:.001,r:.02,v:.04})},
    cut(){noise({bp:4000,q:.5,a:.001,r:.03,v:.4});tone({f:1800,f2:60,type:'sawtooth',a:.002,r:.35,v:.1});if(stat){try{stat.gain.cancelScheduledValues(T0());stat.gain.setValueAtTime(0,T0())}catch(e){}}},
    resume(){try{if(ac.state!=='running')ac.resume()}catch(e){}},
-   close(ms){this.roomOff(.4);setTimeout(()=>{try{ac.close()}catch(e){}},ms||1500)}}};
+   close(ms){this.roomOff(.4);try{if(this._rainG){const t=T0();this._rainG.gain.setTargetAtTime(0,t,.35)}}catch(e){}setTimeout(()=>{try{ac.close()}catch(e){}},ms||1500)}}};
  let SX=mkSX(false);
  const sx=(k,...a)=>{if(SX)try{SX[k](...a)}catch(e){}};
  // ── 칼리&엘리 공방 시그니처: 책상 위 · 종이가 대각선으로 펼쳐짐 · 도장 쾅 (도장 안에 칼리와 엘리)
@@ -278,7 +280,7 @@
   GLS=P.G;
   GLS.play(k,()=>{if(done)return;endDump&&endDump();if(bad){glStop();host.remove();world.style.transform='none';sp.classList.add('flat');load(1400,true)}else{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>finish());setTimeout(finish,700)}});
   return true}
- async function startSig(){pwrHide();const k=again?.8:1;const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)}
+ async function startSig(){pwrHide();sx('rainIn');const k=again?.8:1;const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)}
  // 브라우저가 소리를 막는 환경(맥·아이폰 사파리 등): 한 번 눌러야 소리가 풀리므로 시작 화면을 먼저 보여줌
  let gateEl=null;
  try{if(typeof aInit==='function'&&!aInit.__md){const f0=aInit;aInit=function(){if(AC&&AC.state!=='closed'){if(AC.state==='suspended')try{AC.resume()}catch(e){}return}f0()};aInit.__md=1}}catch(e){}

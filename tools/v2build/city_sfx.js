@@ -48,7 +48,7 @@ window.mdCitySfx=function(o){
  return{
   // 첫 클릭/키 입력 뒤에 켜짐(브라우저 규칙)
   start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.7*vol(),.6)},
-  stop(){want=false;on=false;if(!ac)return;set(out.gain,0,.25);setTimeout(()=>{if(!on&&ac&&ac.state==='running')ac.suspend().catch(()=>{})},1500)},
+  stop(){want=false;on=false;if(!ac)return;set(out.gain,0,.7);setTimeout(()=>{if(!on&&ac&&ac.state==='running')ac.suspend().catch(()=>{})},3500)},
   unlock(){if(want&&(!ac||ac.state!=='running'))this.start()},
   update(dt,s){if(!ready||!on)return;set(out.gain,.7*vol(),.3);const {P,D,rainK}=s,lit=Math.max(0,P);
    set(L.g1.gain,.42*rainK+.03,.8);

@@ -1013,6 +1013,10 @@ body.easy:not(.wp) #vLog{display:none!important}
 #intro .go2 .gk{opacity:.55;letter-spacing:0;margin-right:.35em}
 #intro .go2 .gcur{font-style:normal;margin-left:.1em;animation:blink 1s steps(1) infinite}
 #intro .go2:hover,#intro .go2:focus-visible{background:var(--accD)!important;color:var(--acc)!important;border-color:var(--acc)!important;box-shadow:0 0 16px var(--accA)!important;text-shadow:0 0 8px var(--acc)}
+#intro .ititle .cred .wsln{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;font-size:12px;letter-spacing:.14em;opacity:1}
+#intro .ititle .cred .wsln b{letter-spacing:.18em}
+#intro .ititle .cred canvas{width:24px;height:27px;image-rendering:pixelated;filter:drop-shadow(0 0 4px var(--accA))}
+#intro .ititle .cred .ce{transform:scaleX(-1)}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -4491,6 +4495,9 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
 // ---------- 높음 설정 전용 화면 디테일: 창 모서리 표식 · 제목줄 상태등 · 왼쪽 원격 측정 기록 ----------
 (function(){
  const B=document.body;let on=false;
+ // 시작 화면 크레딧: 공방 이름을 맨 위에(칼리 · 엘리 도트 얼굴과 함께)
+ {const cr=document.querySelector('#intro .ititle .cred');if(cr){cr.innerHTML='<div class="wsln"><canvas class="ck" width="16" height="18"></canvas><span>a <b>KARLY &amp; ELLI WORKSHOP</b> production</span><canvas class="ce" width="16" height="18"></canvas></div><div>made by <b>elio_pm</b> · Discord <b>elio_pm</b></div><div>inspired by @thelab.67 · "How a reactor melts down"</div>';
+  const paint=()=>{try{karPaint(cr.querySelector('.ck'),'happy',false);karPaint(cr.querySelector('.ce'),'stand',false,undefined,ELLI)}catch(e){}};paint();setInterval(()=>{if(document.getElementById('intro'))paint()},1500)}}
  // 시작 화면 버튼: 단말기 명령처럼 조용하게
  {const g=document.getElementById('goB');if(g){g.innerHTML='<span class="gk">&gt;</span> SYSTEM START<i class="gcur">_</i>';g.setAttribute('aria-label',window.MD_LANG==='en'?'Start':'시작하기')}}
  let logOn=false;function sync(){const wp=typeof WP!=='undefined'&&WP.on,hi=!!(window.MDP&&MDP.cur==='hi')&&!wp;if(hi!==on){on=hi;B.classList.toggle('gfx-hi',hi)}

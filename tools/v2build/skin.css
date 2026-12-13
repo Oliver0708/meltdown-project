@@ -928,3 +928,7 @@ body.easy:not(.wp) #vLog{display:none!important}
 #intro .go2 .gk{opacity:.55;letter-spacing:0;margin-right:.35em}
 #intro .go2 .gcur{font-style:normal;margin-left:.1em;animation:blink 1s steps(1) infinite}
 #intro .go2:hover,#intro .go2:focus-visible{background:var(--accD)!important;color:var(--acc)!important;border-color:var(--acc)!important;box-shadow:0 0 16px var(--accA)!important;text-shadow:0 0 8px var(--acc)}
+#intro .ititle .cred .wsln{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;font-size:12px;letter-spacing:.14em;opacity:1}
+#intro .ititle .cred .wsln b{letter-spacing:.18em}
+#intro .ititle .cred canvas{width:24px;height:27px;image-rendering:pixelated;filter:drop-shadow(0 0 4px var(--accA))}
+#intro .ititle .cred .ce{transform:scaleX(-1)}

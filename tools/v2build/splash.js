@@ -210,13 +210,13 @@
   T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');sp.classList.add('flat');load(1400,true)},END*1000+380))}
  function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();glStop();voidBoot()},450)}
  // 시그니처 뒤: 완전한 어둠 → 누군가 걸어와 의자에 앉고 → 컴퓨터 스위치 딸깍 → 팬·하드디스크 → '삑' → 기존 CRT 켜짐과 부팅 오프닝
- const VB=5.75;
+ const VW=2.2,VB=5.75+VW;   // VW: 자리에 앉은 뒤 전원을 켜기까지 쉬는 시간
  function pwrHide(){const pw=document.getElementById('pwr');if(pw&&!pw.classList.contains('gone'))pw.classList.add('void')}
  function voidBoot(){const pw=document.getElementById('pwr');if(!pw||pw.classList.contains('gone')){window.__mdSig=0;return}
   pw.classList.add('void');const snd=LS.get('snd')!=='0'&&VOL.intro>0;
   try{if(snd&&typeof aInit==='function')aInit()}catch(e){}
   try{if(snd&&typeof AC!=='undefined'&&AC)walkSound(AC)}catch(e){}
-  const led=document.createElement('i');led.className='pwr-led';pw.appendChild(led);setTimeout(()=>led.classList.add('on'),4450);
+  const led=document.createElement('i');led.className='pwr-led';pw.appendChild(led);setTimeout(()=>led.classList.add('on'),4450+VW*1000);
   setTimeout(()=>{led.remove();if(pw.classList.contains('gone'))return;
    try{if(typeof powerOn==='function')powerOn(snd);else document.getElementById('pwrB').click()}catch(e){try{document.getElementById('pwrB').click()}catch(e2){}}
    pw.classList.add('gone');setTimeout(()=>{pw.classList.remove('void');document.body.classList.remove('sig-on');window.__mdSig=0},1600);
@@ -230,22 +230,26 @@
   const nz=(st,type,f,q,v,a,r,dest,f2)=>{const n=A.createBufferSource();n.buffer=nb;n.loop=true;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,st);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,st+a+r);fl.Q.value=q;const g=A.createGain();g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+a);g.gain.exponentialRampToValueAtTime(.0001,st+a+r);n.connect(fl);fl.connect(g);g.connect(dest||o);n.start(st,Math.random());n.stop(st+a+r+.05)};
   const tn=(st,type,f,f2,v,a,r,dest)=>{const s_=A.createOscillator(),g=A.createGain();s_.type=type;s_.frequency.setValueAtTime(f,st);if(f2)s_.frequency.exponentialRampToValueAtTime(f2,st+a+r);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+a);g.gain.exponentialRampToValueAtTime(.0001,st+a+r);s_.connect(g);g.connect(dest||o);s_.start(st);s_.stop(st+a+r+.05)};
   // 텅 빈 방의 아주 낮은 공기
-  {const n=A.createBufferSource();n.buffer=nb;n.loop=true;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=160;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+1);g.gain.setValueAtTime(.12,t+5);g.gain.linearRampToValueAtTime(0,t+6.2);n.connect(fl);fl.connect(g);g.connect(o);n.start(t);n.stop(t+6.3)}
+  {const n=A.createBufferSource();n.buffer=nb;n.loop=true;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=160;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+1);g.gain.setValueAtTime(.12,t+5+VW);g.gain.linearRampToValueAtTime(0,t+6.2+VW);n.connect(fl);fl.connect(g);g.connect(o);n.start(t);n.stop(t+6.3)}
   // 발소리: 왼쪽 멀리서 점점 가까이 (뒤꿈치 쿵 + 바닥 스침 + 앞꿈치 톡)
   [[.7,-.7,.25],[1.25,-.55,.38],[1.8,-.4,.52],[2.33,-.26,.68],[2.85,-.12,.84],[3.32,0,1]].forEach(([at,p,v])=>{const st=t+at,dn=pan(p);
    tn(st,'sine',78,44,.5*v,.004,.09,dn);nz(st,'bandpass',650,1.1,.16*v,.003,.07,dn);nz(st+.07,'bandpass',2100,1.6,.07*v,.002,.03,dn);nz(st+.02,'lowpass',300,.7,.12*v,.004,.1,dn)});
   // 의자 삐걱
   {const st=t+3.78,s_=A.createOscillator(),lfo=A.createOscillator(),lg=A.createGain(),fl=A.createBiquadFilter(),g=A.createGain();s_.type='sawtooth';s_.frequency.value=190;lfo.frequency.value=23;lg.gain.value=40;lfo.connect(lg);lg.connect(s_.frequency);fl.type='bandpass';fl.frequency.value=950;fl.Q.value=9;
    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.1,st+.08);g.gain.linearRampToValueAtTime(.06,st+.3);g.gain.linearRampToValueAtTime(0,st+.42);s_.connect(fl);fl.connect(g);g.connect(o);s_.start(st);lfo.start(st);s_.stop(st+.45);lfo.stop(st+.45);nz(st+.35,'lowpass',260,.7,.18,.004,.12)}
+  // 앉은 뒤 잠깐: 머그잔 내려놓기 · 의자 당기기 · 숨 한 번 고르기
+  {const st=t+4.55;tn(st,'sine',2350,0,.05,.001,.35);tn(st,'sine',3720,0,.025,.001,.2);nz(st,'bandpass',1800,2,.12,.001,.03);nz(st+.01,'lowpass',400,.7,.1,.003,.06)}
+  {const st=t+5.35;nz(st,'bandpass',700,.8,.09,.05,.35,null,380);nz(st+.3,'lowpass',240,.7,.1,.004,.1)}
+  {const st=t+5.9;nz(st,'bandpass',900,.6,.035,.35,.7,null,500)}
   // 컴퓨터 스위치 딸깍 (누름 · 뗌)
-  {const st=t+4.4;nz(st,'bandpass',3200,2.4,.6,.0005,.014);tn(st,'triangle',1250,0,.12,.0005,.03);nz(st+.09,'bandpass',2600,2.4,.32,.0005,.012)}
+  {const st=t+4.4+VW;nz(st,'bandpass',3200,2.4,.6,.0005,.014);tn(st,'triangle',1250,0,.12,.0005,.03);nz(st+.09,'bandpass',2600,2.4,.32,.0005,.012)}
   // 본체 팬이 돌기 시작 + 낮은 웅
-  {const st=t+4.5,n=A.createBufferSource();n.buffer=nb;n.loop=true;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(150,st);fl.frequency.exponentialRampToValueAtTime(900,st+1.3);const g=A.createGain();g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.16,st+1.1);g.gain.setValueAtTime(.16,st+1.6);g.gain.linearRampToValueAtTime(0,st+2.6);n.connect(fl);fl.connect(g);g.connect(o);n.start(st);n.stop(st+2.7);
+  {const st=t+4.5+VW,n=A.createBufferSource();n.buffer=nb;n.loop=true;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(150,st);fl.frequency.exponentialRampToValueAtTime(900,st+1.3);const g=A.createGain();g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.16,st+1.1);g.gain.setValueAtTime(.16,st+1.6);g.gain.linearRampToValueAtTime(0,st+2.6);n.connect(fl);fl.connect(g);g.connect(o);n.start(st);n.stop(st+2.7);
    const s_=A.createOscillator(),g2=A.createGain();s_.frequency.setValueAtTime(55,st);s_.frequency.exponentialRampToValueAtTime(170,st+1.4);g2.gain.setValueAtTime(0,st);g2.gain.linearRampToValueAtTime(.05,st+1);g2.gain.linearRampToValueAtTime(0,st+2.6);s_.connect(g2);g2.connect(o);s_.start(st);s_.stop(st+2.7)}
   // 하드디스크 드르륵
-  [4.85,4.93,5.0,5.16,5.22,5.36].forEach(at=>nz(t+at,'bandpass',3800+Math.random()*1200,3,.09,.001,.014));
+  [4.85,4.93,5.0,5.16,5.22,5.36].forEach(at=>nz(t+at+VW,'bandpass',3800+Math.random()*1200,3,.09,.001,.014));
   // 부팅음 '삑'
-  tn(t+5.52,'square',1000,0,.045,.003,.13)}
+  tn(t+5.52+VW,'square',1000,0,.045,.003,.13)}
 
  // 로딩: 실제로 글꼴과 노심 화면 준비를 기다림
  async function load(ms,bad){sp.classList.add('ld');const steps=bad?['<b class="sp-bad">[ !! ] MEMORY CORRUPTION DETECTED</b>','[ OK ] AUDIO ENGINE · RECOVERED','[ OK ] FORMULA SET 13/13','<b class="sp-bad">[ !! ] KARLY.EXE · 응답 없음 (도망감)</b>']:['[ OK ] AUDIO ENGINE','[ OK ] FORMULA SET 13/13','[ OK ] CORE TELEMETRY','[ OK ] KARLY.EXE'];if(bad)sp.classList.add('bad');const t0=performance.now();
@@ -293,7 +297,7 @@
  const tt=document.createElement('div');tt.className='tt ld';window.__mdSig=1;
  tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-scan"></div>
   <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
-   <div class="tt-load"><div class="tt-lbar"><i></i></div><span class="tt-ltx">SYSTEM LOADING</span></div>
+   <div class="tt-load"><div class="tl-hd"><b>BOOT.SYS</b><span class="tl-sp"><i></i></span><span class="tl-pc">000</span><small>%</small></div><div class="tt-lbar"></div><div class="tl-log"></div><span class="tt-ltx">SYSTEM LOADING</span></div>
    <nav class="tt-menu"><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
   <div class="tt-foot"><span>v2.0 · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
   <div class="tt-opt" hidden><div class="tt-win"><div class="tt-bar"><b>OPTIONS.SYS</b><span>옵션</span><button class="tt-x" data-a="back" aria-label="뒤로">×</button></div>
@@ -302,14 +306,18 @@
   <div class="tt-off" hidden><i></i><b>전원이 꺼졌어요</b><small>다시 켜려면 누르세요</small></div>`;
  sp.appendChild(tt);
  // 미리 불러오기: 엔진 → 공방 장면 → 3D 노심 → 글꼴 (끝나면 메뉴가 나타남)
- (async()=>{const bar=tt.querySelector('.tt-lbar i'),lt=tt.querySelector('.tt-ltx'),tr=window.mdTr||(x=>x);const set=(p,t)=>{bar.style.width=p+'%';lt.textContent=tr(t)+' · '+p+'%'};
+ (async()=>{const lt=tt.querySelector('.tt-ltx'),tr=window.mdTr||(x=>x);const segs=tt.querySelector('.tt-lbar'),pcE=tt.querySelector('.tl-pc'),logE=tt.querySelector('.tl-log');segs.innerHTML='<i></i>'.repeat(32);const SG=[...segs.children];let lastT='',shown=0;
+  // 칸 막대 · 세 자리 퍼센트 · 단계 기록(끝난 단계는 [ OK ])
+  const draw=()=>{const k=Math.round(shown/100*32);SG.forEach((s,i)=>s.className=i<k?'f':i===k?'c':'');pcE.textContent=String(Math.round(shown)).padStart(3,'0')};
+  const tick=()=>{if(!tt.isConnected)return;const tgt=+segs.dataset.p||0;if(shown<tgt){shown=Math.min(tgt,shown+Math.max(.6,(tgt-shown)*.18));draw()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const set=(p,t)=>{segs.dataset.p=p;const tx=tr(t);if(tx!==lastT){[...logE.children].forEach(d=>{d.classList.add('ok')});const d=document.createElement('div');d.innerHTML=`<span class="tl-st"></span>${tx}`;logE.appendChild(d);while(logE.children.length>4)logE.firstChild.remove();lastT=tx}lt.textContent=tx};
   const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
   try{set(6,'엔진 불러오는 중');const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();
    try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1,refl:lv==='hi'?.5:lv==='mid'?.32:0});window.__city3=c3;cityUse(c3);requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
    if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}
-  set(100,'준비 완료');await new Promise(r=>setTimeout(r,280));tt.classList.remove('ld');tt.classList.add('rdy');sx('blip')})();
+  set(100,'준비 완료');await new Promise(r=>setTimeout(r,650));tt.querySelectorAll('.tl-log>div').forEach(d=>d.classList.add('ok'));await new Promise(r=>setTimeout(r,220));tt.classList.remove('ld');tt.classList.add('rdy');sx('blip')})();
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>tt.addEventListener(t,e=>e.stopPropagation()));
  let ttTouched=false;const ttMood=i=>{try{CITY&&CITY.mood(i==null?0:[1,0,-1][i])}catch(e){}};
  const ttItems=[...tt.querySelectorAll('.tt-menu button')];let ttSel=0,ttView='menu';

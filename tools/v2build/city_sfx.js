@@ -16,12 +16,26 @@ window.mdCitySfx=function(o){
  const set=(param,v,tc)=>{try{param.setTargetAtTime(v,now(),tc||.25)}catch(e){param.value=v}};
  // 화면 속 위치 → 좌우 · 크기
  function place(x,z){const dz=Math.max(1,camZ()-z),d=Math.hypot(x*.8,dz);return{p:Math.max(-1,Math.min(1,x/(dz*.75+3))),g:Math.min(1.4,9/(d+3))}}
+ // ── 빗방울 고리 버퍼: 짧게 울리고 사라지는 물방울 '톡' 수천 개(높이·세기·길이 제각각) → 진짜 비처럼 오돌토돌
+ function rainBuf(sec){const sr=ac.sampleRate,n=Math.floor(sr*sec),d=new Float32Array(n),N=Math.floor(sec*520);
+  for(let k=0;k<N;k++){const at=Math.floor(Math.random()*n),big=Math.random(),amp=Math.pow(Math.random(),3.2)*(big>.985?2.2:1)*.5,f=(big>.97?500+Math.random()*900:1400+Math.random()*4800),dec=(.0012+Math.random()*.004)*(big>.97?3:1),L=Math.floor(dec*sr*5);
+   let ph=Math.random()*6.28;const w0=6.2832*f/sr,rise=big>.97?1.0006:1;let w=w0;
+   for(let i=0;i<L;i++){const j=(at+i)%n,e=Math.exp(-i/(dec*sr));w*=rise;ph+=w;d[j]+=amp*e*(Math.sin(ph)*.7+(Math.random()*2-1)*.3*Math.exp(-i/(.0004*sr)))}}
+  let mx=0;for(let i=0;i<n;i++)mx=Math.max(mx,Math.abs(d[i]));const b=ac.createBuffer(1,n,sr),o=b.getChannelData(0);for(let i=0;i<n;i++)o[i]=d[i]/(mx||1)*.9;return b}
+ // 바닥 소리: 핑크 잡음(백색보다 훨씬 부드러움)
+ function bedBuf(sec){const sr=ac.sampleRate,n=Math.floor(sr*sec),b=ac.createBuffer(1,n,sr),o=b.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;o[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}
+  const F=Math.floor(sr*.05);for(let i=0;i<F;i++){const k=i/F;o[i]*=k;o[n-1-i]*=k}return b}
  // ── 계속 흐르는 소리층
  let L={};
  function build(){
   // 비: 쉬익(높은 소리) + 바닥을 두드리는 낮은 소리
-  const r1=noiseSrc(),h1=flt('highpass',1700),l1=flt('lowpass',8500),g1=gn(0);r1.connect(h1);h1.connect(l1);l1.connect(g1);g1.connect(bus);
-  const r2=noiseSrc(),l2=flt('lowpass',650),g2=gn(0);r2.connect(l2);l2.connect(g2);g2.connect(bus);
+  // 지지직(백색 잡음) 대신: 수천 개의 작은 빗방울을 하나하나 미리 그려 둔 고리 두 개(길이를 달리해 반복이 안 들리게) + 낮고 부드러운 바닥 소리
+  const g1=gn(0),l1=flt('lowpass',5200),sh=ac.createBiquadFilter();sh.type='highshelf';sh.frequency.value=3000;sh.gain.value=-6;g1.connect(l1);l1.connect(sh);sh.connect(bus);
+  [[7.3,-.55],[11.1,.55]].forEach(([sec,p])=>{const s=ac.createBufferSource();s.buffer=rainBuf(sec);s.loop=true;const pn=pan(p);s.connect(pn);pn.connect(g1);s.start(0,Math.random()*sec)});
+  const r2=ac.createBufferSource();r2.buffer=bedBuf(9.7);r2.loop=true;const l2=flt('lowpass',900),g2=gn(0);r2.connect(l2);l2.connect(g2);g2.connect(bus);r2.start(0,Math.random()*9);
+  // 바람이 불듯 천천히 세졌다 약해짐
+  const gust=ac.createOscillator(),gg=gn(.18);gust.frequency.value=.07;gust.connect(gg);gg.connect(g2.gain);gust.start();
   // 먼 도시 웅웅거림: 전기 험 + 먼 차 소리
   const hum=ac.createOscillator();hum.frequency.value=55;const hum2=ac.createOscillator();hum2.frequency.value=110;const hg=gn(0),hg2=gn(0);hum.connect(hg);hum2.connect(hg2);const hl=flt('lowpass',300);hg.connect(hl);hg2.connect(hl);hl.connect(bus);hum.start();hum2.start();
   const tr=noiseSrc(),tl=flt('lowpass',240),tg=gn(0);tr.connect(tl);tl.connect(tg);tg.connect(bus);
@@ -46,12 +60,12 @@ window.mdCitySfx=function(o){
   stop(){want=false;on=false;if(!ac)return;set(out.gain,0,.25);setTimeout(()=>{if(!on&&ac&&ac.state==='running')ac.suspend().catch(()=>{})},1500)},
   unlock(){if(want&&(!ac||ac.state!=='running'))this.start()},
   update(dt,s){if(!ready||!on)return;const {P,D,rainK}=s,lit=Math.max(0,P);
-   set(L.g1.gain,.026*rainK+.004,.4);set(L.g2.gain,.05*rainK+.006,.4);
+   set(L.g1.gain,.16*rainK+.01,.6);set(L.g2.gain,.22*rainK+.02,.6);
    set(L.hg.gain,(.012+.03*lit)*(1-D),.5);set(L.hg2.gain,(.006+.016*lit)*(1-D),.5);set(L.hum.frequency,55*(1-.35*D),.6);
    set(L.tg.gain,(.03+.05*lit)*(1-D*.9),.6);set(L.ng.gain,.009*s.neon,.15);set(L.cg.gain,.05*lit*Math.min(1,s.people/6)*(1-D),.8);
    // 빗방울 · 웅덩이
-   dropAcc+=dt*22*rainK;while(dropAcc>1){dropAcc--;const p=Math.random()*2-1;shot({f:2200+Math.random()*4200,q:2.5,r:.012+Math.random()*.02,v:.01+Math.random()*.016,p})}
-   plinkAcc+=dt*.9*rainK;while(plinkAcc>1){plinkAcc--;const f=1300+Math.random()*1500;tone({f,f2:f*.62,r:.07,v:.012,p:Math.random()*1.6-.8})}
+   
+   plinkAcc+=dt*.5*rainK;while(plinkAcc>1){plinkAcc--;const f=700+Math.random()*900;tone({f,f2:f*1.5,a:.001,r:.03,v:.008,p:Math.random()*1.6-.8})}
    // 천둥: 침울하고 비 올 때 가끔. 번개가 먼저 번쩍
    if(lit<.3&&D<.3&&rainK>.5){thT-=dt;if(thT<0){thT=40+Math.random()*50;const far=Math.random(),dl=.8+far*2.2;o.lightning&&o.lightning(.5+.5*(1-far));
      shot({type:'lowpass',f:160,f2:50,a:.08+far*.3,h:.4,r:2.6+far*1.5,v:.32*(1-.5*far),at:dl,p:Math.random()-.5});shot({f:520,q:.7,a:.01,r:.35,v:.07*(1-far),at:dl,p:Math.random()-.5,lp:900})}}

@@ -5209,11 +5209,12 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  const tgt=d=>(now()-tChg>d?target:prevT);
  const fogU={uFogD:{value:.012},uFogC:{value:new T.Color(0,0,0)}};
  // ── 건물 셰이더: 창문 격자를 셰이더로. 창마다 문턱값이 있어 전력(uPw)이 오르면 하나씩 켜짐
- const bVS=`attribute float aPw;attribute float aSeed;varying vec3 vW;varying vec3 vN;varying float vPw;varying float vSeed;varying float vFog;varying vec2 vUv;
+ const bVS=`attribute float aPw;attribute float aSeed;varying vec3 vW;varying vec3 vN;flat varying float vPw;flat varying float vSeed;varying float vFog;varying vec2 vUv;
   void main(){vec4 w=modelMatrix*${'instanceMatrix'}*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix*instanceMatrix)*normal);vPw=aPw;vSeed=aSeed;vUv=uv;vec4 mv=viewMatrix*w;vFog=-mv.z;gl_Position=projectionMatrix*mv;}`;
- const bFS=`uniform float uT;uniform float uFogD;uniform vec3 uFogC;uniform float uWin;varying vec3 vW;varying vec3 vN;varying float vPw;varying float vSeed;varying float vFog;
-  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+vSeed*13.7)*43758.5453);}
-  float h1(float x){return fract(sin(x*91.7+vSeed*7.3)*43758.5453);}
+ const bFS=`uniform float uT;uniform float uFogD;uniform vec3 uFogC;uniform float uWin;varying vec3 vW;varying vec3 vN;flat varying float vPw;flat varying float vSeed;varying float vFog;
+  // sin 없는 해시: 큰 수에서도 화면 점마다 값이 흔들리지 않음(창문 안 점무늬 방지)
+  float h(vec2 p){vec3 p3=fract(vec3(p.xyx+vSeed*17.13)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+  float h1(float x){return h(vec2(x,x*1.7+3.1));}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   // 계단 없이 부드러운 경계(화면 픽셀 크기만큼 흐림)
   float bx(float x,float a,float b,float w){return smoothstep(a-w,a+w,x)-smoothstep(b-w,b+w,x);}
@@ -5231,7 +5232,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
    float kind=h(cell+3.);vec3 lc=kind<.55?vec3(1.,.8,.55):kind<.85?vec3(1.,.93,.82):vec3(.75,.88,1.);
    float warm=.45+.75*h(cell+11.),blind=.75+.25*step(.5,h(cell+5.))*smoothstep(.3,.7,f.y);
    float room=.75+.35*smoothstep(.2,.82,f.y);   // 천장 쪽이 밝은 방 안
-   float mull=1.-.55*bx(f.x,.48,.52,ax)*step(.6,h(cell+13.));   // 창살
+   float mull=1.-.55*bx(f.x,.47,.53,ax)*step(.6,h(cell+13.))*(1.-smoothstep(.04,.1,fw.x));   // 창살
    vec3 glass=vec3(.018,.022,.028)+vec3(.045)*smoothstep(.2,.9,f.y)*(.3+.7*h(cell+9.));
    vec3 cD=mix(wall,glass,win)+win*lit*lc*warm*blind*room*mull*(.30+.28*pw);
    float fb=bx(fract(g.y),-.06,.06,ay)*step(0.,q.y),pil=bx(fract(q.x/6.3),-.05,.05,min(.25,fwidth(q.x/6.3)*1.2));cD+=(vec3(.03)*fb+vec3(.02)*pil)*(1.-up);

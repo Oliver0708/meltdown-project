@@ -12,7 +12,7 @@ setInterval(()=>{if(!tutOn||KAR.cur==='talk')return;const prev=KAR.mood;if(prev=
 karDraw('idle');
 
 // ── 이스터에그: 화면을 뽈뽈뽈 돌아다니는 칼리 (집어서 옮길 수 있음)
-const PET={on:LS.get('pet')!=='0',el:null,cv:null,bub:null,x:0,y:0,vy:0,dir:1,mode:'off',t:0,ft:0,fr:'stand',life:0,act:0,next:performance.now()/1000+30+Math.random()*25,drag:null,lastPaint:0,floor:null};
+const PET={on:LS.get('pet')!=='0',el:null,cv:null,bub:null,x:0,y:0,vy:0,dir:1,mode:'off',t:0,ft:0,fr:'stand',life:0,act:0,next:performance.now()/1000+((window.MD_WP||/[?&]wallpaper\b/.test(location.search))?8+Math.random()*6:30+Math.random()*25),drag:null,lastPaint:0,floor:null};
 let PS=3,PW=48,PH=54;const petScale=()=>{PS=innerWidth>760?4:3;PW=16*PS;PH=18*PS;if(PET.el){PET.el.style.width=PW+'px';PET.el.style.height=PH+'px';PET.cv.style.width=PW+'px';PET.cv.style.height=PH+'px';PET.bub.style.bottom=(PH+4)+'px'}};
 function petTaskbar(){if(!WP.on)return 0;const d=(screen.height||0)-(screen.availHeight||0);return d>8&&d<200?d:48}
 function petFloors(){const W_=innerWidth,H_=innerHeight-petTaskbar(),out=[{l:-40,r:W_+40,y:H_-2,scr:1}];

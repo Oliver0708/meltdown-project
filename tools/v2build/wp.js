@@ -1,6 +1,6 @@
 
 // ---------- 배경화면 모드: Lively · Wallpaper Engine (PC 소리에 반응) + 아이폰 배경화면 영상 ----------
-const WP={sens:1,pulseG:1,ringG:1,snrG:1,hatG:1,heatMax:.74,smooth:.3,lockOn:true,syncMs:0,ibi:0,lockC:0,bad:0,nb:0,nbPrev:-9,miss:0,lastOn:0,qHist:[],qAvg:.7,lt:0,grow:0,on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:false,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02,hist:[],pos:0,bp:new Float32Array(64),prevB:new Float32Array(64),hhAvg:.02,snAvg:.02,lastHH:0,lastSN:0,hat:0,hatN:0,snr:0,hatQ:0,snQ:0,beat:0,beatS:0,musT:0,quiet:0};
+const WP={sens:1,pulseG:1,ringG:1,snrG:1,hatG:1,heatMax:.74,smooth:.3,lockOn:true,syncMs:0,ibi:0,lockC:0,bad:0,nb:0,nbPrev:-9,miss:0,lastOn:0,qHist:[],qAvg:.7,lt:0,grow:0,on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:true,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02,hist:[],pos:0,bp:new Float32Array(64),prevB:new Float32Array(64),hhAvg:.02,snAvg:.02,lastHH:0,lastSN:0,hat:0,hatN:0,snr:0,hatQ:0,snQ:0,beat:0,beatS:0,musT:0,quiet:0};
 const raw=new Float32Array(64);
 function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++){let v;
   if(kind==='we')v=((+a[i]||0)+(+a[i+64]||0))*.5;            // Wallpaper Engine: 왼쪽 64 + 오른쪽 64
@@ -87,7 +87,7 @@ function wpTick(now){if(WP.demo)wpDemo(now);WP.live=now-WP.t<.5;if(!WP.live)retu
  if(WP.hitQ>0&&B>0){const q=WP.hitQ,s=Math.min(1.3,q*B);WP.hitQ=0;WP.beat=now;WP.beatS=s;WP.pulse=Math.max(WP.pulse,Math.min(1,q));WP.predN=(WP.predN||0)+(WP.pred?1:0);WP.pred=0;
   kick=Math.max(kick,Math.min(1,.25+.6*s*WP.pulseG));const rs=s*WP.ringG;if(rs>.45)ring(rs>1.05?1:0);
   shake=Math.max(shake,.05*s*s);flash=Math.max(flash,s>.8?.09*(s-.6):0);heat=Math.min(WP.heatMax+.06,heat+.012*s)}else WP.hitQ=0}
-if(WP.on){IDLE.on=false;const _tut=LS.get('tut');LS.set('tut','done');document.body.classList.add('vshow','wp');
+if(WP.on){IDLE.on=false;const _tut=LS.get('tut');LS.set('tut','done');document.body.classList.add('vshow','wp');if(WP.karly)document.body.classList.add('wpkarly');
  setTimeout(()=>{try{endIntro()}catch(e){}},0);
  // 튜토리얼·쇼 모드 해제가 끼어들어도 배경화면 상태를 유지
  setInterval(()=>{if(!document.body.classList.contains('vshow'))document.body.classList.add('vshow','wp');try{if(tutOn)endTut()}catch(e){}},400);
@@ -187,7 +187,7 @@ function wpApply(k,v){try{
  if(k==='mdquality'){window.__mdQ=Math.max(.4,Math.min(1,+v||1));size()}
  if(k==='mdintro'&&!v)wpBootSkip();
  if(k==='mdlang'){const l=typeof v==='number'?['auto','ko','en'][v]:v;if(l==='auto'){try{localStorage.removeItem('mdv2-lang')}catch(e){}const d=/^ko\b/i.test(navigator.language||'')?'ko':'en';if(d!==window.MD_LANG)location.reload()}else if(l==='ko'||l==='en')window.mdSetLang(l)}
- if(k==='mdkarly'){WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}}
+ if(k==='mdkarly'){const was=WP.karly;WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}else if(!was&&PET.mode==='off'){PET.on=true;PET.next=Math.min(PET.next,performance.now()/1000+1.5)}}
 }catch(e){}}
 window.wallpaperPropertyListener={applyUserProperties:p=>{for(const k in p)if(p[k]&&'value' in p[k])wpApply(k,p[k].value)}};
 window.livelyPropertyListener=(k,v)=>{if(k==='mdfps'&&typeof v==='number'&&v<3)v=[30,60,0][v];if(k==='mdquality'&&typeof v==='number'&&v<3&&Number.isInteger(v))v=[1,.75,.5][v];wpApply(k,v)};

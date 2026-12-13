@@ -12,6 +12,7 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
  const tr=x=>window.mdTr?mdTr(x):x,isOn=id=>{const b=document.getElementById(id);return !b||b.classList.contains('on')};
  const perfLo=()=>window.MDP&&MDP.cur==='lo';
  let tok=0,T=[],state='idle',nzRaf=0,collapsed=false;
+ const BASE={'--acc':'','--accA':'','--accD':''};setInterval(()=>{if(state!=='idle')return;const cs=getComputedStyle(H);for(const k in BASE){const x=cs.getPropertyValue(k).trim();if(x)BASE[k]=x}},800);
  const later=(f,ms)=>{const k=tok;T.push(setTimeout(()=>{if(k===tok)f()},ms))};
  // ── 효과음: 엔진 소리 길(N.out)로 내보내서 쇼츠 녹화에도 담김. 엔진이 꺼져 있으면 조작음 컨텍스트로
  const eng=()=>{try{if(typeof ctx!=='undefined'&&ctx&&ctx.state!=='closed'&&N&&N.out)return {c:ctx,o:N.out}}catch(e){}try{if(typeof ua==='function'){const c=ua();if(c)return {c,o:c.destination}}}catch(e){}return null};
@@ -74,7 +75,7 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
   try{B.animate([{transform:'scale(1,1)',filter:'brightness(1)'},{transform:'scale(1,.004)',filter:'brightness(2.4)',offset:.55},{transform:'scale(.0,.004)',filter:'brightness(3)'}],{duration:420,easing:'cubic-bezier(.6,0,.4,1)',fill:'forwards'})}catch(e){B.style.transform='scale(0,.004)'}
   dot.classList.remove('on');void dot.offsetWidth;dot.classList.add('on')}
 
- function after(RF){state='after';sfx('hum');af.classList.toggle('green',!RF);const c=xy();
+ function after(RF){state='after';sfx('hum');af.classList.toggle('green',!RF);Object.entries(BASE).forEach(([k,v])=>v&&af.style.setProperty(k,v));const c=xy();
   burn.style.setProperty('--mx',c.x+'px');burn.style.setProperty('--my',c.y+'px');burn.style.setProperty('--mr',c.R+'px');
   af.classList.add('on');rep.textContent='';tap.textContent='';
   const t=new Date(),ts=t.toTimeString().slice(0,8);

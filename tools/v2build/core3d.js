@@ -180,7 +180,7 @@ window.mdMX=function(fd,ny,now,dt){mdMX.sv=SV2;const M=mdMX.s||(mdMX.s={pv:{},av
 window.C3D={on:false,k:null,cv:null,want:(()=>{try{return localStorage.getItem('mdv2-core3d')!=='0'}catch(e){return true}})(),
  set(v){this.want=v;try{localStorage.setItem('mdv2-core3d',v?'1':'0')}catch(e){}if(v)this.init();else this.on=false},
  init(){if(!this.want){this.on=false;return}if(this.k){this.on=true;return}if(this.busy)return;
-  try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))return}catch(e){return}
+  try{const c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');if(!g)return;try{const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}catch(e){}}catch(e){return}
   this.busy=1;const go=()=>{try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods,hi:!!(window.MDP&&MDP.cur==='hi')});this.on=this.want}catch(e){console.warn('C3D',e);this.on=false}};
   if(window.MDGL)return go();if(!document.querySelector('script[src="mdgl.js"]')){const s=document.createElement('script');s.src='mdgl.js';s.async=true;document.head.appendChild(s)}
   let n=0;const iv=setInterval(()=>{if(window.MDGL){clearInterval(iv);go()}else if(++n>60){clearInterval(iv);this.busy=0}},250)},

@@ -1088,6 +1088,9 @@ body.easy:not(.wp) #vLog{display:none!important}
 /* 밑줄은 가운데서 양옆으로 그어짐 */
 #intro #ih::after{transform:scaleX(0);transition:opacity .6s,transform 1s cubic-bezier(.2,.8,.2,1)!important}
 #intro.s3 #ih::after{transform:scaleX(1)}
+/* 좁은 화면: 꼬리표가 두 줄로 꺾이지 않게 */
+#intro .ititle .k{white-space:nowrap}
+@media (max-width:560px){#intro .ititle .k{letter-spacing:.62em!important;gap:8px}#intro.s2 .ititle .k{letter-spacing:.3em!important}#intro .ititle .k::before,#intro .ititle .k::after{width:18px}}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -3330,7 +3333,7 @@ async function boot(){booting=true;const crt=$v('crt');crt.classList.add('on');S
 const REV={on:false,t0:0,A:.3,B:1,locked:false,pinged:null,pings:[],mc:null,n:0};
 function coreReveal(total){IGN=1;REV.on=true;REV.t0=performance.now()/1000;REV.B=Math.max(.6,total-REV.A);REV.locked=false;REV.pinged=new Set();REV.pings=[];REV.n=0;shake=.25}
 function revealFx(g,cx,cy,R,now){const t=now-REV.t0,A=REV.A,B=REV.B,a0=-Math.PI/2,cs=heatCol(heat).join(',');
- if(t>A+B+.9){REV.on=false;return}
+ if(t>A+B+.9){REV.on=false;if(REV.mc){REV.mc.width=0;REV.mc.height=0;REV.mc=null}return}
  if(!REV.mc)REV.mc=document.createElement('canvas');const mc=REV.mc;if(mc.width!==g.canvas.width||mc.height!==g.canvas.height){mc.width=g.canvas.width;mc.height=g.canvas.height}
  const m=mc.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,mc.width,mc.height);m.setTransform(dpr,0,0,dpr,0,0);m.fillStyle='#fff';m.strokeStyle='#fff';
  let edge=null;
@@ -3899,7 +3902,7 @@ window.mdSigGL=function(host,opt){
  const cam=new T3.PerspectiveCamera(34,1,1,600);
  const pm=new T3.PMREMGenerator(R);S.environment=pm.fromScene(new G.RoomEnvironment(),.04).texture;S.environmentIntensity=.16;
  // ── 캔버스 텍스처 도구
- const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+ const CVS=[],cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);CVS.push(c);return c};
  const tex=(c,srgb=true)=>{const t=new T3.CanvasTexture(c);if(srgb)t.colorSpace=T3.SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t};
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  // 나뭇결: 판자 + 결 + 옹이
@@ -4258,7 +4261,7 @@ window.mdSigGL=function(host,opt){
  function play(kk,done){k=kk||1;t0=performance.now();last=-1;let acc=0,cnt=0,lf=0;(function f(){if(opt.isDone&&opt.isDone())return;const now=performance.now();if(lf){acc+=now-lf;cnt++}lf=now;
   if(cnt>=45){const avg=acc/cnt;acc=cnt=0;let n=fs;if(avg>23)n=Math.max(.55,fs*.85);else if(avg<12&&fs<1)n=Math.min(1,fs*1.08);if(Math.abs(n-fs)>.04){fs=n;applyDpr()}}
   const t=(now-t0)/1000/k;for(const cu of CUES)if(cu[0]>last&&cu[0]<=t&&opt.onCue)opt.onCue(cu[1]);last=t;renderAt(Math.min(t,DUR));if(t<DUR)raf=requestAnimationFrame(f);else done&&done()})()}
- function stop(){cancelAnimationFrame(raf);removeEventListener('resize',size);R.dispose();pm.dispose();R.domElement.remove()}
+ function stop(){cancelAnimationFrame(raf);removeEventListener('resize',size);try{R.dispose();pm.dispose()}catch(e){}try{R.forceContextLoss()}catch(e){}R.domElement.remove();CVS.forEach(c=>{try{c.width=0;c.height=0}catch(e){}});CVS.length=0}
  return {renderAt,play,stop,dur:DUR,renderer:R,size}
 };
 
@@ -4444,7 +4447,7 @@ window.mdMX=function(fd,ny,now,dt){mdMX.sv=SV2;const M=mdMX.s||(mdMX.s={pv:{},av
 window.C3D={on:false,k:null,cv:null,want:(()=>{try{return localStorage.getItem('mdv2-core3d')!=='0'}catch(e){return true}})(),
  set(v){this.want=v;try{localStorage.setItem('mdv2-core3d',v?'1':'0')}catch(e){}if(v)this.init();else this.on=false},
  init(){if(!this.want){this.on=false;return}if(this.k){this.on=true;return}if(this.busy)return;
-  try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))return}catch(e){return}
+  try{const c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');if(!g)return;try{const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}catch(e){}}catch(e){return}
   this.busy=1;const go=()=>{try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods,hi:!!(window.MDP&&MDP.cur==='hi')});this.on=this.want}catch(e){console.warn('C3D',e);this.on=false}};
   if(window.MDGL)return go();if(!document.querySelector('script[src="mdgl.js"]')){const s=document.createElement('script');s.src='mdgl.js';s.async=true;document.head.appendChild(s)}
   let n=0;const iv=setInterval(()=>{if(window.MDGL){clearInterval(iv);go()}else if(++n>60){clearInterval(iv);this.busy=0}},250)},
@@ -5532,7 +5535,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   burst(){SFX&&SFX.ev('burst');prevT=target;target=1;tChg=now()-.15;burst=1;burstAt=now()},
   start(){SFX&&SFX.start();if(run)return;run=true;last=now();size();if(!PEO.people.length)PEO.seed(lite?3:5);requestAnimationFrame(frame)},
   stop(){run=false;SFX&&SFX.stop()},
-  dispose(){run=false;SFX&&SFX.stop();try{R.dispose()}catch(e){}cv.remove()},
+  dispose(){run=false;SFX&&SFX.stop();try{S.traverse(o=>{[].concat(o.material||[]).forEach(m=>{for(const k in m){const v=m[k];if(v&&v.isTexture&&v.image&&v.image.getContext){try{v.image.width=0;v.image.height=0}catch(e){}}}})})}catch(e){}try{R.dispose()}catch(e){}try{R.forceContextLoss()}catch(e){}cv.remove()},
   dbg(v){dbgC=v;if(!v){W=0}},_s:()=>S,_c:()=>cam,stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles,cars:cars.map(c=>[c.dir,+c.x.toFixed(1),+c.v.toFixed(1)]),sig:PEO.sig()}},get value(){return mood},canvas:cv}};
 
 // ---------- 시작 로고: 칼리 & 엘리 공방 → 시스템 불러오기 → 전원 화면 ----------
@@ -5745,7 +5748,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   T.push(setTimeout(()=>{run(kar,kpaint,R1,0);run(elli,epaint,R2,90)},420));
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove();sx('cut')},END*1000));
   T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');sp.classList.add('flat');load(1400,true)},END*1000+380))}
- function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();glStop();voidBoot()},450)}
+ function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();try{const d_=sp.querySelector('.wd-dust');if(d_){d_.width=0;d_.height=0}}catch(e){}glStop();voidBoot()},450)}
  // 시그니처 뒤: 완전한 어둠 → 누군가 걸어와 의자에 앉고 → 컴퓨터 스위치 딸깍 → 팬·하드디스크 → '삑' → 기존 CRT 켜짐과 부팅 오프닝
  const VW=2.2,VB=5.75+VW;   // VW: 자리에 앉은 뒤 전원을 켜기까지 쉬는 시간
  function pwrHide(){const pw=document.getElementById('pwr');if(pw&&!pw.classList.contains('gone'))pw.classList.add('void')}
@@ -5759,7 +5762,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
    pw.classList.add('gone');setTimeout(()=>{pw.classList.remove('void');document.body.classList.remove('sig-on');window.__mdSig=0},1600);
    setTimeout(()=>{const crt=document.getElementById('crt');if(crt&&!crt.classList.contains('on')&&typeof boot==='function'&&!booting){try{boot()}catch(e){}}},1500)},VB*1000)}
  // 본편 화면이 뜨는 순간(부팅을 건너뛴 경우 포함) 노심을 바로 보이게: 1.6초 타이머를 기다리지 않음
- {const mo=new MutationObserver(()=>{const B=document.body;if(B.classList.contains('ui-in')&&!done){done=true;T.forEach(x=>{clearTimeout(x);clearInterval(x)});try{SX&&SX.close(600)}catch(e){}sp.classList.add('out');setTimeout(()=>{sp.remove();glStop()},450);setTimeout(off,60)}
+ {const mo=new MutationObserver(()=>{const B=document.body;if(B.classList.contains('ui-in')&&!done){done=true;T.forEach(x=>{clearTimeout(x);clearInterval(x)});try{SX&&SX.close(600)}catch(e){}sp.classList.add('out');setTimeout(()=>{sp.remove();try{const d_=sp.querySelector('.wd-dust');if(d_){d_.width=0;d_.height=0}}catch(e){}glStop()},450);setTimeout(off,60)}
   if(B.classList.contains('ui-in')&&(B.classList.contains('sig-on')||window.__mdSig)){B.classList.remove('sig-on');window.__mdSig=0;const p_=document.getElementById('pwr');p_&&p_.classList.remove('void')}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
  function walkSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.55*Math.min(1.5,VOL.intro);o.connect(A.destination);
   const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -5803,7 +5806,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  const bad=again&&(LS.get('splashBad')==='1'||Math.random()<.35);
  // ── WebGL 시그니처 (안 되면 CSS 버전)
  let GLS=null;function glStop(){if(GLS){try{GLS.stop()}catch(e){}GLS=null}}
- function hasGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+ function hasGL(){if(hasGL.r!=null)return hasGL.r;try{const c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');hasGL.r=!!g;try{g&&g.getExtension('WEBGL_lose_context')&&g.getExtension('WEBGL_lose_context').loseContext()}catch(e){}return hasGL.r}catch(e){return false}}
  let glP=null;function loadGL(){return glP||(glP=new Promise(res=>{if(window.MDGL)return res(true);const s=document.createElement('script');s.src='mdgl.js';s.async=true;s.onload=()=>res(!!window.MDGL);s.onerror=()=>res(false);document.head.appendChild(s);setTimeout(()=>res(!!window.MDGL),5000)}))}
  function glDump(){const W_=innerWidth,H_=innerHeight,nz=document.createElement('canvas');nz.className='sp-noise';nz.width=160;nz.height=90;sp.appendChild(nz);const nc=nz.getContext('2d');
   const dump=document.createElement('pre');dump.className='sp-dump';sp.appendChild(dump);const cols=Math.ceil(W_/7.3),rows=Math.ceil(H_/14)+2;

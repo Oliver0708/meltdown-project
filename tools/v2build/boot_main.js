@@ -93,7 +93,7 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
 const REV={on:false,t0:0,A:.3,B:1,locked:false,pinged:null,pings:[],mc:null,n:0};
 function coreReveal(total){IGN=1;REV.on=true;REV.t0=performance.now()/1000;REV.B=Math.max(.6,total-REV.A);REV.locked=false;REV.pinged=new Set();REV.pings=[];REV.n=0;shake=.25}
 function revealFx(g,cx,cy,R,now){const t=now-REV.t0,A=REV.A,B=REV.B,a0=-Math.PI/2,cs=heatCol(heat).join(',');
- if(t>A+B+.9){REV.on=false;return}
+ if(t>A+B+.9){REV.on=false;if(REV.mc){REV.mc.width=0;REV.mc.height=0;REV.mc=null}return}
  if(!REV.mc)REV.mc=document.createElement('canvas');const mc=REV.mc;if(mc.width!==g.canvas.width||mc.height!==g.canvas.height){mc.width=g.canvas.width;mc.height=g.canvas.height}
  const m=mc.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,mc.width,mc.height);m.setTransform(dpr,0,0,dpr,0,0);m.fillStyle='#fff';m.strokeStyle='#fff';
  let edge=null;

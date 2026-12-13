@@ -1003,3 +1003,6 @@ body.easy:not(.wp) #vLog{display:none!important}
 /* 밑줄은 가운데서 양옆으로 그어짐 */
 #intro #ih::after{transform:scaleX(0);transition:opacity .6s,transform 1s cubic-bezier(.2,.8,.2,1)!important}
 #intro.s3 #ih::after{transform:scaleX(1)}
+/* 좁은 화면: 꼬리표가 두 줄로 꺾이지 않게 */
+#intro .ititle .k{white-space:nowrap}
+@media (max-width:560px){#intro .ititle .k{letter-spacing:.62em!important;gap:8px}#intro.s2 .ititle .k{letter-spacing:.3em!important}#intro .ititle .k::before,#intro .ititle .k::after{width:18px}}

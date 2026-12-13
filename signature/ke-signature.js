@@ -1,4 +1,4 @@
-/*! Karly & Elli Workshop · 공방 시그니처 v2026.1214.0641 */
+/*! Karly & Elli Workshop · 공방 시그니처 v2026.1214.0658 */
 (function(){
 'use strict';
 var SRC=(document.currentScript&&document.currentScript.src)||'',BASE=SRC?SRC.replace(/[^\/]*$/,''):'',SELF=document.currentScript;
@@ -23,7 +23,7 @@ const mdSigGL=function(host,opt){
  const cam=new T3.PerspectiveCamera(34,1,1,600);
  const pm=new T3.PMREMGenerator(R);S.environment=pm.fromScene(new G.RoomEnvironment(),.04).texture;S.environmentIntensity=.16;
  // ── 캔버스 텍스처 도구
- const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+ const CVS=[],cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);CVS.push(c);return c};
  const tex=(c,srgb=true)=>{const t=new T3.CanvasTexture(c);if(srgb)t.colorSpace=T3.SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t};
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  // 나뭇결: 판자 + 결 + 옹이
@@ -382,7 +382,7 @@ const mdSigGL=function(host,opt){
  function play(kk,done){k=kk||1;t0=performance.now();last=-1;let acc=0,cnt=0,lf=0;(function f(){if(opt.isDone&&opt.isDone())return;const now=performance.now();if(lf){acc+=now-lf;cnt++}lf=now;
   if(cnt>=45){const avg=acc/cnt;acc=cnt=0;let n=fs;if(avg>23)n=Math.max(.55,fs*.85);else if(avg<12&&fs<1)n=Math.min(1,fs*1.08);if(Math.abs(n-fs)>.04){fs=n;applyDpr()}}
   const t=(now-t0)/1000/k;for(const cu of CUES)if(cu[0]>last&&cu[0]<=t&&opt.onCue)opt.onCue(cu[1]);last=t;renderAt(Math.min(t,DUR));if(t<DUR)raf=requestAnimationFrame(f);else done&&done()})()}
- function stop(){cancelAnimationFrame(raf);removeEventListener('resize',size);R.dispose();pm.dispose();R.domElement.remove()}
+ function stop(){cancelAnimationFrame(raf);removeEventListener('resize',size);try{R.dispose();pm.dispose()}catch(e){}try{R.forceContextLoss()}catch(e){}R.domElement.remove();CVS.forEach(c=>{try{c.width=0;c.height=0}catch(e){}});CVS.length=0}
  return {renderAt,play,stop,dur:DUR,renderer:R,size}
 };
 
@@ -514,7 +514,7 @@ function play(o){
   else begin();
  });
  return busy}
-window.KESignature={play,version:'2026.1214.0641'};
+window.KESignature={play,version:'2026.1214.0658'};
 // <script src="ke-signature.js" data-autoplay data-meltdown data-egg="0.35"> 로 자동 재생
 if(SELF&&SELF.hasAttribute('data-autoplay')){const go=()=>play({meltdown:SELF.hasAttribute('data-meltdown'),easterEgg:SELF.hasAttribute('data-egg')?(+SELF.getAttribute('data-egg')||0):0,lang:SELF.getAttribute('data-lang')||'auto'});document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()}
 })();

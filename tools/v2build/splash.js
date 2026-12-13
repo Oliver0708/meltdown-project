@@ -208,7 +208,7 @@
   T.push(setTimeout(()=>{run(kar,kpaint,R1,0);run(elli,epaint,R2,90)},420));
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove();sx('cut')},END*1000));
   T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');sp.classList.add('flat');load(1400,true)},END*1000+380))}
- function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();glStop();voidBoot()},450)}
+ function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();try{const d_=sp.querySelector('.wd-dust');if(d_){d_.width=0;d_.height=0}}catch(e){}glStop();voidBoot()},450)}
  // 시그니처 뒤: 완전한 어둠 → 누군가 걸어와 의자에 앉고 → 컴퓨터 스위치 딸깍 → 팬·하드디스크 → '삑' → 기존 CRT 켜짐과 부팅 오프닝
  const VW=2.2,VB=5.75+VW;   // VW: 자리에 앉은 뒤 전원을 켜기까지 쉬는 시간
  function pwrHide(){const pw=document.getElementById('pwr');if(pw&&!pw.classList.contains('gone'))pw.classList.add('void')}
@@ -222,7 +222,7 @@
    pw.classList.add('gone');setTimeout(()=>{pw.classList.remove('void');document.body.classList.remove('sig-on');window.__mdSig=0},1600);
    setTimeout(()=>{const crt=document.getElementById('crt');if(crt&&!crt.classList.contains('on')&&typeof boot==='function'&&!booting){try{boot()}catch(e){}}},1500)},VB*1000)}
  // 본편 화면이 뜨는 순간(부팅을 건너뛴 경우 포함) 노심을 바로 보이게: 1.6초 타이머를 기다리지 않음
- {const mo=new MutationObserver(()=>{const B=document.body;if(B.classList.contains('ui-in')&&!done){done=true;T.forEach(x=>{clearTimeout(x);clearInterval(x)});try{SX&&SX.close(600)}catch(e){}sp.classList.add('out');setTimeout(()=>{sp.remove();glStop()},450);setTimeout(off,60)}
+ {const mo=new MutationObserver(()=>{const B=document.body;if(B.classList.contains('ui-in')&&!done){done=true;T.forEach(x=>{clearTimeout(x);clearInterval(x)});try{SX&&SX.close(600)}catch(e){}sp.classList.add('out');setTimeout(()=>{sp.remove();try{const d_=sp.querySelector('.wd-dust');if(d_){d_.width=0;d_.height=0}}catch(e){}glStop()},450);setTimeout(off,60)}
   if(B.classList.contains('ui-in')&&(B.classList.contains('sig-on')||window.__mdSig)){B.classList.remove('sig-on');window.__mdSig=0;const p_=document.getElementById('pwr');p_&&p_.classList.remove('void')}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
  function walkSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.55*Math.min(1.5,VOL.intro);o.connect(A.destination);
   const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -266,7 +266,7 @@
  const bad=again&&(LS.get('splashBad')==='1'||Math.random()<.35);
  // ── WebGL 시그니처 (안 되면 CSS 버전)
  let GLS=null;function glStop(){if(GLS){try{GLS.stop()}catch(e){}GLS=null}}
- function hasGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+ function hasGL(){if(hasGL.r!=null)return hasGL.r;try{const c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');hasGL.r=!!g;try{g&&g.getExtension('WEBGL_lose_context')&&g.getExtension('WEBGL_lose_context').loseContext()}catch(e){}return hasGL.r}catch(e){return false}}
  let glP=null;function loadGL(){return glP||(glP=new Promise(res=>{if(window.MDGL)return res(true);const s=document.createElement('script');s.src='mdgl.js';s.async=true;s.onload=()=>res(!!window.MDGL);s.onerror=()=>res(false);document.head.appendChild(s);setTimeout(()=>res(!!window.MDGL),5000)}))}
  function glDump(){const W_=innerWidth,H_=innerHeight,nz=document.createElement('canvas');nz.className='sp-noise';nz.width=160;nz.height=90;sp.appendChild(nz);const nc=nz.getContext('2d');
   const dump=document.createElement('pre');dump.className='sp-dump';sp.appendChild(dump);const cols=Math.ceil(W_/7.3),rows=Math.ceil(H_/14)+2;

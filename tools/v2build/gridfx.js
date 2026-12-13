@@ -52,7 +52,7 @@
   const wave=beat>0?(1-beat)*W*.6:-1;
   for(const w of L.wins){const on=pw>w.th?1:0;w.v+=(on-w.v)*Math.min(1,dt*(on?3:1.5));let v=w.v;
    if(wave>0){const dd=Math.abs(Math.abs(w.x-L.cx)-wave);if(dd<40)v=Math.max(v,(1-dd/40)*.8*beat)}
-   if(hot&&v>.3&&Math.sin(now*(9+w.f*17)+w.f*40)>.55)v*=.2;if(v<.03)continue;
+   if(hot&&v>.3&&w.f>.8)v*=.45+.55*(.5+.5*Math.sin(now*(1.6+w.f*1.4)+w.f*40));if(v<.03)continue;
    g.fillStyle=w.warm?`rgba(255,${200+w.f*40|0},${140+w.f*60|0},${(v*w.a*(.5+.5*w.f)*.9).toFixed(3)})`:A(v*w.a*(.55+.45*w.f));g.fillRect(w.x,w.y,w.w,w.h)}
   if(pw>.05)for(const wi of L.wires){const n=1+Math.round(pw*3);for(let i=0;i<n;i++){const p=((now*(.25+pw*.9)+i/n+wi.a*.001)%1),x=wi.a+(wi.b-wi.a)*p,y=wi.y+wi.sag*2*2*p*(1-p);g.fillStyle=A(.4+pw*.5);g.fillRect(x-1.5,y-1,3,2);g.fillStyle=A(.12);g.fillRect(x-6,y-.5,12,1)}}
   for(const b of L.beacons){const ph=(now*.5+b.ph)%1;if(ph<.12){g.fillStyle='rgba(255,70,60,.95)';g.fillRect(b.x-1.5,b.y-1.5,3,3);g.fillStyle='rgba(255,70,60,.2)';g.beginPath();g.arc(b.x,b.y,6,0,6.283);g.fill()}}

@@ -1006,3 +1006,5 @@ body.easy:not(.wp) #vLog{display:none!important}
 /* 좁은 화면: 꼬리표가 두 줄로 꺾이지 않게 */
 #intro .ititle .k{white-space:nowrap}
 @media (max-width:560px){#intro .ititle .k{letter-spacing:.62em!important;gap:8px}#intro.s2 .ititle .k{letter-spacing:.3em!important}#intro .ititle .k::before,#intro .ititle .k::after{width:18px}}
+/* SYSTEM START 화면에서는 건너뛰기 숨김 */
+#intro.s4 .skip{opacity:0!important;pointer-events:none!important;transition:opacity .4s}

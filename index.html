@@ -1092,6 +1092,8 @@ body.easy:not(.wp) #vLog{display:none!important}
 /* 좁은 화면: 꼬리표가 두 줄로 꺾이지 않게 */
 #intro .ititle .k{white-space:nowrap}
 @media (max-width:560px){#intro .ititle .k{letter-spacing:.62em!important;gap:8px}#intro.s2 .ititle .k{letter-spacing:.3em!important}#intro .ititle .k::before,#intro .ititle .k::after{width:18px}}
+/* SYSTEM START 화면에서는 건너뛰기 숨김 */
+#intro.s4 .skip{opacity:0!important;pointer-events:none!important;transition:opacity .4s}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -3375,6 +3377,19 @@ function titleDecode(h){const chs=[...h.querySelectorAll('.ch')],G='ｱｲｳｴ
   if(left)requestAnimationFrame(step);else{fin();finale();res()}};requestAnimationFrame(step)})}
 // 노심 아래로 제목이 겹치지 않게: 노심 아래 남는 공간에 맞춰 제목 묶음을 줄임
 function fitTitle(){const tt=document.querySelector('#intro .ititle');if(!tt)return;tt.style.transform='';const W_=innerWidth,H_=innerHeight,mob=W_<=760,cb=H_*(mob?.3:.34)+Math.min(W_,H_)*.2*1.26+(mob?8:16),r=tt.getBoundingClientRect();if(r.top>=cb||!r.height)return;const s=Math.max(.68,(r.bottom-cb)/r.height);tt.style.transformOrigin='50% 100%';tt.style.transform='scale('+s.toFixed(3)+')'}
+// ---------- 건너뛰기: 본편으로 바로 가지 않고, 노심과 SYSTEM START가 있는 마지막 화면으로 ----------
+window.mdJumpTitle=function(){const it=$v('intro');if(!it||introDone||it.classList.contains('s4'))return;
+ booting=false;try{T.forEach(clearTimeout)}catch(e){}try{idleIntroEnd()}catch(e){}
+ if(!powered)powered='mute';const pw=$v('pwr');pw&&pw.classList.add('gone');
+ ['arcSub','opBox'].forEach(id=>{const e=$(id);e&&e.classList.remove('on')});
+ const crt=$v('crt');crt.classList.remove('ig','ig1','ig2','c1','c2','c3','blank','brown','ask','sh1','sh2','off');crt.classList.add('on','dim');buf='';try{draw(false)}catch(e){}
+ try{const tm=$v('term');tm.style.transform='';const bg=$v('crtBg'),g=bg&&bg.getContext('2d');g&&g.clearRect(0,0,bg.width,bg.height)}catch(e){}
+ document.body.classList.remove('sig-on');window.__mdSig=0;
+ const h=$v('ih');h.classList.remove('slice');h.querySelectorAll('.dbeam,.dflare').forEach(e=>e.remove());
+ h.querySelectorAll('.ch').forEach(c=>{if(c.dataset.o)c.textContent=c.dataset.o;c.classList.remove('dz','hot','nr','sp','dw','lk');c.classList.add('in');c.style.width='';c.style.textAlign=''});
+ it.classList.remove('igc','boom');it.classList.add('lift','s2','s3','s4');fitTitle();
+ try{coreReveal(.9)}catch(e){IGN=1}try{S_.count(990)}catch(e){}
+ setTimeout(()=>{try{$v('goB').focus({preventScroll:true})}catch(e){}},60)};
 function ignite(){IGN=0;const s0=performance.now();const step=()=>{IGN=Math.min(1,(performance.now()-s0)/1300);if(IGN<1)requestAnimationFrame(step)};requestAnimationFrame(step);later(()=>{ring(1);kick=1;burst(160,0);shake=.5;flash=.35},120)}
 function endIntro(){if(introDone)return;introDone=true;try{idleIntroEnd()}catch(e){}booting=false;T.forEach(clearTimeout);IGN=1;if(AC){S_.fanOff();(EGG_LOCK&&setTimeout(()=>{try{AC.close()}catch(e){}},2600))}
  const it=$v('intro');it.classList.add('out');document.body.classList.add('ui-in');document.body.classList.remove('hide-ui');setTimeout(()=>{it.remove();moveInd($v('vSeg1'));moveInd($v('vSeg2'));mdModeGate(()=>{if(LS.get('tut')!=='done')startTut()})},900)}
@@ -3382,8 +3397,8 @@ let powered=false;function powerOn(withSound){if(powered)return;powered=withSoun
 function runIntro(){document.body.classList.add('hide-ui');IGN=0;const h=$v('ih'),txt=h.textContent;h.innerHTML=txt.split(' ').map(wd=>`<span class="w">${[...wd].map(c=>`<i class="ch">${c}</i>`).join('')}</span>`).join(' ')}
 $v('pwrB').addEventListener('click',e=>{e.stopPropagation();powerOn(true)});$v('pwr').addEventListener('click',e=>{if(e.target.id!=='muteB')powerOn(true)});
 $v('muteB').addEventListener('click',e=>{e.stopPropagation();powerOn(false)});
-$v('goB').addEventListener('click',endIntro);$v('skipB').addEventListener('click',endIntro);
-addEventListener('keydown',e=>{if(introDone||window.__mdTitle)return;e.stopImmediatePropagation();if(apRes&&/^(y|Y|ㅛ|Enter| )$/.test(e.key)){e.preventDefault();approve('user');return}if(e.target&&e.target.id==='opIn'){if(e.key==='Enter'){e.preventDefault();opSubmit()}if(e.key!=='Escape')return}if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$v('intro').classList.contains('s4'))endIntro();if(e.key==='Escape')endIntro()},true);
+$v('goB').addEventListener('click',endIntro);$v('skipB').addEventListener('click',()=>{if(window.mdJumpTitle&&powered)mdJumpTitle();else endIntro()});
+addEventListener('keydown',e=>{if(introDone||window.__mdTitle)return;e.stopImmediatePropagation();if(apRes&&/^(y|Y|ㅛ|Enter| )$/.test(e.key)){e.preventDefault();approve('user');return}if(e.target&&e.target.id==='opIn'){if(e.key==='Enter'){e.preventDefault();opSubmit()}if(e.key!=='Escape')return}if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$v('intro').classList.contains('s4'))endIntro();if(e.key==='Escape'){if(window.mdJumpTitle&&!$v('intro').classList.contains('s4'))mdJumpTitle();else endIntro()}},true);
 if(INTRO_ON)runIntro();else{introDone=true;$v('intro').remove();if(LS.get('tut')!=='done')setTimeout(startTut,600)}
 
 

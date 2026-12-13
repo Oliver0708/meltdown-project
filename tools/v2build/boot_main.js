@@ -134,3 +134,16 @@ function titleDecode(h){const chs=[...h.querySelectorAll('.ch')],G='ｱｲｳｴ
   if(left)requestAnimationFrame(step);else{fin();finale();res()}};requestAnimationFrame(step)})}
 // 노심 아래로 제목이 겹치지 않게: 노심 아래 남는 공간에 맞춰 제목 묶음을 줄임
 function fitTitle(){const tt=document.querySelector('#intro .ititle');if(!tt)return;tt.style.transform='';const W_=innerWidth,H_=innerHeight,mob=W_<=760,cb=H_*(mob?.3:.34)+Math.min(W_,H_)*.2*1.26+(mob?8:16),r=tt.getBoundingClientRect();if(r.top>=cb||!r.height)return;const s=Math.max(.68,(r.bottom-cb)/r.height);tt.style.transformOrigin='50% 100%';tt.style.transform='scale('+s.toFixed(3)+')'}
+// ---------- 건너뛰기: 본편으로 바로 가지 않고, 노심과 SYSTEM START가 있는 마지막 화면으로 ----------
+window.mdJumpTitle=function(){const it=$('intro');if(!it||introDone||it.classList.contains('s4'))return;
+ booting=false;try{T.forEach(clearTimeout)}catch(e){}try{idleIntroEnd()}catch(e){}
+ if(!powered)powered='mute';const pw=$('pwr');pw&&pw.classList.add('gone');
+ ['arcSub','opBox'].forEach(id=>{const e=$(id);e&&e.classList.remove('on')});
+ const crt=$('crt');crt.classList.remove('ig','ig1','ig2','c1','c2','c3','blank','brown','ask','sh1','sh2','off');crt.classList.add('on','dim');buf='';try{draw(false)}catch(e){}
+ try{const tm=$('term');tm.style.transform='';const bg=$('crtBg'),g=bg&&bg.getContext('2d');g&&g.clearRect(0,0,bg.width,bg.height)}catch(e){}
+ document.body.classList.remove('sig-on');window.__mdSig=0;
+ const h=$('ih');h.classList.remove('slice');h.querySelectorAll('.dbeam,.dflare').forEach(e=>e.remove());
+ h.querySelectorAll('.ch').forEach(c=>{if(c.dataset.o)c.textContent=c.dataset.o;c.classList.remove('dz','hot','nr','sp','dw','lk');c.classList.add('in');c.style.width='';c.style.textAlign=''});
+ it.classList.remove('igc','boom');it.classList.add('lift','s2','s3','s4');fitTitle();
+ try{coreReveal(.9)}catch(e){IGN=1}try{S_.count(990)}catch(e){}
+ setTimeout(()=>{try{$('goB').focus({preventScroll:true})}catch(e){}},60)};

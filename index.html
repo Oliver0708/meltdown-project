@@ -2538,7 +2538,7 @@ document.querySelectorAll('.lv2').forEach(x=>{x.value=S.lever;try{fillR(x)}catch
 let UA2=null;function ua(){if(!UA2){try{UA2=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(UA2&&UA2.state==='suspended')UA2.resume();return UA2}
 function snd(k){if(!SND||!introDone)return;const c=ua();if(!c)return;const t=c.currentTime+.003;
  // 버튼 소리: 딸깍(위) + 툭(몸통) + 짧은 울림. 옛날 제어실 스위치처럼 묵직하게
- if(!snd.o){const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;cp.connect(c.destination);snd.o=c.createGain();snd.o.gain.value=.5;snd.o.connect(cp);
+ if(!snd.o){const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;cp.connect(c.destination);snd.o=c.createGain();snd.o.gain.value=1;snd.o.connect(cp);
   const n=c.sampleRate*.08|0;snd.nb=c.createBuffer(1,n,c.sampleRate);const d=snd.nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
  const o=snd.o,J=1+(Math.random()-.5)*.08;
  const osc=(f,f2,d,v,ty,at)=>{const s=c.createOscillator(),g=c.createGain(),t0=t+(at||0);s.type=ty||'sine';s.frequency.setValueAtTime(f*J,t0);if(f2)s.frequency.exponentialRampToValueAtTime(f2*J,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0004,t0+d);s.connect(g).connect(o);s.start(t0);s.stop(t0+d+.02)};
@@ -4875,16 +4875,16 @@ window.mdCitySfx=function(o){
  function carDrop(n){const t=now();try{n.g.gain.setTargetAtTime(0,t,.2);n.eg.gain.setTargetAtTime(0,t,.2);n.s.stop(t+1);n.e.stop(t+1)}catch(e){}}
  return{
   // 첫 클릭/키 입력 뒤에 켜짐(브라우저 규칙)
-  start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.26*vol(),.6)},
+  start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.7*vol(),.6)},
   stop(){want=false;on=false;if(!ac)return;set(out.gain,0,.25);setTimeout(()=>{if(!on&&ac&&ac.state==='running')ac.suspend().catch(()=>{})},1500)},
   unlock(){if(want&&(!ac||ac.state!=='running'))this.start()},
   update(dt,s){if(!ready||!on)return;const {P,D,rainK}=s,lit=Math.max(0,P);
-   set(L.g1.gain,.085*rainK+.01,.4);set(L.g2.gain,.16*rainK+.015,.4);
+   set(L.g1.gain,.026*rainK+.004,.4);set(L.g2.gain,.05*rainK+.006,.4);
    set(L.hg.gain,(.012+.03*lit)*(1-D),.5);set(L.hg2.gain,(.006+.016*lit)*(1-D),.5);set(L.hum.frequency,55*(1-.35*D),.6);
    set(L.tg.gain,(.03+.05*lit)*(1-D*.9),.6);set(L.ng.gain,.009*s.neon,.15);set(L.cg.gain,.05*lit*Math.min(1,s.people/6)*(1-D),.8);
    // 빗방울 · 웅덩이
-   dropAcc+=dt*22*rainK;while(dropAcc>1){dropAcc--;const p=Math.random()*2-1;shot({f:2200+Math.random()*4200,q:2.5,r:.012+Math.random()*.02,v:.025+Math.random()*.04,p})}
-   plinkAcc+=dt*.9*rainK;while(plinkAcc>1){plinkAcc--;const f=1300+Math.random()*1500;tone({f,f2:f*.62,r:.07,v:.022,p:Math.random()*1.6-.8})}
+   dropAcc+=dt*22*rainK;while(dropAcc>1){dropAcc--;const p=Math.random()*2-1;shot({f:2200+Math.random()*4200,q:2.5,r:.012+Math.random()*.02,v:.01+Math.random()*.016,p})}
+   plinkAcc+=dt*.9*rainK;while(plinkAcc>1){plinkAcc--;const f=1300+Math.random()*1500;tone({f,f2:f*.62,r:.07,v:.012,p:Math.random()*1.6-.8})}
    // 천둥: 침울하고 비 올 때 가끔. 번개가 먼저 번쩍
    if(lit<.3&&D<.3&&rainK>.5){thT-=dt;if(thT<0){thT=40+Math.random()*50;const far=Math.random(),dl=.8+far*2.2;o.lightning&&o.lightning(.5+.5*(1-far));
      shot({type:'lowpass',f:160,f2:50,a:.08+far*.3,h:.4,r:2.6+far*1.5,v:.32*(1-.5*far),at:dl,p:Math.random()-.5});shot({f:520,q:.7,a:.01,r:.35,v:.07*(1-far),at:dl,p:Math.random()-.5,lp:900})}}
@@ -5123,7 +5123,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
    lampOff(){this.sw();this.roomOff(.9)},
    roomOff(s){const t=T0();amb.forEach(({node,g})=>{try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+(s||.3));(Array.isArray(node)?node:[node]).forEach(o=>o.stop(t+(s||.3)+.05))}catch(e){}});amb=[]},
    on(){tone({f:38,f2:55,type:'sawtooth',a:.25,h:.5,r:1.2,v:.22});tone({f:7800,type:'sine',a:.3,h:.6,r:.9,v:.025});noise({bp:2400,q:.7,a:.002,r:.12,v:.35});tone({f:110,f2:55,type:'triangle',a:.002,r:.18,v:.35})},
-   tick(){fnoise({chain:[{t:'bandpass',f:3000+Math.random()*700,q:1.5}],a:.001,r:.016,v:.11});tone({f:150,f2:80,a:.002,r:.04,v:.08});tone({f:620,type:'triangle',a:.001,r:.04,v:.009})},
+   tick(){fnoise({chain:[{t:'bandpass',f:3000+Math.random()*700,q:1.5}],a:.001,r:.016,v:.22});tone({f:150,f2:80,a:.002,r:.04,v:.16});tone({f:620,type:'triangle',a:.001,r:.04,v:.018})},
    chime(){tone({f:659.3,a:.01,h:.05,r:1.1,v:.12});tone({f:987.8,a:.01,h:.05,r:1.3,v:.1,at:.14});tone({f:1318.5,a:.01,r:1.2,v:.04,at:.14})},
    fall(d){tone({f:1400,f2:520,type:'sine',a:.02,h:d*.7,r:d*.3,v:.05})},
    land(){tone({f:520,f2:180,a:.002,r:.16,v:.28});noise({lp:500,a:.002,r:.08,v:.25})},
@@ -5134,12 +5134,12 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
    slam(){tone({f:110,f2:40,a:.002,r:.45,v:.6});fnoise({chain:[{t:'highpass',f:3000}],a:.0005,r:.012,v:.35});fnoise({chain:[{t:'bandpass',f:760,q:6}],a:.001,r:.1,v:.5});fnoise({chain:[{t:'bandpass',f:2200,q:1.2}],a:.001,r:.045,v:.22});fnoise({chain:[{t:'lowpass',f:500}],a:.002,r:.2,v:.35});tone({f:180,f2:120,type:'triangle',a:.002,r:.1,v:.16,at:.02});
     for(let i=0;i<6;i++){const at=.05+Math.random()*.32;[3150,4210,5480].forEach((f,j)=>tone({f:f*(.97+Math.random()*.06),a:.001,r:.25+Math.random()*.2,v:.012/(j+1),at}))}
     for(let i=0;i<7;i++)fnoise({chain:[{t:'bandpass',f:1800+Math.random()*1800,q:6}],a:.001,r:.018,v:.06+Math.random()*.05,at:.03+Math.random()*.25})},
-   pop(hi){fnoise({chain:[{t:'bandpass',f:hi?3600:3000,q:1.5}],a:.001,r:.018,v:.13});tone({f:hi?140:120,f2:55,a:.002,r:.09,v:.14});fnoise({chain:[{t:'bandpass',f:3400,q:1.8}],a:.001,r:.014,v:.08,at:.045});tone({f:hi?1318.5:987.8,a:.004,r:.22,v:.02,at:.05})},
+   pop(hi){fnoise({chain:[{t:'bandpass',f:hi?3600:3000,q:1.5}],a:.001,r:.018,v:.26});tone({f:hi?140:120,f2:55,a:.002,r:.09,v:.28});fnoise({chain:[{t:'bandpass',f:3400,q:1.8}],a:.001,r:.014,v:.16,at:.045});tone({f:hi?1318.5:987.8,a:.004,r:.22,v:.04,at:.05})},
    sparkle(){[0,.09,.18,.27].forEach((d,i)=>tone({f:[2093,2637,3136,4186][i],a:.004,r:.6,v:.045,at:d}))},
    squeak(){tone({f:900,f2:1700,type:'square',a:.002,r:.09,v:.06});tone({f:1700,f2:1100,type:'square',a:.002,r:.08,v:.05,at:.09})},
    outro(){noise({bp:900,bp2:300,q:.7,a:.05,r:.4,v:.12})},
    static(dur){const g=noise({bp:1800,q:.4,a:dur*.85,h:0,r:.05,v:.22});stat=g},
-   blip(){fnoise({chain:[{t:'bandpass',f:2600,q:1.4}],a:.001,r:.02,v:.1});tone({f:120,f2:60,a:.002,r:.08,v:.11});tone({f:880,f2:1320,a:.004,r:.08,v:.02,at:.02})},
+   blip(){fnoise({chain:[{t:'bandpass',f:2600,q:1.4}],a:.001,r:.02,v:.2});tone({f:120,f2:60,a:.002,r:.08,v:.22});tone({f:880,f2:1320,a:.004,r:.08,v:.04,at:.02})},
    rumble(d){tone({f:46,type:'sawtooth',a:.05,h:d,r:.2,v:.12});noise({lp:220,a:.05,h:d,r:.2,v:.18})},
    zap(){for(let i=0;i<6;i++)noise({bp:3000+Math.random()*3000,q:3,a:.001,r:.03,v:.3,at:i*.035});tone({f:120,type:'square',a:.002,h:.18,r:.06,v:.12});tone({f:3000,f2:600,type:'sawtooth',a:.002,r:.22,v:.06})},
    boing(){tone({f:260,f2:720,type:'sine',a:.005,r:.22,v:.16})},

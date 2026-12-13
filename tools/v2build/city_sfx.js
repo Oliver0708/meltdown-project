@@ -42,16 +42,16 @@ window.mdCitySfx=function(o){
  function carDrop(n){const t=now();try{n.g.gain.setTargetAtTime(0,t,.2);n.eg.gain.setTargetAtTime(0,t,.2);n.s.stop(t+1);n.e.stop(t+1)}catch(e){}}
  return{
   // 첫 클릭/키 입력 뒤에 켜짐(브라우저 규칙)
-  start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.26*vol(),.6)},
+  start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.7*vol(),.6)},
   stop(){want=false;on=false;if(!ac)return;set(out.gain,0,.25);setTimeout(()=>{if(!on&&ac&&ac.state==='running')ac.suspend().catch(()=>{})},1500)},
   unlock(){if(want&&(!ac||ac.state!=='running'))this.start()},
   update(dt,s){if(!ready||!on)return;const {P,D,rainK}=s,lit=Math.max(0,P);
-   set(L.g1.gain,.085*rainK+.01,.4);set(L.g2.gain,.16*rainK+.015,.4);
+   set(L.g1.gain,.026*rainK+.004,.4);set(L.g2.gain,.05*rainK+.006,.4);
    set(L.hg.gain,(.012+.03*lit)*(1-D),.5);set(L.hg2.gain,(.006+.016*lit)*(1-D),.5);set(L.hum.frequency,55*(1-.35*D),.6);
    set(L.tg.gain,(.03+.05*lit)*(1-D*.9),.6);set(L.ng.gain,.009*s.neon,.15);set(L.cg.gain,.05*lit*Math.min(1,s.people/6)*(1-D),.8);
    // 빗방울 · 웅덩이
-   dropAcc+=dt*22*rainK;while(dropAcc>1){dropAcc--;const p=Math.random()*2-1;shot({f:2200+Math.random()*4200,q:2.5,r:.012+Math.random()*.02,v:.025+Math.random()*.04,p})}
-   plinkAcc+=dt*.9*rainK;while(plinkAcc>1){plinkAcc--;const f=1300+Math.random()*1500;tone({f,f2:f*.62,r:.07,v:.022,p:Math.random()*1.6-.8})}
+   dropAcc+=dt*22*rainK;while(dropAcc>1){dropAcc--;const p=Math.random()*2-1;shot({f:2200+Math.random()*4200,q:2.5,r:.012+Math.random()*.02,v:.01+Math.random()*.016,p})}
+   plinkAcc+=dt*.9*rainK;while(plinkAcc>1){plinkAcc--;const f=1300+Math.random()*1500;tone({f,f2:f*.62,r:.07,v:.012,p:Math.random()*1.6-.8})}
    // 천둥: 침울하고 비 올 때 가끔. 번개가 먼저 번쩍
    if(lit<.3&&D<.3&&rainK>.5){thT-=dt;if(thT<0){thT=40+Math.random()*50;const far=Math.random(),dl=.8+far*2.2;o.lightning&&o.lightning(.5+.5*(1-far));
      shot({type:'lowpass',f:160,f2:50,a:.08+far*.3,h:.4,r:2.6+far*1.5,v:.32*(1-.5*far),at:dl,p:Math.random()-.5});shot({f:520,q:.7,a:.01,r:.35,v:.07*(1-far),at:dl,p:Math.random()-.5,lp:900})}}

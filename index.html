@@ -992,16 +992,16 @@ body.easy:not(.wp) #vLog{display:none!important}
 /* ---------- 시작 화면 제목 · 글씨: 타이틀 화면과 같은 형광 단말기 느낌 ---------- */
 #intro .ititle{max-width:min(860px,94vw);margin:0 auto}
 #intro .ititle::before{content:"";position:absolute;left:50%;top:50%;width:150%;height:170%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.72) 0,rgba(0,0,0,.45) 45%,transparent 72%)}
-#intro .ititle .k{display:flex;align-items:center;justify-content:center;gap:14px;font:700 11px var(--mono);color:var(--acc);opacity:.75;text-shadow:0 0 8px var(--accA)}
+#intro .ititle .k{display:flex;align-items:center;justify-content:center;gap:14px;font:700 11px var(--mono);color:var(--acc);text-shadow:0 0 8px var(--accA)}
 #intro .ititle .k::before,#intro .ititle .k::after{content:"";height:1px;width:clamp(30px,8vw,90px);background:linear-gradient(90deg,transparent,var(--acc));opacity:.7}
 #intro .ititle .k::after{transform:scaleX(-1)}
 /* PROJECT는 작게 위로, MELTDOWN은 크게 */
 #intro #ih{font-size:clamp(40px,10vw,118px)!important;line-height:1!important;letter-spacing:.06em!important;margin-top:16px!important;color:color-mix(in srgb,var(--acc) 30%,#fff)!important;text-shadow:0 0 2px var(--acc),0 0 14px var(--acc),0 0 42px var(--accA),0 0 90px var(--accD)!important}
 #intro #ih .w:first-child{display:block!important;font-size:.3em;letter-spacing:.72em;margin:0 0 .55em .72em!important;color:var(--acc);text-shadow:0 0 10px var(--accA)!important;opacity:.85}
-#intro #ih::after{content:"";display:block;height:2px;margin:.22em auto 0;width:min(70%,520px);background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 12px var(--acc);opacity:.75}
+#intro #ih::after{content:"";display:block;height:2px;margin:.22em auto 0;width:min(70%,520px);background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 12px var(--acc);opacity:0;transition:opacity 1s}
 #intro #ih.slice::before,#intro #ih.slice::after{display:none}
 #intro .ititle .sub2{margin-top:18px!important;font:700 clamp(13px,1.7vw,17px) var(--mono)!important;letter-spacing:.32em;color:var(--acc)!important;text-shadow:0 0 10px var(--accA)}
-#intro .ititle .cred{display:inline-block;margin-top:24px!important;padding:9px 18px;font:11px/1.9 var(--mono)!important;letter-spacing:.08em;color:var(--acc)!important;opacity:.62;border-top:1px solid var(--accD);border-bottom:1px solid var(--accD);background:linear-gradient(90deg,transparent,rgba(0,0,0,.35),transparent)}
+#intro .ititle .cred{display:inline-block;margin-top:24px!important;padding:9px 18px;font:11px/1.9 var(--mono)!important;letter-spacing:.08em;color:var(--acc)!important;opacity:0;transition:opacity 1s;border-top:1px solid var(--accD);border-bottom:1px solid var(--accD);background:linear-gradient(90deg,transparent,rgba(0,0,0,.35),transparent)}
 #intro .ititle .cred b{color:color-mix(in srgb,var(--acc) 40%,#fff)!important;text-shadow:0 0 8px var(--accA)}
 #intro .go2{display:block;margin:26px auto 0!important;min-width:220px;min-height:54px;font:700 16px var(--mono)!important;letter-spacing:.3em;color:var(--acc)!important;background:rgba(0,0,0,.55)!important;border:1px solid var(--acc)!important;border-radius:4px!important;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 18px var(--accA),inset 0 0 18px var(--accD)!important;text-shadow:0 0 8px var(--accA);animation:go2Glow 2.4s ease-in-out infinite}
 #intro .go2:hover,#intro .go2:focus-visible{background:var(--acc)!important;color:#000!important;text-shadow:none;box-shadow:0 0 28px var(--acc)!important}
@@ -1017,6 +1017,11 @@ body.easy:not(.wp) #vLog{display:none!important}
 #intro .ititle .cred .wsln b{letter-spacing:.18em}
 #intro .ititle .cred canvas{width:24px;height:27px;image-rendering:pixelated;filter:drop-shadow(0 0 4px var(--accA))}
 #intro .ititle .cred .ce{transform:scaleX(-1)}
+
+/* 단계별로 나타남: 꼬리표(2단계) → 밑줄·크레딧(3단계) */
+#intro.s2 .ititle .k{opacity:.75}
+#intro.s3 .ititle .cred{opacity:.62}
+#intro.s3 #ih::after{opacity:.75}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}

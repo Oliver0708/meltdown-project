@@ -883,6 +883,20 @@ body.mm-over #coreC{filter:brightness(1.7) contrast(1.3)}
 .tt-bg3{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.4s ease}
 .tt-bg3.on{opacity:1}
 .tt.go .tt-bg3{animation:ttOut .55s cubic-bezier(.6,0,.4,1) forwards}
+/* ---------- 배경화면: 비 오는 도시 장면 · 터미널 시계 ---------- */
+#wpCity{position:fixed;inset:0;z-index:22;background:#000;pointer-events:none}
+body:not(.wpcity) #wpCity{display:none}
+#wpClock{--g:var(--glow,#7dff9a);position:fixed;z-index:24;display:none;pointer-events:none;font-family:var(--mono,monospace);color:var(--g);text-shadow:0 0 6px var(--g),0 0 18px color-mix(in srgb,var(--g) 45%,transparent);line-height:1;padding:10px 14px 9px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--g) 40%,transparent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--g) 12%,transparent)}
+#wpClock.on{display:block}
+#wpClock .wck-t{font-size:clamp(30px,3.6vw,56px);font-weight:700;letter-spacing:.04em;display:flex;align-items:baseline;gap:.02em}
+#wpClock .wck-c{transition:opacity .25s;margin:0 .02em}
+#wpClock .wck-ap{font-size:.32em;margin-left:.45em;letter-spacing:.1em;opacity:.8}
+#wpClock .wck-d{margin-top:6px;font-size:clamp(11px,.95vw,15px);letter-spacing:.22em;opacity:.75}
+#wpClock.wck-br{right:24px;bottom:calc(var(--wtb,48px) + 28px)}
+#wpClock.wck-bl{left:24px;bottom:calc(var(--wtb,48px) + 28px)}
+#wpClock.wck-tr{right:24px;top:24px}
+#wpClock.wck-tl{left:24px;top:24px}
+#wpClock.wck-br,#wpClock.wck-tr{text-align:right}#wpClock.wck-br .wck-t,#wpClock.wck-tr .wck-t{justify-content:flex-end}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -2591,7 +2605,7 @@ $v('vDark').addEventListener('click',()=>{DM=!DM;applyLook()});
 applyLook();
 let prev=performance.now()/1000;
 const TK=new Float32Array(72),TKR={r:0};
-function frame(){if(window.__mdSig&&!(frame.crt||(frame.crt=document.getElementById('crt'))||{classList:{contains:()=>1}}).classList.contains('on')){requestAnimationFrame(frame);return}if(window.__mdFps){const t_=performance.now();if(t_-(frame.lt||0)<1000/window.__mdFps-3){requestAnimationFrame(frame);return}frame.lt=t_}const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev=now;
+function frame(){if(window.__mdSig&&!(frame.crt||(frame.crt=document.getElementById('crt'))||{classList:{contains:()=>1}}).classList.contains('on')){requestAnimationFrame(frame);return}if(window.__mdFps||window.__wpCity){const t_=performance.now();if(t_-(frame.lt||0)<1000/(window.__wpCity?Math.min(30,window.__mdFps||30):window.__mdFps)-3){requestAnimationFrame(frame);return}frame.lt=t_}const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev=now;
  const play=isPlaying(),at=ctx?ctx.currentTime:0,el=play?at-t0:0;PLAY=play;
  if(play&&SV2.t0!==t0){SV2.t0=t0;SV2.mAt=null;SV2.blown=0;window.mdMelt&&mdMelt.state!=='idle'&&mdMelt.reset()}
  if(play&&N.boomAt&&at>=N.boomAt&&SV2.mAt==null){SV2.mAt=now-(at-N.boomAt);if(!SV2.blown){SV2.blown=1;explode(1);window.mdMelt&&mdMelt.go()}}
@@ -3452,7 +3466,7 @@ if(WP.on){const b=document.createElement('div');b.id='wpAud';document.body.appen
   else if(performance.now()>6000)show(`AUDIO ○ 소리 데이터가 안 들어와요 · ${api==='Wallpaper Engine'?'배경화면 속성의 Audio recording을 켜 주세요':'설정의 오디오 장치를 확인해 주세요'}`,15000)}},1000)}
 
 // ── 배경화면 설정 메뉴: Wallpaper Engine(속성) · Lively(설정) 공통
-const WPO={mdcolor:['green','amber','cyan','white','violet'],mdpat:['grid','hex','stars','circuit','scan','none']};
+const WPO={mdcolor:['green','amber','cyan','white','violet'],mdpat:['grid','hex','stars','circuit','scan','none'],mdscene:['core','city'],mdperf:['auto','hi','mid','lo'],mdclock:['24','12','off'],mdclockpos:['br','bl','tr','tl'],mdkfreq:['normal','often','rare']};
 function wpApply(k,v){try{
  if(k==='mdcolor'){const id=typeof v==='number'?WPO.mdcolor[v]:v;const b=document.querySelector(`#vSwatches .vswatch[data-id="${id}"]`);b&&b.click()}
  if(k==='mdpat'){const id=typeof v==='number'?WPO.mdpat[v]:v;const b=document.querySelector(`#vPatterns .vpat[data-id="${id}"]`);b&&b.click()}
@@ -3480,6 +3494,12 @@ function wpApply(k,v){try{
  if(k==='mdquality'){window.__mdQ=Math.max(.4,Math.min(1,+v||1));size()}
  if(k==='mdintro'&&!v)wpBootSkip();
  if(k==='mdlang'){const l=typeof v==='number'?['auto','ko','en'][v]:v;if(l==='auto'){try{localStorage.removeItem('mdv2-lang')}catch(e){}const d=/^ko\b/i.test(navigator.language||'')?'ko':'en';if(d!==window.MD_LANG)location.reload()}else if(l==='ko'||l==='en')window.mdSetLang(l)}
+ const sel=x=>typeof x==='number'&&WPO[k]?WPO[k][x]:x;
+ if(k==='mdscene'){const s=sel(v);if(window.wpScene)wpScene(s);else WP.scene0=s}
+ if(k==='mdperf'&&window.MDP){MDP.set(sel(v))}
+ if(k==='mdclock'&&window.wpClock)wpClock('mode',sel(v));
+ if(k==='mdclockpos'&&window.wpClock)wpClock('pos',sel(v));
+ if(k==='mdkfreq'){const f=sel(v);PET.freq=f==='often'?.4:f==='rare'?2.2:1;if(f==='often'&&PET.mode==='off')PET.next=Math.min(PET.next,performance.now()/1000+3)}
  if(k==='mdkarly'){const was=WP.karly;WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}else if(!was&&PET.mode==='off'){PET.on=true;PET.next=Math.min(PET.next,performance.now()/1000+1.5)}}
 }catch(e){}}
 window.wallpaperPropertyListener={applyUserProperties:p=>{for(const k in p)if(p[k]&&'value' in p[k])wpApply(k,p[k].value)}};
@@ -3550,6 +3570,8 @@ const PET={on:LS.get('pet')!=='0',el:null,cv:null,bub:null,x:0,y:0,vy:0,dir:1,mo
 let PS=3,PW=48,PH=54;const petScale=()=>{PS=innerWidth>760?4:3;PW=16*PS;PH=18*PS;if(PET.el){PET.el.style.width=PW+'px';PET.el.style.height=PH+'px';PET.cv.style.width=PW+'px';PET.cv.style.height=PH+'px';PET.bub.style.bottom=(PH+4)+'px'}};
 function petTaskbar(){if(!WP.on)return 0;const d=(screen.height||0)-(screen.availHeight||0);return d>8&&d<200?d:48}
 function petFloors(){const W_=innerWidth,H_=innerHeight-petTaskbar(),out=[{l:-40,r:W_+40,y:H_-2,scr:1}];
+ {const ck=document.getElementById('wpClock');if(ck&&ck.classList.contains('on')){const r=ck.getBoundingClientRect();if(r.top>PH+4)out.push({l:r.left+6,r:r.right-6,y:r.top,clock:1})}}
+ if(window.__wpCity)return out;
  ['.vtr','.vtab','.vpanel','.vbrand'].forEach(sel=>document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<60||r.height<10)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.5||cs.display==='none')return;if(r.top<PH+4)return;out.push({l:r.left+4,r:r.right-4,y:r.top})}));
  const G=SV2.geo;if(WP.on&&G&&G.R>40){const r=G.R*1.33,cx=G.cx,cy=G.cy,s=Math.SQRT1_2;
   out.push({l:cx-G.R*.36,r:cx+G.R*.36,y:cy-r,core:1},{l:cx-r*s-G.R*.16,r:cx-r*s+G.R*.16,y:cy-r*s,core:1},{l:cx+r*s-G.R*.16,r:cx+r*s+G.R*.16,y:cy-r*s,core:1},
@@ -3557,7 +3579,7 @@ function petFloors(){const W_=innerWidth,H_=innerHeight-petTaskbar(),out=[{l:-40
  return out}
 // 점프 계획: 닿을 수 있는 다른 발판을 골라 포물선으로 뛰어감
 function petJump(){const fl=petFloors().filter(f=>f.y>PH+10),cur=PET.floor,c=fl.filter(f=>!(cur&&Math.abs(f.y-cur.y)<4&&Math.abs(f.l-cur.l)<4)&&PET.y-f.y<420&&Math.min(Math.abs(f.l-PET.x),Math.abs(f.r-PET.x))<650&&f.r-f.l>30);
- if(!c.length)return false;const f=c[Math.random()*c.length|0],x1=f.l+15+Math.random()*Math.max(1,f.r-f.l-30),y0=PET.y,y1=f.y,G_=900,h=Math.max(0,y0-y1)+45+Math.random()*40;
+ if(!c.length)return false;const ck=c.find(f=>f.clock),f=ck&&Math.random()<.5?ck:c[Math.random()*c.length|0],x1=f.l+15+Math.random()*Math.max(1,f.r-f.l-30),y0=PET.y,y1=f.y,G_=900,h=Math.max(0,y0-y1)+45+Math.random()*40;
  const vy=-Math.sqrt(2*G_*h),tu=-vy/G_,td=Math.sqrt(2*Math.max(1,y1-(y0-h))/G_),vx=(x1-PET.x)/(tu+td);if(Math.abs(vx)>700)return false;
  PET.mode='hop';PET.vy=vy;PET.vx=vx;PET.dir=vx<0?-1:1;if(Math.random()<.35)petSay(['영차!','점프!','야호~','폴짝!'][Math.random()*4|0],800);return true}
 function petFloorAt(x,y){let best=null;for(const f of petFloors())if(x>=f.l&&x<=f.r&&f.y>=y-3&&(!best||f.y<best.y))best=f;return best||{l:-40,r:innerWidth+40,y:innerHeight-petTaskbar()-2,scr:1}}
@@ -3576,8 +3598,15 @@ function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='
    const sp=Math.hypot(vx,vy),k=sp>1600?1600/sp:1;PET.vx=vx*k;PET.vy=vy*k;PET.mode='fall';if(sp>700)petSay(['으아아앗!','날아간다~!','우와앗!'][Math.random()*3|0],900)}};
  const up0=up;const upW=e=>{if(PET.drag)PET.lastTr=PET.drag.tr;up0(e)};
  addEventListener('pointerup',upW);addEventListener('pointercancel',upW)}
-function petSpawn(){if(!PET.on||(WP.on&&!WP.karly)||!introDone)return;petMake();petScale();PET.el.classList.add('on');PET.dir=Math.random()<.5?1:-1;PET.x=40+Math.random()*(innerWidth-80);PET.y=-PH;PET.vy=0;PET.mode='fall';PET.life=WP.on?70+Math.random()*80:25+Math.random()*25;PET.t=0;PET.act=1.5;petSay('🐾',1200)}
-function petHide(){if(PET.el)PET.el.classList.remove('on');PET.mode='off';PET.next=performance.now()/1000+(WP.on?20+Math.random()*25:60+Math.random()*60)}
+function petSpawn(){if(!PET.on||(WP.on&&!WP.karly)||!introDone)return;petMake();petScale();PET.el.classList.add('on');PET.dir=Math.random()<.5?1:-1;PET.x=40+Math.random()*(innerWidth-80);PET.y=-PH;PET.vy=0;PET.mode='fall';PET.life=WP.on?(70+Math.random()*80)*(PET.freq<1?1.5:1):25+Math.random()*25;PET.t=0;PET.act=1.5;petSay(WP.on?petGreet():'🐾',1600)}
+// ── 배경화면 칼리: 시간 인사 · 정각 알림 · 잠 · 도시 반응
+const KL=(ko,en)=>window.MD_LANG==='en'?en:ko,KR=a=>a[Math.random()*a.length|0];
+function petGreet(){const h=new Date().getHours();if(Math.random()<.35)return '🐾';return h<5?KL('늦었어요… 일찍 자요','It\'s late… get some sleep'):h<11?KL('좋은 아침이에요!','Good morning!'):h<14?KL('점심은 먹었어요?','Had lunch yet?'):h<18?KL('오후도 힘내요!','Hang in there!'):h<23?KL('오늘도 수고했어요','Good work today'):KL('밤이 깊었네요','It\'s getting late')}
+function petChime(h){const t=KL(h+'시예요!',(h%12||12)+(h<12?' AM':' PM')+'!');if(PET.mode==='off'){if(WP.karly&&PET.on){PET.next=0;setTimeout(()=>petSay('⏰ '+t,2200),900)}}else{petSay('⏰ '+t,2200);if(PET.mode==='sleep'){PET.mode='idle';PET.act=1}else if(PET.mode==='walk'||PET.mode==='idle'){PET.mode='hop';PET.vy=-200;PET.vx=0}}}
+window.petChime=petChime;
+function petMood(){if(!WP.on||PET.mode==='off'||PET.mode==='held')return;const lit=document.body.classList.contains('wpcity-lit');if(window.__wpCity&&PET.lit!==undefined&&lit!==PET.lit)petSay(lit?KR([KL('불이 들어왔어요!','Lights on!'),KL('도시가 깨어났어요','The city woke up'),'💡']):KR([KL('다시 비가 와요…','Raining again…'),'☔']),1500);PET.lit=lit}
+setInterval(petMood,500);
+function petHide(){if(PET.el)PET.el.classList.remove('on');PET.mode='off';PET.next=performance.now()/1000+(WP.on?(20+Math.random()*25)*(PET.freq||1):60+Math.random()*60)}
 let petPrev=performance.now()/1000;
 function petTick(){requestAnimationFrame(petTick);const now=performance.now()/1000,dt=Math.min(.05,now-petPrev);petPrev=now;
  if(PET.mode==='off'){if(PET.on&&(!WP.on||WP.karly)&&introDone&&!tutOn&&!document.hidden&&now>PET.next)petSpawn();return}
@@ -3598,9 +3627,13 @@ function petTick(){requestAnimationFrame(petTick);const now=performance.now()/10
  else if(PET.mode==='walk'||PET.mode==='exit'){const sp=PET.mode==='exit'?42:30;PET.x+=PET.dir*sp*dt;fr=Math.floor(PET.t*6)%2?'walk1':'walk2';const f=PET.floor||petFloorAt(PET.x,PET.y);
    if(PET.mode==='exit'){if(PET.x<-PW||PET.x>innerWidth+PW){petHide();return}if(!f.scr&&(PET.x<f.l||PET.x>f.r)){PET.mode='fall';PET.vy=0}}
    else{if(PET.x<f.l+8||PET.x>f.r-8){if(f.scr||Math.random()<.65){PET.dir=PET.x<f.l+8?1:-1;PET.x=Math.max(f.l+9,Math.min(f.r-9,PET.x))}else{PET.mode='fall';PET.vy=0}}
-    PET.act-=dt;if(PET.act<=0){const r=Math.random();if(Math.random()<(WP.on?.45:.2)&&petJump()){PET.act=1}else if(r<.35){PET.mode='idle';PET.act=1+Math.random()*2}else if(r<.5){PET.mode='sit';PET.act=2.5+Math.random()*3}else if(r<.65){PET.dir*=-1;PET.act=1.5+Math.random()*3}else PET.act=1.5+Math.random()*3}}}
+    PET.act-=dt;if(PET.act<=0){const r=Math.random();if(Math.random()<(WP.on?.45:.2)&&petJump()){PET.act=1}else if(r<.35){PET.mode='idle';PET.act=1+Math.random()*2}else if(r<.5||(f.clock&&r<.75)){PET.mode='sit';PET.act=(f.clock?5:2.5)+Math.random()*3;PET.ckSaid=0;if(window.__wpCity&&!document.body.classList.contains('wpcity-lit')&&Math.random()<.3)petSay(KR([KL('비 오네요','It\'s raining'),'☔',KL('우산 가져올걸…','Should\'ve brought an umbrella…')]),1400)}else if(r<.65){PET.dir*=-1;PET.act=1.5+Math.random()*3}else PET.act=1.5+Math.random()*3}}}
  else if(PET.mode==='dance'){fr=PET.bn%2?'happy':'wow';PET.act-=dt;if(PET.act<=0||!mus){PET.mode='idle';PET.act=1+Math.random()*2}}
- else if(PET.mode==='idle'||PET.mode==='sit'){fr=PET.mode==='sit'?'sit':(Math.sin(now*1.7)>.96?'blink':'stand');PET.act-=dt;if(PET.act<=0){if(!(PET.mode==='idle'&&Math.random()<(WP.on?.35:.12)&&petJump())){PET.mode='walk';PET.act=2+Math.random()*3;if(Math.random()<.4)PET.dir*=-1}}}
+ else if(PET.mode==='sleep'){fr='sit';if(PET.t>PET.life){PET.mode='idle';PET.act=1;petSay(KL('잘 잤다~','That was a nice nap'),1300)}if(now-(PET.zz||0)>3.2){PET.zz=now;petSay(KR(['z','zZ','Zzz…']),1500)}if(mus){PET.mode='hop';PET.vy=-240;PET.vx=0;petSay(KL('앗, 음악!','Oh, music!'),1000)}}
+ else if(PET.mode==='idle'||PET.mode==='sit'){fr=PET.mode==='sit'?'sit':(Math.sin(now*1.7)>.96?'blink':'stand');PET.act-=dt;
+  if(PET.mode==='sit'&&WP.on&&!mus&&PET.act>0&&PET.act<.3&&(new Date().getHours()<5||WP.quiet>90)&&Math.random()<.5){PET.mode='sleep';PET.act=1e9;PET.life=Math.max(PET.life,PET.t+120);petSay(KL('졸려요…','Sleepy…'),1300)}
+  if(PET.mode==='sit'&&PET.floor&&PET.floor.clock&&!PET.ckSaid){PET.ckSaid=1;PET.act+=4;const d=new Date();petSay('⏰ '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),1800)}
+  if(PET.act<=0){if(!(PET.mode==='idle'&&Math.random()<(WP.on?.35:.12)&&petJump())){PET.mode='walk';PET.act=2+Math.random()*3;if(Math.random()<.4)PET.dir*=-1}}}
  if(PET.mode!=='held'&&PET.mode!=='exit'&&PET.t>PET.life&&(PET.mode==='walk'||PET.mode==='idle')){PET.mode='exit';PET.dir=PET.x<innerWidth/2?-1:1;petSay(['그럼 또 올게요!','안녕히 계세요~','🐾'][Math.random()*3|0],1400)}
  if(PET.mode==='walk'&&PET.floor){const f=petFloorAt(PET.x,PET.y);if(f.y>PET.y+3){PET.mode='fall';PET.vy=0}}
  PET.fr=fr;if(fr!==PET.pf||now-PET.lastPaint>.5){karPaint(PET.cv,fr,false);PET.pf=fr;PET.lastPaint=now}
@@ -4875,17 +4908,17 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // ── 후처리: 블룸 → 형광 단색 + 비네트 + 잡음 + 번쩍
  const comp=new G.EffectComposer(R);comp.addPass(new G.RenderPass(S,cam));
  const bloom=new G.UnrealBloomPass(new T.Vector2(256,256),.6,.45,.32);if(!lite)comp.addPass(bloom);
- const tint=new G.ShaderPass({uniforms:{tDiffuse:{value:null},uC:{value:new T.Color()},uT:{value:0},uF:{value:0},uD:{value:0}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 uC;uniform float uT;uniform float uF;uniform float uD;varying vec2 vU;
+ const tint=new G.ShaderPass({uniforms:{tDiffuse:{value:null},uC:{value:new T.Color()},uT:{value:0},uF:{value:0},uD:{value:0},uTd:{value:opt.wall?0:.55}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 uC;uniform float uT;uniform float uF;uniform float uD;uniform float uTd;varying vec2 vU;
    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
    void main(){vec3 c=texture2D(tDiffuse,vU).rgb;float l=dot(c,vec3(.299,.587,.114));vec3 m=uC*l*1.15+vec3(1.)*smoothstep(.9,2.4,l)*.35;
-    vec2 d=vU-.5;m*=1.-dot(d,d)*1.25;vec2 tq=vec2((vU.x-.5)*1.5,vU.y-.55);m*=1.-.55*exp(-dot(tq,tq)*10.);m+=(h(vU*vec2(913.,577.)+uT)-.5)*.035;m*=1.-uD*.55;m+=uC*uF*.9+vec3(uF*.25);gl_FragColor=vec4(max(m,0.),1.);}`});
+    vec2 d=vU-.5;m*=1.-dot(d,d)*1.25;vec2 tq=vec2((vU.x-.5)*1.5,vU.y-.55);m*=1.-uTd*exp(-dot(tq,tq)*10.);m+=(h(vU*vec2(913.,577.)+uT)-.5)*.035;m*=1.-uD*.55;m+=uC*uF*.9+vec3(uF*.25);gl_FragColor=vec4(max(m,0.),1.);}`});
  comp.addPass(tint);comp.addPass(new G.OutputPass());
  // 화면 크기 · 카메라: 가로는 길 건너 건물을 정면으로, 세로는 뒤로 물러나 넓게
  let W=0,H=0;function size(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,pr=Math.min(lite?1:PR,devicePixelRatio||1);if(w===W&&h===H)return;W=w;H=h;R.setPixelRatio(pr);R.setSize(W,H,false);comp.setPixelRatio(pr);comp.setSize(W,H);bloom.resolution.set(W/2,H/2);cam.aspect=W/H;if(refl)refl.getRenderTarget().setSize(Math.round(W*pr*RQ),Math.round(H*pr*RQ));
   const port=W/H<1;cam.fov=port?64:52;cam.position.set(0,port?5.4:5.6,port?22.5:20.5);cam.updateProjectionMatrix()}
  let swayT=rnd()*9,dbgC=null;
- function frame(){if(!run)return;requestAnimationFrame(frame);size();R.info.reset();const t=now(),dt=Math.min(.05,t-last)*(window.__cityTS||1);last=t;swayT+=dt;
+ let kick=0,flt=0;function frame(){if(!run)return;requestAnimationFrame(frame);if(opt.wall&&window.__mdFps){const t_=performance.now();if(t_-flt<1000/window.__mdFps-3)return;flt=t_}size();R.info.reset();const t=now(),dt=Math.min(.05,t-last)*(window.__cityTS||1);last=t;swayT+=dt;
   if(t-colT>.5){colT=t;const v=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'').trim();if(v){try{col.set(v)}catch(e){}}}
   mood+=(target+burst-mood)*Math.min(1,dt*1.5);if(burst>0)burst=Math.max(0,burst-dt*.45);const P=Math.max(0,mood),D=Math.max(0,-mood);
   if(dbgC){cam.position.set(dbgC[0],dbgC[1],dbgC[2]);cam.lookAt(dbgC[3],dbgC[4],dbgC[5])}else cam.lookAt(Math.sin(swayT*.11)*.6,(cam.fov>60?2.2:1.6)+Math.sin(swayT*.17)*.12,-10);
@@ -4893,7 +4926,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   TW.forEach(tw=>{let ch=false;tw.list.forEach((b,i)=>{const tg=tgt(b.dly);const p=tw.pw[i];const np=p+(tg+Math.min(.3,burst*.3)-p)*Math.min(1,dt*(tg>p?2.2:1.4));if(Math.abs(np-p)>1e-4){tw.pw[i]=np;ch=true}});if(ch)tw.im.geometry.attributes.aPw.needsUpdate=true;tw.m.uniforms.uT.value=t});
   // 가로등
   lamps.forEach(l=>{const tg=tgt(l.dly);l.pw+=(tg-l.pw)*Math.min(1,dt*2);const p=l.pw;let on=p>-.35&&l.th<.55+.6*p;if(on&&p<.4&&l.fl&&Math.sin(t*(11+l.th*13))>.25)on=false;const k=on?(.55+.45*Math.max(0,p)):0;
-   l.k=k;l.bulbM.color.setScalar(.08+k);l.halo.material.opacity=.6*k;l.coneM.uniforms.uA.value=k;l.pool.material.opacity=.2*k;l.st.material.opacity=(refl?.1:.3)*k;if(l.pl)l.pl.intensity=k*10});
+   l.k=k;l.bulbM.color.setScalar(.08+k);l.halo.material.opacity=.6*k*(1+kick*.5);l.coneM.uniforms.uA.value=k;l.pool.material.opacity=.2*k;l.st.material.opacity=(refl?.1:.3)*k;if(l.pl)l.pl.intensity=k*10});
   // 네온
   neons.forEach(n=>{const tg=tgt(n.dly);n.pw+=(tg-n.pw)*Math.min(1,dt*2);const p=n.pw;let on=p>n.th;if(on&&p<n.th+.15&&Math.sin(t*23+n.ph)>0)on=false;const k=on?1:0,o=n.m.material.opacity;n.m.material.opacity=o+(k-o)*Math.min(1,dt*12);n.gl.material.opacity=n.m.material.opacity*.35;n.st.material.opacity=n.m.material.opacity*(refl?.1:.3)});
   // 사람
@@ -4904,9 +4937,10 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   // 날씨 · 하늘 · 안개
   rainK=Math.max(0,1-P*1.6)*(1-D*.3);rainM.uniforms.uT.value=t;rainM.uniforms.uA.value=Math.max(0,.55-P*.9)*(1-D*.3);skyM.uniforms.uP.value=P;
   const fd=.011+.012*(1-P)+.01*D;S.fog.density=fd;fogU.uFogD.value=fd;const fc=(.018+.03*P)*(1-D*.8);S.fog.color.setRGB(fc,fc*.97,fc*.92);fogU.uFogC.value.copy(S.fog.color);if(roadM)roadM.roughness=.18+.25*P;if(refl){refl.material.uniforms.uT.value=t;refl.material.uniforms.uWet.value=Math.max(.25,1-P*.55)}
-  bloom.strength=.45+.4*P+burst*.9;tint.uniforms.uC.value.copy(col);tint.uniforms.uT.value=t%10;tint.uniforms.uF.value=Math.max(0,burst-.55)*.9;tint.uniforms.uD.value=D;
+  kick=Math.max(0,kick-dt*3.2);bloom.strength=.45+.4*P+burst*.9+kick*(.25+.45*P);tint.uniforms.uC.value.copy(col);tint.uniforms.uT.value=t%10;tint.uniforms.uF.value=Math.max(0,burst-.55)*.9+kick*kick*.05*P;tint.uniforms.uD.value=D;
   comp.render()}
  return {mood(v){if(v===target)return;prevT=target;target=v;tChg=now()},
+  pulse(s){kick=Math.max(kick,s||.6)},
   burst(){prevT=target;target=1;tChg=now()-.15;burst=1;burstAt=now()},
   start(){if(run)return;run=true;last=now();size();if(!PEO.people.length)PEO.seed(lite?3:5);requestAnimationFrame(frame)},
   stop(){run=false},
@@ -5271,6 +5305,45 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   if(k==='ArrowDown'||k==='s'||k==='S'){ttSel=(ttSel+1)%ttItems.length;ttMark();sx('tick')}else if(k==='ArrowUp'||k==='w'||k==='W'){ttSel=(ttSel+ttItems.length-1)%ttItems.length;ttMark();sx('tick')}
   else if(k==='Enter'||k===' ')ttAct(ttItems[ttSel].dataset.a);else if(k==='Escape')ttSel=2,ttMark()}
 
+})();
+
+// ---------- 배경화면 전용: 비 오는 도시 장면 · 터미널 시계 ----------
+// 장면 'city': 타이틀의 3D 도시를 화면 가득. 음악이 나오면 도시에 불이 들어오고, 박자마다 불빛이 숨 쉬듯 번쩍임. 조용해지면 다시 비 오는 침울한 거리로
+(function(){
+ if(!WP.on)return;
+ const W={scene:'core',c3:null,host:null,mood:0,quietT:0,lb:0};window.__wpScene=W;
+ function cityOn(){if(W.c3){W.c3.start();return}
+  const go=()=>{if(W.scene!=='city'||W.c3)return;try{
+   const h=document.createElement('div');h.id='wpCity';document.body.appendChild(h);W.host=h;
+   const lv=window.MDP?MDP.cur:'hi';W.c3=mdCity3D(h,{lite:lv==='lo',pr:lv==='hi'?1.25:1,refl:lv==='hi'?.4:lv==='mid'?.25:0,wall:1});W.c3.start();
+   requestAnimationFrame(()=>requestAnimationFrame(()=>W.c3&&W.c3.canvas.classList.add('on')))}catch(e){console.warn('wpcity',e);W.scene='core';document.body.classList.remove('wpcity');window.__wpCity=0}};
+  if(window.MDGL)return go();
+  if(!document.querySelector('script[src="mdgl.js"]')){const s=document.createElement('script');s.src='mdgl.js';s.async=true;document.head.appendChild(s)}
+  let n=0;const iv=setInterval(()=>{if(window.MDGL){clearInterval(iv);go()}else if(++n>80){clearInterval(iv);W.scene='core';document.body.classList.remove('wpcity');window.__wpCity=0}},250)}
+ window.wpScene=function(s){s=s==='city'?'city':'core';if(s===W.scene)return;W.scene=s;window.__wpCity=s==='city'?1:0;document.body.classList.toggle('wpcity',s==='city');
+  if(s==='city'){W.prev3d=window.C3D&&C3D.on;if(window.C3D)C3D.on=false;cityOn()}
+  else{if(W.c3){W.c3.stop()}if(window.C3D&&C3D.want&&W.prev3d!==false)C3D.init()}};
+ // 음악 → 도시 밝기(조용함 0 · 잔잔함 .55 · 신남 1), 박자 → 불빛 맥동
+ setInterval(()=>{if(W.scene!=='city'||!W.c3)return;if(window.C3D&&C3D.on)C3D.on=false;
+  const mus=WP.live&&WP.musT>0,lv=WP.lvl||0;let m=W.mood;
+  if(!mus){W.quietT+=.1;if(W.quietT>4)m=0}else{W.quietT=0;if(WP.musT>1.2)m=lv>.3||WP.loEnv>.35?1:(m===1&&lv>.2?1:.55)}
+  if(m!==W.mood){W.mood=m;W.c3.mood(m);document.body.classList.toggle('wpcity-lit',m>0)}},100);
+ (function beat(){requestAnimationFrame(beat);if(W.scene!=='city'||!W.c3||!W.c3.pulse)return;if(WP.beat&&WP.beat!==W.lb){W.lb=WP.beat;W.c3.pulse(Math.min(1.2,WP.beatS||.6))}})();
+
+ // ── 터미널 시계: 시:분 크게 + 날짜·요일. 콜론이 1초마다 깜빡임
+ const CK={on:true,h12:false,pos:'br'};window.__wpClock=CK;
+ const el=document.createElement('div');el.id='wpClock';el.innerHTML='<div class="wck-t"><span class="wck-h"></span><span class="wck-c">:</span><span class="wck-m"></span><span class="wck-ap"></span></div><div class="wck-d"></div>';document.body.appendChild(el);
+ const q=s=>el.querySelector(s),p2=n=>String(n).padStart(2,'0');
+ const DK=['일','월','화','수','목','금','토'],DE=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+ function tick(){if(!CK.on)return;const d=new Date(),ko=window.MD_LANG!=='en';let h=d.getHours();let ap='';if(CK.h12){ap=h<12?(ko?'오전':'AM'):(ko?'오후':'PM');h=h%12||12}
+  q('.wck-h').textContent=CK.h12?String(h):p2(h);q('.wck-m').textContent=p2(d.getMinutes());q('.wck-ap').textContent=ap;q('.wck-c').style.opacity=d.getSeconds()%2?'.25':'1';
+  q('.wck-d').textContent=`${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())} ${ko?DK[d.getDay()]+'요일':DE[d.getDay()]}`;
+  // 정각: 칼리가 알려줌
+  const hk=d.getHours();if(CK.lastH!=null&&hk!==CK.lastH&&d.getMinutes()===0)try{window.petChime&&petChime(hk)}catch(e){}CK.lastH=hk}
+ function lay(){el.className='wck-'+CK.pos+(CK.on?' on':'');try{el.style.setProperty('--wtb',petTaskbar()+'px')}catch(e){}}
+ window.wpClock=function(k,v){if(k==='mode'){CK.on=v!=='off';CK.h12=v==='12'}if(k==='pos')CK.pos=v;lay();tick()};
+ lay();tick();setInterval(tick,1000);
+ if(WP.scene0)window.wpScene(WP.scene0);
 })();
 
 

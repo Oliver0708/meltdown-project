@@ -159,7 +159,7 @@ if(WP.on){const b=document.createElement('div');b.id='wpAud';document.body.appen
   else if(performance.now()>6000)show(`AUDIO ○ 소리 데이터가 안 들어와요 · ${api==='Wallpaper Engine'?'배경화면 속성의 Audio recording을 켜 주세요':'설정의 오디오 장치를 확인해 주세요'}`,15000)}},1000)}
 
 // ── 배경화면 설정 메뉴: Wallpaper Engine(속성) · Lively(설정) 공통
-const WPO={mdcolor:['green','amber','cyan','white','violet'],mdpat:['grid','hex','stars','circuit','scan','none']};
+const WPO={mdcolor:['green','amber','cyan','white','violet'],mdpat:['grid','hex','stars','circuit','scan','none'],mdscene:['core','city'],mdperf:['auto','hi','mid','lo'],mdclock:['24','12','off'],mdclockpos:['br','bl','tr','tl'],mdkfreq:['normal','often','rare']};
 function wpApply(k,v){try{
  if(k==='mdcolor'){const id=typeof v==='number'?WPO.mdcolor[v]:v;const b=document.querySelector(`#vSwatches .vswatch[data-id="${id}"]`);b&&b.click()}
  if(k==='mdpat'){const id=typeof v==='number'?WPO.mdpat[v]:v;const b=document.querySelector(`#vPatterns .vpat[data-id="${id}"]`);b&&b.click()}
@@ -187,6 +187,12 @@ function wpApply(k,v){try{
  if(k==='mdquality'){window.__mdQ=Math.max(.4,Math.min(1,+v||1));size()}
  if(k==='mdintro'&&!v)wpBootSkip();
  if(k==='mdlang'){const l=typeof v==='number'?['auto','ko','en'][v]:v;if(l==='auto'){try{localStorage.removeItem('mdv2-lang')}catch(e){}const d=/^ko\b/i.test(navigator.language||'')?'ko':'en';if(d!==window.MD_LANG)location.reload()}else if(l==='ko'||l==='en')window.mdSetLang(l)}
+ const sel=x=>typeof x==='number'&&WPO[k]?WPO[k][x]:x;
+ if(k==='mdscene'){const s=sel(v);if(window.wpScene)wpScene(s);else WP.scene0=s}
+ if(k==='mdperf'&&window.MDP){MDP.set(sel(v))}
+ if(k==='mdclock'&&window.wpClock)wpClock('mode',sel(v));
+ if(k==='mdclockpos'&&window.wpClock)wpClock('pos',sel(v));
+ if(k==='mdkfreq'){const f=sel(v);PET.freq=f==='often'?.4:f==='rare'?2.2:1;if(f==='often'&&PET.mode==='off')PET.next=Math.min(PET.next,performance.now()/1000+3)}
  if(k==='mdkarly'){const was=WP.karly;WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}else if(!was&&PET.mode==='off'){PET.on=true;PET.next=Math.min(PET.next,performance.now()/1000+1.5)}}
 }catch(e){}}
 window.wallpaperPropertyListener={applyUserProperties:p=>{for(const k in p)if(p[k]&&'value' in p[k])wpApply(k,p[k].value)}};

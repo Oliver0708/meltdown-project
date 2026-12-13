@@ -83,7 +83,7 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
  buf='';draw(false);crt.classList.add('blank');crt.classList.remove('ig','ig1','ig2','c1','c2','c3');$('intro').classList.remove('igc');
  await waitAt(INTRO_P+8-1.32/BT);if(!booting)return;S_.ignite();
  await waitAt(INTRO_P+8);if(!booting)return;crt.classList.remove('blank');crt.style.setProperty('--heat',0);buf='<span class="warn">IGNITION.</span>';draw(false);S_.count(1320);S_.fanOff();if(mus){idleStage(6);idleHit(IDLE.ac.currentTime+.01)}
- crt.classList.add('dim');const it=$('intro');it.classList.add('lift');fitTitle();if(!fitTitle.on){fitTitle.on=1;addEventListener('resize',()=>{if(!introDone)fitTitle()})}it.classList.add('boom');setTimeout(()=>it.classList.remove('boom'),1600);coreReveal(BT*.5);
+ crt.classList.add('dim');document.body.classList.remove('sig-on');window.__mdSig=0;const it=$('intro');it.classList.add('lift');fitTitle();if(!fitTitle.on){fitTitle.on=1;addEventListener('resize',()=>{if(!introDone)fitTitle()})}it.classList.add('boom');setTimeout(()=>it.classList.remove('boom'),1600);coreReveal(BT*.5);
  const h=$('ih'),sub=it.querySelector('.ititle .sub2'),subT=sub.textContent;sub.textContent='';
  await waitAt(INTRO_P+8.75);if(!booting)return;it.classList.add('s2');await titleDecode(h);if(!booting)return;
  h.dataset.t=h.textContent;h.classList.remove('slice');void h.offsetWidth;h.classList.add('slice');S_.chime();shakeCrt(1);

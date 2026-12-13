@@ -988,7 +988,7 @@ body.easy:not(.wp) #vLog{display:none!important}
 @keyframes dzSpawn{0%{opacity:0;color:#fff}50%{opacity:1}100%{opacity:.82}}
 /* 박히는 순간: 위에서 크게 번쩍 → 살짝 눌렸다가 제자리 */
 .ititle h1 .ch.lk{animation:chLock2 .62s cubic-bezier(.2,.9,.25,1) both!important}
-@keyframes chLock2{0%{transform:translateY(-.14em) scale(1.42);color:#fff;filter:brightness(2.4) blur(.6px);opacity:1}38%{transform:translateY(.02em) scale(.95);filter:brightness(1.5)}70%{transform:scale(1.02)}100%{transform:none;filter:none}}
+@keyframes chLock2{0%{transform:translateY(-.14em) scale(1.42);color:#fff;text-shadow:0 0 .1em #fff,0 0 .3em var(--acc),0 0 .7em var(--acc);opacity:1}38%{transform:translateY(.02em) scale(.95);color:#fff}70%{transform:scale(1.02)}100%{transform:none}}
 /* 지나가는 빛줄기 */
 #intro #ih .dbeam{position:absolute;top:-12%;bottom:-12%;left:0;width:2.4em;margin-left:-1.2em;pointer-events:none;mix-blend-mode:screen;opacity:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 14%,transparent) 30%,color-mix(in srgb,var(--acc) 55%,transparent) 47%,#fff 50%,color-mix(in srgb,var(--acc) 55%,transparent) 53%,color-mix(in srgb,var(--acc) 14%,transparent) 70%,transparent);-webkit-mask:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);filter:blur(.6px)}
 /* 다 맞춰진 순간: 가로 섬광 + 색 갈라짐 */

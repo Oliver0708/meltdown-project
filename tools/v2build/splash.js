@@ -212,7 +212,7 @@
  // 시그니처 뒤: 완전한 어둠 → 누군가 걸어와 의자에 앉고 → 컴퓨터 스위치 딸깍 → 팬·하드디스크 → '삑' → 기존 CRT 켜짐과 부팅 오프닝
  const VW=2.2,VB=5.75+VW;   // VW: 자리에 앉은 뒤 전원을 켜기까지 쉬는 시간
  function pwrHide(){const pw=document.getElementById('pwr');if(pw&&!pw.classList.contains('gone'))pw.classList.add('void')}
- function voidBoot(){const pw=document.getElementById('pwr');if(!pw||pw.classList.contains('gone')){window.__mdSig=0;return}
+ function voidBoot(){const pw=document.getElementById('pwr');if(!pw||pw.classList.contains('gone')){window.__mdSig=0;document.body.classList.remove('sig-on');return}
   pw.classList.add('void');const snd=LS.get('snd')!=='0'&&VOL.intro>0;
   try{if(snd&&typeof aInit==='function')aInit()}catch(e){}
   try{if(snd&&typeof AC!=='undefined'&&AC)walkSound(AC)}catch(e){}
@@ -262,7 +262,7 @@
   if(ungAt){if(e.timeStamp<ungAt+250)return;if(e.type==='pointerdown'||e.type==='keydown'||e.type==='touchstart')skipOk=true;if(!skipOk)return}if(e.type!=='keyup'&&e.type!=='pointerup'&&e.type!=='touchend')finish()};
  ['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>addEventListener(t,eat,{capture:true,passive:false}));
  const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>removeEventListener(t,eat,{capture:true}));
- const fin0=finish;finish=function(){fin0();setTimeout(off,120)};
+ const fin0=finish;finish=function(){fin0();setTimeout(off,700)};
  const bad=again&&(LS.get('splashBad')==='1'||Math.random()<.35);
  // ── WebGL 시그니처 (안 되면 CSS 버전)
  let GLS=null;function glStop(){if(GLS){try{GLS.stop()}catch(e){}GLS=null}}

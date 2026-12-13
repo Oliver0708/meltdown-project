@@ -849,3 +849,5 @@ body:not(.wpcity) #wpCity{display:none}
 #wpHud .h-npt{min-width:0;flex:1}#wpHud .h-tt{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wpHud .h-ar{font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 #wpHud .h-tl{height:3px;margin-top:8px;background:var(--gf);display:none}#wpHud .h-tl.on{display:block}#wpHud .h-tl i{display:block;height:100%;background:var(--g)}
 @keyframes hBlink{50%{opacity:.25}}@keyframes hHot{50%{opacity:.55}}@keyframes hFlk{0%,96%,100%{opacity:1}97%{opacity:.75}98%{opacity:1}99%{opacity:.85}}
+/* 버튼 글자: 한 글자만 다음 줄로 떨어지지 않게 — 띄어쓰기에서만 끊고 두 줄 길이를 고르게 */
+button,.seg button,#mode button{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}

@@ -177,10 +177,10 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
  function light(P,P1,D){const u=P.mat.uniforms,px=P.g.position.x,pz=P.g.position.z,py=1.3;
   let s=0;hv.set(0,0,0);for(const l of C.lamps){if(!(l.k>0))continue;const dx=l.hx-px,dy=5.9-py,dz=l.hz-pz,d2=dx*dx+dz*dz,wgt=l.k*Math.exp(-d2/(2*4.2*4.2));if(wgt<.01)continue;s+=wgt;const il=1/Math.sqrt(d2+dy*dy);hv.x+=dx*il*wgt;hv.y+=dy*il*wgt;hv.z+=dz*il*wgt}
   if(P.torch>.1){s+=P.torch*.35;hv.y+=.2}
-  if(s>0)hv.normalize();else hv.set(0,1,-.3).normalize();u.uRim.value+=(Math.min(1.5,s*1.5)-u.uRim.value)*.25;u.uRimD.value.lerp(hv,.25);
+  if(s>0)hv.normalize();else hv.set(0,1,-.3).normalize();u.uRim.value+=(Math.min(1.5,s*1.5)*(1+(C.port?C.port():0)*.45)-u.uRim.value)*.25;u.uRimD.value.lerp(hv,.25);
   let n=0;for(const ne of C.neons){const o=ne.m.material.opacity;if(o<.02)continue;const dx=ne.m.position.x-px,dz=ne.m.position.z-pz;n+=o*Math.exp(-dx*dx/(2*7*7))/(1+dz*dz*.012)}
-  u.uFill.value+=((.04+.22*P1)*(1-D)+n*.18-u.uFill.value)*.2;u.uFillD.value.set(0,.2,-1).normalize();
-  u.uAmb.value=(.025+.03*P1)*(1-D*.7);
+  u.uFill.value+=((.04+.22*P1+(C.port?C.port():0)*.08)*(1-D)+n*.18-u.uFill.value)*.2;u.uFillD.value.set(0,.2,-1).normalize();
+  {const pt=C.port?C.port():0;u.uAmb.value=(.025+.03*P1+.03*pt)*(1-D*.7)}
   let h=0;tv2.set(1,0,0);for(const c of C.cars){const rel=(px-c.x)*c.dir;if(rel<-1||rel>12)continue;const k=(1-rel/12)*(c.nice?1.2:.45)/(1+Math.abs(pz-c.z)*.08);if(k>h){h=k;tv2.set(c.x-px,.2,c.z-pz).normalize()}}
   u.uHL.value+=(h-u.uHL.value)*.3;u.uHLD.value.copy(tv2);
   P.shadow.scale.set(1+h*2.4,1,1);P.shadow.position.x=-tv2.x*h*.9*P.dir;

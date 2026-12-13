@@ -973,3 +973,33 @@ body.easy:not(.wp) #vLog{display:none!important}
 #term::before{content:"";position:fixed;left:0;right:0;top:-30vh;height:26vh;pointer-events:none;z-index:2;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ph) 6%,transparent) 45%,color-mix(in srgb,var(--ph) 9%,transparent) 50%,transparent);animation:termRoll 7s linear infinite}
 @keyframes termRoll{to{transform:translateY(160vh)}}
 #crt:not(.ig) #term::after{content:"ESC · 건너뛰기          CORE-13 REACTOR CONTROL UNIT";position:fixed;left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));padding-top:8px;border-top:1px solid color-mix(in srgb,var(--ph) 25%,transparent);font-size:11px;letter-spacing:.2em;white-space:pre;opacity:.45;text-shadow:0 0 6px color-mix(in srgb,var(--ph) 50%,transparent)}
+/* ---------- 게임 인트로 제목 해독 연출 v2 ---------- */
+#intro.lift{padding-bottom:max(5vh,calc(26px + env(safe-area-inset-bottom)))}
+#intro #ih{font-size:clamp(40px,min(9.6vw,12.8vh),112px)!important;margin-top:12px!important}
+#intro #ih .w:first-child{margin-bottom:.42em!important}
+#intro .ititle .cred{margin-top:18px!important;padding:7px 18px;line-height:1.75!important}
+#intro .go2{margin-top:20px!important}
+/* 기호 상태: 상자 없이 형광 기호만 */
+.ititle h1 .ch.dw{opacity:0!important;transition:none!important}
+.ititle h1 .ch.dz{opacity:.82!important;transform:none!important;filter:none!important;transition:none!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;color:var(--acc)!important;text-shadow:0 0 8px var(--accA),0 0 22px var(--accD)!important}
+.ititle h1 .ch.dz.hot{opacity:1!important;color:#fff!important;text-shadow:0 0 6px #fff,0 0 18px var(--acc),0 0 40px var(--acc)!important}
+.ititle h1 .ch.dz.nr{opacity:.5!important;color:color-mix(in srgb,var(--acc) 50%,#fff)!important}
+.ititle h1 .ch.dz.sp{animation:dzSpawn .16s steps(3) both}
+@keyframes dzSpawn{0%{opacity:0;color:#fff}50%{opacity:1}100%{opacity:.82}}
+/* 박히는 순간: 위에서 크게 번쩍 → 살짝 눌렸다가 제자리 */
+.ititle h1 .ch.lk{animation:chLock2 .62s cubic-bezier(.2,.9,.25,1) both!important}
+@keyframes chLock2{0%{transform:translateY(-.14em) scale(1.42);color:#fff;filter:brightness(2.4) blur(.6px);opacity:1}38%{transform:translateY(.02em) scale(.95);filter:brightness(1.5)}70%{transform:scale(1.02)}100%{transform:none;filter:none}}
+/* 지나가는 빛줄기 */
+#intro #ih .dbeam{position:absolute;top:-12%;bottom:-12%;left:0;width:2.4em;margin-left:-1.2em;pointer-events:none;mix-blend-mode:screen;opacity:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 14%,transparent) 30%,color-mix(in srgb,var(--acc) 55%,transparent) 47%,#fff 50%,color-mix(in srgb,var(--acc) 55%,transparent) 53%,color-mix(in srgb,var(--acc) 14%,transparent) 70%,transparent);-webkit-mask:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);filter:blur(.6px)}
+/* 다 맞춰진 순간: 가로 섬광 + 색 갈라짐 */
+#intro #ih .dflare{position:absolute;left:50%;width:120%;height:3px;margin:-1.5px 0 0 -60%;pointer-events:none;background:linear-gradient(90deg,transparent,var(--acc) 20%,#fff 50%,var(--acc) 80%,transparent);box-shadow:0 0 18px var(--acc),0 0 50px var(--acc);mix-blend-mode:screen;animation:dzFlare .9s cubic-bezier(.15,.8,.3,1) forwards}
+#intro #ih .dflare::after{content:"";position:absolute;left:25%;right:25%;top:-.5em;bottom:-.5em;border-radius:50%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--acc) 45%,transparent),transparent 70%)}
+@keyframes dzFlare{0%{transform:scaleX(0);opacity:1}30%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1.1) scaleY(.3);opacity:0}}
+#intro #ih .w.dfin{animation:dzRgb .5s steps(1) 1}
+@keyframes dzRgb{0%{filter:drop-shadow(-6px 0 0 rgba(255,40,80,.75)) drop-shadow(6px 0 0 rgba(40,230,255,.75)) brightness(1.6)}20%{filter:drop-shadow(4px 0 0 rgba(255,40,80,.6)) drop-shadow(-4px 0 0 rgba(40,230,255,.6)) brightness(1.3)}40%{filter:drop-shadow(-2px 0 0 rgba(255,40,80,.5)) drop-shadow(2px 0 0 rgba(40,230,255,.5))}60%{filter:drop-shadow(1px 0 0 rgba(255,40,80,.35)) drop-shadow(-1px 0 0 rgba(40,230,255,.35))}100%{filter:none}}
+/* MELTDOWN 글자도 타이틀 화면처럼 입체로 */
+#intro #ih .w:last-child .ch.in{--d1:color-mix(in srgb,var(--acc) 58%,#000);--d2:color-mix(in srgb,var(--acc) 42%,#000);--d3:color-mix(in srgb,var(--acc) 28%,#000);--d4:color-mix(in srgb,var(--acc) 17%,#000);
+ text-shadow:.002em .011em 0 var(--d1),.004em .022em 0 var(--d1),.006em .033em 0 var(--d2),.008em .044em 0 var(--d2),.01em .055em 0 var(--d3),.012em .066em 0 var(--d3),.014em .077em 0 var(--d4),.016em .088em 0 var(--d4),.02em .12em .08em rgba(0,0,0,.7),0 0 .12em var(--acc),0 0 .4em var(--accA),0 0 .9em var(--accD)}
+/* 밑줄은 가운데서 양옆으로 그어짐 */
+#intro #ih::after{transform:scaleX(0);transition:opacity .6s,transform 1s cubic-bezier(.2,.8,.2,1)!important}
+#intro.s3 #ih::after{transform:scaleX(1)}

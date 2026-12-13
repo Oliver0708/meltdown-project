@@ -83,7 +83,7 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
  buf='';draw(false);crt.classList.add('blank');crt.classList.remove('ig','ig1','ig2','c1','c2','c3');$('intro').classList.remove('igc');
  await waitAt(INTRO_P+8-1.32/BT);if(!booting)return;S_.ignite();
  await waitAt(INTRO_P+8);if(!booting)return;crt.classList.remove('blank');crt.style.setProperty('--heat',0);buf='<span class="warn">IGNITION.</span>';draw(false);S_.count(1320);S_.fanOff();if(mus){idleStage(6);idleHit(IDLE.ac.currentTime+.01)}
- crt.classList.add('dim');const it=$('intro');it.classList.add('lift');it.classList.add('boom');setTimeout(()=>it.classList.remove('boom'),1600);coreReveal(BT*.5);
+ crt.classList.add('dim');const it=$('intro');it.classList.add('lift');fitTitle();if(!fitTitle.on){fitTitle.on=1;addEventListener('resize',()=>{if(!introDone)fitTitle()})}it.classList.add('boom');setTimeout(()=>it.classList.remove('boom'),1600);coreReveal(BT*.5);
  const h=$('ih'),sub=it.querySelector('.ititle .sub2'),subT=sub.textContent;sub.textContent='';
  await waitAt(INTRO_P+8.75);if(!booting)return;it.classList.add('s2');await titleDecode(h);if(!booting)return;
  h.dataset.t=h.textContent;h.classList.remove('slice');void h.offsetWidth;h.classList.add('slice');S_.chime();shakeCrt(1);
@@ -111,10 +111,26 @@ function revealFx(g,cx,cy,R,now){const t=now-REV.t0,A=REV.A,B=REV.B,a0=-Math.PI/
  if(t>=A+B&&!REV.locked){REV.locked=true;if(WP.on){kick=.55;ring(1);shake=.12;flash=.06}else{kick=1;ring(1);ring();shake=.45;flash=.3}S_.count(990);setTimeout(()=>S_.count(1320),70)}
  if(REV.locked){const p=Math.min(1,(t-A-B)/.6);g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=3*(1-p)+1;g.beginPath();g.arc(0,0,R*(1.06+p*.9),0,6.283);g.stroke()}
  g.restore()}
-// ---------- 타이틀 해독: 깨진 기호가 왼쪽부터 제자리를 찾아 고정 ----------
-function titleDecode(h){const chs=[...h.querySelectorAll('.ch')],G='#%&@$01<>/\\=+*?',orig=chs.map(c=>c.dataset.o||(c.dataset.o=c.textContent));
- chs.forEach(c=>{c.classList.remove('in','lk');c.classList.add('scr');c.textContent=G[Math.random()*G.length|0]});
- const st=performance.now(),lockAt=chs.map((c,i)=>420+i*72+Math.random()*70);
- return new Promise(res=>{const step=()=>{if(!booting){chs.forEach((c,i)=>{c.textContent=orig[i];c.classList.remove('scr');c.classList.add('in')});res();return}
-  const t=performance.now()-st;let left=0;chs.forEach((c,i)=>{if(c.classList.contains('in'))return;if(t>=lockAt[i]){c.textContent=orig[i];c.classList.remove('scr');c.classList.add('in','lk');S_.tick()}else{left++;if(Math.random()<.55)c.textContent=G[Math.random()*G.length|0]}});
-  if(left)requestAnimationFrame(step);else res()};requestAnimationFrame(step)})}
+// ---------- 타이틀 해독: 빛줄기가 지나가며 기호가 찍히고, 하나씩 제자리를 찾아 박힘 ----------
+function titleDecode(h){const chs=[...h.querySelectorAll('.ch')],G='ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾙﾚﾛﾜ#%&@$01<>/\\=+*?░▒▓╳◇△',rg=()=>G[Math.random()*G.length|0],orig=chs.map(c=>c.dataset.o||(c.dataset.o=c.textContent));
+ chs.forEach(c=>{c.style.width='';c.classList.remove('in','lk','dz','hot','nr','sp')});
+ const wd=chs.map(c=>c.getBoundingClientRect().width);
+ chs.forEach((c,i)=>{c.style.width=wd[i]+'px';c.style.textAlign='center';c.textContent='';c.classList.add('dw')});
+ const N=chs.length,xs=chs.map(c=>c.offsetLeft+c.offsetWidth/2),x0=Math.min(...xs),x1=Math.max(...xs),xn=xs.map(x=>(x-x0)/Math.max(1,x1-x0)),SW=420,spawnAt=xn.map(v=>v*SW),lockAt=xn.map(v=>470+v*800+Math.random()*170),nx=chs.map(()=>0),done=new Array(N).fill(false);
+ h.querySelectorAll('.dbeam,.dflare').forEach(e=>e.remove());const bm=document.createElement('span');bm.className='dbeam';h.appendChild(bm);const pad=(chs[0].offsetHeight||40)*.6,bx=t=>{const p=Math.min(1.12,t/SW);bm.style.left=(x0-pad+p*(x1-x0+pad*2))+'px';bm.style.opacity=p<.06?p/.06:p>1?Math.max(0,(1.12-p)/.12):1};
+ const fin=()=>{chs.forEach((c,i)=>{c.textContent=orig[i];c.classList.remove('dz','hot','nr','sp','dw');c.classList.add('in');c.style.width='';c.style.textAlign=''});setTimeout(()=>bm.remove(),400)};
+ const finale=()=>{const lw=h.querySelector('.w:last-child');if(lw){const fl=document.createElement('span');fl.className='dflare';fl.style.top=(lw.offsetTop+lw.offsetHeight*.52)+'px';h.appendChild(fl);setTimeout(()=>fl.remove(),1100);lw.classList.remove('dfin');void lw.offsetWidth;lw.classList.add('dfin')}try{kick=Math.max(kick,.5);ring()}catch(e){}};
+ const st=performance.now();
+ return new Promise(res=>{const step=()=>{if(!booting){fin();res();return}
+  const t=performance.now()-st;let left=0;if(t<SW*1.15)bx(t);else if(bm.isConnected)bm.remove();
+  for(let i=0;i<N;i++){if(done[i])continue;const c=chs[i];
+   if(t<spawnAt[i]){left++;continue}
+   if(t>=lockAt[i]){done[i]=true;c.textContent=orig[i];c.classList.remove('dz','hot','nr','sp','dw');c.style.width='';c.style.textAlign='';c.classList.add('in','lk');if(orig[i].trim())S_.tick();continue}
+   left++;
+   if(c.classList.contains('dw')){c.classList.remove('dw');c.classList.add('dz','sp');c.textContent=rg();nx[i]=t+40;continue}
+   if(t>=nx[i]){const pr=(t-spawnAt[i])/(lockAt[i]-spawnAt[i]),near=lockAt[i]-t<150;c.classList.remove('sp');
+    if(near&&Math.random()<.5){c.textContent=orig[i];c.classList.add('nr')}else{c.textContent=rg();c.classList.remove('nr')}
+    c.classList.toggle('hot',Math.random()<.12);nx[i]=t+28+95*pr*pr}}
+  if(left)requestAnimationFrame(step);else{fin();finale();res()}};requestAnimationFrame(step)})}
+// 노심 아래로 제목이 겹치지 않게: 노심 아래 남는 공간에 맞춰 제목 묶음을 줄임
+function fitTitle(){const tt=document.querySelector('#intro .ititle');if(!tt)return;tt.style.transform='';const W_=innerWidth,H_=innerHeight,mob=W_<=760,cb=H_*(mob?.3:.34)+Math.min(W_,H_)*.2*1.26+(mob?8:16),r=tt.getBoundingClientRect();if(r.top>=cb||!r.height)return;const s=Math.max(.68,(r.bottom-cb)/r.height);tt.style.transformOrigin='50% 100%';tt.style.transform='scale('+s.toFixed(3)+')'}

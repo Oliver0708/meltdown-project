@@ -922,3 +922,9 @@ body.easy:not(.wp) #vLog{display:none!important}
 #intro .go2:hover,#intro .go2:focus-visible{background:var(--acc)!important;color:#000!important;text-shadow:none;box-shadow:0 0 28px var(--acc)!important}
 @keyframes go2Glow{50%{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 30px var(--acc),inset 0 0 24px var(--accA)}}
 @media (max-width:560px){#intro #ih .w:first-child{letter-spacing:.5em;margin-left:.5em!important}#intro .ititle .sub2{letter-spacing:.18em}}
+/* 부제는 빼고, 시작 버튼은 튀지 않게: 얇은 테두리의 단말기 명령 */
+#intro .ititle .sub2{display:none!important}
+#intro .go2{min-width:0;min-height:44px;padding:0 26px;font:700 13px var(--mono)!important;letter-spacing:.32em;color:var(--acc)!important;background:rgba(0,0,0,.35)!important;border:1px solid var(--vline)!important;box-shadow:none!important;text-shadow:0 0 6px var(--accA);animation:none;margin-top:30px!important}
+#intro .go2 .gk{opacity:.55;letter-spacing:0;margin-right:.35em}
+#intro .go2 .gcur{font-style:normal;margin-left:.1em;animation:blink 1s steps(1) infinite}
+#intro .go2:hover,#intro .go2:focus-visible{background:var(--accD)!important;color:var(--acc)!important;border-color:var(--acc)!important;box-shadow:0 0 16px var(--accA)!important;text-shadow:0 0 8px var(--acc)}

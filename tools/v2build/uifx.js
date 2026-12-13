@@ -1,6 +1,8 @@
 // ---------- 높음 설정 전용 화면 디테일: 창 모서리 표식 · 제목줄 상태등 · 왼쪽 원격 측정 기록 ----------
 (function(){
  const B=document.body;let on=false;
+ // 시작 화면 버튼: 단말기 명령처럼 조용하게
+ {const g=document.getElementById('goB');if(g){g.innerHTML='<span class="gk">&gt;</span> SYSTEM START<i class="gcur">_</i>';g.setAttribute('aria-label',window.MD_LANG==='en'?'Start':'시작하기')}}
  let logOn=false;function sync(){const wp=typeof WP!=='undefined'&&WP.on,hi=!!(window.MDP&&MDP.cur==='hi')&&!wp;if(hi!==on){on=hi;B.classList.toggle('gfx-hi',hi)}
   const lg=wp?window.__wpLog!==false&&!window.__wpCity:hi;if(lg!==logOn){logOn=lg;B.classList.toggle('gfx-log',lg)}}
  // 창마다 네 모서리 표식 하나씩 (CSS로 켜고 끔)

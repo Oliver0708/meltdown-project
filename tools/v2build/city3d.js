@@ -6,7 +6,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  const R=new T.WebGLRenderer({canvas:cv,antialias:!lite,alpha:false,powerPreference:'high-performance'});R.setClearColor(0x000000,1);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
  const S=new T.Scene();S.fog=new T.FogExp2(0x000000,.012);const cam=new T.PerspectiveCamera(42,1,.1,600);
  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- const now=()=>performance.now()/1000;let target=0,prevT=0,tChg=0,mood=0,burst=0,run=false,last=now(),col=new T.Color('#7dff9a'),colT=0;
+ const now=()=>performance.now()/1000;let target=0,prevT=0,tChg=0,mood=0,burst=0,burstAt=-9,run=false,last=now(),col=new T.Color('#7dff9a'),colT=0;
  const tgt=d=>(now()-tChg>d?target:prevT);
  const fogU={uFogD:{value:.012},uFogC:{value:new T.Color(0,0,0)}};
  // ── 건물 셰이더: 창문 격자를 셰이더로. 창마다 문턱값이 있어 전력(uPw)이 오르면 하나씩 켜짐
@@ -31,7 +31,8 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // 길 건너 건물 줄 + 뒤쪽 도시 세 겹
  const rows=[];const row=(z,xs,wmin,wmax,hmin,hmax,dmin,dmax)=>{const L=[];let x=-xs;while(x<xs){const w=wmin+rnd()*(wmax-wmin);L.push({x:x+w/2,z:z-(dmin+rnd()*(dmax-dmin))/2,w:w*.96,h:hmin+rnd()*(hmax-hmin),d:dmin+rnd()*(dmax-dmin)});x+=w}return L};
  const front=row(-6,70,7,15,10,32,8,12),mid=row(-34,140,9,20,20,60,10,16),back=row(-80,260,12,26,35,110,14,20),far=row(-150,420,16,34,50,170,18,24);
- [front,mid,back,far].forEach(L=>L.forEach(b=>b.dly=Math.min(1.6,Math.abs(b.x)/60)+(b.z<-60?.25:0)));
+ const WAVE=x=>Math.min(2.4,Math.abs(x)/14);
+ [front,mid,back,far].forEach(L=>L.forEach(b=>b.dly=WAVE(b.x)+(b.z<-60?.3:0)));
  const TW=[towers(front),towers(mid),towers(back),towers(far)];
  // 바닥: 젖은 도로 · 인도. 진짜 거울 반사를 빗물 물결로 일렁이게 (가벼움이면 반사 없이)
  const RQ=opt.refl==null?(lite?0:.5):opt.refl;let refl=null,roadM=null;
@@ -73,7 +74,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   const pool=new T.Mesh(new T.CircleGeometry(3.2,32),addM(0xfff1d6,.0));pool.rotation.x=-Math.PI/2;pool.position.set(0,.03,dir*1.5);gp.add(pool);
   const st=streak(x,z+dir*1.5,1.6,near?3:14,0xfff1d6,0);
   const pl=i%3===0&&!lite?new T.PointLight(0xffe7c4,0,22,1.6):null;if(pl){pl.position.set(x,5.7,z+dir*1.5);S.add(pl)}
-  S.add(gp);lamps.push({bulbM,halo,coneM,pool,st,pl,th:rnd(),fl:rnd()<.45,dly:Math.min(1.6,Math.abs(x)/60),pw:0})});
+  S.add(gp);lamps.push({bulbM,halo,coneM,pool,st,pl,th:rnd(),fl:rnd()<.45,dly:WAVE(x),pw:0})});
  // ── 네온 간판 (길 건너 건물 1층 · 세로 간판)
  const neons=[];const NT=['HOTEL','24H','BAR','CAFE','OPEN','NOODLES','ARCADE','PHARMACY','KARAOKE','DINER'];
  front.forEach(b=>{if(rnd()<.6&&Math.abs(b.x)<60){const txt=NT[rnd()*NT.length|0],vert=rnd()<.4,c=document.createElement('canvas');c.width=vert?96:512;c.height=vert?512:128;const g=c.getContext('2d');
@@ -137,7 +138,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  const halfW=d=>Math.tan(cam.fov*Math.PI/360)*cam.aspect*d;
  const R_=Math.random;
  // 사람마다 성격: 반응 시차 · 바뀌는 속도 · 걸음 버릇 · 비/불빛에 대한 반응 방식
- function persona(P){P.react=.15+R_()*2.6;P.rate=.5+R_()*1.3;P.spd=.82+R_()*.4;P.stride=.85+R_()*.3;P.swing=.6+R_()*.8;P.slump=.8+R_()*.4;P.bobK=.7+R_()*.6;
+ function persona(P){P.jit=R_()*.4;P.react=.15+R_()*2.6;P.rate=.5+R_()*1.3;P.spd=.82+R_()*.4;P.stride=.85+R_()*.3;P.swing=.6+R_()*.8;P.slump=.8+R_()*.4;P.bobK=.7+R_()*.6;
   P.rainType=P.umb?'umb':R_()<.38?'run':R_()<.45?'hood':'ignore';P.lightType=R_()<.5?'straight':R_()<.65?'lookup':'stretch';P.glT=2+R_()*6}
  function spawnPerson(m,anyX,lead){const P=pool.find(p=>!p.on);if(!P)return null;const lane=lead?lead.lane:rnd()<.7?0:1,dir=lead?lead.dir:rnd()<.5?1:-1;P.on=true;P.dir=dir;P.lane=lane;persona(P);
   const sm=Math.max(-1,Math.min(1,target));P.seenM=sm;P.nextM=sm;P.wait=0;P.u=Math.max(0,sm)*.75;P.mode='walk';P.mt=0;P.cover=0;P.look=0;P.rot=dir>0?0:Math.PI;P.sp=0;P.pal=null;P.zOff=0;P.zT=0;P.lift=0;P.od=null;
@@ -151,11 +152,11 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   if(!lead&&lane===0&&R_()<.22)spawnPerson(m,anyX,P);return P}
  function posePerson(P,dt,P1g,Dg){P.mt+=dt;
   // ── 각자 늦게 알아차림: 바뀐 분위기를 반응 시차만큼 지나서야 받아들임
-  const gm=Math.max(-1,Math.min(1,target));if(gm!==P.nextM){P.nextM=gm;P.wait=P.react}if(P.wait>0)P.wait-=dt;else if(P.seenM!==P.nextM){const was=P.seenM;P.seenM=P.nextM;
-   if(P.seenM>.5&&was<=.5&&P.mode==='walk'&&P.lightType!=='straight'){P.mode=P.lightType;P.mt=0}
+  const gm=Math.max(-1,Math.min(1,target)),bst=now()-burstAt<1.5;if(gm!==P.nextM){P.nextM=gm;P.wait=bst?.08+Math.min(.42,WAVE(P.x)*.45)+P.jit*.3:WAVE(P.x)+P.jit}if(P.wait>0)P.wait-=dt;else if(P.seenM!==P.nextM){const was=P.seenM;P.seenM=P.nextM;
+   if(P.seenM>.5&&was<=.5){P.hup=1;if(!bst&&P.mode==='walk'&&P.lightType!=='straight'){P.mode=P.lightType;P.mt=0}}
    if(P.seenM<=.2&&was>.5&&!P.umb){if(P.rainType==='run'){P.mode='run';P.cover=R_()<.5?2:1}else if(P.rainType==='hood')P.cover=1}}
   const P1=Math.max(0,P.seenM),D=Math.max(0,-P.seenM),rainP=Math.max(0,1-P1*1.6)*(1-D*.3);
-  P.u+=(P1-P.u)*Math.min(1,dt*P.rate*(P1>P.u?1.3:.7));const u=P.u;
+  P.u+=(P1-P.u)*Math.min(1,dt*P.rate*(P1>P.u?(bst?3.6:1.5):.8));const u=P.u;if(P.hup>0)P.hup=Math.max(0,P.hup-dt*1.1);
   // ── 행동 고르기
   const wantOpen=P.umb&&rainP>.2;
   if(!wantOpen)P.od=null;else if(P.od==null)P.od=R_()*.8;
@@ -197,7 +198,8 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   const talk=P.pal&&P.pal.on&&!run?Math.max(0,Math.sin(P.mt*.9+P.react*3))*.6*(P.pal.z>P.z?-1:1)*P.dir:0;
   const lk=P.mode==='look'?Math.sin(P.mt*2.6)*.9*Math.min(1,P.mt*2):talk;P.look+=(lk-P.look)*Math.min(1,dt*6);P.neck.rotation.y=P.look;
   const gl=P.gl>0&&u>.5&&!run?Math.sin(Math.min(1,P.gl/1.2)*Math.PI)*.35:0;
-  P.neck.rotation.z=run?-.15:-(.38*(1-u)*P.slump+.12*u)*(P.mode==='look'||talk?.3:1)-gl+P.lift*.55;P.head.rotation.z=run?-.1:-(.42*(1-u)*P.slump+.18*u)*(P.mode==='look'||talk?.2:1)-gl*.5+P.lift*.45;
+  const hu=Math.sin(Math.min(1,P.hup||0)*Math.PI)*.55;
+  P.neck.rotation.z=run?-.15:-(.38*(1-u)*P.slump+.12*u)*(P.mode==='look'||talk?.3:1)-gl+P.lift*.55+hu;P.head.rotation.z=run?-.1:-(.42*(1-u)*P.slump+.18*u)*(P.mode==='look'||talk?.2:1)-gl*.5+P.lift*.45;
   P.arms.forEach(a=>{a.s.position.x=.05*(1-u);a.s.rotation.x=0});
   P.faceM.opacity=.04+.3*u;
   const ar0=P.arms[0],ar1=P.arms[1];
@@ -276,7 +278,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   bloom.strength=.45+.4*P+burst*.9;tint.uniforms.uC.value.copy(col);tint.uniforms.uT.value=t%10;tint.uniforms.uF.value=Math.max(0,burst-.55)*.9;tint.uniforms.uD.value=D;
   comp.render()}
  return {mood(v){if(v===target)return;prevT=target;target=v;tChg=now()},
-  burst(){prevT=target;target=1;tChg=now()-.6;burst=1},
+  burst(){prevT=target;target=1;tChg=now()-.15;burst=1;burstAt=now()},
   start(){if(run)return;run=true;last=now();size();if(!people.length)for(let i=0;i<(lite?3:5);i++)spawnPerson(Math.max(0,mood),true);requestAnimationFrame(frame)},
   stop(){run=false},
   dispose(){run=false;try{R.dispose()}catch(e){}cv.remove()},

@@ -284,7 +284,7 @@
  // ── 타이틀 화면: PROJECT MELTDOWN · 시작 / 옵션 / 종료 (시작을 누르는 터치로 소리도 풀림)
  let unl=false;function unlockA(){if(!unl){unl=true;if(!SX)SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}}
   try{SX&&SX.resume&&SX.resume()}catch(e){}try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state!=='running')IDLE.ac.resume()}catch(e){}}
- function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;const BU=900;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
+ function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
  setTimeout(()=>{tt.classList.add('go');ttRun=false;setTimeout(()=>{CITY&&CITY.stop();tt.remove()},700);setTimeout(startSig,520)},BU)}
  gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');if(!LS.get('sigCss')&&hasGL())loadGL();
  const tt=document.createElement('div');tt.className='tt ld';window.__mdSig=1;

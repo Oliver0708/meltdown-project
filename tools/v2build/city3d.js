@@ -103,8 +103,8 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  const cars=[];
  // ── 사람들 (city_people.js)
  const PEO=window.mdCityPeople({T,G,S,cam,glowT,lite,lamps,neons,cars,WAVE,halfW,fogU,splash,now,target:()=>target,burstAt:()=>burstAt,rainK:()=>rainK});
- function spawnCar(m){const nice=m>.55?1:0,dir=rnd()<.5?1:-1,C=mkCar(nice);C.dir=dir;C.hw=halfW(cam.position.z-4)+6;C.x=dir>0?-C.hw:C.hw;C.z=dir>0?5.6:1.8;C.v=nice?15+rnd()*6:5+rnd()*2;C.g.position.set(C.x,0,C.z);C.g.rotation.y=dir>0?0:Math.PI;S.add(C.g);cars.push(C)}
- function moveCar(C,dt,t){C.x+=C.dir*C.v*dt;C.g.position.x=C.x;if(!C.nice){C.g.position.y=Math.abs(Math.sin(t*9+C.x))*.03;C.g.rotation.z=Math.sin(t*5)*.008}C.st.position.set(C.x+C.dir*2.4,.02,C.z+4.5);C.st.rotation.z=0;
+ function spawnCar(m){const nice=m>.55?1:0,dir=rnd()<.5?1:-1,C=mkCar(nice);C.dir=dir;C.hw=halfW(cam.position.z-4)+6;C.x=dir>0?-C.hw:C.hw;C.z=dir>0?5.6:1.8;C.v=nice?15+rnd()*6:5+rnd()*2;C.v0=C.v;C.g.position.set(C.x,0,C.z);C.g.rotation.y=dir>0?0:Math.PI;S.add(C.g);cars.push(C)}
+ function moveCar(C,dt,t){const blk=PEO.yieldFor(C);C.v+=((blk?0:C.v0)-C.v)*Math.min(1,dt*(blk?2.6:1.1));C.x+=C.dir*C.v*dt;C.g.position.x=C.x;if(!C.nice){C.g.position.y=Math.abs(Math.sin(t*9+C.x))*.03;C.g.rotation.z=Math.sin(t*5)*.008}C.st.position.set(C.x+C.dir*2.4,.02,C.z+4.5);C.st.rotation.z=0;
   if(C.x<-C.hw-2||C.x>C.hw+2){S.remove(C.g);S.remove(C.st);C.g.traverse(o=>{o.geometry&&o.geometry.dispose()});return false}return true}
  // ── 비: 화면 앞 공간에 떨어지는 빗줄기 (셰이더로 순환)
  const NR=lite?700:1600,rp=new Float32Array(NR*6);for(let i=0;i<NR;i++){const x=(rnd()-.5)*70,y=rnd()*22,z=-6+rnd()*22;rp.set([x,y,z,x-.05,y-.55,z],i*6)}
@@ -126,12 +126,12 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  comp.addPass(tint);comp.addPass(new G.OutputPass());
  // 화면 크기 · 카메라: 가로는 길 건너 건물을 정면으로, 세로는 뒤로 물러나 넓게
  let W=0,H=0;function size(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,pr=Math.min(lite?1:PR,devicePixelRatio||1);if(w===W&&h===H)return;W=w;H=h;R.setPixelRatio(pr);R.setSize(W,H,false);comp.setPixelRatio(pr);comp.setSize(W,H);bloom.resolution.set(W/2,H/2);cam.aspect=W/H;if(refl)refl.getRenderTarget().setSize(Math.round(W*pr*RQ),Math.round(H*pr*RQ));
-  const port=W/H<1;cam.fov=port?72:52;cam.position.set(0,port?7.5:5.6,port?27:20.5);cam.updateProjectionMatrix()}
+  const port=W/H<1;cam.fov=port?64:52;cam.position.set(0,port?5.4:5.6,port?22.5:20.5);cam.updateProjectionMatrix()}
  let swayT=rnd()*9,dbgC=null;
  function frame(){if(!run)return;requestAnimationFrame(frame);size();R.info.reset();const t=now(),dt=Math.min(.05,t-last)*(window.__cityTS||1);last=t;swayT+=dt;
   if(t-colT>.5){colT=t;const v=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'').trim();if(v){try{col.set(v)}catch(e){}}}
   mood+=(target+burst-mood)*Math.min(1,dt*1.5);if(burst>0)burst=Math.max(0,burst-dt*.45);const P=Math.max(0,mood),D=Math.max(0,-mood);
-  if(dbgC){cam.position.set(dbgC[0],dbgC[1],dbgC[2]);cam.lookAt(dbgC[3],dbgC[4],dbgC[5])}else cam.lookAt(Math.sin(swayT*.11)*.6,(cam.fov>60?2.6:1.6)+Math.sin(swayT*.17)*.12,-10);
+  if(dbgC){cam.position.set(dbgC[0],dbgC[1],dbgC[2]);cam.lookAt(dbgC[3],dbgC[4],dbgC[5])}else cam.lookAt(Math.sin(swayT*.11)*.6,(cam.fov>60?2.2:1.6)+Math.sin(swayT*.17)*.12,-10);
   // 건물 전력: 가운데서부터 시간차로
   TW.forEach(tw=>{let ch=false;tw.list.forEach((b,i)=>{const tg=tgt(b.dly);const p=tw.pw[i];const np=p+(tg+Math.min(.3,burst*.3)-p)*Math.min(1,dt*(tg>p?2.2:1.4));if(Math.abs(np-p)>1e-4){tw.pw[i]=np;ch=true}});if(ch)tw.im.geometry.attributes.aPw.needsUpdate=true;tw.m.uniforms.uT.value=t});
   // 가로등
@@ -154,4 +154,4 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   start(){if(run)return;run=true;last=now();size();if(!PEO.people.length)PEO.seed(lite?3:5);requestAnimationFrame(frame)},
   stop(){run=false},
   dispose(){run=false;try{R.dispose()}catch(e){}cv.remove()},
-  dbg(v){dbgC=v;if(!v){W=0}},stats(){return PEO.stats()},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles}},get value(){return mood},canvas:cv}};
+  dbg(v){dbgC=v;if(!v){W=0}},stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles}},get value(){return mood},canvas:cv}};

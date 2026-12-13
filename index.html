@@ -4503,133 +4503,231 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
  // ── 성격(반응 · 걸음 버릇)
  function persona(P){const A=P.A;P.jit=R_()*.4;P.rate=.6+R_()*1.1;P.spd=(A==='elder'?.62:A==='student'?1.12:A==='child'?1.0:.85+R_()*.3);P.stride=(A==='elder'?.7:A==='longhair'?.85:A==='student'?1.08:.9+R_()*.2)*(A==='child'?.75:1);
   P.swing=A==='puffer'?.3:.6+R_()*.7;P.slump=A==='elder'?1.25:.8+R_()*.35;P.bobK=A==='student'?1.4:A==='elder'?.5:.8+R_()*.4;P.minSlump=A==='elder'?.45:0;
-  P.pocket=A==='puffer'||(A!=='elder'&&A!=='child'&&R_()<.2);P.hasPhone=A!=='elder'&&A!=='child';
-  P.rainType=P.hasUmb?'umb':A==='student'?'hood':A==='elder'?'ignore':R_()<.38?'run':R_()<.45?'hood':'ignore';P.lightType=A==='elder'?'lookup':R_()<.5?'straight':R_()<.65?'lookup':'stretch';P.glT=2+R_()*6}
+  P.pocket=A==='puffer'||(A!=='elder'&&A!=='child'&&R_()<.2);P.hasPhone=A!=='elder'&&A!=='child';P.flick=R_()<.3;
+  P.rainType=P.hasUmb?'umb':A==='student'?'hood':A==='elder'?'ignore':R_()<.38?'run':R_()<.45?'hood':'ignore';P.paper=P.rainType==='run'&&(A==='worker'||A==='longhair')&&R_()<.4;
+  P.lightType=A==='elder'?'lookup':R_()<.5?'straight':R_()<.65?'lookup':'stretch';P.glT=2+R_()*6}
+ // ── 무대: 버스 정류장(먼 인도 왼쪽) · 횡단보도(오른쪽) · 가게 문 · 차양
+ const XB=-6.2,XC=6.6,ZF=-3.9,ZN=10.6;
+ const propM=new T.MeshStandardMaterial({color:0x16171b,roughness:.5,metalness:.45}),glassP=new T.MeshStandardMaterial({color:0x0b0d11,roughness:.08,metalness:.6,transparent:true,opacity:.5});
+ const addMat=o=>new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false});
+ let stopLit;{const g=new T.Group();g.position.set(XB,0,-4.7);const bx=(w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m||propM);o.position.set(x,y,z);g.add(o);return o};
+  bx(3.2,.08,1.3,0,2.45,0);bx(3.1,1.9,.04,0,1.35,-.6,glassP);bx(.06,2.45,.06,-1.5,1.22,-.6);bx(.06,2.45,.06,1.5,1.22,-.6);bx(2.2,.06,.38,0,.46,-.38);bx(.06,.46,.3,-.9,.23,-.38);bx(.06,.46,.3,.9,.23,-.38);
+  bx(.03,2.6,.03,1.95,1.3,.1);const sg=bx(.46,.46,.03,1.95,2.45,.1,addMat(.0));stopLit=[bx(2.9,.02,1.1,0,2.4,0,addMat(0)),sg];S.add(g)}
+ // 횡단보도: 차 진행 방향과 나란한 흰 띠
+ {const m=new T.MeshBasicMaterial({color:0x8a8a84,transparent:true,opacity:.55,depthWrite:false});for(let z=-1.7;z<8.2;z+=.9){const s=new T.Mesh(new T.PlaneGeometry(3.0,.45),m);s.rotation.x=-Math.PI/2;s.position.set(XC,.012,z);S.add(s)}}
+ // 가게 문(1층 네온 아래) · 차양(오른쪽 가게)
+ const doors=C.neons.filter(n=>n.m.position.y<6.5&&Math.abs(n.m.position.x)<14).map(n=>n.m.position.x);if(!doors.length)doors.push(-2.5,3.5);
+ const XA=doors.find(x=>x>2.5&&x<11)??8.5;{const aw=new T.Mesh(new T.BoxGeometry(3.4,.05,1.5),propM);aw.position.set(XA,3.05,-5.3);aw.rotation.x=-.22;S.add(aw)}
+ const doorLit=doors.map(x=>{const d=new T.Mesh(new T.PlaneGeometry(1.1,2.2),addMat(0));d.position.set(x,1.1,-5.97);S.add(d);return d});
  // ── 생성
- function place(P,lane,dir,x,z,m){P.on=true;P.lane=lane;P.dir=dir;P.rot=dir>0?0:Math.PI;P.g.rotation.y=P.rot;P.x=x;P.z=z;P.z0=z;persona(P);
+ function place(P,lane,dir,x,z){P.on=true;P.lane=lane;P.dir=dir;P.rot=dir>0?0:Math.PI;P.g.rotation.y=P.rot;P.x=x;P.z=z;P.z0=z;persona(P);
   const sm=Math.max(-1,Math.min(1,C.target()));P.seenM=sm;P.nextM=sm;P.wait=0;P.u=Math.max(0,sm)*.75;P.mode='walk';P.mt=0;P.cover=0;P.look=0;P.sp=.6;P.pal=null;P.kid=null;P.zOff=0;P.zT=0;P.lift=0;P.od=null;P.hup=0;P.ph=R_()*6;P.prevSp=.6;
-  const rainP=Math.max(0,1-Math.max(0,sm)*1.6);P.uo=P.hasUmb&&rainP>.2?1:0;P.umbG.visible=P.hasUmb;if(P.case)P.case.visible=!P.hasUmb;
-  if(rainP>.3){if(P.rainType==='run'){P.mode='run';P.cover=R_()<.5?2:1}else if(P.rainType==='hood')P.cover=P.hood?3:1}
+  P.goal=null;P.onArrive=null;P.vig=null;P.torch=0;P.flash=0;P.waitT=0;P.used={};
+  const rainP=Math.max(0,1-Math.max(0,sm)*1.6);P.uo=P.hasUmb&&rainP>.2?1:0;P.uAng=P.uo>.5?6.58:Math.PI;P.umbG.visible=P.hasUmb;if(P.case)P.case.visible=!P.hasUmb;
+  if(rainP>.3){if(P.rainType==='run'){P.mode='run';P.cover=P.paper?4:R_()<.5?2:1}else if(P.rainType==='hood')P.cover=P.hood?3:1}
   P.g.position.set(x,0,z);P.g.scale.setScalar(P.A==='child'?.62:1);S.add(P.g);people.push(P)}
- function spawn(anyX){let A=nextA(),lane=R_()<.68?0:1;const dir=R_()<.5?1:-1,hw=C.halfW(cam.position.z-(lane?-3.9:10.6))+1.5;
-  let x=anyX?(R_()*2-1)*hw*.9:(dir>0?-hw:hw);const z=lane?-3.9+(R_()-.5)*1.2:10.6+(R_()-.5)*2.2;
+ function spawn(anyX,where){let A=nextA(),lane=where==='fg'?2:R_()<.66?0:1;const dir=R_()<.5?1:-1;const zl=lane===2?16.4:lane?ZF+(R_()-.5)*1.1:ZN+(R_()-.5)*2.2,hw=C.halfW(cam.position.z-zl)+1.5;
+  let x=anyX?(R_()*2-1)*hw*.9:(dir>0?-hw:hw),z=zl,door=null;
+  // 먼 인도: 가끔 가게 문에서 나옴
+  if(lane===1&&!anyX&&R_()<.3){door=doors[R_()*doors.length|0];if(Math.abs(door)<hw-1){x=door;z=-5.8}else door=null}
   if(people.some(o=>o.lane===lane&&Math.abs(o.x-x)<1.8&&Math.abs(o.z-z)<1))return;
+  if(lane===2&&(A==='pair'||A==='child'))A='worker';
   const rain=Math.max(0,1-Math.max(0,C.target())*1.6)>.3;
-  if(A==='pair'||A==='child'){const lead=get(A==='child'?(R_()<.5?'longhair':'worker'):(R_()<.5?'worker':'longhair'));const kid=A==='child'?get('child'):get(R_()<.5?'longhair':'student');if(!lead||!kid)return;
-   lead.hasUmb=A==='pair'||rain&&R_()<.6;kid.hasUmb=false;place(lead,lane,dir,x,z);const zz=z+(z>10.6||lane?-1:1)*(A==='pair'?.42:.5);place(kid,lane,dir,x-dir*.15,zz);
-   lead.pal=kid;kid.pal=lead;lead.shared=A==='pair';kid.sheltered=A==='pair';if(A==='child'){lead.kid=kid;kid.parent=lead;kid.spd=lead.spd}kid.spd=lead.spd;kid.mode=lead.mode==='run'?'walk':kid.mode;kid.cover=0;kid.rainType='ignore';lead.big=A==='pair';lead.can.sc=A==='pair'?1.4:1;lead.can.set(lead.uo);return}
-  const P=get(A);if(!P)return;P.hasUmb=A!=='elder'&&A!=='puffer'&&R_()<.55;P.shared=false;P.big=false;P.can.sc=1;P.sheltered=false;P.parent=null;place(P,lane,dir,x,z);P.can.set(P.uo)}
+  if(A==='pair'||A==='child'){if(door)return;const lead=get(A==='child'?(R_()<.5?'longhair':'worker'):(R_()<.5?'worker':'longhair'));const kid=A==='child'?get('child'):get(R_()<.5?'longhair':'student');if(!lead||!kid)return;
+   lead.hasUmb=A==='pair'||rain&&R_()<.6;kid.hasUmb=false;place(lead,lane,dir,x,z);const zz=z+(z>ZN||lane?-1:1)*(A==='pair'?.42:.5);place(kid,lane,dir,x-dir*.15,zz);
+   lead.pal=kid;kid.pal=lead;lead.shared=A==='pair';kid.sheltered=A==='pair';if(A==='child'){lead.kid=kid;kid.parent=lead}kid.spd=lead.spd;kid.mode=lead.mode==='run'?'walk':kid.mode;kid.cover=0;kid.rainType='ignore';lead.big=A==='pair';lead.can.sc=A==='pair'?1.4:1;lead.can.set(lead.uo);return}
+  const P=get(A);if(!P)return;P.hasUmb=A!=='elder'&&A!=='puffer'&&lane!==2&&R_()<.55;P.shared=false;P.big=false;P.can.sc=1;P.sheltered=false;P.parent=null;place(P,lane,dir,x,z);P.can.set(P.uo);
+  if(lane===2){P.spd*=1.3;P.hasPhone=false}
+  if(door){P.g.rotation.y=-Math.PI/2;P.goGoal(x,ZF+(R_()-.5)*.8,()=>{P.rot=dir>0?0:Math.PI;P.z0=P.z})}}
+ // 목표 지점으로 걸어가기(도착하면 콜백)
+ function goGoal(P,x,z,cb){P.goal={x,z};P.onArrive=cb}
+ pool.forEach(P=>P.goGoal=(x,z,cb)=>goGoal(P,x,z,cb));
  // ── 장면의 빛을 사람마다 계산 (가로등 역광 · 네온과 가게 채움 · 전조등 · 폰)
  const tv=new T.Vector3(),tv2=new T.Vector3(),hv=new T.Vector3();
  function light(P,P1,D){const u=P.mat.uniforms,px=P.g.position.x,pz=P.g.position.z,py=1.3;
   let s=0;hv.set(0,0,0);for(const l of C.lamps){if(!(l.k>0))continue;const dx=l.hx-px,dy=5.9-py,dz=l.hz-pz,d2=dx*dx+dz*dz,wgt=l.k*Math.exp(-d2/(2*4.2*4.2));if(wgt<.01)continue;s+=wgt;const il=1/Math.sqrt(d2+dy*dy);hv.x+=dx*il*wgt;hv.y+=dy*il*wgt;hv.z+=dz*il*wgt}
+  if(P.torch>.1){s+=P.torch*.35;hv.y+=.2}
   if(s>0)hv.normalize();else hv.set(0,1,-.3).normalize();u.uRim.value+=(Math.min(1.5,s*1.5)-u.uRim.value)*.25;u.uRimD.value.lerp(hv,.25);
-  // 네온 · 가게 창문: 앞쪽(-z)에서 받치는 채움 빛
   let n=0;for(const ne of C.neons){const o=ne.m.material.opacity;if(o<.02)continue;const dx=ne.m.position.x-px,dz=ne.m.position.z-pz;n+=o*Math.exp(-dx*dx/(2*7*7))/(1+dz*dz*.012)}
   u.uFill.value+=((.04+.22*P1)*(1-D)+n*.18-u.uFill.value)*.2;u.uFillD.value.set(0,.2,-1).normalize();
   u.uAmb.value=(.025+.03*P1)*(1-D*.7);
-  // 전조등: 다가오는 차가 옆에서 훑고 지나감
   let h=0;tv2.set(1,0,0);for(const c of C.cars){const rel=(px-c.x)*c.dir;if(rel<-1||rel>12)continue;const k=(1-rel/12)*(c.nice?1.2:.45)/(1+Math.abs(pz-c.z)*.08);if(k>h){h=k;tv2.set(c.x-px,.2,c.z-pz).normalize()}}
   u.uHL.value+=(h-u.uHL.value)*.3;u.uHLD.value.copy(tv2);
-  // 그림자: 전조등이 오면 반대쪽으로 길게
-  P.shadow.scale.set(1+h*2.4,1,1);P.shadow.position.x=-tv2.x*h*.9*(P.dir);P.shadow.material=shadowM;
-  // 폰
-  P.phone.getWorldPosition(tv);u.uPhP.value.copy(tv);u.uWet.value=Math.min(1,u.uWet.value+(C.rainK()>.2?.002:-.004));if(u.uWet.value<0)u.uWet.value=0}
- // ── 스프링(2차 동작): 늦게 따라오고 살짝 출렁임
+  P.shadow.scale.set(1+h*2.4,1,1);P.shadow.position.x=-tv2.x*h*.9*P.dir;
+  P.phone.getWorldPosition(tv);u.uPhP.value.copy(tv);u.uWet.value=Math.max(0,Math.min(1,u.uWet.value+(C.rainK()>.2?.002:-.004)))}
  const spring=(s,tgt,k,c,dt)=>{s[1]+=(-(s[0]-tgt)*k-s[1]*c)*dt;s[0]+=s[1]*dt;return s[0]};
- // 걸음 곡선(정상 보행 참고): q=0 뒤꿈치 착지 → .5 발끝 차기 → 흔들기
  const KNEE=[[0,.08],[.12,.24],[.38,.04],[.5,.28],[.62,.98],[.76,.8],[.9,.16],[1,.08]],ANK=[[0,.22],[.08,0],[.4,-.04],[.5,-.45],[.58,-.28],[.7,.05],[.88,.12],[1,.22]];
  const KNEE_R=[[0,.25],[.15,.45],[.35,.3],[.5,.6],[.65,1.7],[.8,1.4],[.95,.4],[1,.25]];
- const sm=(o,k,v,a)=>{o[k]+=(v-o[k])*a};
+ const sm=(o,k,v,a)=>{o[k]+=(v-o[k])*a},E=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)),ez=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ // 우산 각도(풀어 쓴 값): 아래로 늘어뜨림 π → 앞으로 비스듬히 2π-.75 → 머리 위 2π+.3
+ const UH=Math.PI,UF=6.2832-.75,UO=6.2832+.3;
+ const STOPM={open:1,close:1,look:1,lookup:1,stretch:1,wait:1,photo:1,wave:1,talk:1,point:1,palm:1,freeze:1,linger:1,shake:1,hoodoff:1};
  // ── 한 사람 움직이기
  function pose(P,dt,rainK){P.mt+=dt;const b=P.b,now=C.now();
   // 빛의 물결: 빛이 내 자리에 닿는 순간 반응
   const gm=Math.max(-1,Math.min(1,C.target())),bst=now-C.burstAt()<1.5;if(gm!==P.nextM){P.nextM=gm;P.wait=bst?.08+Math.min(.42,C.WAVE(P.x)*.45)+P.jit*.3:C.WAVE(P.x)+P.jit}
   if(P.wait>0)P.wait-=dt;else if(P.seenM!==P.nextM){const was=P.seenM;P.seenM=P.nextM;
-   if(P.seenM>.5&&was<=.5){P.hup=1;if(!bst&&P.mode==='walk'&&P.lightType!=='straight'&&!P.pal){P.mode=P.lightType;P.mt=0}}
-   if(P.seenM<=.2&&was>.5&&!P.hasUmb&&!P.sheltered){if(P.rainType==='run'){P.mode='run';P.cover=R_()<.5?2:1}else if(P.rainType==='hood')P.cover=P.hood?3:1}}
+   if(P.seenM>.5&&was<=.5){P.hup=1;if(!bst&&P.mode==='walk'&&!P.goal&&P.lightType!=='straight'&&!P.pal){P.mode=P.lightType;P.mt=0}}
+   if(P.seenM<=.2&&was>.5&&!P.hasUmb&&!P.sheltered&&P.lane!==2){if(P.rainType==='run'){P.mode='run';P.cover=P.paper?4:R_()<.5?2:1}else if(P.rainType==='hood')P.cover=P.hood?3:1}
+   // 정전: 멈칫 → 폰 손전등 → 두리번 → 빠져나감
+   if(P.seenM<-.5&&was>=-.5){P.mode='freeze';P.mt=0;P.frzT=.3+R_()*.9;P.goal=null;P.vig=null}
+   if(P.seenM>-.2&&was<=-.5&&(P.mode==='freeze'||P.mode==='torch'||P.mode==='leave'||P.mode==='linger')){P.mode='walk'}}
   const P1=Math.max(0,P.seenM),D=Math.max(0,-P.seenM),rainP=Math.max(0,1-P1*1.6)*(1-D*.3);
-  P.u+=(P1-P.u)*Math.min(1,dt*P.rate*(P1>P.u?(bst?3.6:1.5):.8));const u=Math.max(P.minSlump?0:0,P.u);if(P.hup>0)P.hup=Math.max(0,P.hup-dt*1.1);
+  P.u+=(P1-P.u)*Math.min(1,dt*P.rate*(P1>P.u?(bst?3.6:1.5):.8));const u=P.u;if(P.hup>0)P.hup=Math.max(0,P.hup-dt*1.1);
   // ── 행동 고르기
-  const wantOpen=P.hasUmb&&rainP>.2;if(!wantOpen)P.od=null;else if(P.od==null)P.od=R_()*.8;
-  if(D>.3&&P.mode!=='run'&&!P.parent){P.mode='run';P.cover=0}
-  if(P.mode==='walk'){if(wantOpen&&P.uo<.5&&(P.od-=dt)<=0){P.mode='open';P.mt=0}else if(!P.hasUmb&&!P.sheltered&&P.rainType==='run'&&rainP>.45&&R_()<dt*.15){P.mode='run';P.cover=R_()<.5?2:1}else if(rainP>.2&&D<.1&&!P.pal&&R_()<dt*.03){P.mode='look';P.mt=0;P.lookT=1.6+R_()*1.6;P.back=R_()<.45}}
-  else if(P.mode==='open'){if(P.mt>1.25)P.mode='walk'}
-  else if(P.mode==='look'){if(P.mt>P.lookT){if(P.back){P.dir*=-1;P.rot=P.dir>0?0:Math.PI}P.mode='walk'}}
-  else if(P.mode==='lookup'){if(P.mt>2.2+P.jit)P.mode='walk'}
-  else if(P.mode==='stretch'){if(P.mt>1.7)P.mode='walk'}
-  else if(P.mode==='run'&&rainP<.1&&D<.1&&P.cover){P.mode='walk';P.cover=0}
-  if(rainP<.1&&P.cover&&P.mode!=='run')P.cover=0;
-  if(P.parent){P.mode=P.parent.mode==='run'?'walk':P.parent.mode==='open'?'walk':P.mode;if(P.parent.on&&P.dir!==P.parent.dir){P.dir=P.parent.dir;P.rot=P.parent.rot}}
-  const run=P.mode==='run',stop=P.mode==='open'||P.mode==='look'||P.mode==='lookup'||P.mode==='stretch';
-  // ── 방향: 제자리에서 돌지 않고 호를 그리며 돎
-  let dr=P.rot-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));const turning=Math.abs(dr)>.08;if(turning)P.g.rotation.y+=Math.sign(dr)*Math.min(Math.abs(dr),dt*2.4);
+  const wantOpen=P.hasUmb&&(rainP>.2||P.shared&&rainP>.1),wantClose=P.hasUmb&&rainP<.12&&!P.shared;
+  if(P.od==null)P.od=R_()*.9;
+  const m=P.mode;
+  if(m==='walk'&&!P.goal){if(wantOpen&&P.uo<.5){if((P.od-=dt)<=0){P.mode=R_()<.4&&!P.pal?'palm':'open';P.mt=0;P.od=null}}else if(wantClose&&P.uo>.5){if((P.od-=dt)<=0){P.mode='close';P.mt=0;P.od=null}}
+   else if(!P.hasUmb&&!P.sheltered&&P.rainType==='run'&&rainP>.45&&P.lane!==2&&R_()<dt*.15){P.mode='run';P.cover=P.paper?4:R_()<.5?2:1}else if(rainP>.2&&D<.1&&!P.pal&&P.lane!==2&&R_()<dt*.025){P.mode='look';P.mt=0;P.lookT=1.6+R_()*1.6;P.back=R_()<.45}
+   // 장소: 정류장에서 기다리기 · 차양 밑으로 피하기 · 가게로 들어가기 · 길 건너기
+   else if(P.lane===1&&!P.pal&&Math.abs(P.x-XB)<.6&&!P.used.stop&&people.filter(o=>o.atStop).length<3&&R_()<(rainP>.3?.7:.35)){P.used.stop=1;P.atStop=1;const ox=XB+(R_()-.5)*1.8;goGoal(P,ox,-4.45,()=>{P.mode='wait';P.mt=0;P.waitT=6+R_()*9;P.rot=R_()<.5?0:Math.PI})}
+   else if(P.lane===1&&!P.pal&&!P.hasUmb&&rainP>.3&&Math.abs(P.x-XA)<.6&&!P.used.awn&&R_()<.6){P.used.awn=1;P.atAwn=1;goGoal(P,XA+(R_()-.5)*2,-5.25,()=>{P.mode='wait';P.mt=0;P.waitT=99;P.rot=P.x<XA?0:Math.PI})}
+   else if(P.lane===1&&!P.pal&&!P.used.door&&doors.some(x=>Math.abs(P.x-x)<.35)&&R_()<(rainP>.3?.45:.15)){P.used.door=1;const dx=doors.find(x=>Math.abs(P.x-x)<.35);goGoal(P,dx,-5.85,()=>{P.gone=1})}
+   else if(P.lane!==2&&!P.pal&&!P.used.cross&&Math.abs(P.x-XC)<.4&&R_()<.35){P.used.cross=1;const to=P.lane===0?ZF:ZN-.6;P.crossing=1;goGoal(P,XC+(R_()-.5)*.8,to,()=>{P.crossing=0;P.lane=P.lane===0?1:0;P.z0=P.z;P.rot=P.dir>0?0:Math.PI})}}
+  else if(m==='open'){if(P.mt>2.0){P.mode='walk'}}
+  else if(m==='close'){if(P.mt>2.3)P.mode='walk'}
+  else if(m==='shake'){if(P.mt>1.6)P.mode='walk'}
+  else if(m==='palm'){if(P.mt>1.0){if(P.hasUmb){P.mode='open';P.mt=0}else if(P.rainType==='run'&&!P.sheltered){P.mode='run';P.cover=P.paper?4:2}else{P.mode='walk';if(P.rainType==='hood')P.cover=P.hood?3:1}}}
+  else if(m==='look'){if(P.mt>P.lookT){if(P.back){P.dir*=-1;P.rot=P.dir>0?0:Math.PI}P.mode='walk'}}
+  else if(m==='lookup'){if(P.mt>2.2+P.jit)P.mode='walk'}
+  else if(m==='stretch'){if(P.mt>1.7)P.mode='walk'}
+  else if(m==='wait'){if(P.mt>P.waitT||(P.atAwn&&rainP<.15&&P.mt>1+P.jit*3)||D>.3){P.mode='walk';P.atStop=0;P.atAwn=0;P.z0=P.z;P.rot=R_()<.5?0:Math.PI;P.dir=P.rot?-1:1}}
+  else if(m==='photo'||m==='wave'||m==='point'||m==='hoodoff'){const L_={photo:2.6,wave:1.9,point:2.1,hoodoff:1.2}[m];if(m==='hoodoff'&&P.mt>.5)P.cover=0;if(P.mt>L_)P.mode='walk'}
+  else if(m==='talk'){if(P.mt>3.4)P.mode='walk'}
+  else if(m==='freeze'){if(P.mt>P.frzT){P.mode='torch';P.mt=0;P.torchT=1.4+R_()*2}}
+  else if(m==='torch'){if(P.mt>P.torchT){P.mode='leave';P.mt=0;P.dir=P.x<0?-1:1;P.rot=P.dir>0?0:Math.PI;P.goal=null}}
+  else if(m==='linger'){if(P.mt>2.2){P.mode='leave';P.mt=0;P.dir=P.x<0?-1:1;P.rot=P.dir>0?0:Math.PI}}
+  else if(m==='run'&&rainP<.1&&D<.1&&P.cover){P.mode='walk';P.cover=0}
+  if(rainP<.1&&P.cover&&P.mode!=='run'&&P.mode!=='hoodoff')P.cover=P.cover===3?3:0;
+  if(P.vig&&P.mode==='walk')P.vig=null;
+  if(P.parent){const pm=P.parent.mode;P.mode=pm==='run'||pm==='open'||pm==='close'||pm==='palm'||pm==='shake'?'walk':pm==='leave'||pm==='torch'||pm==='freeze'?pm:P.mode;if(P.parent.on&&P.dir!==P.parent.dir&&!P.goal){P.dir=P.parent.dir;P.rot=P.parent.rot}}
+  const md=P.mode,run=md==='run',stop=!!STOPM[md],dark=md==='freeze'||md==='torch'||md==='leave'||md==='linger';
+  // ── 방향: 목표가 있으면 그쪽으로, 아니면 진행 방향. 제자리에서 돌지 않고 호를 그리며 돎
+  if(P.goal&&!stop){const gx=P.goal.x-P.x,gz=P.goal.z-(P.z+P.zOff),d=Math.hypot(gx,gz);if(d<.22){const cb=P.onArrive;P.goal=null;P.onArrive=null;P.z+=P.zOff;P.zOff=0;cb&&cb()}else P.rot=Math.atan2(-gz,gx)}
+  let dr=P.rot-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));const turning=Math.abs(dr)>.08;if(turning)P.g.rotation.y+=Math.sign(dr)*Math.min(Math.abs(dr),dt*(stop?3.2:2.4));
   // ── 속도: 1~2걸음에 걸쳐 가속 · 감속
-  let vT=stop?0:run?(3.1+D*1.5)*P.spd:(.72+.85*u)*(1+D*1.8)*P.spd*(P.cover?1.35:1);if(turning)vT*=.55;
+  let vT=stop?0:run?(3.1+D*1.5)*P.spd:md==='leave'?1.75*P.spd:md==='torch'?.35:(.72+.85*u)*(1+D*1.8)*P.spd*(P.cover?1.35:1);if(turning&&!stop)vT*=.55;
   const pal=P.pal&&P.pal.on?P.pal:null;
-  if(pal&&!stop&&vT>0){const ah=(pal.x-P.x)*P.dir,lead=P.parent||(P.sheltered?pal:null);vT=Math.max(.25,vT+Math.max(-.35,Math.min(.35,(ah-(lead?.1:.15))*1.2)));if(lead&&lead.sp<.1)vT=0}
-  P.zT*=Math.pow(.4,dt);const want=vT;for(const o of people){if(o===P||o===pal||o.lane!==P.lane)continue;const dx=(o.x-P.x)*P.dir,dz=(o.z+o.zOff)-(P.z+P.zOff);if(dx<=0||dx>2.6||Math.abs(dz)>.6)continue;
+  if(pal&&!stop&&vT>0&&!P.goal){const ah=(pal.x-P.x)*P.dir,lead=P.parent||(P.sheltered?pal:null);vT=Math.max(.25,vT+Math.max(-.35,Math.min(.35,(ah-(lead?.1:.15))*1.2)));if(lead&&lead.sp<.1)vT=0}
+  P.zT*=Math.pow(.4,dt);const want=vT;if(!P.goal)for(const o of people){if(o===P||o===pal||o.lane!==P.lane||o.goal)continue;const dx=(o.x-P.x)*P.dir,dz=(o.z+o.zOff)-(P.z+P.zOff);if(dx<=0||dx>2.6||Math.abs(dz)>.6)continue;
    if(o.dir===P.dir&&dx<1.4){if(o.sp>want*.65)vT=Math.min(vT,Math.max(o.sp,.3));else P.zT=(dz>0?-1:1)*.75}else if(o.dir!==P.dir)P.zT=(dz>0?-1:1)*.65}
   if(!stop&&P.sp<.15&&want>.3){P.stuck=(P.stuck||0)+dt;if(P.stuck>2){P.zT=(P.zOff>0?-1:1)*.9;vT=Math.max(vT,.6)}}else P.stuck=0;
+  if(P.vig==='puddle')P.zT=P.pud;
   P.zOff+=(P.zT-P.zOff)*Math.min(1,dt*2.5);
   P.sp+=(vT-P.sp)*Math.min(1,dt*2.4);const v=Math.max(0,P.sp),acc=Math.max(-3,Math.min(3,(P.sp-P.prevSp)/Math.max(dt,1e-3)));P.prevSp=P.sp;
-  const ry=P.g.rotation.y;P.x+=Math.cos(ry)*v*dt;P.z-=Math.sin(ry)*v*dt;if(!turning)P.z+=(P.z0-P.z)*Math.min(1,dt*.8);
-  P.dir=Math.cos(ry)>=0?1:-1;P.g.position.set(P.x,0,P.z+P.zOff);
+  const ry=P.g.rotation.y;if(!P.hold){P.x+=Math.cos(ry)*v*dt;P.z-=Math.sin(ry)*v*dt}if(!turning&&!P.goal&&md!=='wait')P.z+=(P.z0-P.z)*Math.min(1,dt*.8);
+  if(Math.abs(Math.cos(ry))>.3)P.dir=Math.cos(ry)>=0?1:-1;P.g.position.set(P.x,0,P.z+P.zOff);
   // ── 하체: 위상 곡선
   const A=(run?.62:.2+.2*u+D*.15)*P.stride,k=6.2832/(4*(LT+LS)*Math.sin(A))*(run?1.15:1);P.ph+=v*dt*k;const mv=Math.min(1,v/.35),phs=P.ph;
   const kS=run?1:(.72+.28*u),aS=run?1:(.6+.4*u);let hipH=0;const lg=[[THL,KNL,FTL,0],[THR,KNR,FTR,Math.PI]];
-  for(const [th,kn,ft,off] of lg){const pl=phs+off,q=fr((pl-Math.PI/2)/6.2832);const ta=Math.sin(pl)*A*mv;const ka=-(run?curve(KNEE_R,q):curve(KNEE,q))*kS*mv-.03;const fa=-(ta+ka)+curve(ANK,q)*aS*mv;
+  const idle=md==='wait'||md==='talk'||md==='linger',ws=idle?Math.sin(now*.7+P.jit*9):0;
+  for(const [th,kn,ft,off] of lg){const pl=phs+off,q=fr((pl-Math.PI/2)/6.2832);const ta=Math.sin(pl)*A*mv;let ka=-(run?curve(KNEE_R,q):curve(KNEE,q))*kS*mv-.03;
+   if(idle)ka-=Math.max(0,(off?1:-1)*ws)*.16;const fa=-(ta+ka)+curve(ANK,q)*aS*mv;
    b[th].rotation.z=ta;b[kn].rotation.z=ka;b[ft].rotation.z=fa;const drop=.02+LT*Math.cos(ta)+LS*Math.cos(ta+ka)+.07*Math.cos(fa+ta+ka);hipH=Math.max(hipH,drop)}
-  // 디딤발 높이로 몸 높이 보정 + 골반 이동 · 처짐
   const hy=hipH+(run?Math.abs(Math.sin(phs))*.05:0)*mv;b[HIP].position.y+=(hy-b[HIP].position.y)*Math.min(1,dt*20);
-  b[HIP].position.z=.025*(-Math.cos(phs))*mv;b[HIP].rotation.x=.06*(-Math.cos(phs))*mv;b[HIP].rotation.y=Math.sin(phs)*(run?.16:.1)*mv;
-  // ── 상체: 층마다 목표를 정하고 부드럽게 섞음(0.2~0.3초)
-  const a8=Math.min(1,dt*8);const up=P.mode==='lookup'?Math.min(1,P.mt*2)*Math.min(1,(2.6-P.mt)*2):P.mode==='stretch'?Math.sin(Math.min(1,P.mt/1.6)*Math.PI):0;P.lift+=(Math.max(0,up)-P.lift)*Math.min(1,dt*6);
-  const slump=Math.max(P.minSlump,(1-u))*P.slump;
-  sm(b[TOR].rotation,'z',run?-(P.cover?.42:.3):-(.36*slump+.04)+P.lift*(P.mode==='stretch'?.25:.12)-acc*.035,a8);b[TOR].rotation.y=-Math.sin(phs)*(run?.22:.16)*P.swing*mv;b[TOR].rotation.x=-b[HIP].rotation.x*.8;
-  // 머리: 몸이 흔들려도 시선은 거의 수평 + 두리번 · 대화 · 폰 힐끗 · 빛이 닿을 때 고개 들기
+  b[HIP].position.z=.025*(-Math.cos(phs))*mv+ws*.03;b[HIP].rotation.x=.06*(-Math.cos(phs))*mv+ws*.04;b[HIP].rotation.y=Math.sin(phs)*(run?.16:.1)*mv;
+  // ── 상체: 층마다 목표를 정하고 부드럽게 섞음
+  const a8=Math.min(1,dt*8),t=P.mt;const up=md==='lookup'?Math.min(1,t*2)*Math.min(1,(2.6-t)*2):md==='stretch'?Math.sin(Math.min(1,t/1.6)*Math.PI):(md==='photo'||md==='point')?Math.min(1,t*2.5):0;P.lift+=(Math.max(0,up)-P.lift)*Math.min(1,dt*6);
+  const slump=Math.max(P.minSlump,(1-u))*P.slump*(dark?.6:1);
+  sm(b[TOR].rotation,'z',run?-(P.cover?.42:.3):-(.36*slump+.04)+P.lift*(md==='stretch'?.25:.12)-acc*.035+(idle?Math.sin(now*1.7+P.jit*5)*.012:0)+(md==='freeze'?.06:0),a8);b[TOR].rotation.y=-Math.sin(phs)*(run?.22:.16)*P.swing*mv;b[TOR].rotation.x=-b[HIP].rotation.x*.8;
+  // 머리: 시선 수평 + 두리번 · 대화 · 폰 힐끗 · 빛이 닿을 때 고개 들기 · 정전엔 손전등으로 훑기
   P.glT-=dt;if(P.glT<0){P.glT=3+R_()*7;P.gl=1.2}if(P.gl>0)P.gl-=dt;
-  const talk=pal&&!run?Math.max(0,Math.sin(P.mt*.9+P.jit*7))*.6*(pal.z+pal.zOff>P.z+P.zOff?1:-1)*P.dir:0;
-  const lk=P.mode==='look'?Math.sin(P.mt*2.6)*.9*Math.min(1,P.mt*2):talk;P.look+=(lk-P.look)*Math.min(1,dt*6);b[NECK].rotation.y=P.look-b[TOR].rotation.y*.85;b[NECK].rotation.x=-b[TOR].rotation.x;
-  const gl=P.gl>0&&u>.5&&!run&&P.hasPhone?Math.sin(Math.min(1,P.gl/1.2)*Math.PI)*.35:0,hu=Math.sin(Math.min(1,P.hup||0)*Math.PI)*.55;
-  sm(b[NECK].rotation,'z',run?-.15:-(.38*slump+.12*u)*(P.mode==='look'||talk?.3:1)-gl+P.lift*.55+hu-b[TOR].rotation.z*.3,a8);sm(b[HEAD].rotation,'z',run?-.1:-(.42*slump+.18*u)*(P.mode==='look'||talk?.2:1)-gl*.5+P.lift*.45,a8);
-  // 2차 동작: 코트 자락 · 머리카락
-  b[SKIRT].rotation.z=spring(P.spr.sk,-b[TOR].rotation.z*.7-acc*.08+Math.sin(phs)*(run?.1:.04),90,9,dt);b[HAIR].rotation.z=spring(P.spr.hair,-b[TOR].rotation.z*.5-acc*.12+Math.cos(phs*2)*.05,60,6,dt);
+  const talk=pal&&!run?Math.max(0,Math.sin(P.mt*.9+P.jit*7))*.6*(pal.z+pal.zOff>P.z+P.zOff?1:-1)*P.dir*(md==='talk'?1.4:1):0;
+  const across=P.lane===0?1:-1,lk=md==='look'||md==='torch'||md==='linger'?Math.sin(t*(md==='torch'?1.9:2.6)+P.jit*4)*.9*Math.min(1,t*2):md==='wait'?(P.atStop?Math.sin(now*.25+P.jit*6)*.7:Math.sin(now*.3)*.4):md==='wave'?.9*across*P.dir:md==='photo'?.55*across*P.dir:talk;
+  P.look+=(lk-P.look)*Math.min(1,dt*5);b[NECK].rotation.y=P.look-b[TOR].rotation.y*.85;b[NECK].rotation.x=-b[TOR].rotation.x;
+  const gl=P.gl>0&&u>.5&&!run&&P.hasPhone&&!dark?Math.sin(Math.min(1,P.gl/1.2)*Math.PI)*.35:0,hu=Math.sin(Math.min(1,P.hup||0)*Math.PI)*.55+(md==='palm'?Math.min(1,t*3)*.5:0)+(md==='photo'?.25:0);
+  sm(b[NECK].rotation,'z',run?-.15:-(.38*slump+.12*u)*(md==='look'||talk||md==='torch'?.3:1)-gl+P.lift*.55+hu-b[TOR].rotation.z*.3,a8);sm(b[HEAD].rotation,'z',run?-.1:-(.42*slump+.18*u)*(md==='look'||talk?.2:1)-gl*.5+P.lift*.45,a8);
+  b[SKIRT].rotation.z=spring(P.spr.sk,-b[TOR].rotation.z*.7-acc*.08+Math.sin(phs)*(run?.1:.04)*mv,90,9,dt);b[HAIR].rotation.z=spring(P.spr.hair,-b[TOR].rotation.z*.5-acc*.12+Math.cos(phs*2)*.05*mv,60,6,dt);
   // ── 팔
   const L=b,sw=Math.sin(phs-.25)*mv,lag=Math.sin(phs-.9)*mv;
-  const armT={sl:-sw*(run?.9:(.28+.3*u)*P.swing),el:run?1.3:.18+.25*u+.15*Math.max(0,lag),slx:0,sr:sw*(run?.9:(.28+.3*u)*P.swing),er:run?1.3:.18+.25*u+.15*Math.max(0,-lag),srx:0};
-  if(P.pocket&&!run&&!(P.A==='puffer'&&u>.6)){armT.sl=.12;armT.el=.45;armT.slx=.18;armT.sr=.12;armT.er=.45;armT.srx=-.18}
-  // 우산(왼손): 펴는 동작(들어 올림 → 팡 펼침) · 그친 비엔 걸으며 접음
-  if(P.hasUmb){if(P.mode==='open'){const t=P.mt;P.uo=t<.45?0:Math.min(1.12,(t-.45)/.22);if(t>.67)P.uo=1+.12*Math.exp(-(t-.67)*7)*Math.cos((t-.67)*24)}else if(wantOpen||P.shared&&rainP>.1)P.uo=Math.min(1,P.uo+dt*2);else P.uo=Math.max(0,P.uo-dt*.8);
-   const raise=P.mode==='open'?Math.min(1,P.mt/.4):Math.min(1,P.uo*1.6);armT.sl=.55*raise+armT.sl*(1-raise);armT.el=1.45*raise+.15*(1-raise);armT.slx=-.25*raise}
-  else if(P.case&&!run){armT.sl=-sw*.12;armT.el=.06}
-  if(P.cover===1||P.cover===2){armT.sl=2.55;armT.el=1.95;armT.slx=-.55;if(P.cover===2){armT.sr=2.55;armT.er=1.95;armT.srx=.55}}
-  if(P.mode==='stretch'){armT.sl=armT.sr=2.9*P.lift;armT.el=armT.er=.2}
-  // 폰(오른손): 구부정하면 허리춤, 꼿꼿하면 가슴 높이 · 지팡이는 걸음 박자에 맞춰 짚음
-  const usePh=P.hasPhone&&!run&&P.cover!==2&&P.mode!=='stretch'&&!(P.pocket&&!(P.A==='puffer'&&u>.6));
-  if(usePh){armT.sr=.12+.3*u;armT.srx=.18;armT.er=.95+.75*u}
-  if(P.cane){armT.sr=.3+Math.sin(phs)*.18*mv;armT.er=.35}
-  // 아이 · 부모: 손잡기
-  if(P.kid&&P.kid.on){armT.sr=.15;armT.er=.2;armT.srx=(P.kid.z>P.z?.35:-.35)}if(P.parent){armT.sl=.5;armT.el=.3;armT.slx=(P.parent.z>P.z?.4:-.4)}
-  sm(L[SHL].rotation,'z',armT.sl,a8);sm(L[ELL].rotation,'z',armT.el,a8);sm(L[SHL].rotation,'x',armT.slx,a8);sm(L[SHR].rotation,'z',armT.sr,a8);sm(L[ELR].rotation,'z',armT.er,a8);sm(L[SHR].rotation,'x',armT.srx,a8);
+  const T_={sl:-sw*(run?.9:(.28+.3*u)*P.swing),el:run?1.3:.18+.25*u+.15*Math.max(0,lag),slx:0,sr:sw*(run?.9:(.28+.3*u)*P.swing),er:run?1.3:.18+.25*u+.15*Math.max(0,-lag),srx:0};
+  if(P.pocket&&!run&&!(P.A==='puffer'&&u>.6)&&!dark){T_.sl=.12;T_.el=.45;T_.slx=.18;T_.sr=.12;T_.er=.45;T_.srx=-.18}
+  // ── 우산: 앞으로 가져와 → 오른손으로 살을 밀어 올려 펼침(딸깍) → 머리 위로 / 접을 땐 내려서 접고 두세 번 털고 옆에 듦
+  let wF=0,wO=0,rh=0,rhUp=0,ang=P.uAng;
+  if(P.hasUmb){
+   if(md==='open'){wF=ez(t/.35)*(1-ez((t-1.2)/.55));wO=ez((t-1.2)/.55);rh=ez((t-.35)/.2)*(1-ez((t-1.25)/.3));rhUp=ez((t-.55)/.5);
+    P.uo=t<.55?0:t<1.05?.85*ez((t-.55)/.5):t<1.2?.85+(1.08-.85)*ez((t-1.05)/.15):1+.08*Math.exp(-(t-1.2)*8)*Math.cos((t-1.2)*26);
+    ang=t<.35?E(UH,UF,ez(t/.35)):t<1.2?UF:E(UF,UO,ez((t-1.2)/.55))}
+   else if(md==='close'){wO=1-ez(t/.4);wF=ez(t/.4)*(1-ez((t-1.7)/.6));rh=ez((t-.4)/.15)*(1-ez((t-1.0)/.25));rhUp=1-ez((t-.55)/.45);P.uo=t<.55?1:Math.max(0,1-ez((t-.55)/.45));
+    const sh=t>1.0&&t<1.7?Math.sin((t-1.0)*28)*.32*(1-(t-1.0)/.7):0;ang=t<.4?E(UO,UF,ez(t/.4)):t<1.7?UF+sh:E(UF,UH,ez((t-1.7)/.6))}
+   else if(md==='shake'){wF=ez(t/.3)*(1-ez((t-1.2)/.4));const sh=t>.3&&t<1.1?Math.sin((t-.3)*28)*.3*(1-(t-.3)/.8):0;ang=t<.3?E(UH,UF,ez(t/.3)):t<1.2?UF+sh:E(UF,UH,ez((t-1.2)/.4))}
+   else if(P.uo>.5){wO=1;ang=UO}else{ang=UH+Math.sin(phs)*.12*mv}
+   P.uAng=ang;
+   // 왼팔: 늘어뜨림 ↔ 앞으로 들기 ↔ 머리 위
+   const hang={sl:T_.sl*.6,el:.15,slx:0};T_.sl=hang.sl*(1-wF-wO)+.95*wF+.55*wO;T_.el=hang.el*(1-wF-wO)+.75*wF+1.45*wO;T_.slx=-.35*wF-.25*wO}
+  else if(P.case&&!run){T_.sl=-sw*.12;T_.el=.06}
+  if(P.cover===1||P.cover===2||P.cover===4){T_.sl=2.55;T_.el=1.95;T_.slx=-.55;if(P.cover!==1){T_.sr=2.55;T_.er=1.95;T_.srx=.55}}
+  if(md==='stretch'){T_.sl=T_.sr=2.9*P.lift;T_.el=T_.er=.2}
+  // 폰(오른손): 구부정하면 허리춤, 꼿꼿하면 가슴 높이
+  let usePh=P.hasPhone&&!run&&P.cover!==2&&P.cover!==4&&md!=='stretch'&&!(P.pocket&&!(P.A==='puffer'&&u>.6))||dark&&P.hasPhone;
+  if(usePh){T_.sr=.12+.3*u;T_.srx=.18;T_.er=.95+.75*u}
+  if(dark&&usePh){T_.sr=1.05;T_.er=.35;T_.srx=.12}
+  if(md==='photo'){T_.sr=2.05;T_.er=.35;T_.srx=.15}
+  if(md==='palm'){const k=ez(t/.25)*(1-ez((t-.75)/.25));T_.sr=E(T_.sr,1.35,k);T_.er=E(T_.er,.15,k);T_.srx=E(T_.srx,.05,k)}
+  if(md==='wave'){T_.sl=2.75;T_.el=.45+.45*Math.sin(t*13)}
+  if(md==='point'){T_.sl=2.35;T_.el=.1}
+  if(md==='hoodoff'){const k=Math.sin(Math.min(1,t/1.1)*Math.PI);T_.sr=E(T_.sr,2.6,k);T_.er=E(T_.er,1.6,k);T_.srx=E(T_.srx,.4,k)}
+  if(md==='talk'){T_.er+=Math.max(0,Math.sin(t*3.1+P.jit*5))*.35}
+  if(P.cane){T_.sr=.3+Math.sin(phs)*.18*mv;T_.er=.35}
+  if(P.kid&&P.kid.on){T_.sr=.15;T_.er=.2;T_.srx=(P.kid.z>P.z?.35:-.35)}if(P.parent){T_.sl=.5;T_.el=.3;T_.slx=(P.parent.z>P.z?.4:-.4)}
+  // 오른손이 우산을 돕는 동안
+  if(rh>0){T_.sr=E(T_.sr,1.0+.4*rhUp,rh);T_.er=E(T_.er,.6-.25*rhUp,rh);T_.srx=E(T_.srx,.48,rh);if(rh>.3)usePh=false}
+  const aA=Math.min(1,dt*(md==='open'||md==='close'||md==='shake'?14:8));
+  sm(L[SHL].rotation,'z',T_.sl,aA);sm(L[ELL].rotation,'z',T_.el,aA);sm(L[SHL].rotation,'x',T_.slx,aA);sm(L[SHR].rotation,'z',T_.sr,aA);sm(L[ELR].rotation,'z',T_.er,aA);sm(L[SHR].rotation,'x',T_.srx,aA);
   L[SHL].position.x=L[SHR].position.x=.05*slump*.8;
-  // 손이 주머니에 있으면 손을 숨김
-  const hideH=P.pocket&&!usePh&&!run&&P.cover!==1&&P.cover!==2&&!P.hasUmb;L[HAL].scale.setScalar(hideH&&!P.case?.01:1);L[HAR].scale.setScalar(hideH?.01:1);
-  // 우산 자세: 대는 늘 수직(+살짝 뒤로), 공유 우산은 일행 쪽으로 기울임
-  if(P.hasUmb){const raise=P.mode==='open'?Math.min(1,P.mt/.4):Math.min(1,P.uo*1.6),tot=L[TOR].rotation.z+L[SHL].rotation.z+L[ELL].rotation.z;P.umbG.rotation.z=-tot+(1-raise)*Math.PI+.3*raise+spring(P.spr.umb,-acc*.05,50,7,dt);
-   P.umbG.rotation.x=(.25+(P.shared?(pal&&pal.z+pal.zOff>P.z+P.zOff?.2:-.2):0))*raise-L[SHL].rotation.x;P.can.set(Math.max(0,Math.min(1.12,P.uo)))}
-  P.phone.visible=usePh;const pb=usePh?.22+.98*u:0;P.glow.material.opacity=usePh?.08+.4*u:0;P.mat.uniforms.uPh.value=pb*.9;
-  if(P.hood)P.hood.visible=P.cover===3;
+  const hideH=P.pocket&&!usePh&&!run&&P.cover!==1&&P.cover!==2&&!P.hasUmb&&!dark&&rh<.1;L[HAL].scale.setScalar(hideH&&!P.case?.01:1);L[HAR].scale.setScalar(hideH?.01:1);
+  // 우산 자세: 대 각도는 몸 자세와 상관없이 정한 각도로(머리 위면 살짝 뒤로, 공유 우산은 일행 쪽으로)
+  if(P.hasUmb){const tot=L[TOR].rotation.z+L[SHL].rotation.z+L[ELL].rotation.z;P.umbG.rotation.z=-tot+ang+spring(P.spr.umb,-acc*.05,50,7,dt)*wO;
+   P.umbG.rotation.x=(.25+(P.shared?(pal&&pal.z+pal.zOff>P.z+P.zOff?.2:-.2):0))*wO-L[SHL].rotation.x*(wO+wF);P.umbG.position.y=-.02*(1-wO);P.can.set(Math.max(0,Math.min(1.12,P.uo)))}
+  // 폰 · 사진 섬광 · 깜빡이는 폰 · 손전등
+  P.phone.visible=usePh;P.phone.rotation.z=md==='photo'?2.77:1.2;let pb=usePh?.22+.98*u:0;
+  if(md==='flick'||P.vig==='flick'){if(R_()<.25)pb*=.1}
+  if(md==='photo'&&t>1.5&&t<1.62){P.flash=1}P.flash=Math.max(0,P.flash-dt*4);
+  {const tg=((dark&&md!=='freeze')||(md==='freeze'&&t>.35))&&P.hasPhone?1:0;P.torch+=Math.max(-dt*3,Math.min(dt*3,tg-P.torch))}
+  P.glow.material.opacity=usePh?.08+.4*u+P.flash+P.torch*.6:0;P.glow.scale.setScalar(.36+P.flash*2.4+P.torch*.5);P.mat.uniforms.uPh.value=pb*.9+P.flash*4+P.torch*1.2;
+  if(!P.tc&&P.torch>0){P.tc=mkTorch();P.g.add(P.tc)}if(P.tc){P.tc.visible=P.torch>.02;P.tc.rotation.y=P.look*.8;P.tc.children.forEach(o=>o.material.opacity=(o.userData.k||.25)*P.torch)}
+  if(P.hood)P.hood.visible=P.cover===3;if(P.paperM)P.paperM.visible=P.cover===4;else if(P.cover===4){P.paperM=new T.Mesh(paperG,P.mat);P.paperM.position.set(.04,.24,0);b[HEAD].add(P.paperM)}
   // 아이: 비 오는 날 가끔 웅덩이에서 첨벙
-  if(P.A==='child'&&rainK>.3&&P.mode==='walk'&&R_()<dt*.15){P.jump=.5}if(P.jump>0){P.jump-=dt;b[HIP].position.y+=Math.sin((.5-P.jump)/.5*Math.PI)*.12;if(P.jump<=0)C.splash(P.x,P.z+P.zOff,1.6)}
-  // 발 디딤 물결
-  const sg=Math.sin(phs)>0;if(sg!==P.sg&&mv>.3){P.sg=sg;if(rainK>.08&&P.lane===0)C.splash(P.x+P.dir*Math.abs(Math.sin(A))*.9,P.z+P.zOff+(sg?.1:-.1),run?1.5:1)}
+  if(P.A==='child'&&rainK>.3&&md==='walk'&&R_()<dt*.15){P.jump=.5}if(P.jump>0){P.jump-=dt;b[HIP].position.y+=Math.sin((.5-P.jump)/.5*Math.PI)*.12;if(P.jump<=0)C.splash(P.x,P.z+P.zOff,1.6)}
+  const sg=Math.sin(phs)>0;if(sg!==P.sg&&mv>.3){P.sg=sg;if(rainK>.08&&P.lane!==2)C.splash(P.x+P.dir*Math.abs(Math.sin(A))*.9,P.z+P.zOff+(sg?.1:-.1),run?1.5:1)}
   light(P,P1,D);
-  const hw=C.halfW(cam.position.z-P.z)+3.5;if(P.x<-hw||P.x>hw){P.on=false;S.remove(P.g);if(P.pal&&P.pal.pal===P)P.pal.pal=null;P.pal=null;P.kid=null;P.parent=null;return false}return true}
+  const hw=C.halfW(cam.position.z-P.z)+3.5;if(P.x<-hw||P.x>hw||P.gone){P.on=false;P.gone=0;P.atStop=0;P.atAwn=0;S.remove(P.g);if(P.pal&&P.pal.pal===P)P.pal.pal=null;P.pal=null;P.kid=null;P.parent=null;return false}return true}
+ // 손전등: 폰에서 앞쪽 아래로 뻗는 원뿔 빛 + 바닥 빛 웅덩이
+ const paperG=accGeo(new T.BoxGeometry(.42,.015,.32),.12);
+ const beamM=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{opacity:{value:0}},
+  vertexShader:'varying float vY;varying vec3 vN;varying vec3 vV;void main(){vY=position.y;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform float opacity;varying float vY;varying vec3 vN;varying vec3 vV;void main(){float k=clamp((vY+1.2)/2.4,0.,1.);float e=pow(abs(dot(normalize(vN),vV)),1.6);gl_FragColor=vec4(vec3(1.,.97,.9)*opacity*k*k*e*1.4,1.);}'});
+ // 손전등 빛줄기 밝기는 opacity로 조절(속성을 uniform에 연결)
+ function mkTorch(){const g=new T.Group();const bm=beamM();const cone=new T.Mesh(new T.ConeGeometry(.6,2.4,20,1,true),bm);Object.defineProperty(bm,'opacity',{get(){return bm.uniforms.opacity.value},set(v){bm.uniforms&&(bm.uniforms.opacity.value=v)},configurable:true});cone.rotation.z=Math.PI/2+.42;cone.position.set(1.2,.68,0);cone.userData.k=.35;g.add(cone);
+  const pool=new T.Mesh(new T.CircleGeometry(.75,20),new T.MeshBasicMaterial({color:0xffffff,map:glowT,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(2.2,.02,0);pool.userData.k=.5;g.add(pool);return g}
+ // ── 연출 감독: 8~15초마다 작은 장면 하나를 화면 좌우 1/3에. 동시에 둘은 열지 않음
+ let vigT=5+R_()*5,vig=null,fgT=10+R_()*12;
+ function director(dt,D){if(vig){if(!vig.on||vig.mode==='walk'||vig.mode==='run'){vig=null;vigT=8+R_()*7}return}vigT-=dt;if(vigT>0)return;vigT=2;
+  const st=C.target();if(st<-.5)return;
+  const cand=people.filter(p=>{if(p.mode!=='walk'||p.goal||p.lane===2||p.parent||p.atStop)return false;const hw=C.halfW(cam.position.z-p.z);return Math.abs(p.x)>hw*.3&&Math.abs(p.x)<hw*.85});if(!cand.length)return;
+  for(let tries=0;tries<6;tries++){const P=cand[R_()*cand.length|0];const opts=st>.5?['photo','wave','talk','point','hoodoff','shake','lookup']:['palm','puddle','flick','look'];const k=opts[R_()*opts.length|0];
+   const ok=k==='photo'?P.hasPhone:k==='talk'?!!(P.pal&&P.pal.on):k==='point'?P.A==='child'||!!(P.kid&&P.kid.on):k==='hoodoff'?P.cover===3:k==='shake'?P.hasUmb&&P.uo<.3:k==='palm'?!P.hasUmb||P.uo<.5:k==='flick'?P.hasPhone&&P.flick:true;if(!ok)continue;
+   const who=k==='point'&&P.kid?P.kid:P;
+   if(k==='puddle'){P.vig='puddle';P.pud=(R_()<.5?-1:1)*.65;setTimeout(()=>{if(P.vig==='puddle')P.vig=null},1600);vig={on:true,mode:'x'};setTimeout(()=>vig&&(vig.on=false),1700);return}
+   if(k==='flick'){P.vig='flick';setTimeout(()=>{if(P.vig==='flick')P.vig=null},2200);vig={on:true,mode:'x'};setTimeout(()=>vig&&(vig.on=false),2300);return}
+   who.mode=k==='look'?'look':k;who.mt=0;if(k==='look'){who.lookT=2;who.back=false}if(k==='talk'&&P.pal){P.pal.mode='talk';P.pal.mt=0}vig=who;return}}
  return {people,
-  update(dt,P,D,rainK){const rate=P<=0&&D>0?.7*(1-D):.7+1.5*P;if(R_()<rate*dt)spawn(false);for(let i=people.length-1;i>=0;i--)if(!pose(people[i],dt,rainK))people.splice(i,1)},
+  update(dt,P,D,rainK){const rate=window.__cityNoSpawn?0:D>0?.7*(1-D*1.2):.7+1.5*P;if(R_()<Math.max(0,rate)*dt)spawn(false);
+   // 앞층: 가끔 카메라 바로 앞을 크고 어두운 실루엣이 지나감 (휴대폰에선 더 자주)
+   fgT-=dt;if(fgT<0){fgT=(cam.aspect<1?12:20)+R_()*(cam.aspect<1?12:20);if(D<.3)spawn(false,'fg')}
+   for(let i=people.length-1;i>=0;i--)if(!pose(people[i],dt,rainK))people.splice(i,1);
+   // 정전 마지막 한 명: 꺼진 가로등 밑에 잠시 섰다가 떠남
+   if(D>.6&&people.length===1){const p=people[0];if(p.mode==='leave'&&!p.lingered){p.lingered=1;let best=null,bd=99;for(const l of C.lamps){const d=Math.abs(l.hx-p.x)+Math.abs(l.hz-p.z)*.5;if(d<bd&&Math.abs(l.hz-p.z)<4){bd=d;best=l}}if(best){goGoal(p,best.hx,p.z,()=>{p.mode='linger';p.mt=0});p.mode='walk'}}}
+   director(dt,D);
+   const lit=Math.max(0,P);stopLit[0].material.opacity=.06+.22*lit;stopLit[1].material.opacity=.15+.5*lit;doorLit.forEach(d=>d.material.opacity=.03+.12*lit)},
+  // 차: 건너는 사람이 있으면 횡단보도 앞에서 멈춤
+  yieldFor(c){const ahead=(XC-c.x)*c.dir;if(ahead<1.5||ahead>11)return false;return people.some(p=>p.crossing&&Math.abs(p.x-XC)<2&&p.z<9&&p.z>-2.6)},
   seed(n){for(let i=0;i<n;i++)spawn(true)},
-  stats(){return people.map(p=>({a:p.A,x:+p.x.toFixed(1),sp:+p.sp.toFixed(2),m:p.mode,l:p.lane,u:+p.u.toFixed(2)}))},
+  stats(){return people.map(p=>({mt:+(p.mt||0).toFixed(2),md:p.mode,h:p.hasUmb?1:0,uo:+(p.uo||0).toFixed(2),a:p.A,x:+p.x.toFixed(1),z:+p.z.toFixed(1),sp:+p.sp.toFixed(2),m:p.mode,l:p.lane,u:+p.u.toFixed(2)}))},
+  force(i,mode){const p=people[i];if(p){p.mode=mode;p.mt=0}},
+  demo(mode){for(let i=people.length-1;i>=0;i--){const p=people[i];p.on=false;S.remove(p.g);p.pal=null;p.kid=null;p.parent=null}people.length=0;window.__cityNoSpawn=1;const P=get('worker')||get('longhair')||get('student');if(!P)return -1;P.hasUmb=true;P.shared=false;P.big=false;P.can.sc=1;P.sheltered=false;P.parent=null;place(P,0,1,0,ZN);P.hasUmb=true;P.umbG.visible=true;if(P.case)P.case.visible=false;
+   P.uo=mode==='close'?1:0;P.uAng=mode==='close'?UO:UH;P.can.set(P.uo);P.mode=mode;P.mt=0;P.sp=0;P.hold=1;P.u=mode==='close'?1:0;return people.indexOf(P)},
   calls(){return people.length}}};
 
 // ---------- 타이틀 배경 (3D): 원자로가 전기를 대는 밤의 도시 ----------
@@ -4737,8 +4835,8 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  const cars=[];
  // ── 사람들 (city_people.js)
  const PEO=window.mdCityPeople({T,G,S,cam,glowT,lite,lamps,neons,cars,WAVE,halfW,fogU,splash,now,target:()=>target,burstAt:()=>burstAt,rainK:()=>rainK});
- function spawnCar(m){const nice=m>.55?1:0,dir=rnd()<.5?1:-1,C=mkCar(nice);C.dir=dir;C.hw=halfW(cam.position.z-4)+6;C.x=dir>0?-C.hw:C.hw;C.z=dir>0?5.6:1.8;C.v=nice?15+rnd()*6:5+rnd()*2;C.g.position.set(C.x,0,C.z);C.g.rotation.y=dir>0?0:Math.PI;S.add(C.g);cars.push(C)}
- function moveCar(C,dt,t){C.x+=C.dir*C.v*dt;C.g.position.x=C.x;if(!C.nice){C.g.position.y=Math.abs(Math.sin(t*9+C.x))*.03;C.g.rotation.z=Math.sin(t*5)*.008}C.st.position.set(C.x+C.dir*2.4,.02,C.z+4.5);C.st.rotation.z=0;
+ function spawnCar(m){const nice=m>.55?1:0,dir=rnd()<.5?1:-1,C=mkCar(nice);C.dir=dir;C.hw=halfW(cam.position.z-4)+6;C.x=dir>0?-C.hw:C.hw;C.z=dir>0?5.6:1.8;C.v=nice?15+rnd()*6:5+rnd()*2;C.v0=C.v;C.g.position.set(C.x,0,C.z);C.g.rotation.y=dir>0?0:Math.PI;S.add(C.g);cars.push(C)}
+ function moveCar(C,dt,t){const blk=PEO.yieldFor(C);C.v+=((blk?0:C.v0)-C.v)*Math.min(1,dt*(blk?2.6:1.1));C.x+=C.dir*C.v*dt;C.g.position.x=C.x;if(!C.nice){C.g.position.y=Math.abs(Math.sin(t*9+C.x))*.03;C.g.rotation.z=Math.sin(t*5)*.008}C.st.position.set(C.x+C.dir*2.4,.02,C.z+4.5);C.st.rotation.z=0;
   if(C.x<-C.hw-2||C.x>C.hw+2){S.remove(C.g);S.remove(C.st);C.g.traverse(o=>{o.geometry&&o.geometry.dispose()});return false}return true}
  // ── 비: 화면 앞 공간에 떨어지는 빗줄기 (셰이더로 순환)
  const NR=lite?700:1600,rp=new Float32Array(NR*6);for(let i=0;i<NR;i++){const x=(rnd()-.5)*70,y=rnd()*22,z=-6+rnd()*22;rp.set([x,y,z,x-.05,y-.55,z],i*6)}
@@ -4760,12 +4858,12 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  comp.addPass(tint);comp.addPass(new G.OutputPass());
  // 화면 크기 · 카메라: 가로는 길 건너 건물을 정면으로, 세로는 뒤로 물러나 넓게
  let W=0,H=0;function size(){const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,pr=Math.min(lite?1:PR,devicePixelRatio||1);if(w===W&&h===H)return;W=w;H=h;R.setPixelRatio(pr);R.setSize(W,H,false);comp.setPixelRatio(pr);comp.setSize(W,H);bloom.resolution.set(W/2,H/2);cam.aspect=W/H;if(refl)refl.getRenderTarget().setSize(Math.round(W*pr*RQ),Math.round(H*pr*RQ));
-  const port=W/H<1;cam.fov=port?72:52;cam.position.set(0,port?7.5:5.6,port?27:20.5);cam.updateProjectionMatrix()}
+  const port=W/H<1;cam.fov=port?64:52;cam.position.set(0,port?5.4:5.6,port?22.5:20.5);cam.updateProjectionMatrix()}
  let swayT=rnd()*9,dbgC=null;
  function frame(){if(!run)return;requestAnimationFrame(frame);size();R.info.reset();const t=now(),dt=Math.min(.05,t-last)*(window.__cityTS||1);last=t;swayT+=dt;
   if(t-colT>.5){colT=t;const v=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'').trim();if(v){try{col.set(v)}catch(e){}}}
   mood+=(target+burst-mood)*Math.min(1,dt*1.5);if(burst>0)burst=Math.max(0,burst-dt*.45);const P=Math.max(0,mood),D=Math.max(0,-mood);
-  if(dbgC){cam.position.set(dbgC[0],dbgC[1],dbgC[2]);cam.lookAt(dbgC[3],dbgC[4],dbgC[5])}else cam.lookAt(Math.sin(swayT*.11)*.6,(cam.fov>60?2.6:1.6)+Math.sin(swayT*.17)*.12,-10);
+  if(dbgC){cam.position.set(dbgC[0],dbgC[1],dbgC[2]);cam.lookAt(dbgC[3],dbgC[4],dbgC[5])}else cam.lookAt(Math.sin(swayT*.11)*.6,(cam.fov>60?2.2:1.6)+Math.sin(swayT*.17)*.12,-10);
   // 건물 전력: 가운데서부터 시간차로
   TW.forEach(tw=>{let ch=false;tw.list.forEach((b,i)=>{const tg=tgt(b.dly);const p=tw.pw[i];const np=p+(tg+Math.min(.3,burst*.3)-p)*Math.min(1,dt*(tg>p?2.2:1.4));if(Math.abs(np-p)>1e-4){tw.pw[i]=np;ch=true}});if(ch)tw.im.geometry.attributes.aPw.needsUpdate=true;tw.m.uniforms.uT.value=t});
   // 가로등
@@ -4788,7 +4886,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   start(){if(run)return;run=true;last=now();size();if(!PEO.people.length)PEO.seed(lite?3:5);requestAnimationFrame(frame)},
   stop(){run=false},
   dispose(){run=false;try{R.dispose()}catch(e){}cv.remove()},
-  dbg(v){dbgC=v;if(!v){W=0}},stats(){return PEO.stats()},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles}},get value(){return mood},canvas:cv}};
+  dbg(v){dbgC=v;if(!v){W=0}},stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles}},get value(){return mood},canvas:cv}};
 
 // ---------- 시작 로고: 칼리 & 엘리 공방 → 시스템 불러오기 → 전원 화면 ----------
 (function(){

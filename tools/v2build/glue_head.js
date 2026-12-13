@@ -26,11 +26,19 @@ document.querySelectorAll('.lv2').forEach(x=>{x.value=S.lever;try{fillR(x)}catch
 
 // ---------- 조작음 ----------
 let UA2=null;function ua(){if(!UA2){try{UA2=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(UA2&&UA2.state==='suspended')UA2.resume();return UA2}
-function snd(k){if(!SND||!introDone)return;const c=ua();if(!c)return;const t=c.currentTime+.003,o=c.destination;
- const bl=(f,d,v,ty)=>{const s=c.createOscillator(),g=c.createGain();s.type=ty||'square';s.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(g).connect(o);s.start(t);s.stop(t+d+.02)};
- const ck=v=>{const n=c.sampleRate*.03|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2500+Math.random()*1200;f.Q.value=1.2;g.gain.value=v;s.connect(f).connect(g).connect(o);s.start(t)};
- if(k==='key')ck(.45);else if(k==='tab'){ck(.35);bl(1320,.05,.05)}else if(k==='open'){bl(880,.05,.05);setTimeout(()=>{if(SND)bl(1180,.05,.04)},50)}}
+function snd(k){if(!SND||!introDone)return;const c=ua();if(!c)return;const t=c.currentTime+.003;
+ // 버튼 소리: 딸깍(위) + 툭(몸통) + 짧은 울림. 옛날 제어실 스위치처럼 묵직하게
+ if(!snd.o){const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;cp.connect(c.destination);snd.o=c.createGain();snd.o.gain.value=1;snd.o.connect(cp);
+  const n=c.sampleRate*.08|0;snd.nb=c.createBuffer(1,n,c.sampleRate);const d=snd.nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
+ const o=snd.o,J=1+(Math.random()-.5)*.08;
+ const osc=(f,f2,d,v,ty,at)=>{const s=c.createOscillator(),g=c.createGain(),t0=t+(at||0);s.type=ty||'sine';s.frequency.setValueAtTime(f*J,t0);if(f2)s.frequency.exponentialRampToValueAtTime(f2*J,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0004,t0+d);s.connect(g).connect(o);s.start(t0);s.stop(t0+d+.02)};
+ const nz=(f,q,d,v,at,ty)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain(),t0=t+(at||0);s.buffer=snd.nb;b.type=ty||'bandpass';b.frequency.value=f*J;b.Q.value=q;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0004,t0+d);s.connect(b).connect(g).connect(o);s.start(t0,Math.random()*.03);s.stop(t0+d+.02)};
+ if(k==='key'){nz(3400,1.4,.018,.32);nz(900,1,.03,.16);osc(165,72,.055,.26);osc(540,null,.06,.025,'triangle')}
+ else if(k==='up'){nz(4200,1.6,.012,.12);osc(210,120,.03,.07)}
+ else if(k==='tab'){nz(2800,1.6,.016,.26);osc(130,60,.07,.22);nz(3300,1.8,.014,.2,.042);osc(150,80,.05,.12,'sine',.042);osc(1320,null,.12,.018,'sine',.05)}
+ else if(k==='open'){nz(3000,1.4,.016,.22);osc(110,55,.09,.24);osc(660,990,.09,.035,'sine',.03);osc(990,null,.18,.025,'sine',.11)}}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.cell,.key');if(!b||b.id==='go'||b.closest('.vseg')||b.classList.contains('fx')||b.classList.contains('key'))return;snd('key')},{passive:true});
+document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('button,.cell');if(!b||b.id==='go'||b.closest('.vseg')||b.classList.contains('fx'))return;snd('up')},{passive:true});
 
 // ---------- 탭 ----------
 const TN={listen:['LISTEN.EXE','듣기'],make:['MAKE.EXE','만들기'],play:['PLAY.EXE','연주하기']};let vt='listen',vs='beat';

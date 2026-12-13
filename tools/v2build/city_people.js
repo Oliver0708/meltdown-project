@@ -278,7 +278,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   let wF=0,wO=0,rh=0,rhUp=0,ang=P.uAng;
   if(P.hasUmb){
    if(md==='open'){wF=ez(t/.35)*(1-ez((t-1.2)/.55));wO=ez((t-1.2)/.55);rh=ez((t-.35)/.2)*(1-ez((t-1.25)/.3));rhUp=ez((t-.55)/.5);
-    P.uo=t<.55?0:t<1.05?.85*ez((t-.55)/.5):t<1.2?.85+(1.08-.85)*ez((t-1.05)/.15):1+.08*Math.exp(-(t-1.2)*8)*Math.cos((t-1.2)*26);
+    if(t>=1.05&&!P.uClk){P.uClk=1;C.sfx&&C.sfx('umb',P.x,P.z)}if(t<.5)P.uClk=0;P.uo=t<.55?0:t<1.05?.85*ez((t-.55)/.5):t<1.2?.85+(1.08-.85)*ez((t-1.05)/.15):1+.08*Math.exp(-(t-1.2)*8)*Math.cos((t-1.2)*26);
     ang=t<.35?E(UH,UF,ez(t/.35)):t<1.2?UF:E(UF,UO,ez((t-1.2)/.55))}
    else if(md==='close'){wO=1-ez(t/.4);wF=ez(t/.4)*(1-ez((t-1.7)/.6));rh=ez((t-.4)/.15)*(1-ez((t-1.0)/.25));rhUp=1-ez((t-.55)/.45);P.uo=t<.55?1:Math.max(0,1-ez((t-.55)/.45));
     const sh=t>1.0&&t<1.7?Math.sin((t-1.0)*28)*.32*(1-(t-1.0)/.7):0;ang=t<.4?E(UO,UF,ez(t/.4)):t<1.7?UF+sh:E(UF,UH,ez((t-1.7)/.6))}
@@ -320,8 +320,8 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   if(!P.tc&&P.torch>0){P.tc=mkTorch();P.g.add(P.tc)}if(P.tc){P.tc.visible=P.torch>.02;P.tc.rotation.y=P.look*.8;if(P.tc.visible&&P.phone.visible){P.tc.updateMatrixWorld();const v=P.phone.getWorldPosition(_tv);P.tc.worldToLocal(v);P.tc.userData.cone.position.copy(v);P.tc.userData.pool.position.set(v.x+v.y*1.75,.02,v.z)}P.tc.children.forEach(o=>o.material.opacity=(o.userData.k||.25)*P.torch)}
   if(P.hood)P.hood.visible=P.cover===3;if(P.paperM)P.paperM.visible=P.cover===4;else if(P.cover===4){P.paperM=new T.Mesh(paperG,P.mat);P.paperM.position.set(.04,.24,0);b[HEAD].add(P.paperM)}
   // 아이: 비 오는 날 가끔 웅덩이에서 첨벙
-  if(P.A==='child'&&rainK>.3&&md==='walk'&&R_()<dt*.15){P.jump=.5}if(P.jump>0){P.jump-=dt;b[HIP].position.y+=Math.sin((.5-P.jump)/.5*Math.PI)*.12;if(P.jump<=0)C.splash(P.x,P.z+P.zOff,1.6)}
-  const sg=Math.sin(phs)>0;if(sg!==P.sg&&mv>.3){P.sg=sg;if(rainK>.08&&P.lane!==2)C.splash(P.x+P.dir*Math.abs(Math.sin(A))*.9,P.z+P.zOff+(sg?.1:-.1),run?1.5:1)}
+  if(P.A==='child'&&rainK>.3&&md==='walk'&&R_()<dt*.15){P.jump=.5}if(P.jump>0){P.jump-=dt;b[HIP].position.y+=Math.sin((.5-P.jump)/.5*Math.PI)*.12;if(P.jump<=0){C.splash(P.x,P.z+P.zOff,1.6);C.sfx&&C.sfx('step',P.x,P.z,2.2)}}
+  const sg=Math.sin(phs)>0;if(sg!==P.sg&&mv>.3){P.sg=sg;C.sfx&&C.sfx('step',P.x,P.z+P.zOff,(run?1.4:1)*(.5+rainK*.6));if(rainK>.08&&P.lane!==2)C.splash(P.x+P.dir*Math.abs(Math.sin(A))*.9,P.z+P.zOff+(sg?.1:-.1),run?1.5:1)}
   light(P,P1,D);
   const hw=C.halfW(cam.position.z-P.z)+3.5;if(P.x<-hw||P.x>hw||P.gone){P.on=false;P.gone=0;P.atStop=0;P.atAwn=0;S.remove(P.g);if(P.pal&&P.pal.pal===P)P.pal.pal=null;P.pal=null;P.kid=null;P.parent=null;return false}return true}
  // 손전등: 폰에서 앞쪽 아래로 뻗는 원뿔 빛 + 바닥 빛 웅덩이

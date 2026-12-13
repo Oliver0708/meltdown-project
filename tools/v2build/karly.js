@@ -16,7 +16,7 @@ const PET={on:LS.get('pet')!=='0',el:null,cv:null,bub:null,x:0,y:0,vy:0,dir:1,mo
 let PS=3,PW=48,PH=54;const petScale=()=>{PS=innerWidth>760?4:3;PW=16*PS;PH=18*PS;if(PET.el){PET.el.style.width=PW+'px';PET.el.style.height=PH+'px';PET.cv.style.width=PW+'px';PET.cv.style.height=PH+'px';PET.bub.style.bottom=(PH+4)+'px'}};
 function petTaskbar(){if(!WP.on)return 0;const d=(screen.height||0)-(screen.availHeight||0);return d>8&&d<200?d:48}
 function petFloors(){const W_=innerWidth,H_=innerHeight-petTaskbar(),out=[{l:-40,r:W_+40,y:H_-2,scr:1}];
- {const ck=document.getElementById('wpClock');if(ck&&ck.classList.contains('on')){const r=ck.getBoundingClientRect();if(r.top>PH+4)out.push({l:r.left+6,r:r.right-6,y:r.top,clock:1})}}
+ {const ck=document.getElementById('wpHud');if(ck&&ck.classList.contains('on')){const r=ck.getBoundingClientRect();if(r.top>PH+4)out.push({l:r.left+6,r:r.right-6,y:r.top,clock:1})}}
  if(window.__wpCity)return out;
  ['.vtr','.vtab','.vpanel','.vbrand'].forEach(sel=>document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<60||r.height<10)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.5||cs.display==='none')return;if(r.top<PH+4)return;out.push({l:r.left+4,r:r.right-4,y:r.top})}));
  const G=SV2.geo;if(WP.on&&G&&G.R>40){const r=G.R*1.33,cx=G.cx,cy=G.cy,s=Math.SQRT1_2;

@@ -798,17 +798,54 @@ body.mm-over #coreC{filter:brightness(1.7) contrast(1.3)}
 .tt-bg3{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.4s ease}
 .tt-bg3.on{opacity:1}
 .tt.go .tt-bg3{animation:ttOut .55s cubic-bezier(.6,0,.4,1) forwards}
-/* ---------- 배경화면: 비 오는 도시 장면 · 터미널 시계 ---------- */
+/* ---------- 배경화면: 비 오는 도시 장면 · 정보 패널 ---------- */
 #wpCity{position:fixed;inset:0;z-index:22;background:#000;pointer-events:none}
 body:not(.wpcity) #wpCity{display:none}
-#wpClock{--g:var(--glow,#7dff9a);position:fixed;z-index:24;display:none;pointer-events:none;font-family:var(--mono,monospace);color:var(--g);text-shadow:0 0 6px var(--g),0 0 18px color-mix(in srgb,var(--g) 45%,transparent);line-height:1;padding:10px 14px 9px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--g) 40%,transparent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--g) 12%,transparent)}
-#wpClock.on{display:block}
-#wpClock .wck-t{font-size:clamp(30px,3.6vw,56px);font-weight:700;letter-spacing:.04em;display:flex;align-items:baseline;gap:.02em}
-#wpClock .wck-c{transition:opacity .25s;margin:0 .02em}
-#wpClock .wck-ap{font-size:.32em;margin-left:.45em;letter-spacing:.1em;opacity:.8}
-#wpClock .wck-d{margin-top:6px;font-size:clamp(11px,.95vw,15px);letter-spacing:.22em;opacity:.75}
-#wpClock.wck-br{right:24px;bottom:calc(var(--wtb,48px) + 28px)}
-#wpClock.wck-bl{left:24px;bottom:calc(var(--wtb,48px) + 28px)}
-#wpClock.wck-tr{right:24px;top:24px}
-#wpClock.wck-tl{left:24px;top:24px}
-#wpClock.wck-br,#wpClock.wck-tr{text-align:right}#wpClock.wck-br .wck-t,#wpClock.wck-tr .wck-t{justify-content:flex-end}
+#wpHud{--g:var(--glow,#7dff9a);--gd:color-mix(in srgb,var(--g) 38%,transparent);--gf:color-mix(in srgb,var(--g) 9%,transparent);position:fixed;z-index:24;display:none;flex-direction:column;gap:10px;width:clamp(260px,19vw,330px);pointer-events:none;font-family:var(--mono);color:var(--g);font-size:12px;line-height:1.25}
+#wpHud.on{display:flex}
+#wpHud.hud-br{right:24px;bottom:calc(var(--wtb,48px) + 26px)}#wpHud.hud-bl{left:24px;bottom:calc(var(--wtb,48px) + 26px)}
+#wpHud.hud-tr{right:24px;top:24px}#wpHud.hud-tl{left:24px;top:24px}
+#wpHud.hud-tr,#wpHud.hud-tl{flex-direction:column}#wpHud.hud-br,#wpHud.hud-bl{flex-direction:column-reverse}
+#wpHud section{position:relative;padding:9px 12px 10px;background:linear-gradient(180deg,rgba(0,8,3,.72),rgba(0,0,0,.55));border:1px solid var(--gd);box-shadow:inset 0 0 22px var(--gf),0 0 14px rgba(0,0,0,.6);overflow:hidden}
+#wpHud section::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+#wpHud section::after{content:"";position:absolute;left:-1px;top:-1px;width:8px;height:8px;border-left:2px solid var(--g);border-top:2px solid var(--g)}
+#wpHud.no-ck .h-ck,#wpHud.no-sy .h-sy,#wpHud:not(.np-on) .h-np{display:none}
+#wpHud .h-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:10px;letter-spacing:.18em;opacity:.9}
+#wpHud .h-hd b{background:var(--g);color:#000;padding:1px 6px;font-weight:700;letter-spacing:.14em;text-shadow:none}
+#wpHud .h-hd span{opacity:.7}
+/* 시계: 꺼진 칸(88:88)이 희미하게 깔린 형광 표시관 */
+#wpHud .h-time{position:relative;display:flex;align-items:flex-end;gap:8px;font-weight:700;line-height:.9;text-shadow:0 0 6px var(--g),0 0 20px var(--gd)}
+#wpHud .h-ghost,#wpHud .h-real{font-size:clamp(40px,3.9vw,62px);letter-spacing:.02em;white-space:pre}
+#wpHud .h-ghost{position:absolute;left:0;bottom:0;opacity:.11;text-shadow:none}
+#wpHud .h-real{position:relative;animation:hFlk 7s infinite}
+#wpHud .h-col{font-style:normal;transition:opacity .3s}#wpHud .h-col.dim{opacity:.2}
+#wpHud .h-side{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:4px}
+#wpHud .h-s{font-size:clamp(16px,1.35vw,22px);opacity:.85}#wpHud .h-ap{font-size:10px;letter-spacing:.14em;opacity:.75}
+#wpHud .h-ticks{display:grid;grid-template-columns:repeat(60,1fr);gap:1px;margin:8px 0 7px;height:5px}
+#wpHud .h-ticks i{background:var(--g);opacity:.12}#wpHud .h-ticks i:nth-child(5n+1){opacity:.22}
+#wpHud .h-ticks i.f{opacity:.55}#wpHud .h-ticks i.c{opacity:1;box-shadow:0 0 6px var(--g)}
+#wpHud .h-date{font-size:12px;letter-spacing:.2em;opacity:.85}
+#wpHud .h-shift{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:11px;letter-spacing:.08em}
+#wpHud .h-dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:hBlink 1.6s steps(2) infinite}
+#wpHud .h-sl{margin-left:auto;opacity:.65}
+#wpHud .h-sbar{height:3px;margin-top:5px;background:var(--gf)}#wpHud .h-sbar i{display:block;height:100%;background:var(--g);box-shadow:0 0 6px var(--g)}
+#wpHud .h-up{margin-top:6px;font-size:10px;letter-spacing:.16em;opacity:.55}
+/* 시스템 상태 */
+#wpHud .h-r{display:flex;align-items:center;gap:7px;height:19px}
+#wpHud .h-l{width:34px;font-weight:700;letter-spacing:.08em;opacity:.85}
+#wpHud .h-bar{display:flex;gap:1px;height:8px}#wpHud .h-bar i{width:4px;background:var(--g);opacity:.14}#wpHud .h-bar i.f{opacity:.85;box-shadow:0 0 4px var(--gd)}
+#wpHud .h-v{min-width:34px;text-align:right;font-weight:700}
+#wpHud .h-x{font-size:10px;opacity:.6}
+#wpHud .h-sp{width:64px;height:16px;margin-left:auto;opacity:.9}
+#wpHud .h-spec{opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#wpHud .h-net{font-size:11px;opacity:.85;white-space:pre}
+#wpHud .h-r.hot{color:#fff;animation:hHot .5s steps(2) infinite}#wpHud .h-r.hot .h-bar i.f{background:#fff}
+#wpHud .h-nm{margin-top:6px;font-size:10px;letter-spacing:.06em;opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 지금 재생 중 */
+#wpHud .h-npb{display:flex;gap:10px;align-items:center}
+#wpHud .h-art{width:40px;height:40px;flex:none;border:1px solid var(--gd);background:var(--gf) center/cover;filter:grayscale(1) contrast(1.2) brightness(.95);position:relative}
+#wpHud .h-art:not(.on)::after{content:"♪";position:absolute;inset:0;display:grid;place-items:center;font-size:18px;opacity:.6}
+#wpHud .h-art.on{mix-blend-mode:screen}
+#wpHud .h-npt{min-width:0;flex:1}#wpHud .h-tt{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wpHud .h-ar{font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#wpHud .h-tl{height:3px;margin-top:8px;background:var(--gf);display:none}#wpHud .h-tl.on{display:block}#wpHud .h-tl i{display:block;height:100%;background:var(--g)}
+@keyframes hBlink{50%{opacity:.25}}@keyframes hHot{50%{opacity:.55}}@keyframes hFlk{0%,96%,100%{opacity:1}97%{opacity:.75}98%{opacity:1}99%{opacity:.85}}

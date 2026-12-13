@@ -883,20 +883,57 @@ body.mm-over #coreC{filter:brightness(1.7) contrast(1.3)}
 .tt-bg3{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.4s ease}
 .tt-bg3.on{opacity:1}
 .tt.go .tt-bg3{animation:ttOut .55s cubic-bezier(.6,0,.4,1) forwards}
-/* ---------- 배경화면: 비 오는 도시 장면 · 터미널 시계 ---------- */
+/* ---------- 배경화면: 비 오는 도시 장면 · 정보 패널 ---------- */
 #wpCity{position:fixed;inset:0;z-index:22;background:#000;pointer-events:none}
 body:not(.wpcity) #wpCity{display:none}
-#wpClock{--g:var(--glow,#7dff9a);position:fixed;z-index:24;display:none;pointer-events:none;font-family:var(--mono,monospace);color:var(--g);text-shadow:0 0 6px var(--g),0 0 18px color-mix(in srgb,var(--g) 45%,transparent);line-height:1;padding:10px 14px 9px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--g) 40%,transparent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--g) 12%,transparent)}
-#wpClock.on{display:block}
-#wpClock .wck-t{font-size:clamp(30px,3.6vw,56px);font-weight:700;letter-spacing:.04em;display:flex;align-items:baseline;gap:.02em}
-#wpClock .wck-c{transition:opacity .25s;margin:0 .02em}
-#wpClock .wck-ap{font-size:.32em;margin-left:.45em;letter-spacing:.1em;opacity:.8}
-#wpClock .wck-d{margin-top:6px;font-size:clamp(11px,.95vw,15px);letter-spacing:.22em;opacity:.75}
-#wpClock.wck-br{right:24px;bottom:calc(var(--wtb,48px) + 28px)}
-#wpClock.wck-bl{left:24px;bottom:calc(var(--wtb,48px) + 28px)}
-#wpClock.wck-tr{right:24px;top:24px}
-#wpClock.wck-tl{left:24px;top:24px}
-#wpClock.wck-br,#wpClock.wck-tr{text-align:right}#wpClock.wck-br .wck-t,#wpClock.wck-tr .wck-t{justify-content:flex-end}
+#wpHud{--g:var(--glow,#7dff9a);--gd:color-mix(in srgb,var(--g) 38%,transparent);--gf:color-mix(in srgb,var(--g) 9%,transparent);position:fixed;z-index:24;display:none;flex-direction:column;gap:10px;width:clamp(260px,19vw,330px);pointer-events:none;font-family:var(--mono);color:var(--g);font-size:12px;line-height:1.25}
+#wpHud.on{display:flex}
+#wpHud.hud-br{right:24px;bottom:calc(var(--wtb,48px) + 26px)}#wpHud.hud-bl{left:24px;bottom:calc(var(--wtb,48px) + 26px)}
+#wpHud.hud-tr{right:24px;top:24px}#wpHud.hud-tl{left:24px;top:24px}
+#wpHud.hud-tr,#wpHud.hud-tl{flex-direction:column}#wpHud.hud-br,#wpHud.hud-bl{flex-direction:column-reverse}
+#wpHud section{position:relative;padding:9px 12px 10px;background:linear-gradient(180deg,rgba(0,8,3,.72),rgba(0,0,0,.55));border:1px solid var(--gd);box-shadow:inset 0 0 22px var(--gf),0 0 14px rgba(0,0,0,.6);overflow:hidden}
+#wpHud section::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+#wpHud section::after{content:"";position:absolute;left:-1px;top:-1px;width:8px;height:8px;border-left:2px solid var(--g);border-top:2px solid var(--g)}
+#wpHud.no-ck .h-ck,#wpHud.no-sy .h-sy,#wpHud:not(.np-on) .h-np{display:none}
+#wpHud .h-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:10px;letter-spacing:.18em;opacity:.9}
+#wpHud .h-hd b{background:var(--g);color:#000;padding:1px 6px;font-weight:700;letter-spacing:.14em;text-shadow:none}
+#wpHud .h-hd span{opacity:.7}
+/* 시계: 꺼진 칸(88:88)이 희미하게 깔린 형광 표시관 */
+#wpHud .h-time{position:relative;display:flex;align-items:flex-end;gap:8px;font-weight:700;line-height:.9;text-shadow:0 0 6px var(--g),0 0 20px var(--gd)}
+#wpHud .h-ghost,#wpHud .h-real{font-size:clamp(40px,3.9vw,62px);letter-spacing:.02em;white-space:pre}
+#wpHud .h-ghost{position:absolute;left:0;bottom:0;opacity:.11;text-shadow:none}
+#wpHud .h-real{position:relative;animation:hFlk 7s infinite}
+#wpHud .h-col{font-style:normal;transition:opacity .3s}#wpHud .h-col.dim{opacity:.2}
+#wpHud .h-side{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:4px}
+#wpHud .h-s{font-size:clamp(16px,1.35vw,22px);opacity:.85}#wpHud .h-ap{font-size:10px;letter-spacing:.14em;opacity:.75}
+#wpHud .h-ticks{display:grid;grid-template-columns:repeat(60,1fr);gap:1px;margin:8px 0 7px;height:5px}
+#wpHud .h-ticks i{background:var(--g);opacity:.12}#wpHud .h-ticks i:nth-child(5n+1){opacity:.22}
+#wpHud .h-ticks i.f{opacity:.55}#wpHud .h-ticks i.c{opacity:1;box-shadow:0 0 6px var(--g)}
+#wpHud .h-date{font-size:12px;letter-spacing:.2em;opacity:.85}
+#wpHud .h-shift{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:11px;letter-spacing:.08em}
+#wpHud .h-dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:hBlink 1.6s steps(2) infinite}
+#wpHud .h-sl{margin-left:auto;opacity:.65}
+#wpHud .h-sbar{height:3px;margin-top:5px;background:var(--gf)}#wpHud .h-sbar i{display:block;height:100%;background:var(--g);box-shadow:0 0 6px var(--g)}
+#wpHud .h-up{margin-top:6px;font-size:10px;letter-spacing:.16em;opacity:.55}
+/* 시스템 상태 */
+#wpHud .h-r{display:flex;align-items:center;gap:7px;height:19px}
+#wpHud .h-l{width:34px;font-weight:700;letter-spacing:.08em;opacity:.85}
+#wpHud .h-bar{display:flex;gap:1px;height:8px}#wpHud .h-bar i{width:4px;background:var(--g);opacity:.14}#wpHud .h-bar i.f{opacity:.85;box-shadow:0 0 4px var(--gd)}
+#wpHud .h-v{min-width:34px;text-align:right;font-weight:700}
+#wpHud .h-x{font-size:10px;opacity:.6}
+#wpHud .h-sp{width:64px;height:16px;margin-left:auto;opacity:.9}
+#wpHud .h-spec{opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#wpHud .h-net{font-size:11px;opacity:.85;white-space:pre}
+#wpHud .h-r.hot{color:#fff;animation:hHot .5s steps(2) infinite}#wpHud .h-r.hot .h-bar i.f{background:#fff}
+#wpHud .h-nm{margin-top:6px;font-size:10px;letter-spacing:.06em;opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 지금 재생 중 */
+#wpHud .h-npb{display:flex;gap:10px;align-items:center}
+#wpHud .h-art{width:40px;height:40px;flex:none;border:1px solid var(--gd);background:var(--gf) center/cover;filter:grayscale(1) contrast(1.2) brightness(.95);position:relative}
+#wpHud .h-art:not(.on)::after{content:"♪";position:absolute;inset:0;display:grid;place-items:center;font-size:18px;opacity:.6}
+#wpHud .h-art.on{mix-blend-mode:screen}
+#wpHud .h-npt{min-width:0;flex:1}#wpHud .h-tt{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wpHud .h-ar{font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#wpHud .h-tl{height:3px;margin-top:8px;background:var(--gf);display:none}#wpHud .h-tl.on{display:block}#wpHud .h-tl i{display:block;height:100%;background:var(--g)}
+@keyframes hBlink{50%{opacity:.25}}@keyframes hHot{50%{opacity:.55}}@keyframes hFlk{0%,96%,100%{opacity:1}97%{opacity:.75}98%{opacity:1}99%{opacity:.85}}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -3499,6 +3536,8 @@ function wpApply(k,v){try{
  if(k==='mdperf'&&window.MDP){MDP.set(sel(v))}
  if(k==='mdclock'&&window.wpClock)wpClock('mode',sel(v));
  if(k==='mdclockpos'&&window.wpClock)wpClock('pos',sel(v));
+ if(k==='mdsys'&&window.wpClock)wpClock('sys',!!v);
+ if(k==='mdnp'&&window.wpClock)wpClock('np',!!v);
  if(k==='mdkfreq'){const f=sel(v);PET.freq=f==='often'?.4:f==='rare'?2.2:1;if(f==='often'&&PET.mode==='off')PET.next=Math.min(PET.next,performance.now()/1000+3)}
  if(k==='mdkarly'){const was=WP.karly;WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}else if(!was&&PET.mode==='off'){PET.on=true;PET.next=Math.min(PET.next,performance.now()/1000+1.5)}}
 }catch(e){}}
@@ -3570,7 +3609,7 @@ const PET={on:LS.get('pet')!=='0',el:null,cv:null,bub:null,x:0,y:0,vy:0,dir:1,mo
 let PS=3,PW=48,PH=54;const petScale=()=>{PS=innerWidth>760?4:3;PW=16*PS;PH=18*PS;if(PET.el){PET.el.style.width=PW+'px';PET.el.style.height=PH+'px';PET.cv.style.width=PW+'px';PET.cv.style.height=PH+'px';PET.bub.style.bottom=(PH+4)+'px'}};
 function petTaskbar(){if(!WP.on)return 0;const d=(screen.height||0)-(screen.availHeight||0);return d>8&&d<200?d:48}
 function petFloors(){const W_=innerWidth,H_=innerHeight-petTaskbar(),out=[{l:-40,r:W_+40,y:H_-2,scr:1}];
- {const ck=document.getElementById('wpClock');if(ck&&ck.classList.contains('on')){const r=ck.getBoundingClientRect();if(r.top>PH+4)out.push({l:r.left+6,r:r.right-6,y:r.top,clock:1})}}
+ {const ck=document.getElementById('wpHud');if(ck&&ck.classList.contains('on')){const r=ck.getBoundingClientRect();if(r.top>PH+4)out.push({l:r.left+6,r:r.right-6,y:r.top,clock:1})}}
  if(window.__wpCity)return out;
  ['.vtr','.vtab','.vpanel','.vbrand'].forEach(sel=>document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<60||r.height<10)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.5||cs.display==='none')return;if(r.top<PH+4)return;out.push({l:r.left+4,r:r.right-4,y:r.top})}));
  const G=SV2.geo;if(WP.on&&G&&G.R>40){const r=G.R*1.33,cx=G.cx,cy=G.cy,s=Math.SQRT1_2;
@@ -5308,7 +5347,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
 
 })();
 
-// ---------- 배경화면 전용: 비 오는 도시 장면 · 터미널 시계 ----------
+// ---------- 배경화면 전용: 비 오는 도시 장면 · 정보 패널(시계 · 시스템 상태 · 재생 중) ----------
 // 장면 'city': 타이틀의 3D 도시를 화면 가득. 음악이 나오면 도시에 불이 들어오고, 박자마다 불빛이 숨 쉬듯 번쩍임. 조용해지면 다시 비 오는 침울한 거리로
 (function(){
  if(!WP.on)return;
@@ -5331,19 +5370,88 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   if(m!==W.mood){W.mood=m;W.c3.mood(m);document.body.classList.toggle('wpcity-lit',m>0)}},100);
  (function beat(){requestAnimationFrame(beat);if(W.scene!=='city'||!W.c3||!W.c3.pulse)return;if(WP.beat&&WP.beat!==W.lb){W.lb=WP.beat;W.c3.pulse(Math.min(1.2,WP.beatS||.6))}})();
 
- // ── 터미널 시계: 시:분 크게 + 날짜·요일. 콜론이 1초마다 깜빡임
- const CK={on:true,h12:false,pos:'br'};window.__wpClock=CK;
- const el=document.createElement('div');el.id='wpClock';el.innerHTML='<div class="wck-t"><span class="wck-h"></span><span class="wck-c">:</span><span class="wck-m"></span><span class="wck-ap"></span></div><div class="wck-d"></div>';document.body.appendChild(el);
- const q=s=>el.querySelector(s),p2=n=>String(n).padStart(2,'0');
+
+ // ── 정보 패널(HUD): 근무조 시계 · 시스템 상태 · 지금 재생 중. 원자로 제어실 단말기처럼
+ const CK={on:true,h12:false,pos:'br',sys:true,np:true,t0:Date.now()};window.__wpClock=CK;
+ const KO=()=>window.MD_LANG!=='en',L=(k,e)=>KO()?k:e,p2=n=>String(n).padStart(2,'0');
+ const el=document.createElement('div');el.id='wpHud';
+ el.innerHTML=`<section class="h-ck"><div class="h-hd"><b>SHIFT.CLK</b><span class="h-tz"></span></div>
+  <div class="h-time"><span class="h-ghost">88:88</span><span class="h-real"><span class="h-h"></span><i class="h-col">:</i><span class="h-m"></span></span><span class="h-side"><span class="h-ap"></span><span class="h-s"></span></span></div>
+  <div class="h-ticks"></div>
+  <div class="h-date"></div>
+  <div class="h-shift"><span class="h-dot"></span><span class="h-sn"></span><span class="h-sl"></span></div>
+  <div class="h-sbar"><i></i></div>
+  <div class="h-up"></div></section>
+ <section class="h-sy"><div class="h-hd"><b>SYS.MON</b><span class="h-src"></span></div><div class="h-rows"></div><div class="h-nm"></div></section>
+ <section class="h-np"><div class="h-hd"><b>NOW.PLAYING</b><span class="h-pst"></span></div><div class="h-npb"><span class="h-art"></span><div class="h-npt"><div class="h-tt"></div><div class="h-ar"></div></div></div><div class="h-tl"><i></i></div></section>`;
+ document.body.appendChild(el);
+ const q=s=>el.querySelector(s);
+ // 초 눈금 60칸
+ q('.h-ticks').innerHTML='<i></i>'.repeat(60);const TK=[...q('.h-ticks').children];
  const DK=['일','월','화','수','목','금','토'],DE=['SUN','MON','TUE','WED','THU','FRI','SAT'];
- function tick(){if(!CK.on)return;const d=new Date(),ko=window.MD_LANG!=='en';let h=d.getHours();let ap='';if(CK.h12){ap=h<12?(ko?'오전':'AM'):(ko?'오후':'PM');h=h%12||12}
-  q('.wck-h').textContent=CK.h12?String(h):p2(h);q('.wck-m').textContent=p2(d.getMinutes());q('.wck-ap').textContent=ap;q('.wck-c').style.opacity=d.getSeconds()%2?'.25':'1';
-  q('.wck-d').textContent=`${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())} ${ko?DK[d.getDay()]+'요일':DE[d.getDay()]}`;
-  // 정각: 칼리가 알려줌
-  const hk=d.getHours();if(CK.lastH!=null&&hk!==CK.lastH&&d.getMinutes()===0)try{window.petChime&&petChime(hk)}catch(e){}CK.lastH=hk}
- function lay(){el.className='wck-'+CK.pos+(CK.on?' on':'');try{el.style.setProperty('--wtb',petTaskbar()+'px')}catch(e){}}
- window.wpClock=function(k,v){if(k==='mode'){CK.on=v!=='off';CK.h12=v==='12'}if(k==='pos')CK.pos=v;lay();tick()};
- lay();tick();setInterval(tick,1000);
+ // 근무조: 06–14 주간 · 14–22 오후 · 22–06 야간
+ const SH=h=>h>=6&&h<14?['DAY SHIFT','주간 근무',6]:h>=14&&h<22?['SWING SHIFT','오후 근무',14]:['NIGHT SHIFT','야간 근무',22];
+ try{const o=-new Date().getTimezoneOffset()/60;q('.h-tz').textContent=o===9?'KST':'UTC'+(o>=0?'+':'')+o}catch(e){}
+ function tick(){if(!CK.on){return}const d=new Date();let h=d.getHours(),ap='';if(CK.h12){ap=h<12?L('오전','AM'):L('오후','PM');h=h%12||12}
+  q('.h-h').textContent=CK.h12?String(h).padStart(2,' '):p2(h);q('.h-m').textContent=p2(d.getMinutes());q('.h-ap').textContent=ap;q('.h-s').textContent=p2(d.getSeconds());
+  const s=d.getSeconds();TK.forEach((t,k)=>t.className=k<s?'f':k===s?'c':'');q('.h-col').classList.toggle('dim',s%2===1);
+  q('.h-date').textContent=`${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())} · ${KO()?DK[d.getDay()]+'요일':DE[d.getDay()]}`;
+  const H=d.getHours(),sh=SH(H),st=new Date(d);st.setHours(sh[2],0,0,0);if(st>d)st.setDate(st.getDate()-1);const el_=(d-st)/36e5,left=8-el_;
+  q('.h-sn').textContent=KO()?sh[1]:sh[0];q('.h-sl').textContent=L('교대까지 ','RELIEF IN ')+Math.floor(left)+':'+p2(Math.floor((left%1)*60));q('.h-sbar i').style.width=(el_/8*100).toFixed(1)+'%';
+  el.dataset.shift=sh[0][0];
+  const up=Math.floor((Date.now()-CK.t0)/1000);q('.h-up').textContent=L('노심 가동 ','CORE UPTIME ')+p2(Math.floor(up/3600))+':'+p2(Math.floor(up/60)%60)+':'+p2(up%60);
+  const hk=H;if(CK.lastH!=null&&hk!==CK.lastH&&d.getMinutes()===0)try{window.petChime&&petChime(hk)}catch(e){}CK.lastH=hk}
+ function lay(){el.className='hud-'+CK.pos+(CK.on||CK.sys||CK.np&&NP.on?' on':'');el.classList.toggle('no-ck',!CK.on);el.classList.toggle('no-sy',!CK.sys);el.classList.toggle('np-on',CK.np&&NP.on);try{el.style.setProperty('--wtb',petTaskbar()+'px')}catch(e){}}
+ window.wpClock=function(k,v){if(k==='mode'){CK.on=v!=='off';CK.h12=v==='12'}if(k==='pos')CK.pos=v;if(k==='sys')CK.sys=!!v;if(k==='np')CK.np=!!v;lay();tick();sysDraw()};
+
+ // ── 시스템 상태: Lively는 실시간 사용률, Wallpaper Engine은 사양 + 배경화면 자체 성능
+ const SY={live:false,cpu:[],gpu:[],ram:[],fps:[],nm:'',last:0,fpsNow:0,ft:0};
+ const gpuName=(()=>{try{const g=document.createElement('canvas').getContext('webgl');const x=g&&g.getExtension('WEBGL_debug_renderer_info');let n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';
+  const m=/ANGLE \(([^,]+),\s*([^,(]+?)(?:\s*\(0x[0-9a-f]+\))?\s*(?:Direct3D|OpenGL|Vulkan|D3D|,|\))/i.exec(n);if(m)n=m[2];return n.replace(/\s+/g,' ').trim()}catch(e){return ''}})();
+ const push=(a,v,n)=>{a.push(v);if(a.length>(n||40))a.shift()};
+ // 배경화면 자체 FPS · 프레임 시간
+ {let n=0,acc=0,lt=performance.now(),ws=lt;(function f(t){requestAnimationFrame(f);const dt=t-lt;lt=t;if(dt>0&&dt<500){n++;acc+=dt}if(t-ws>=1000){SY.fpsNow=n*1000/(t-ws);SY.ft=n?acc/n:0;push(SY.fps,SY.fpsNow);n=0;acc=0;ws=t}})(lt)}
+ window.livelySystemInformation=function(data){try{const o=typeof data==='string'?JSON.parse(data):data;SY.live=true;SY.last=Date.now();
+  push(SY.cpu,+o.CurrentCpu||0);push(SY.gpu,+o.CurrentGpu3D||0);const tot=+o.TotalRam||0,av=+o.CurrentRamAvail||0;SY.ramT=tot;SY.ramU=Math.max(0,tot-av);push(SY.ram,tot?SY.ramU/tot*100:0);
+  SY.nd=+o.CurrentNetDown||0;SY.nu=+o.CurrentNetUp||0;SY.nm=[o.NameCpu,o.NameGpu].filter(Boolean).map(s=>String(s).replace(/\(R\)|\(TM\)|CPU|Processor|@.*$/gi,'').replace(/\s+/g,' ').trim()).join(' · ')}catch(e){}};
+ const bar=(v)=>{const n=16,k=Math.round(Math.max(0,Math.min(100,v))/100*n);return '<span class="h-bar">'+'<i class="f"></i>'.repeat(k)+'<i></i>'.repeat(n-k)+'</span>'};
+ const fmtB=b=>b>1048576?(b/1048576).toFixed(1)+' MB/s':b>1024?(b/1024).toFixed(0)+' KB/s':Math.round(b)+' B/s';
+ const row=(lab,html,cls)=>`<div class="h-r ${cls||''}"><span class="h-l">${lab}</span>${html}</div>`;
+ const spark=(key)=>`<canvas class="h-sp" data-k="${key}" width="64" height="16"></canvas>`;
+ function sparkDraw(){el.querySelectorAll('.h-sp').forEach(cv=>{const a=SY[cv.dataset.k]||[],g=cv.getContext('2d'),W_=cv.width,H_=cv.height,mx=cv.dataset.k==='fps'?Math.max(60,...a):100;g.clearRect(0,0,W_,H_);if(a.length<2)return;
+  const col=getComputedStyle(el).color;g.strokeStyle=col;g.fillStyle=col;g.globalAlpha=.18;g.beginPath();g.moveTo(0,H_);a.forEach((v,i)=>g.lineTo(i/(40-1)*W_,H_-1-v/mx*(H_-2)));g.lineTo((a.length-1)/39*W_,H_);g.fill();g.globalAlpha=.9;g.lineWidth=1;g.beginPath();a.forEach((v,i)=>{const x=i/39*W_,y=H_-1-v/mx*(H_-2);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()})}
+ let hotSaid=0;
+ function sysDraw(){if(!CK.sys)return;const live=SY.live&&Date.now()-SY.last<5000,R=q('.h-rows'),core=Math.round((typeof heat==='number'?heat:0)*100);let h='';
+  if(live){const c=SY.cpu.at(-1)||0,g=SY.gpu.at(-1)||0,r=SY.ram.at(-1)||0;
+   h+=row('CPU',bar(c)+`<span class="h-v">${c.toFixed(0)}%</span>`+spark('cpu'),c>85?'hot':'');
+   h+=row('GPU',bar(g)+`<span class="h-v">${g.toFixed(0)}%</span>`+spark('gpu'),g>85?'hot':'');
+   h+=row('RAM',bar(r)+`<span class="h-v">${r.toFixed(0)}%</span><span class="h-x">${(SY.ramU/1024).toFixed(1)}/${(SY.ramT/1024).toFixed(0)}G</span>`,r>90?'hot':'');
+   h+=row('NET',`<span class="h-net">↓ ${fmtB(SY.nd)}  ↑ ${fmtB(SY.nu)}</span>`);
+   q('.h-src').textContent='LIVE';q('.h-nm').textContent=SY.nm;
+   const hot=c>90||g>95;if(hot&&Date.now()-hotSaid>120000){hotSaid=Date.now();try{PET.mode!=='off'&&petSay(c>90?L('CPU가 뜨거워요!','CPU is running hot!'):L('그래픽카드 풀가동!','GPU at full blast!'),1600)}catch(e){}}}
+  else{const th=navigator.hardwareConcurrency||0,mem=navigator.deviceMemory;
+   h+=row('CPU',`<span class="h-spec">${th?th+L(' 스레드',' THREADS'):'—'}</span>`);
+   h+=row('GPU',`<span class="h-spec h-gn">${gpuName||'—'}</span>`);
+   h+=row('RAM',`<span class="h-spec">${mem?(mem>=8?'8 GB+':mem+' GB'):'—'}</span>`);
+   h+=row('FPS',`<span class="h-v">${SY.fpsNow.toFixed(0)}</span><span class="h-x">${SY.ft.toFixed(1)} ms</span>`+spark('fps'));
+   q('.h-src').textContent='SPEC';q('.h-nm').textContent=L('실시간 사용률은 Lively에서만 보여요','Live usage is shown in Lively only')}
+  h+=row(L('노심','CORE'),bar(core)+`<span class="h-v">${core}%</span>`,core>75?'hot':'');
+  R.innerHTML=h;sparkDraw()}
+
+ // ── 지금 재생 중: Wallpaper Engine 미디어 연동 · Lively --system-nowplaying
+ const NP={on:false,t:'',a:'',pos:0,dur:0,at:0,play:false};
+ function npShow(){const has=!!(NP.t||NP.a);NP.on=has;q('.h-tt').textContent=NP.t||'—';q('.h-ar').textContent=NP.a||'';q('.h-pst').textContent=NP.play?'▶ PLAY':'❚❚ PAUSE';lay()}
+ function npArt(src){const a=q('.h-art');if(src&&!/base64,$/.test(src)){a.style.backgroundImage=`url("${src}")`;a.classList.add('on')}else{a.style.backgroundImage='';a.classList.remove('on')}}
+ try{if(window.wallpaperRegisterMediaPropertiesListener){
+  wallpaperRegisterMediaPropertiesListener(e=>{NP.t=e.title||'';NP.a=e.artist||e.albumArtist||'';NP.play=true;npShow();try{if(NP.t&&PET.mode!=='off'&&Math.random()<.5)petSay('♪ '+NP.t.slice(0,18),1600)}catch(_){}});
+  window.wallpaperRegisterMediaThumbnailListener&&wallpaperRegisterMediaThumbnailListener(e=>npArt(e.thumbnail));
+  window.wallpaperRegisterMediaPlaybackListener&&wallpaperRegisterMediaPlaybackListener(e=>{NP.play=e.state===1;if(e.state===0){NP.t='';NP.a='';npArt('')}npShow()});
+  window.wallpaperRegisterMediaTimelineListener&&wallpaperRegisterMediaTimelineListener(e=>{NP.pos=e.position||0;NP.dur=e.duration||0;NP.at=Date.now()});
+  window.wallpaperRegisterMediaStatusListener&&wallpaperRegisterMediaStatusListener(e=>{if(!e.enabled){NP.t='';NP.a='';npShow()}})}}catch(e){}
+ window.livelyCurrentTrack=function(data){try{const o=data&&(typeof data==='string'?JSON.parse(data):data);if(!o){NP.t='';NP.a='';npArt('')}else{NP.t=o.Title||'';NP.a=o.Artist||o.AlbumArtist||'';NP.play=true;npArt(o.Thumbnail?'data:image/png;base64,'+o.Thumbnail:'')}npShow()}catch(e){}};
+ setInterval(()=>{if(!NP.on||!NP.dur)return q('.h-tl').classList.remove('on');const p=Math.min(NP.dur,NP.pos+(NP.play?(Date.now()-NP.at)/1000:0));q('.h-tl').classList.add('on');q('.h-tl i').style.width=(p/NP.dur*100).toFixed(1)+'%'},500);
+
+ lay();tick();sysDraw();setInterval(tick,1000);setInterval(sysDraw,1000);
  if(WP.scene0)window.wpScene(WP.scene0);
 })();
 

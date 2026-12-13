@@ -42,7 +42,8 @@ tut_css=r'''
 '''
 skin=open(B+'skin.css').read()+'\n'+intro_css+'\n'+tut_css
 shell=open(B+'shell.html').read().replace('href="../v1/"','href="https://oliver0708.github.io/meltdown-project/v1/" target="_blank" rel="noopener"')
-s=rep(s,'<body class="easy">','<body class="easy">\n<style>\n'+skin+'\n</style>\n'+shell)
+PRE='<style>body:not(.md-ready)>*:not(#mdPre):not(style):not(script){visibility:hidden;animation:mdRev 0s 15s forwards}@keyframes mdRev{to{visibility:visible}}#mdPre{position:fixed;inset:0;z-index:2147483000;background:#000;display:grid;place-items:center;font:700 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;color:#6f8f78;text-align:center}body.md-ready #mdPre{display:none}#mdPre i{display:block;width:18px;height:18px;margin:0 auto 12px;border-radius:50%;border:2px solid rgba(120,160,130,.25);border-top-color:#8fb89a;animation:mdSp .8s linear infinite}@keyframes mdSp{to{transform:rotate(360deg)}}</style><div id="mdPre" aria-hidden="true"><div><i></i>BOOT.SYS</div></div>'
+s=rep(s,'<body class="easy">','<body class="easy">\n'+PRE+'\n<style>\n'+skin+'\n</style>\n'+shell)
 
 # ---------- 터미널 시안에서 노심 · 인트로 · 튜토리얼 코드 가져오기 ----------
 a=t.index("// ---------- 배경: 원자로 노심 ----------");b=t.index("requestAnimationFrame(frame);\ninitGlass()")

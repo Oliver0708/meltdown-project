@@ -18,3 +18,6 @@ requestAnimationFrame(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))});setTimeou
 
 document.querySelectorAll('#vLang [data-l]').forEach(b=>{b.classList.toggle('on',b.dataset.l===window.MD_LANG);b.addEventListener('click',()=>{try{window.mdSetLang(b.dataset.l)}catch(e){}})});
 
+
+// 스크립트가 다 준비되면 처음 덮개를 걷음 (그 전엔 값이 빈 본편 화면·전원 버튼이 비치지 않게)
+requestAnimationFrame(()=>{document.body.classList.add('md-ready');const p_=document.getElementById('mdPre');p_&&p_.remove()});

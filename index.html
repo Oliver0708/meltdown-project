@@ -82,6 +82,7 @@ body.easy .adv{display:none!important}
 </script>
 </head>
 <body class="easy">
+<style>body:not(.md-ready)>*:not(#mdPre):not(style):not(script){visibility:hidden;animation:mdRev 0s 15s forwards}@keyframes mdRev{to{visibility:visible}}#mdPre{position:fixed;inset:0;z-index:2147483000;background:#000;display:grid;place-items:center;font:700 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;color:#6f8f78;text-align:center}body.md-ready #mdPre{display:none}#mdPre i{display:block;width:18px;height:18px;margin:0 auto 12px;border-radius:50%;border:2px solid rgba(120,160,130,.25);border-top-color:#8fb89a;animation:mdSp .8s linear infinite}@keyframes mdSp{to{transform:rotate(360deg)}}</style><div id="mdPre" aria-hidden="true"><div><i></i>BOOT.SYS</div></div>
 <style>
 /* =====================================================================
    v2 · 레트로 제어실 터미널 스킨 (v1 엔진 위에 덧씌움)
@@ -6037,6 +6038,9 @@ requestAnimationFrame(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))});setTimeou
 
 document.querySelectorAll('#vLang [data-l]').forEach(b=>{b.classList.toggle('on',b.dataset.l===window.MD_LANG);b.addEventListener('click',()=>{try{window.mdSetLang(b.dataset.l)}catch(e){}})});
 
+
+// 스크립트가 다 준비되면 처음 덮개를 걷음 (그 전엔 값이 빈 본편 화면·전원 버튼이 비치지 않게)
+requestAnimationFrame(()=>{document.body.classList.add('md-ready');const p_=document.getElementById('mdPre');p_&&p_.remove()});
 
 }
 </script>

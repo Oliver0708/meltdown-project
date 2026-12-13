@@ -156,7 +156,15 @@ for x,y in [("$('tcard')","$v('vtcard')"),("$('tut')","$v('vtut')"),("$('spot')"
     tut=tut.replace(x,y)
 tut=rep(tut,'const full=st.b,','const full=(window.mdTr||(x=>x))(st.b),')
 sa=tut.index("const STEPS=[");sb=tut.index("];",sa)+2
-tut=tut[:sa]+r"""const STEPS=[
+tut=tut[:sa]+r"""const STEPS=[];
+const STEPS_EASY=[
+ {t:'안녕하세요!',b:'칼리예요! 🐾 여기는 원자로 제어실이에요. 어려운 건 제가 다 숨겨 뒀어요. 딱 세 가지만 하면 음악이 만들어져요.',k:'wave',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*.2*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
+ {t:'① 분위기 고르기',b:'마음에 드는 카드를 하나 눌러요. 이름만 보고 골라도 괜찮아요. 누르면 소리가 통째로 바뀌어요.',el:'#pre',tab:'listen'},
+ {t:'② 재생',b:'이 버튼을 누르면 소리가 나요. 한 번 더 누르면 멈춰요. 키보드 스페이스바도 돼요!',k:'happy',el:'#go'},
+ {t:'③ 손잡이',b:'손잡이를 좌우로 밀어 보세요. 긴장감, 밝기, 거칠기… 하나만 움직여도 소리가 확 바뀌어요. 망쳐도 괜찮아요, 처음 상태로 버튼이 있어요.',k:'happy',el:'#macros',tab:'listen'},
+ {t:'터뜨려 보기',b:'더 놀고 싶으면 연주하기 칸에서 폭발 버튼을 눌러 보세요. 노심이 같이 번쩍여요!',k:'wow',el:'#fxp',tab:'play'},
+ {t:'전문가 모드',b:'더 섬세하게 만들고 싶어지면 여기를 눌러 전문가 모드로 바꿔요. 비트, 수식, 필터까지 다 열려요. 언제든 다시 돌아올 수 있어요. 🐾',k:'wave',el:'#vModeChip',round:'4px'}];
+const STEPS_PRO=[
  {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심 뚜껑인데요, 킥이 치면 물결이 퍼지고 스네어·하이햇에도 들썩여요. 출력이 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'wave',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
  {t:'분위기 고르기',b:'먼저 분위기를 하나 골라 주세요. 누르기만 하면 소리 설정이 한 번에 바뀌어요.',el:'#pre',tab:'listen'},
  {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다가 마지막에 노심이 터지고 모니터까지 나가 버려요. 화면을 누르면 다시 켜져요. 루프 잼은 터지지 않고 계속 돌아서, 레버로 직접 조절하시면 돼요.',k:'wow',el:'#mode',tab:'listen'},
@@ -164,13 +172,16 @@ tut=tut[:sa]+r"""const STEPS=[
  {t:'출력 레버',b:'루프 잼에서는 이 레버를 끌어서 출력을 올리고 내려요. 오른쪽 숫자는 멜트다운까지 남은 시간이에요.',el:'.vlever'},
  {t:'큰 손잡이',b:'손잡이 하나로 여러 소리가 한꺼번에 바뀌어요. 재생하면서 돌려 보세요, 꽤 재밌어요!',k:'happy',el:'#macros',tab:'listen'},
  {t:'세 개의 탭',b:'듣기 · 만들기 · 연주하기, 세 칸이 있어요. 비트랑 원곡 수식, 소리 조절, 필터는 전부 만들기 안에 있어요.',el:()=>mob()?'.vtab':'#vSeg1'},
+ {t:'만들기 안의 다섯 칸',b:'비트는 16칸 드럼 시퀀서, 원곡 수식은 13가지 공식을 켜고 끄는 곳, 소리 조절은 소리마다 수식과 세부 값, 필터·EQ는 음색, 계기판은 출력 곡선을 손으로 그리는 곳이에요.',el:'#vSub',tab:'make'},
+ {t:'세부 값',b:'전문가 모드에서는 숫자 칸에 값을 직접 넣을 수 있어요. 솔로로 한 소리만 듣고 다듬으면 편해요. 되돌리기는 언제든 돼요.',k:'happy',el:'#vSub',tab:'make'},
+ {t:'단축키',b:'스페이스바 재생, 1~9 효과음, 연주하기의 건반은 키보드로 치고 Z·X로 옥타브를 바꿔요.',el:'#go'},
  {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요! 숫자 키 1~9로도 칠 수 있어요.',k:'wow',el:'#fxp',tab:'play'},
  {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장까지 여기 다 모여 있어요.',el:'#vExp'},
  {t:'야간 근무',b:'밤에 작업하실 땐 달 버튼을 눌러 주세요. 눈부신 섬광은 줄이고, 오로라랑 불씨가 떠다니는 전용 연출로 바뀌어요.',k:'happy',el:'#vDark',round:'4px'},
  {t:'설정',b:'톱니바퀴를 누르면 설정이 나와요. 일반 · 그래픽 · 소리 · 정보, 네 칸으로 나뉘어 있어요. 화면이 버벅이면 그래픽 칸에서 성능을 낮춰 보세요.',el:'#vSet',round:'4px'},
  {t:'경보가 부담되면',b:'사이렌은 소리 칸, 붉은 경고 띠랑 번쩍임은 그래픽 칸에서 끌 수 있어요. 배경화면이랑 앱 설치는 정보 칸에 있어요. 그럼 즐거운 작업 되세요! 🐾',k:'wave',el:'#vSet',round:'4px'}];"""+tut[sb:]
 tut=tut.replace("if(st.tab&&tab!==st.tab)setTab(st.tab);","if(st.tab&&vt!==st.tab)vTab(st.tab,1);")
-tut=tut.replace("function startTut(){openSheet(null);","function startTut(){vSheet(null);vShow(false);")
+tut=tut.replace("function startTut(){openSheet(null);","function startTut(){vSheet(null);vShow(false);STEPS.length=0;STEPS.push(...(document.body.classList.contains('easy')?STEPS_EASY:STEPS_PRO));")
 tut=rep(tut,"c.style.left=left+'px';c.style.top=top+'px'","top=Math.max(12,Math.min(vh-ch-12,top));c.style.left=left+'px';c.style.top=top+'px'")
 tut=rep(tut,"$v('vPanel').classList.remove('min');","$v('vPanel').classList.remove('min');{let el0=typeof st.el==='function'?st.el():st.el;if(typeof el0==='string'){const e0=document.querySelector(el0);if(e0&&e0.closest('#vBody'))setTimeout(()=>e0.scrollIntoView({block:'center'}),st.tab?200:0)}}")
 tut=tut.replace(",first?0:st.tab?320:40);",",first?60:st.tab?380:60);")
@@ -195,7 +206,9 @@ function v1Colors(){const b=VT.stops[0][1],r=document.documentElement.style,c='#
  r.setProperty('--glow',c);r.setProperty('--ink',c);r.setProperty('--dim',a(.6));r.setProperty('--line',a(.4));r.setProperty('--pan','rgba(0,8,4,.9)');r.setProperty('--bg','#000');r.setProperty('--yel','#ffd166');r.setProperty('--red','#ff5a3c');r.setProperty('--accD',a(.18));r.setProperty('--vline',a(DM?.32:.55));
  try{applyTheme('crt')}catch(e){}}
 """
-code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'core3d.js').read()+"\n"+open(B+'crtfx.js').read()+"\n"+open(B+'gridfx.js').read()+"\n"+open(B+'ctrlamb.js').read()+"\n"+open(B+'uifx.js').read()+"\n"+open(B+'meltfx.js').read()+"\n"+open(B+'city.js').read()+"\n"+open(B+'city_people.js').read()+"\n"+'window.MD_RAIN="'+__import__('base64').b64encode(open(B+'rain_loop.mp3','rb').read()).decode()+'";'+"\n"+open(B+'city_sfx.js').read()+"\n"+open(B+'city3d.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'wpcity.js').read()+"\n"+open(B+'glue_tail.js').read()
+code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'core3d.js').read()+"\n"+open(B+'crtfx.js').read()+"\n"+open(B+'gridfx.js').read()+"\n"+open(B+'ctrlamb.js').read()+"\n"+open(B+'uifx.js').read()+"\n"+open(B+'modes.js').read()+"\n"+open(B+'meltfx.js').read()+"\n"+open(B+'city.js').read()+"\n"+open(B+'city_people.js').read()+"\n"+'window.MD_RAIN="'+__import__('base64').b64encode(open(B+'rain_loop.mp3','rb').read()).decode()+'";'+"\n"+open(B+'city_sfx.js').read()+"\n"+open(B+'city3d.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'wpcity.js').read()+"\n"+open(B+'glue_tail.js').read()
+code=code.replace("if(LS.get('tut')!=='done')startTut()},900)","mdModeGate(()=>{if(LS.get('tut')!=='done')startTut()})},900)",1)
+assert 'mdModeGate(()=>' in code
 # v1 스크립트 블록 끝(마지막 '}\n</script>' 앞)에 넣기
 end=s.index("}\n</script>\n<script type=\"text/plain\" id=\"lamesrc\">")
 s=s[:end]+code+"\n"+s[end:]

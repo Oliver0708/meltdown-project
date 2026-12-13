@@ -954,6 +954,40 @@ body.alarm.gfx-hi .vled{background:#ff5040;box-shadow:0 0 6px #ff5040}
 body.gfx-hi.ui-in #vLog{display:block;position:fixed;left:24px;top:150px;z-index:1;pointer-events:none;font:10px/1.55 var(--mono);letter-spacing:.06em;color:var(--acc);opacity:.6;max-width:300px;white-space:nowrap;overflow:hidden;text-shadow:0 0 6px var(--accA)}
 body.gfx-hi #vLog .w{color:#ff7060;text-shadow:0 0 6px rgba(255,80,60,.6)}
 @media (max-width:1000px),(max-height:640px){body.gfx-hi.ui-in #vLog{display:none}}
+/* ---------- 쉬움 · 전문가 모드 ---------- */
+.vmode-chip{gap:7px;font-weight:700;letter-spacing:.04em}
+.vmode-chip i{font-style:normal;font-size:10px;color:var(--acc);text-shadow:0 0 6px var(--acc)}
+.vmode-chip.pro{background:var(--acc);color:#000}.vmode-chip.pro i{color:#000;text-shadow:none}
+/* 처음 모드 고르기 */
+#vModePick{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);padding:16px}
+#vModePick[hidden]{display:none}
+.vmp-card{width:min(640px,100%);padding:10px;animation:vmpIn .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes vmpIn{from{transform:scale(.92);opacity:0}}
+.vmp-top{display:flex;align-items:center;gap:14px;margin:6px 6px 14px}
+.vmp-kar{width:64px;height:72px;image-rendering:pixelated;flex:none;filter:drop-shadow(0 0 6px var(--acc))}
+.vmp-say{font-size:16px;line-height:1.5;padding:10px 14px;border:1px solid var(--vline);border-radius:6px;background:rgba(0,0,0,.4)}
+.vmp-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.vmp-opts{grid-template-columns:1fr}}
+.vmp-o{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:18px 16px;border:1px solid var(--vline);border-radius:8px;background:rgba(0,0,0,.35);color:var(--acc);font:inherit;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s}
+.vmp-o:hover,.vmp-o:focus-visible{transform:translateY(-2px);background:var(--accD);box-shadow:0 0 18px var(--accA)}
+.vmp-o b{font-size:19px}.vmp-o small{font-size:13px;line-height:1.5;opacity:.85}.vmp-ic{font-size:14px;text-shadow:0 0 8px var(--acc)}
+.vmp-o em{position:absolute;right:12px;top:12px;font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;background:var(--acc);color:#000;border-radius:3px}
+.vmp-note{margin:12px 6px 2px;font-size:12px;opacity:.65;text-align:center}
+/* 쉬움 모드 길잡이 */
+#vEgTip{position:fixed;left:0;top:0;z-index:26;display:flex;align-items:center;gap:8px;max-width:min(320px,calc(100vw - 20px));padding:6px 12px 6px 6px;border:1px solid var(--acc);border-radius:8px;background:rgba(0,0,0,.88);color:var(--acc);font:700 13px/1.4 var(--mono);box-shadow:0 0 16px var(--accA);pointer-events:none;opacity:0;transition:opacity .3s,transform .35s cubic-bezier(.2,1,.3,1)}
+#vEgTip.on{opacity:1}
+#vEgTip canvas{width:32px;height:36px;image-rendering:pixelated;flex:none}
+.eg-hl{outline:2px solid var(--acc)!important;outline-offset:4px;border-radius:6px;animation:egPulse 1.3s ease-in-out infinite}
+@keyframes egPulse{50%{outline-offset:9px;outline-color:transparent}}
+/* 쉬움 모드: 만들기 칸 숨기고, 세 단계에 번호 */
+body.easy #vSeg1 [data-t=make],body.easy #vSeg2 [data-t=make]{display:none}
+body.easy #vSub{display:none!important}
+body.easy #p-quick .steps{counter-reset:egs}
+body.easy #p-quick .step:not(:last-child) h3::before{counter-increment:egs;content:counter(egs);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--acc);color:#000;font-size:14px;vertical-align:1px}
+body.easy #p-quick .step h3{font-size:19px}
+body.easy #vLog{display:none!important}
+.vmode-chip .s{display:none}
+@media (max-width:700px){.vmode-chip .l{display:none}.vmode-chip .s{display:inline}.vmode-chip{padding:0 10px;white-space:nowrap}}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -3223,7 +3257,7 @@ function titleDecode(h){const chs=[...h.querySelectorAll('.ch')],G='#%&@$01<>/\\
   if(left)requestAnimationFrame(step);else res()};requestAnimationFrame(step)})}
 function ignite(){IGN=0;const s0=performance.now();const step=()=>{IGN=Math.min(1,(performance.now()-s0)/1300);if(IGN<1)requestAnimationFrame(step)};requestAnimationFrame(step);later(()=>{ring(1);kick=1;burst(160,0);shake=.5;flash=.35},120)}
 function endIntro(){if(introDone)return;introDone=true;try{idleIntroEnd()}catch(e){}booting=false;T.forEach(clearTimeout);IGN=1;if(AC){S_.fanOff();(EGG_LOCK&&setTimeout(()=>{try{AC.close()}catch(e){}},2600))}
- const it=$v('intro');it.classList.add('out');document.body.classList.add('ui-in');document.body.classList.remove('hide-ui');setTimeout(()=>{it.remove();moveInd($v('vSeg1'));moveInd($v('vSeg2'));if(LS.get('tut')!=='done')startTut()},900)}
+ const it=$v('intro');it.classList.add('out');document.body.classList.add('ui-in');document.body.classList.remove('hide-ui');setTimeout(()=>{it.remove();moveInd($v('vSeg1'));moveInd($v('vSeg2'));mdModeGate(()=>{if(LS.get('tut')!=='done')startTut()})},900)}
 let powered=false;function powerOn(withSound){if(powered)return;powered=withSound?'snd':'mute';if(withSound)aInit();$v('pwr').classList.add('gone');boot()}
 function runIntro(){document.body.classList.add('hide-ui');IGN=0;const h=$v('ih'),txt=h.textContent;h.innerHTML=txt.split(' ').map(wd=>`<span class="w">${[...wd].map(c=>`<i class="ch">${c}</i>`).join('')}</span>`).join(' ')}
 $v('pwrB').addEventListener('click',e=>{e.stopPropagation();powerOn(true)});$v('pwr').addEventListener('click',e=>{if(e.target.id!=='muteB')powerOn(true)});
@@ -3235,7 +3269,15 @@ if(INTRO_ON)runIntro();else{introDone=true;$v('intro').remove();if(LS.get('tut')
 
 // ---------- 튜토리얼 ----------
 const mob=()=>innerWidth<=760;
-const STEPS=[
+const STEPS=[];
+const STEPS_EASY=[
+ {t:'안녕하세요!',b:'칼리예요! 🐾 여기는 원자로 제어실이에요. 어려운 건 제가 다 숨겨 뒀어요. 딱 세 가지만 하면 음악이 만들어져요.',k:'wave',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*.2*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
+ {t:'① 분위기 고르기',b:'마음에 드는 카드를 하나 눌러요. 이름만 보고 골라도 괜찮아요. 누르면 소리가 통째로 바뀌어요.',el:'#pre',tab:'listen'},
+ {t:'② 재생',b:'이 버튼을 누르면 소리가 나요. 한 번 더 누르면 멈춰요. 키보드 스페이스바도 돼요!',k:'happy',el:'#go'},
+ {t:'③ 손잡이',b:'손잡이를 좌우로 밀어 보세요. 긴장감, 밝기, 거칠기… 하나만 움직여도 소리가 확 바뀌어요. 망쳐도 괜찮아요, 처음 상태로 버튼이 있어요.',k:'happy',el:'#macros',tab:'listen'},
+ {t:'터뜨려 보기',b:'더 놀고 싶으면 연주하기 칸에서 폭발 버튼을 눌러 보세요. 노심이 같이 번쩍여요!',k:'wow',el:'#fxp',tab:'play'},
+ {t:'전문가 모드',b:'더 섬세하게 만들고 싶어지면 여기를 눌러 전문가 모드로 바꿔요. 비트, 수식, 필터까지 다 열려요. 언제든 다시 돌아올 수 있어요. 🐾',k:'wave',el:'#vModeChip',round:'4px'}];
+const STEPS_PRO=[
  {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심 뚜껑인데요, 킥이 치면 물결이 퍼지고 스네어·하이햇에도 들썩여요. 출력이 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'wave',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
  {t:'분위기 고르기',b:'먼저 분위기를 하나 골라 주세요. 누르기만 하면 소리 설정이 한 번에 바뀌어요.',el:'#pre',tab:'listen'},
  {t:'재생 방식',b:'멜트다운은 출력이 저절로 올라가다가 마지막에 노심이 터지고 모니터까지 나가 버려요. 화면을 누르면 다시 켜져요. 루프 잼은 터지지 않고 계속 돌아서, 레버로 직접 조절하시면 돼요.',k:'wow',el:'#mode',tab:'listen'},
@@ -3243,6 +3285,9 @@ const STEPS=[
  {t:'출력 레버',b:'루프 잼에서는 이 레버를 끌어서 출력을 올리고 내려요. 오른쪽 숫자는 멜트다운까지 남은 시간이에요.',el:'.vlever'},
  {t:'큰 손잡이',b:'손잡이 하나로 여러 소리가 한꺼번에 바뀌어요. 재생하면서 돌려 보세요, 꽤 재밌어요!',k:'happy',el:'#macros',tab:'listen'},
  {t:'세 개의 탭',b:'듣기 · 만들기 · 연주하기, 세 칸이 있어요. 비트랑 원곡 수식, 소리 조절, 필터는 전부 만들기 안에 있어요.',el:()=>mob()?'.vtab':'#vSeg1'},
+ {t:'만들기 안의 다섯 칸',b:'비트는 16칸 드럼 시퀀서, 원곡 수식은 13가지 공식을 켜고 끄는 곳, 소리 조절은 소리마다 수식과 세부 값, 필터·EQ는 음색, 계기판은 출력 곡선을 손으로 그리는 곳이에요.',el:'#vSub',tab:'make'},
+ {t:'세부 값',b:'전문가 모드에서는 숫자 칸에 값을 직접 넣을 수 있어요. 솔로로 한 소리만 듣고 다듬으면 편해요. 되돌리기는 언제든 돼요.',k:'happy',el:'#vSub',tab:'make'},
+ {t:'단축키',b:'스페이스바 재생, 1~9 효과음, 연주하기의 건반은 키보드로 치고 Z·X로 옥타브를 바꿔요.',el:'#go'},
  {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요! 숫자 키 1~9로도 칠 수 있어요.',k:'wow',el:'#fxp',tab:'play'},
  {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장까지 여기 다 모여 있어요.',el:'#vExp'},
  {t:'야간 근무',b:'밤에 작업하실 땐 달 버튼을 눌러 주세요. 눈부신 섬광은 줄이고, 오로라랑 불씨가 떠다니는 전용 연출로 바뀌어요.',k:'happy',el:'#vDark',round:'4px'},
@@ -3257,7 +3302,7 @@ function placeTut(first){const st=STEPS[ti];if(st.tab&&vt!==st.tab)vTab(st.tab,1
   top=Math.max(12,Math.min(vh-ch-12,top));c.style.left=left+'px';c.style.top=top+'px'},first?60:st.tab?380:60);
  $v('vtx').outerHTML=`<div id="vtx"><div class="no">STEP ${ti+1} / ${STEPS.length}</div><h4>&gt; ${st.t}</h4><p id="vtp2"></p></div>`;clearInterval(window.__tw);let k=0;const full=(window.mdTr||(x=>x))(st.b),pe=$v('vtp2');window.__tw=setInterval(()=>{k+=2;pe.innerHTML=full.slice(0,k)+'<span class="cur"></span>';if(k%6===0)snd('key');if(k>=full.length){clearInterval(window.__tw);pe.innerHTML=full+'<span class="cur"></span>'}},22);
  karlySay(st,Math.ceil(full.length/2)*22+60);$v('vdots').innerHTML=STEPS.map((_,i)=>`<i class="${i===ti?'on':''}"></i>`).join('');$v('vtPrev').style.visibility=ti?'visible':'hidden';$v('vtNext').textContent=ti===STEPS.length-1?'끝내기':'다음'}
-function startTut(){vSheet(null);vShow(false);ti=0;tutOn=true;const c=$v('vtcard');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');$v('vtut').classList.add('on');placeTut(true);}
+function startTut(){vSheet(null);vShow(false);STEPS.length=0;STEPS.push(...(document.body.classList.contains('easy')?STEPS_EASY:STEPS_PRO));ti=0;tutOn=true;const c=$v('vtcard');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');$v('vtut').classList.add('on');placeTut(true);}
 function endTut(){tutOn=false;$v('vtut').classList.remove('on');LS.set('tut','done')}
 $v('vtNext').addEventListener('click',()=>{if(ti<STEPS.length-1){ti++;placeTut()}else endTut()});
 $v('vtPrev').addEventListener('click',()=>{if(ti>0){ti--;placeTut()}});
@@ -4399,6 +4444,63 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
   log.innerHTML=L.map((s,i)=>`<div style="opacity:${(.25+.75*(i+1)/L.length).toFixed(2)}"${s.includes('!!')?' class="w"':''}>${s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`).join('')}
  (function loop(){sync();push();const h=typeof heat==='number'?heat:0;setTimeout(loop,(h>.7?450:1100)+Math.random()*900)})();
  if(window.MDP)MDP.on(sync);
+})();
+
+// ---------- 쉬움 · 전문가 모드: 처음 고르기 · 위쪽 모드 단추 · 쉬움 모드 길잡이(칼리) ----------
+(function(){
+ const B=document.body,KO=()=>window.MD_LANG!=='en',L=(k,e)=>KO()?k:e,isEasy=()=>B.classList.contains('easy');
+ const getLvl=()=>{try{return localStorage.getItem('meltdown-lvl')||'easy'}catch(e){return 'easy'}};
+ // ── 위쪽 모드 단추: 지금 모드가 늘 보이고, 누르면 바로 바뀜
+ const chip=document.createElement('button');chip.className='vbtn vmode-chip';chip.id='vModeChip';
+ const help=document.getElementById('vHelp');if(help)help.parentNode.insertBefore(chip,help);
+ function chipUI(){const e=isEasy();chip.innerHTML=e?`<i>●</i><b class="l">${L('쉬움 모드','Easy mode')}</b><b class="s">${L('쉬움','Easy')}</b>`:`<i>◆</i><b class="l">${L('전문가 모드','Expert mode')}</b><b class="s">${L('전문가','Expert')}</b>`;chip.classList.toggle('pro',!e);chip.title=L('눌러서 모드 바꾸기','Switch mode')}
+ function apply(v,say){setLvl(v);if(v==='easy'&&typeof vt!=='undefined'&&vt==='make')try{vTab('listen',1)}catch(e){}chipUI();
+  try{moveInd(document.getElementById('vSeg1'));moveInd(document.getElementById('vSeg2'))}catch(e){}
+  if(say)try{petSay(v==='easy'?L('쉬움 모드! 세 가지만 하면 돼요','Easy mode! Just three steps'):L('전문가 모드! 다 보여 드릴게요','Expert mode! Everything unlocked'),1800)}catch(e){}EG.reset()}
+ chip.addEventListener('click',()=>{apply(isEasy()?'pro':'easy',true);try{const s=document.getElementById('vSet');}catch(e){}});
+ // 설정의 화면 난이도 단추를 눌러도 위 단추가 따라 바뀜
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lvl button'))setTimeout(()=>{chipUI();if(isEasy()&&vt==='make')try{vTab('listen',1)}catch(_){}EG.reset()},0)});
+
+ // ── 처음 들어왔을 때: 어떤 모드로 시작할지 고르기
+ const pick=document.createElement('div');pick.id='vModePick';pick.hidden=true;
+ pick.innerHTML=`<div class="vmp-card vwin"><div class="vtbar"><span><b>SETUP.EXE</b>&nbsp; ${L('시작 방법','Getting started')}</span></div>
+  <div class="vmp-top"><canvas class="vmp-kar" width="16" height="18"></canvas><div class="vmp-say">${L('안녕하세요, 칼리예요! 🐾 어떻게 시작해 볼까요?','Hi, I\'m Karly! 🐾 How would you like to start?')}</div></div>
+  <div class="vmp-opts"><button class="vmp-o" data-v="easy"><span class="vmp-ic">●</span><b>${L('쉬움 모드','Easy mode')}</b><small>${L('처음이에요. 분위기 고르고, 재생하고, 손잡이만 돌릴래요.','First time. Pick a mood, press play, turn a few knobs.')}</small><em>${L('추천','Recommended')}</em></button>
+   <button class="vmp-o" data-v="pro"><span class="vmp-ic">◆</span><b>${L('전문가 모드','Expert mode')}</b><small>${L('비트 시퀀서, 원곡 수식, 소리별 세부 값, 필터까지 직접 만질래요.','Step sequencer, formulas, per-sound values and filters.')}</small></button></div>
+  <div class="vmp-note">${L('위쪽 모드 단추로 언제든 바꿀 수 있어요.','You can switch anytime from the mode button at the top.')}</div></div>`;
+ B.appendChild(pick);
+ let after=null;
+ pick.addEventListener('click',e=>{const b=e.target.closest('.vmp-o');if(!b)return;try{snd('open')}catch(_){}try{localStorage.setItem('mdv2-modeChosen','1')}catch(_){}apply(b.dataset.v,false);pick.hidden=true;B.classList.remove('vmp-on');const f=after;after=null;f&&setTimeout(f,250)});
+ window.mdModeGate=function(next){let chosen=false;try{chosen=!!localStorage.getItem('mdv2-modeChosen')}catch(e){}
+  if(chosen||(typeof WP!=='undefined'&&WP.on)){next&&next();return}
+  after=next;pick.hidden=false;B.classList.add('vmp-on');try{karPaint(pick.querySelector('.vmp-kar'),'happy',false);karVoice(L('안녕하세요 어떻게 시작해 볼까요','hi how start'))}catch(e){}};
+
+ // ── 쉬움 모드 길잡이: 지금 할 일 하나만 반짝이고, 칼리가 옆에서 한 줄로 알려 줌
+ const tip=document.createElement('div');tip.id='vEgTip';tip.innerHTML='<canvas width="16" height="18"></canvas><span></span>';B.appendChild(tip);
+ const EG={step:-1,picked:false,knob:false,playT:0,done:false,cur:null,
+  reset(){this.step=-1;this.set(null,'')},
+  set(el,txt){if(this.cur&&this.cur!==el)this.cur.classList.remove('eg-hl');this.cur=el;if(!el){tip.classList.remove('on');return}el.classList.add('eg-hl');tip.querySelector('span').textContent=txt;tip.classList.add('on');
+   const r=el.getBoundingClientRect(),tw=tip.offsetWidth||240,th=tip.offsetHeight||44;let x=r.left+r.width/2-tw/2,y=r.top-th-12;if(y<70)y=r.bottom+12;x=Math.max(10,Math.min(innerWidth-tw-10,x));y=Math.max(10,Math.min(innerHeight-th-10,y));tip.style.transform=`translate(${x|0}px,${y|0}px)`}};
+ try{EG.done=localStorage.getItem('mdv2-eguide')==='done'}catch(e){}
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pre'))EG.picked=true},true);
+ document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#macros'))EG.knob=true},true);
+ let lastStep=-1;
+ setInterval(()=>{const on=isEasy()&&!EG.done&&B.classList.contains('ui-in')&&!tutOn&&!window.__mdSig&&pick.hidden&&!B.classList.contains('vshow');
+  if(!on){EG.set(null,'');return}
+  const play=typeof isPlaying==='function'&&isPlaying();if(play)EG.playT+=.5;
+  let st,el,txt;
+  if(!EG.picked){st=0;el=document.getElementById('pre');txt=L('① 마음에 드는 분위기 카드를 하나 눌러 보세요','① Tap a mood card you like')}
+  else if(!play&&EG.playT<1){st=1;el=document.getElementById('go');txt=L('② 이제 이 버튼으로 재생!','② Now press play!')}
+  else if(!EG.knob){st=2;el=document.getElementById('macros');txt=L('③ 손잡이를 좌우로 밀어 보세요. 소리가 바뀌어요','③ Slide a knob left and right')}
+  else{st=3;el=document.getElementById('vModeChip');txt=L('잘했어요! 더 섬세하게 만들고 싶으면 전문가 모드로 🐾','Nice! Try expert mode for finer control 🐾')}
+  // 보이지 않는 곳(다른 탭)이면 듣기 탭으로 안내
+  if(st<3&&el&&!el.offsetParent){el=document.querySelector('#vSeg1 [data-t=listen]')||document.querySelector('#vSeg2 [data-t=listen]');txt=L('듣기 칸으로 가 볼까요?','Go to the Listen tab')}
+  if(st===2&&el&&el.closest('#vBody')&&st!==lastStep)try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+  if(st!==lastStep){lastStep=st;try{karPaint(tip.querySelector('canvas'),st===3?'happy':'stand',false);karVoice(txt,true)}catch(e){}
+   if(st===3)setTimeout(()=>{EG.done=true;try{localStorage.setItem('mdv2-eguide','done')}catch(e){}EG.set(null,'')},6500)}
+  EG.set(el,txt)},500);
+ addEventListener('resize',()=>{if(EG.cur)EG.set(EG.cur,tip.querySelector('span').textContent)});
+ chipUI();setTimeout(chipUI,1500);
 })();
 
 // ---------- 멜트다운 순간 연출 ----------

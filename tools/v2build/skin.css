@@ -869,3 +869,37 @@ body.alarm.gfx-hi .vled{background:#ff5040;box-shadow:0 0 6px #ff5040}
 body.gfx-hi.ui-in #vLog{display:block;position:fixed;left:24px;top:150px;z-index:1;pointer-events:none;font:10px/1.55 var(--mono);letter-spacing:.06em;color:var(--acc);opacity:.6;max-width:300px;white-space:nowrap;overflow:hidden;text-shadow:0 0 6px var(--accA)}
 body.gfx-hi #vLog .w{color:#ff7060;text-shadow:0 0 6px rgba(255,80,60,.6)}
 @media (max-width:1000px),(max-height:640px){body.gfx-hi.ui-in #vLog{display:none}}
+/* ---------- 쉬움 · 전문가 모드 ---------- */
+.vmode-chip{gap:7px;font-weight:700;letter-spacing:.04em}
+.vmode-chip i{font-style:normal;font-size:10px;color:var(--acc);text-shadow:0 0 6px var(--acc)}
+.vmode-chip.pro{background:var(--acc);color:#000}.vmode-chip.pro i{color:#000;text-shadow:none}
+/* 처음 모드 고르기 */
+#vModePick{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);padding:16px}
+#vModePick[hidden]{display:none}
+.vmp-card{width:min(640px,100%);padding:10px;animation:vmpIn .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes vmpIn{from{transform:scale(.92);opacity:0}}
+.vmp-top{display:flex;align-items:center;gap:14px;margin:6px 6px 14px}
+.vmp-kar{width:64px;height:72px;image-rendering:pixelated;flex:none;filter:drop-shadow(0 0 6px var(--acc))}
+.vmp-say{font-size:16px;line-height:1.5;padding:10px 14px;border:1px solid var(--vline);border-radius:6px;background:rgba(0,0,0,.4)}
+.vmp-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.vmp-opts{grid-template-columns:1fr}}
+.vmp-o{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:18px 16px;border:1px solid var(--vline);border-radius:8px;background:rgba(0,0,0,.35);color:var(--acc);font:inherit;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s}
+.vmp-o:hover,.vmp-o:focus-visible{transform:translateY(-2px);background:var(--accD);box-shadow:0 0 18px var(--accA)}
+.vmp-o b{font-size:19px}.vmp-o small{font-size:13px;line-height:1.5;opacity:.85}.vmp-ic{font-size:14px;text-shadow:0 0 8px var(--acc)}
+.vmp-o em{position:absolute;right:12px;top:12px;font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;background:var(--acc);color:#000;border-radius:3px}
+.vmp-note{margin:12px 6px 2px;font-size:12px;opacity:.65;text-align:center}
+/* 쉬움 모드 길잡이 */
+#vEgTip{position:fixed;left:0;top:0;z-index:26;display:flex;align-items:center;gap:8px;max-width:min(320px,calc(100vw - 20px));padding:6px 12px 6px 6px;border:1px solid var(--acc);border-radius:8px;background:rgba(0,0,0,.88);color:var(--acc);font:700 13px/1.4 var(--mono);box-shadow:0 0 16px var(--accA);pointer-events:none;opacity:0;transition:opacity .3s,transform .35s cubic-bezier(.2,1,.3,1)}
+#vEgTip.on{opacity:1}
+#vEgTip canvas{width:32px;height:36px;image-rendering:pixelated;flex:none}
+.eg-hl{outline:2px solid var(--acc)!important;outline-offset:4px;border-radius:6px;animation:egPulse 1.3s ease-in-out infinite}
+@keyframes egPulse{50%{outline-offset:9px;outline-color:transparent}}
+/* 쉬움 모드: 만들기 칸 숨기고, 세 단계에 번호 */
+body.easy #vSeg1 [data-t=make],body.easy #vSeg2 [data-t=make]{display:none}
+body.easy #vSub{display:none!important}
+body.easy #p-quick .steps{counter-reset:egs}
+body.easy #p-quick .step:not(:last-child) h3::before{counter-increment:egs;content:counter(egs);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--acc);color:#000;font-size:14px;vertical-align:1px}
+body.easy #p-quick .step h3{font-size:19px}
+body.easy #vLog{display:none!important}
+.vmode-chip .s{display:none}
+@media (max-width:700px){.vmode-chip .l{display:none}.vmode-chip .s{display:inline}.vmode-chip{padding:0 10px;white-space:nowrap}}

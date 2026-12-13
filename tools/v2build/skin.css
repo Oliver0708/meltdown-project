@@ -851,3 +851,5 @@ body:not(.wpcity) #wpCity{display:none}
 @keyframes hBlink{50%{opacity:.25}}@keyframes hHot{50%{opacity:.55}}@keyframes hFlk{0%,96%,100%{opacity:1}97%{opacity:.75}98%{opacity:1}99%{opacity:.85}}
 /* 버튼 글자: 한 글자만 다음 줄로 떨어지지 않게 — 띄어쓰기에서만 끊고 두 줄 길이를 고르게 */
 button,.seg button,#mode button{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
+/* 전력망 도시 실루엣: 노심 캔버스 바로 위, 모든 창 아래 */
+#gridC{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}

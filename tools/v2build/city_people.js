@@ -279,7 +279,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   // 폰(오른손): 구부정하면 허리춤, 꼿꼿하면 가슴 높이
   let usePh=P.hasPhone&&!run&&P.cover!==2&&P.cover!==4&&md!=='stretch'&&!(P.pocket&&!(P.A==='puffer'&&u>.6))||dark&&P.hasPhone;
   if(usePh){T_.sr=.12+.3*u;T_.srx=.18;T_.er=.95+.75*u}
-  if(dark&&usePh){T_.sr=1.05;T_.er=.35;T_.srx=.12}
+  if(dark&&usePh){T_.sr=E(T_.sr,1.25,P.torch);T_.er=E(T_.er,.25,P.torch);T_.srx=.12}
   if(md==='photo'){T_.sr=2.05;T_.er=.35;T_.srx=.15}
   if(md==='palm'){const k=ez(t/.25)*(1-ez((t-.75)/.25));T_.sr=E(T_.sr,1.35,k);T_.er=E(T_.er,.15,k);T_.srx=E(T_.srx,.05,k)}
   if(md==='wave'){T_.sl=2.75;T_.el=.45+.45*Math.sin(t*13)}
@@ -303,7 +303,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   if(md==='photo'&&t>1.5&&t<1.62){P.flash=1}P.flash=Math.max(0,P.flash-dt*4);
   {const tg=((dark&&md!=='freeze')||(md==='freeze'&&t>.35))&&P.hasPhone?1:0;P.torch+=Math.max(-dt*3,Math.min(dt*3,tg-P.torch))}
   P.glow.material.opacity=usePh?.08+.4*u+P.flash+P.torch*.6:0;P.glow.scale.setScalar(.36+P.flash*2.4+P.torch*.5);P.mat.uniforms.uPh.value=pb*.9+P.flash*4+P.torch*1.2;
-  if(!P.tc&&P.torch>0){P.tc=mkTorch();P.g.add(P.tc)}if(P.tc){P.tc.visible=P.torch>.02;P.tc.rotation.y=P.look*.8;P.tc.children.forEach(o=>o.material.opacity=(o.userData.k||.25)*P.torch)}
+  if(!P.tc&&P.torch>0){P.tc=mkTorch();P.g.add(P.tc)}if(P.tc){P.tc.visible=P.torch>.02;P.tc.rotation.y=P.look*.8;if(P.tc.visible&&P.phone.visible){P.tc.updateMatrixWorld();const v=P.phone.getWorldPosition(_tv);P.tc.worldToLocal(v);P.tc.userData.cone.position.copy(v);P.tc.userData.pool.position.set(v.x+v.y*1.75,.02,v.z)}P.tc.children.forEach(o=>o.material.opacity=(o.userData.k||.25)*P.torch)}
   if(P.hood)P.hood.visible=P.cover===3;if(P.paperM)P.paperM.visible=P.cover===4;else if(P.cover===4){P.paperM=new T.Mesh(paperG,P.mat);P.paperM.position.set(.04,.24,0);b[HEAD].add(P.paperM)}
   // 아이: 비 오는 날 가끔 웅덩이에서 첨벙
   if(P.A==='child'&&rainK>.3&&md==='walk'&&R_()<dt*.15){P.jump=.5}if(P.jump>0){P.jump-=dt;b[HIP].position.y+=Math.sin((.5-P.jump)/.5*Math.PI)*.12;if(P.jump<=0)C.splash(P.x,P.z+P.zOff,1.6)}
@@ -314,10 +314,11 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
  const paperG=accGeo(new T.BoxGeometry(.42,.015,.32),.12);
  const beamM=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{opacity:{value:0}},
   vertexShader:'varying float vY;varying vec3 vN;varying vec3 vV;void main(){vY=position.y;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-  fragmentShader:'uniform float opacity;varying float vY;varying vec3 vN;varying vec3 vV;void main(){float k=clamp((vY+1.2)/2.4,0.,1.);float e=pow(abs(dot(normalize(vN),vV)),1.6);gl_FragColor=vec4(vec3(1.,.97,.9)*opacity*k*k*e*1.4,1.);}'});
+  fragmentShader:'uniform float opacity;varying float vY;varying vec3 vN;varying vec3 vV;void main(){float k=clamp((vY+2.4)/2.4,0.,1.);float e=pow(abs(dot(normalize(vN),vV)),1.6);gl_FragColor=vec4(vec3(1.,.97,.9)*opacity*k*k*e*1.4,1.);}'});
  // 손전등 빛줄기 밝기는 opacity로 조절(속성을 uniform에 연결)
- function mkTorch(){const g=new T.Group();const bm=beamM();const cone=new T.Mesh(new T.ConeGeometry(.6,2.4,20,1,true),bm);Object.defineProperty(bm,'opacity',{get(){return bm.uniforms.opacity.value},set(v){bm.uniforms&&(bm.uniforms.opacity.value=v)},configurable:true});cone.rotation.z=Math.PI/2+.42;cone.position.set(1.2,.68,0);cone.userData.k=.35;g.add(cone);
-  const pool=new T.Mesh(new T.CircleGeometry(.75,20),new T.MeshBasicMaterial({color:0xffffff,map:glowT,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(2.2,.02,0);pool.userData.k=.5;g.add(pool);return g}
+ const _tv=new T.Vector3();
+ function mkTorch(){const g=new T.Group();const bm=beamM();const cone=new T.Mesh(new T.ConeGeometry(.6,2.4,20,1,true).translate(0,-1.2,0),bm);Object.defineProperty(bm,'opacity',{get(){return bm.uniforms.opacity.value},set(v){bm.uniforms&&(bm.uniforms.opacity.value=v)},configurable:true});cone.rotation.z=Math.PI/2-.5;cone.position.set(.4,1.2,0);g.userData.cone=cone;cone.userData.k=.35;g.add(cone);
+  const pool=new T.Mesh(new T.CircleGeometry(.75,20),new T.MeshBasicMaterial({color:0xffffff,map:glowT,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(2.2,.02,0);pool.userData.k=.5;g.add(pool);g.userData.pool=pool;return g}
  // ── 연출 감독: 8~15초마다 작은 장면 하나를 화면 좌우 1/3에. 동시에 둘은 열지 않음
  let vigT=5+R_()*5,vig=null,fgT=10+R_()*12;
  function director(dt,D){if(vig){if(!vig.on||vig.mode==='walk'||vig.mode==='run'){vig=null;vigT=8+R_()*7}return}vigT-=dt;if(vigT>0)return;vigT=2;
@@ -339,9 +340,9 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
    director(dt,D);
    const lit=Math.max(0,P);stopLit[0].material.opacity=.06+.22*lit;stopLit[1].material.opacity=.15+.5*lit;doorLit.forEach(d=>d.material.opacity=.03+.12*lit)},
   // 차: 건너는 사람이 있으면 횡단보도 앞에서 멈춤
-  yieldFor(c){const ahead=(XC-c.x)*c.dir;if(ahead<1.5||ahead>11)return false;return people.some(p=>p.crossing&&Math.abs(p.x-XC)<2&&p.z<9&&p.z>-2.6)},
+  yieldFor(c){const ahead=(XC-c.x)*c.dir;if(ahead<1.5||ahead>11)return false;return !!window.__cityBlock||people.some(p=>p.crossing&&Math.abs(p.x-XC)<2&&p.z<9&&p.z>-2.6)},
   seed(n){for(let i=0;i<n;i++)spawn(true)},
-  stats(){return people.map(p=>({mt:+(p.mt||0).toFixed(2),md:p.mode,h:p.hasUmb?1:0,uo:+(p.uo||0).toFixed(2),a:p.A,x:+p.x.toFixed(1),z:+p.z.toFixed(1),sp:+p.sp.toFixed(2),m:p.mode,l:p.lane,u:+p.u.toFixed(2)}))},
+  stats(){return people.map(p=>({cr:p.crossing?1:0,mt:+(p.mt||0).toFixed(2),md:p.mode,h:p.hasUmb?1:0,uo:+(p.uo||0).toFixed(2),a:p.A,x:+p.x.toFixed(1),z:+p.z.toFixed(1),sp:+p.sp.toFixed(2),m:p.mode,l:p.lane,u:+p.u.toFixed(2)}))},
   force(i,mode){const p=people[i];if(p){p.mode=mode;p.mt=0}},
   demo(mode){for(let i=people.length-1;i>=0;i--){const p=people[i];p.on=false;S.remove(p.g);p.pal=null;p.kid=null;p.parent=null}people.length=0;window.__cityNoSpawn=1;const P=get('worker')||get('longhair')||get('student');if(!P)return -1;P.hasUmb=true;P.shared=false;P.big=false;P.can.sc=1;P.sheltered=false;P.parent=null;place(P,0,1,0,ZN);P.hasUmb=true;P.umbG.visible=true;if(P.case)P.case.visible=false;
    P.uo=mode==='close'?1:0;P.uAng=mode==='close'?UO:UH;P.can.set(P.uo);P.mode=mode;P.mt=0;P.sp=0;P.hold=1;P.u=mode==='close'?1:0;return people.indexOf(P)},

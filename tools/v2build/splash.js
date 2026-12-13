@@ -258,11 +258,11 @@
    while(k<steps.length&&p>=(k+1)/(steps.length+.4)){const st_=steps[k++];sx('beep',/!!/.test(st_));ls.insertAdjacentHTML('beforeend',`<div>${(window.mdTr||(x=>x))(st_)}</div>`)}
    if(p<1)requestAnimationFrame(f);else res()})()});await Promise.race([fonts,new Promise(r=>setTimeout(r,800))]);if(!bad)sx('ready');finish()}
  // 로고가 나오는 동안 누르면 건너뜀 (전원은 켜지지 않음)
- let gated=false,ungAt=0,skipOk=false;const eat=e=>{if(done)return;if(gated){if(e.type==='keydown'||e.type==='keyup'){e.stopPropagation();e.preventDefault();if(e.type==='keydown'){unlockA();ttKey(e)}}else if(e.type==='pointerup'||e.type==='touchend'||e.type==='click'||e.type==='pointerdown'||e.type==='touchstart')unlockA();return}e.stopPropagation();e.preventDefault();
+ let gated=false,ungAt=0,skipOk=false;let doneAt=0;const eat=e=>{if(done){if(doneAt&&performance.now()-doneAt<700){e.stopPropagation();e.preventDefault()}return}if(gated){if(e.type==='keydown'||e.type==='keyup'){e.stopPropagation();e.preventDefault();if(e.type==='keydown'){unlockA();ttKey(e)}}else if(e.type==='pointerup'||e.type==='touchend'||e.type==='click'||e.type==='pointerdown'||e.type==='touchstart')unlockA();return}e.stopPropagation();e.preventDefault();
   if(ungAt){if(e.timeStamp<ungAt+250)return;if(e.type==='pointerdown'||e.type==='keydown'||e.type==='touchstart')skipOk=true;if(!skipOk)return}if(e.type!=='keyup'&&e.type!=='pointerup'&&e.type!=='touchend')finish()};
  ['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>addEventListener(t,eat,{capture:true,passive:false}));
  const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>removeEventListener(t,eat,{capture:true}));
- const fin0=finish;finish=function(){fin0();setTimeout(off,700)};
+ const fin0=finish;finish=function(){if(!done)doneAt=performance.now();fin0();setTimeout(off,700)};
  const bad=again&&(LS.get('splashBad')==='1'||Math.random()<.35);
  // ── WebGL 시그니처 (안 되면 CSS 버전)
  let GLS=null;function glStop(){if(GLS){try{GLS.stop()}catch(e){}GLS=null}}

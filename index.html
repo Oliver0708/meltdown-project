@@ -3278,7 +3278,7 @@ async function boot(){booting=true;const crt=$v('crt');crt.classList.add('on');S
  // ── 4: 수식 엔진 적재 — 들쭉날쭉, 73%에서 멈칫, 화면 전압 강하
  if(!await W(4))return;if(mus)idleStage(4);{const pb=buf+'Loading formula engine  [',t0=performance.now(),dur=(INTRO_P+4.94-nowBar())*BT*1000;
   const KF=[[0,0],[.1,31],[.18,34],[.3,36],[.42,61],[.52,73],[.8,73],[.84,76],[1,100]];let lst='',got=0,stall=false;S_.whirr(1.2);
-  while(true){if(!booting)return;const f=Math.min(1,(performance.now()-t0)/dur);let p=100;for(let i=1;i<KF.length;i++)if(f<=KF[i][0]){const a=KF[i-1],b=KF[i];p=a[1]+(b[1]-a[1])*(f-a[0])/(b[0]-a[0]);break}p=Math.floor(p);
+  while(true){if(!booting)return;const f=dur>0?Math.max(0,Math.min(1,(performance.now()-t0)/dur)):1;let p=100;for(let i=1;i<KF.length;i++)if(f<=KF[i][0]){const a=KF[i-1],b=KF[i];p=a[1]+(b[1]-a[1])*(f-a[0])/(b[0]-a[0]);break}p=Math.max(0,Math.min(100,Math.floor(p)));
    const st=f>.52&&f<.8;if(st&&!stall){stall=true;crt.classList.add('brown');S_.bad()}if(!st&&stall){stall=false;crt.classList.remove('brown');S_.whirr(.9)}
    while(got<NF&&p>=(got+1)*100/NF-1){const fq=FEQ[got];lst+=`  <span class="fcol"><span class="dim2">f${String(got+1).padStart(2,'0')}</span> ${escH(fq.n)}</span>${got%2?'\n':''}`;got++;S_.tick()}
    const blink=st&&Math.floor(performance.now()/180)%2;buf=pb+'#'.repeat(p/5|0)+'.'.repeat(20-(p/5|0))+`] ${blink?'   ':String(p).padStart(3)}%\n`+lst;draw(false);if(f>=1)break;await sleep(40)}
@@ -3300,7 +3300,7 @@ async function boot(){booting=true;const crt=$v('crt');crt.classList.add('on');S
   const ms=document.createElement('span');ms.textContent='0'.repeat(40);term.appendChild(ms);const cw=ms.getBoundingClientRect().width/40||9,lh=parseFloat(getComputedStyle(term).lineHeight)||22;ms.remove();
   const cs=getComputedStyle(term),cols=Math.max(24,Math.floor((term.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))/cw)-1),rows=Math.max(10,Math.floor((innerHeight-parseFloat(cs.paddingTop)-20)/lh));
   const GL='░▒▓█#%&@$!?/\\|<>=+*',rot=(t,p)=>{if(p<=0)return t;let o='';for(const c of t)o+=c!==' '&&c!=='\n'&&Math.random()<p?GL[Math.random()*GL.length|0]:c;return o};
-  const barW=Math.max(10,Math.min(46,cols-24)),bar=(f,over)=>{const n=Math.round(Math.min(1,f)*barW);return '['+'█'.repeat(n)+'░'.repeat(barW-n)+']'+(over?' ▲▲':'')};
+  const barW=Math.max(10,Math.min(46,cols-24)),bar=(f,over)=>{const n=Math.max(0,Math.min(barW,Math.round(Math.min(1,f||0)*barW)));return '['+'█'.repeat(n)+'░'.repeat(barW-n)+']'+(over?' ▲▲':'')};
   const garb=()=>{let o='';while(o.length<cols)o+=Math.random()<.12?' '+tr_(WARN[Math.random()*WARN.length|0])+' ':Math.random()<.5?'0x'+(Math.random()*65535|0).toString(16).toUpperCase().padStart(4,'0')+' ':GL[Math.random()*GL.length|0];return o.slice(0,cols)};
   let warns=[],wn=0,nextW=performance.now()+650,gap=600,lastC=0,stage=0;const cdAt=[[7,1],[7.25,2],[7.5,3]];
   while(true){if(!booting){crt.classList.remove('ig','ig1','ig2','c1','c2','c3');$v('intro').classList.remove('igc');term.style.transform='';return}const nb=nowBar()-INTRO_P;if(nb>=7.72)break;const prog=Math.max(0,Math.min(1,(nb-6)/1.72));
@@ -5798,11 +5798,11 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
    while(k<steps.length&&p>=(k+1)/(steps.length+.4)){const st_=steps[k++];sx('beep',/!!/.test(st_));ls.insertAdjacentHTML('beforeend',`<div>${(window.mdTr||(x=>x))(st_)}</div>`)}
    if(p<1)requestAnimationFrame(f);else res()})()});await Promise.race([fonts,new Promise(r=>setTimeout(r,800))]);if(!bad)sx('ready');finish()}
  // 로고가 나오는 동안 누르면 건너뜀 (전원은 켜지지 않음)
- let gated=false,ungAt=0,skipOk=false;const eat=e=>{if(done)return;if(gated){if(e.type==='keydown'||e.type==='keyup'){e.stopPropagation();e.preventDefault();if(e.type==='keydown'){unlockA();ttKey(e)}}else if(e.type==='pointerup'||e.type==='touchend'||e.type==='click'||e.type==='pointerdown'||e.type==='touchstart')unlockA();return}e.stopPropagation();e.preventDefault();
+ let gated=false,ungAt=0,skipOk=false;let doneAt=0;const eat=e=>{if(done){if(doneAt&&performance.now()-doneAt<700){e.stopPropagation();e.preventDefault()}return}if(gated){if(e.type==='keydown'||e.type==='keyup'){e.stopPropagation();e.preventDefault();if(e.type==='keydown'){unlockA();ttKey(e)}}else if(e.type==='pointerup'||e.type==='touchend'||e.type==='click'||e.type==='pointerdown'||e.type==='touchstart')unlockA();return}e.stopPropagation();e.preventDefault();
   if(ungAt){if(e.timeStamp<ungAt+250)return;if(e.type==='pointerdown'||e.type==='keydown'||e.type==='touchstart')skipOk=true;if(!skipOk)return}if(e.type!=='keyup'&&e.type!=='pointerup'&&e.type!=='touchend')finish()};
  ['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>addEventListener(t,eat,{capture:true,passive:false}));
  const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>removeEventListener(t,eat,{capture:true}));
- const fin0=finish;finish=function(){fin0();setTimeout(off,700)};
+ const fin0=finish;finish=function(){if(!done)doneAt=performance.now();fin0();setTimeout(off,700)};
  const bad=again&&(LS.get('splashBad')==='1'||Math.random()<.35);
  // ── WebGL 시그니처 (안 되면 CSS 버전)
  let GLS=null;function glStop(){if(GLS){try{GLS.stop()}catch(e){}GLS=null}}

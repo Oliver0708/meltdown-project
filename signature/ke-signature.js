@@ -1,4 +1,4 @@
-/*! Karly & Elli Workshop · 공방 시그니처 v2026.1213.2242 */
+/*! Karly & Elli Workshop · 공방 시그니처 v2026.1213.2247 */
 (function(){
 'use strict';
 var SRC=(document.currentScript&&document.currentScript.src)||'',BASE=SRC?SRC.replace(/[^\/]*$/,''):'',SELF=document.currentScript;
@@ -419,7 +419,7 @@ function makeSX(VOL,LS){
    lampOff(){this.sw();this.roomOff(.9)},
    roomOff(s){const t=T0();amb.forEach(({node,g})=>{try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+(s||.3));(Array.isArray(node)?node:[node]).forEach(o=>o.stop(t+(s||.3)+.05))}catch(e){}});amb=[]},
    on(){tone({f:38,f2:55,type:'sawtooth',a:.25,h:.5,r:1.2,v:.22});tone({f:7800,type:'sine',a:.3,h:.6,r:.9,v:.025});noise({bp:2400,q:.7,a:.002,r:.12,v:.35});tone({f:110,f2:55,type:'triangle',a:.002,r:.18,v:.35})},
-   tick(){fnoise({chain:[{t:'bandpass',f:3000+Math.random()*700,q:1.5}],a:.001,r:.016,v:.22});tone({f:150,f2:80,a:.002,r:.04,v:.16});tone({f:620,type:'triangle',a:.001,r:.04,v:.018})},
+   tick(){fnoise({chain:[{t:'bandpass',f:1700+Math.random()*300,q:1.1}],a:.001,r:.022,v:.2});tone({f:100,f2:48,a:.002,r:.1,v:.3});tone({f:56,a:.002,r:.07,v:.16})},
    chime(){tone({f:659.3,a:.01,h:.05,r:1.1,v:.12});tone({f:987.8,a:.01,h:.05,r:1.3,v:.1,at:.14});tone({f:1318.5,a:.01,r:1.2,v:.04,at:.14})},
    fall(d){tone({f:1400,f2:520,type:'sine',a:.02,h:d*.7,r:d*.3,v:.05})},
    land(){tone({f:520,f2:180,a:.002,r:.16,v:.28});noise({lp:500,a:.002,r:.08,v:.25})},
@@ -430,12 +430,12 @@ function makeSX(VOL,LS){
    slam(){tone({f:110,f2:40,a:.002,r:.45,v:.6});fnoise({chain:[{t:'highpass',f:3000}],a:.0005,r:.012,v:.35});fnoise({chain:[{t:'bandpass',f:760,q:6}],a:.001,r:.1,v:.5});fnoise({chain:[{t:'bandpass',f:2200,q:1.2}],a:.001,r:.045,v:.22});fnoise({chain:[{t:'lowpass',f:500}],a:.002,r:.2,v:.35});tone({f:180,f2:120,type:'triangle',a:.002,r:.1,v:.16,at:.02});
     for(let i=0;i<6;i++){const at=.05+Math.random()*.32;[3150,4210,5480].forEach((f,j)=>tone({f:f*(.97+Math.random()*.06),a:.001,r:.25+Math.random()*.2,v:.012/(j+1),at}))}
     for(let i=0;i<7;i++)fnoise({chain:[{t:'bandpass',f:1800+Math.random()*1800,q:6}],a:.001,r:.018,v:.06+Math.random()*.05,at:.03+Math.random()*.25})},
-   pop(hi){fnoise({chain:[{t:'bandpass',f:hi?3600:3000,q:1.5}],a:.001,r:.018,v:.26});tone({f:hi?140:120,f2:55,a:.002,r:.09,v:.28});fnoise({chain:[{t:'bandpass',f:3400,q:1.8}],a:.001,r:.014,v:.16,at:.045});tone({f:hi?1318.5:987.8,a:.004,r:.22,v:.04,at:.05})},
+   pop(hi){fnoise({chain:[{t:'bandpass',f:hi?2000:1700,q:1.1}],a:.001,r:.026,v:.26});tone({f:hi?100:88,f2:38,a:.002,r:.16,v:.42});tone({f:52,a:.002,r:.12,v:.24});fnoise({chain:[{t:'lowpass',f:600}],a:.002,r:.06,v:.2,at:.008});fnoise({chain:[{t:'bandpass',f:1900,q:1.2}],a:.001,r:.02,v:.16,at:.06});tone({f:hi?98:86,f2:42,a:.002,r:.12,v:.26,at:.06});tone({f:hi?659.3:493.9,a:.004,r:.25,v:.03,at:.07})},
    sparkle(){[0,.09,.18,.27].forEach((d,i)=>tone({f:[2093,2637,3136,4186][i],a:.004,r:.6,v:.045,at:d}))},
    squeak(){tone({f:900,f2:1700,type:'square',a:.002,r:.09,v:.06});tone({f:1700,f2:1100,type:'square',a:.002,r:.08,v:.05,at:.09})},
    outro(){noise({bp:900,bp2:300,q:.7,a:.05,r:.4,v:.12})},
    static(dur){const g=noise({bp:1800,q:.4,a:dur*.85,h:0,r:.05,v:.22});stat=g},
-   blip(){fnoise({chain:[{t:'bandpass',f:2600,q:1.4}],a:.001,r:.02,v:.2});tone({f:120,f2:60,a:.002,r:.08,v:.22});tone({f:880,f2:1320,a:.004,r:.08,v:.04,at:.02})},
+   blip(){fnoise({chain:[{t:'bandpass',f:1600,q:1.1}],a:.001,r:.026,v:.22});tone({f:90,f2:40,a:.002,r:.14,v:.36});tone({f:52,a:.002,r:.1,v:.2});tone({f:440,f2:660,a:.004,r:.1,v:.03,at:.03})},
    rumble(d){tone({f:46,type:'sawtooth',a:.05,h:d,r:.2,v:.12});noise({lp:220,a:.05,h:d,r:.2,v:.18})},
    zap(){for(let i=0;i<6;i++)noise({bp:3000+Math.random()*3000,q:3,a:.001,r:.03,v:.3,at:i*.035});tone({f:120,type:'square',a:.002,h:.18,r:.06,v:.12});tone({f:3000,f2:600,type:'sawtooth',a:.002,r:.22,v:.06})},
    boing(){tone({f:260,f2:720,type:'sine',a:.005,r:.22,v:.16})},
@@ -498,7 +498,7 @@ function play(o){
   else begin();
  });
  return busy}
-window.KESignature={play,version:'2026.1213.2242'};
+window.KESignature={play,version:'2026.1213.2247'};
 // <script src="ke-signature.js" data-autoplay data-meltdown data-egg="0.35"> 로 자동 재생
 if(SELF&&SELF.hasAttribute('data-autoplay')){const go=()=>play({meltdown:SELF.hasAttribute('data-meltdown'),easterEgg:SELF.hasAttribute('data-egg')?(+SELF.getAttribute('data-egg')||0):0,lang:SELF.getAttribute('data-lang')||'auto'});document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()}
 })();

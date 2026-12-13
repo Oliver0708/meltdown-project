@@ -33,10 +33,11 @@ function snd(k){if(!SND||!introDone)return;const c=ua();if(!c)return;const t=c.c
  const o=snd.o,J=1+(Math.random()-.5)*.08;
  const osc=(f,f2,d,v,ty,at)=>{const s=c.createOscillator(),g=c.createGain(),t0=t+(at||0);s.type=ty||'sine';s.frequency.setValueAtTime(f*J,t0);if(f2)s.frequency.exponentialRampToValueAtTime(f2*J,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0004,t0+d);s.connect(g).connect(o);s.start(t0);s.stop(t0+d+.02)};
  const nz=(f,q,d,v,at,ty)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain(),t0=t+(at||0);s.buffer=snd.nb;b.type=ty||'bandpass';b.frequency.value=f*J;b.Q.value=q;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0004,t0+d);s.connect(b).connect(g).connect(o);s.start(t0,Math.random()*.03);s.stop(t0+d+.02)};
- if(k==='key'){nz(3400,1.4,.018,.32);nz(900,1,.03,.16);osc(165,72,.055,.26);osc(540,null,.06,.025,'triangle')}
- else if(k==='up'){nz(4200,1.6,.012,.12);osc(210,120,.03,.07)}
- else if(k==='tab'){nz(2800,1.6,.016,.26);osc(130,60,.07,.22);nz(3300,1.8,.014,.2,.042);osc(150,80,.05,.12,'sine',.042);osc(1320,null,.12,.018,'sine',.05)}
- else if(k==='open'){nz(3000,1.4,.016,.22);osc(110,55,.09,.24);osc(660,990,.09,.035,'sine',.03);osc(990,null,.18,.025,'sine',.11)}}
+ // 무거운 제어실 스위치: 낮은 딸깍 + 쿵(몸통) + 바닥 울림 + 짧은 철판 울림
+ if(k==='key'){nz(1900,1.1,.026,.3);nz(650,.9,.05,.22,.008,'lowpass');osc(96,42,.13,.46);osc(55,null,.09,.24);osc(230,null,.16,.03,'triangle')}
+ else if(k==='up'){nz(1600,1.2,.014,.13);osc(125,70,.06,.15)}
+ else if(k==='tab'){nz(1700,1.1,.024,.28);osc(90,40,.12,.42);nz(600,.9,.05,.2,.01,'lowpass');nz(1900,1.2,.02,.2,.06);osc(105,48,.1,.3,'sine',.06);osc(55,null,.1,.2,'sine',.06)}
+ else if(k==='open'){nz(1800,1.1,.024,.26);osc(80,36,.16,.46);osc(50,null,.14,.26);nz(500,.8,.08,.16,.01,'lowpass');osc(440,660,.12,.025,'sine',.05)}}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.cell,.key');if(!b||b.id==='go'||b.closest('.vseg')||b.classList.contains('fx')||b.classList.contains('key'))return;snd('key')},{passive:true});
 document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('button,.cell');if(!b||b.id==='go'||b.closest('.vseg')||b.classList.contains('fx'))return;snd('up')},{passive:true});
 

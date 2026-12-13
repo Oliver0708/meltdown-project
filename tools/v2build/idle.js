@@ -2,7 +2,7 @@
 // ---------- 대기 음악: 멈춰 있을 때 흐르는 제어실 대기음 ----------
 let INTRO_P=0;
 // 설정의 음량 (0~1): 대기 음악 · 인트로 소리
-const VOL={idle:+(LS.get('vIdle')??100)/100,intro:+(LS.get('vIntro')??100)/100};
+const VOL={idle:+(LS.get('vIdle')??100)/100,intro:+(LS.get('vIntro')??100)/100,fx:+(LS.get('vFx')??100)/100};
 const idleVol=()=>.9*(IDLE.mode==='intro'||IDLE.mode==='cine'?VOL.intro:VOL.idle);   // 부팅이 시작되는 마디 (첫 방문 시네마틱이면 그 뒤)
 const IDLE={off:0,on:LS.get('idle')!=='0',ac:null,out:null,dl:null,voices:[],timer:0,next:0,step:0,live:false,unlocked:false,mode:'idle',stage:6,t0:0,gapA:-1,gapB:-1};
 const IBPM=88,ISTEP=60/IBPM/4;

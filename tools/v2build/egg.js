@@ -48,5 +48,5 @@ $v('vEggR').addEventListener('click',()=>{EGG.ch=0;LS.set('eggCh',0);$v('vEggR')
 $v('vCine').addEventListener('click',()=>{LS.set('cine','0');LS.set('intro','1');location.reload()});
 
 // 음량 슬라이더
-[['vVolIdle','idle','vIdle'],['vVolIntro','intro','vIntro']].forEach(([id,k,key])=>{const r=$v(id),o=$v(id+'V');r.value=Math.round(VOL[k]*100);o.textContent=r.value+'%';
+[['vVolFx','fx','vFx'],['vVolIdle','idle','vIdle'],['vVolIntro','intro','vIntro']].forEach(([id,k,key])=>{const r=$v(id),o=$v(id+'V');r.value=Math.round(VOL[k]*100);o.textContent=r.value+'%';
  r.addEventListener('input',()=>{VOL[k]=r.value/100;o.textContent=r.value+'%';LS.set(key,r.value);if(k==='idle'&&IDLE.ac&&IDLE.live&&IDLE.mode==='idle'){const t=IDLE.ac.currentTime;IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(idleVol(),t,.15)}})});

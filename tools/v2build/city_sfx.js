@@ -2,7 +2,7 @@
 // 모두 그 자리에서 합성(파일 없음). 화면 속 위치에 맞춰 좌우로, 거리에 맞춰 크기를. 볼륨은 '인트로 소리 볼륨'을 따름
 window.mdCitySfx=function(o){
  const camZ=()=>o.cam.position.z;let ac=null,out=null,bus=null,NB=null,ready=false,on=false,want=false;
- const vol=()=>{try{if(LS.get('snd')==='0')return 0;return Math.min(1.5,VOL.intro)}catch(e){return 1}};
+ const vol=()=>{try{if(LS.get('snd')==='0')return 0;return Math.min(1.5,VOL.fx)}catch(e){return 1}};
  function init(){if(ac)return ready;if(vol()<=0)return false;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
   out=ac.createGain();out.gain.value=0;const cp=ac.createDynamicsCompressor();cp.threshold.value=-18;cp.ratio.value=3;out.connect(cp);cp.connect(ac.destination);
   bus=ac.createGain();bus.gain.value=1;bus.connect(out);
@@ -50,7 +50,7 @@ window.mdCitySfx=function(o){
   start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.7*vol(),.6)},
   stop(){want=false;on=false;if(!ac)return;set(out.gain,0,.25);setTimeout(()=>{if(!on&&ac&&ac.state==='running')ac.suspend().catch(()=>{})},1500)},
   unlock(){if(want&&(!ac||ac.state!=='running'))this.start()},
-  update(dt,s){if(!ready||!on)return;const {P,D,rainK}=s,lit=Math.max(0,P);
+  update(dt,s){if(!ready||!on)return;set(out.gain,.7*vol(),.3);const {P,D,rainK}=s,lit=Math.max(0,P);
    set(L.g1.gain,.42*rainK+.03,.8);
    set(L.hg.gain,(.012+.03*lit)*(1-D),.5);set(L.hg2.gain,(.006+.016*lit)*(1-D),.5);set(L.hum.frequency,55*(1-.35*D),.6);
    set(L.tg.gain,(.03+.05*lit)*(1-D*.9),.6);set(L.ng.gain,.009*s.neon,.15);set(L.cg.gain,.05*lit*Math.min(1,s.people/6)*(1-D),.8);

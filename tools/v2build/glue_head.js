@@ -30,15 +30,24 @@ function snd(k){if(!SND||!introDone)return;const c=ua();if(!c)return;const t=c.c
  // 버튼 소리: 딸깍(위) + 툭(몸통) + 짧은 울림. 옛날 제어실 스위치처럼 묵직하게
  if(!snd.o){const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;cp.connect(c.destination);snd.o=c.createGain();snd.o.gain.value=1;snd.o.connect(cp);
   const n=c.sampleRate*.08|0;snd.nb=c.createBuffer(1,n,c.sampleRate);const d=snd.nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
- const o=snd.o,J=1+(Math.random()-.5)*.08;
+ const fx=(typeof VOL!=='undefined'?VOL.fx:1);if(fx<=0)return;snd.o.gain.value=fx;const o=snd.o,J=1+(Math.random()-.5)*.08;
  const osc=(f,f2,d,v,ty,at)=>{const s=c.createOscillator(),g=c.createGain(),t0=t+(at||0);s.type=ty||'sine';s.frequency.setValueAtTime(f*J,t0);if(f2)s.frequency.exponentialRampToValueAtTime(f2*J,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0004,t0+d);s.connect(g).connect(o);s.start(t0);s.stop(t0+d+.02)};
  const nz=(f,q,d,v,at,ty)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain(),t0=t+(at||0);s.buffer=snd.nb;b.type=ty||'bandpass';b.frequency.value=f*J;b.Q.value=q;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0004,t0+d);s.connect(b).connect(g).connect(o);s.start(t0,Math.random()*.03);s.stop(t0+d+.02)};
  // 무거운 제어실 스위치: 낮은 딸깍 + 쿵(몸통) + 바닥 울림 + 짧은 철판 울림
  if(k==='key'){nz(1900,1.1,.026,.3);nz(650,.9,.05,.22,.008,'lowpass');osc(96,42,.13,.46);osc(55,null,.09,.24);osc(230,null,.16,.03,'triangle')}
  else if(k==='up'){nz(1600,1.2,.014,.13);osc(125,70,.06,.15)}
  else if(k==='tab'){nz(1700,1.1,.024,.28);osc(90,40,.12,.42);nz(600,.9,.05,.2,.01,'lowpass');nz(1900,1.2,.02,.2,.06);osc(105,48,.1,.3,'sine',.06);osc(55,null,.1,.2,'sine',.06)}
+ else if(k==='det'){nz(1400,1.2,.012,.16);osc(150,90,.035,.16)}
+ else if(k==='end'){nz(900,1,.03,.22,0,'lowpass');osc(70,38,.1,.34)}
+ else if(typeof k==='object'&&k.v){const v=k.v;osc(v.f,v.f2,v.d,v.g,v.ty,v.at)}
  else if(k==='open'){nz(1800,1.1,.024,.26);osc(80,36,.16,.46);osc(50,null,.14,.26);nz(500,.8,.08,.16,.01,'lowpass');osc(440,660,.12,.025,'sine',.05)}}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.cell,.key');if(!b||b.id==='go'||b.closest('.vseg')||b.classList.contains('fx')||b.classList.contains('key'))return;snd('key')},{passive:true});
+// 출력 막대: 10% 눈금마다 '드륵', 끝에 닿으면 '턱'
+{let ld=-1,lt=0;document.addEventListener('input',e=>{const r=e.target;if(!r.classList||!r.classList.contains('lv2'))return;const v=+r.value,d=v<=.001?-1:v>=.999?11:Math.floor(v*10+1e-6),n=performance.now();if(d===ld)return;const was=ld;ld=d;if(was<0&&d!==-1&&was!==-1)return;if(n-lt<40)return;lt=n;snd(d===-1||d===11?'end':'det')},{passive:true})}
+// 칼리 목소리: 글자 수만큼 짧은 '삐빅'. 놀라면 높게, 졸리면 낮고 느리게, ♪ 이면 노래하듯
+function karVoice(t,soft){if(!SND||!introDone||(typeof WP!=='undefined'&&WP.on))return;t=String(t||'');const s=t.replace(/\s|[.,…~!?]/g,'');if(!s)return;
+ const sleepy=/z|Z|졸|잘/.test(t),wow=/[!]|앗|우왓|냐/.test(t),sing=/[♪♫]/.test(t),n=Math.min(sleepy?3:9,Math.max(1,Math.ceil(s.length/(sleepy?2:1.6)))),base=(sleepy?330:wow?820:620)*(soft?.94:1),sp=sleepy?.2:.075,g=soft?.05:.075;
+ const sc=[0,2,4,7,9,12];for(let i=0;i<n;i++){const f=sing?base*Math.pow(2,sc[i%sc.length]/12):base*(1+(Math.random()-.5)*.35)*(wow&&i===n-1?1.25:1);snd({v:{f,f2:f*(sleepy?.8:1.08),d:sleepy?.16:.055,g,ty:'square',at:i*sp}})}}
 document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('button,.cell');if(!b||b.id==='go'||b.closest('.vseg')||b.classList.contains('fx'))return;snd('up')},{passive:true});
 
 // ---------- 탭 ----------

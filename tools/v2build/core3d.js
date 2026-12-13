@@ -97,6 +97,24 @@ window.mdCore3D=function(cv,opt){
  let W=1,H=1,BW=0,BH=0,DPR=1;
  let PV=-1;function box(Rb){const bw=Math.ceil(Rb*3.9/8)*8,bh=Math.ceil(Rb*4.0/8)*8,pv=window.MDP?MDP.v:0;if(Math.abs(bw-BW)>8||Math.abs(bh-BH)>8||pv!==PV){PV=pv;BW=bw;BH=bh;DPR=Math.min(q<1?1.25:1.6,devicePixelRatio||1)*(q<1?.85:1)*(window.MDP?MDP.L.dpr:1);R.setPixelRatio(DPR);R.setSize(BW,BH,false)}}
  const O=new T3.Object3D();let lt=0;
+ // ── 높음 설정 전용: 물속에서 늘 피어오르는 체렌코프 빛 알갱이 · 테두리 볼트 · 냉각수 배관(출력만큼 빛이 노심 쪽으로 흐름)
+ let HX=null;if(opt.hi){
+  const NB=170,bG=new T3.BufferGeometry(),bP=new Float32Array(NB*3),bC=new Float32Array(NB*3),bs=[...Array(NB)].map(()=>({a:Math.random()*6.283,r:Math.sqrt(Math.random())*LIDR*.95,y:-Math.random()*3,v:.4+Math.random()*.9,w:Math.random()}));
+  bG.setAttribute('position',new T3.BufferAttribute(bP,3));bG.setAttribute('color',new T3.BufferAttribute(bC,3));const bM=glowB(new T3.PointsMaterial({map:dotT,size:.22,vertexColors:true,sizeAttenuation:true}));root.add(new T3.Points(bG,bM));
+  // 테두리 볼트 + 바깥 콘크리트 고리(8칸으로 끊김)
+  const rP=[],rC=[];for(let i=0;i<96;i++){const a=i/96*6.283,x=Math.cos(a)*POOL*1.016,z=Math.sin(a)*POOL*1.016;rP.push(x,.02,z)}
+  const rG=new T3.BufferGeometry();rG.setAttribute('position',new T3.Float32BufferAttribute(rP,3));const rM=glowB(new T3.PointsMaterial({map:dotT,size:.16,color:0xffffff,opacity:.5}));root.add(new T3.Points(rG,rM));
+  const sP=[];for(let s=0;s<8;s++){const a0=s/8*6.283+.06,a1=(s+1)/8*6.283-.06;for(let k=0;k<12;k++){const p=a0+(a1-a0)*k/12,q=a0+(a1-a0)*(k+1)/12;for(const rr of[POOL*1.2,POOL*1.26])sP.push(Math.cos(p)*rr,0,Math.sin(p)*rr,Math.cos(q)*rr,0,Math.sin(q)*rr)}const ae=a1;sP.push(Math.cos(ae)*POOL*1.2,0,Math.sin(ae)*POOL*1.2,Math.cos(ae)*POOL*1.26,0,Math.sin(ae)*POOL*1.26)}
+  const segM=glowB(new T3.LineBasicMaterial({color:0xffffff,opacity:.16}));root.add(lines(sP,segM));
+  // 냉각수 배관 4개: 바깥에서 수조로 들어오는 관, 안쪽으로 흐르는 빛 띠
+  const pipeM=glowB(new T3.ShaderMaterial({uniforms:{uC:{value:new T3.Color()},uT:{value:0},uI:{value:.3}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform vec3 uC;uniform float uT,uI;varying vec2 vU;void main(){float edge=pow(1.-abs(vU.y-.5)*2.,1.5);float flow=smoothstep(.55,1.,sin((vU.x*14.+uT*3.)*1.))*.9+.25;float fade=smoothstep(0.,.25,vU.x)*smoothstep(1.,.85,vU.x);gl_FragColor=vec4(uC*edge*flow*fade*uI,1.);}'}));
+  [.62,2.2,3.92,5.5].forEach(a=>{const ca=Math.cos(a),sa=Math.sin(a),p0=new T3.Vector3(ca*POOL*2.1,-1.2,sa*POOL*2.1),p1=new T3.Vector3(ca*POOL*1.45,-.4,sa*POOL*1.45),p2=new T3.Vector3(ca*POOL*1.04,.05,sa*POOL*1.04);
+   root.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3([p0,p1,p2]),40,.16,8,false),pipeM))});
+  HX={update(now,dt,hot,kk,melted){bM.size=.18+hot*.12;for(let i=0;i<NB;i++){const b=bs[i];b.y+=b.v*dt*(.6+hot*1.6+kk*2);if(b.y>.6+hot*3){b.y=-.2;b.a=Math.random()*6.283;b.r=Math.sqrt(Math.random())*LIDR*.95}
+    const al=Math.max(0,Math.min(1,(b.y+.2)*3))*(1-Math.max(0,b.y)/(.6+hot*3))*(.35+.65*b.w)*(.4+hot*.9);bP[i*3]=Math.cos(b.a+now*.05)*b.r;bP[i*3+1]=b.y+.1;bP[i*3+2]=Math.sin(b.a+now*.05)*b.r;bC[i*3]=C3.r*al;bC[i*3+1]=C3.g*al;bC[i*3+2]=C3.b*al}
+    bG.attributes.position.needsUpdate=true;bG.attributes.color.needsUpdate=true;rM.color.copy(C3);rM.opacity=.25+hot*.35+kk*.3;segM.color.copy(C3);segM.opacity=.12+hot*.12;
+    pipeM.uniforms.uC.value.copy(C3);pipeM.uniforms.uT.value+=dt*(.4+hot*2.2);pipeM.uniforms.uI.value=.32+hot*.7+(melted?.6:0)}}}
  function frame(st){const {now,heat,kick,melted,scr}=st,col=st.col||[120,255,170],dt=Math.min(.05,st.dt||.016),kk=kick||0,hot=Math.min(1,heat*1.1),pre=st.pre||0,mt=st.mt??-1,mb=mt>=0?Math.exp(-mt*1.6):0;
   C3.setRGB(col[0]/255,col[1]/255,col[2]/255);if(pre>0)C3.lerp(WHT,pre*pre*.65);if(mb>0)C3.lerp(WHT,mb*.8);
   W=st.W;H=st.H;box(st.R/(1+.06*kk));cam.aspect=W/H;
@@ -140,6 +158,7 @@ window.mdCore3D=function(cv,opt){
   if(mt>=0&&mt<1.6){const k=mt/1.6;shock.visible=true;const s=LIDR*.6+POOL*1.5*(1-Math.pow(1-k,3));shock.scale.set(s,s,1+k*6);shockM.color.copy(C3);shockM.opacity=(1-k)*1.4}else shock.visible=false;
   pM.color.copy(C3);pM.opacity=Math.max(0,hot-.45)*1.4+(melted?.8:0);const pv=dt*(1+hot*2);
   for(let i=0;i<NP;i++){const p=ps[i];p.y+=p.v*pv;if(p.y>12){p.y=0;p.a=Math.random()*6.283;p.r=Math.sqrt(Math.random())*U}pp[i*3]=Math.cos(p.a)*p.r;pp[i*3+1]=p.y;pp[i*3+2]=Math.sin(p.a)*p.r}pG.attributes.position.needsUpdate=true;
+  if(HX)HX.update(now,dt,hot,kk,melted);
   R.render(S,cam)}
  function stop(){R.dispose()}
  // 미리 데우기: 숨은 것까지 잠깐 켜서 셰이더를 컴파일하고 한 번 그려 둠 (첫 화면에서 멈칫하지 않게)
@@ -162,7 +181,7 @@ window.C3D={on:false,k:null,cv:null,want:(()=>{try{return localStorage.getItem('
  set(v){this.want=v;try{localStorage.setItem('mdv2-core3d',v?'1':'0')}catch(e){}if(v)this.init();else this.on=false},
  init(){if(!this.want){this.on=false;return}if(this.k){this.on=true;return}if(this.busy)return;
   try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))return}catch(e){return}
-  this.busy=1;const go=()=>{try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods});this.on=this.want}catch(e){console.warn('C3D',e);this.on=false}};
+  this.busy=1;const go=()=>{try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods,hi:!!(window.MDP&&MDP.cur==='hi')});this.on=this.want}catch(e){console.warn('C3D',e);this.on=false}};
   if(window.MDGL)return go();if(!document.querySelector('script[src="mdgl.js"]')){const s=document.createElement('script');s.src='mdgl.js';s.async=true;document.head.appendChild(s)}
   let n=0;const iv=setInterval(()=>{if(window.MDGL){clearInterval(iv);go()}else if(++n>60){clearInterval(iv);this.busy=0}},250)},
  draw(g,st){if(st.R<24)return;try{st.tk=this.tk;st.tkr=this.tkr;st.rip=SV2.rip;st.rin=SV2.rin;st.hat=SV2.hat;st.hatN=SV2.hatN;st.snr=SV2.snr;st.cen=SV2.cen;st.cenE=SV2.cenE;st.lv=SV2.lv;this.acc=(this.acc||0)+(st.dt||.016);this.fc=(this.fc||0)+1;if(!(window.MDP&&MDP.L.half&&this.fc%2)){st.dt=Math.min(.05,this.acc);this.acc=0;this.k.frame(st)}const [bw,bh]=this.k.box();g.drawImage(this.cv,-bw/2,-bh*.56,bw,bh)}catch(e){console.warn('C3D draw',e);this.on=false}}};

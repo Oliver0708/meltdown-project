@@ -89,6 +89,40 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  function splash(x,z,k){const r=rips[ripI++%rips.length];r.t=0;r.k=k||1;r.m.position.set(x,.02,z);r.m.visible=true}
  // 화면에 보이는 가로 범위(거리 d에서)
  const halfW=d=>Math.tan(cam.fov*Math.PI/360)*cam.aspect*d;
+ // ── 높음 설정 전용 디테일: 옥상 소품 · 건물 턱 · 전선 · 바닥 빗방울 튐 · 김 · 항공 경고등
+ const HI=!lite&&(opt.pr||1)>=1.25;let HID=null;
+ if(HI){const dm=new T.MeshStandardMaterial({color:0x101114,roughness:.7,metalness:.3}),O=new T.Object3D();
+  const inst=(geo,list)=>{const im=new T.InstancedMesh(geo,dm,list.length);list.forEach((p,i)=>{O.position.set(p[0],p[1],p[2]);O.rotation.set(0,p[6]||0,0);O.scale.set(p[3],p[4],p[5]);O.updateMatrix();im.setMatrixAt(i,O.matrix)});S.add(im);return im};
+  const boxes=[],tanks=[],poles=[],ledges=[],beacons=[];
+  [front,mid].forEach((L,li)=>L.forEach(b=>{const top=b.h,cz=b.z;
+   // 옥상: 실외기 · 물탱크 · 안테나
+   const na=1+(rnd()*3|0);for(let k=0;k<na;k++)boxes.push([b.x+(rnd()-.5)*b.w*.7,top+.45,cz+(rnd()-.5)*b.d*.6,1+rnd()*1.4,.9,.8+rnd()*.6,rnd()*.4]);
+   if(rnd()<.45){const tx=b.x+(rnd()-.5)*b.w*.5,tz=cz+(rnd()-.5)*b.d*.4;tanks.push([tx,top+2.4,tz,1.3,1.8,1.3]);for(const dx of[-.8,.8])for(const dz of[-.8,.8])poles.push([tx+dx,top+.75,tz+dz,.12,1.5,.12])}
+   if(rnd()<.35){const ax=b.x+(rnd()-.5)*b.w*.6,ah=3+rnd()*5;poles.push([ax,top+ah/2,cz,.08,ah,.08]);beacons.push([ax,top+ah+.15,cz,rnd()*6])}
+   // 앞줄 건물 정면: 층마다 얇은 턱 + 가끔 발코니
+   if(li===0)for(let y=3.3;y<top-1;y+=3.3){if(rnd()<.55)ledges.push([b.x,y,cz+b.d/2+.08,b.w*.98,.12,.18]);if(rnd()<.12)ledges.push([b.x+(rnd()-.5)*b.w*.5,y-.05,cz+b.d/2+.45,2.2,.1,.9])}}));
+  back.forEach(b=>{if(rnd()<.25)beacons.push([b.x,b.h+.4,b.z,rnd()*6])});far.forEach(b=>{if(rnd()<.2)beacons.push([b.x,b.h+.4,b.z,rnd()*6])});
+  inst(new T.BoxGeometry(1,1,1),boxes);inst(new T.CylinderGeometry(.5,.5,1,14),tanks);inst(new T.BoxGeometry(1,1,1),poles);inst(new T.BoxGeometry(1,1,1),ledges);
+  // 항공 경고등: 천천히 깜빡이는 빨간 점(모니터 색으로 물들어도 깜빡임은 읽힘)
+  const bg=new T.BufferGeometry(),bp=new Float32Array(beacons.length*3),bs=new Float32Array(beacons.length);beacons.forEach((b,i)=>{bp.set([b[0],b[1],b[2]],i*3);bs[i]=b[3]});bg.setAttribute('position',new T.BufferAttribute(bp,3));bg.setAttribute('aS',new T.BufferAttribute(bs,1));
+  const bM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uA:{value:1}},
+   vertexShader:'attribute float aS;uniform float uT;varying float vA;void main(){float ph=fract(uT*.5+aS*.17);vA=smoothstep(.0,.05,ph)*(1.-smoothstep(.12,.3,ph));vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(260./-mv.z,2.,14.);gl_Position=projectionMatrix*mv;}',
+   fragmentShader:'uniform float uA;varying float vA;void main(){float d=length(gl_PointCoord-.5);float k=smoothstep(.5,.0,d);gl_FragColor=vec4(vec3(1.,.25,.2)*k*vA*uA*1.6,1.);}'});S.add(new T.Points(bg,bM));
+  // 전선: 가로등 사이로 처진 줄 + 길 건너는 줄 몇 가닥
+  const wM=new T.MeshBasicMaterial({color:0x07080a});const wire=(a,b,sag)=>{const m=a.clone().lerp(b,.5);m.y-=sag;const cu=new T.CatmullRomCurve3([a,a.clone().lerp(m,.5).setY((a.y+m.y)/2-sag*.18),m,m.clone().lerp(b,.5).setY((m.y+b.y)/2-sag*.18),b]);S.add(new T.Mesh(new T.TubeGeometry(cu,24,.018,4,false),wM))};
+  const nearL=lamps.filter(l=>l.hz>5).sort((a,b)=>a.hx-b.hx),farL=lamps.filter(l=>l.hz<5).sort((a,b)=>a.hx-b.hx);
+  [nearL,farL].forEach(L=>{for(let i=0;i+1<L.length;i++){const a=new T.Vector3(L[i].hx,5.6,L[i].hz),b=new T.Vector3(L[i+1].hx,5.6,L[i+1].hz);wire(a,b,.9);wire(a.clone().setY(5.2),b.clone().setY(5.2),1.1)}});
+  for(let i=0;i<3;i++){const x=-18+i*17+rnd()*4;wire(new T.Vector3(x,7.6,-6+.3),new T.Vector3(x+3,6.4,9.6),1.6)}
+  // 바닥 빗방울 튐: 점 하나하나가 셰이더 안에서 생겼다 사라짐(한 번에 그림)
+  const NSP=900,sg=new T.BufferGeometry(),sp=new Float32Array(NSP*3),ss=new Float32Array(NSP);for(let i=0;i<NSP;i++){sp.set([(rnd()-.5)*70,.03,-3.5+rnd()*16],i*3);ss[i]=rnd()}
+  sg.setAttribute('position',new T.BufferAttribute(sp,3));sg.setAttribute('aS',new T.BufferAttribute(ss,1));
+  const sM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uA:{value:0}},
+   vertexShader:'attribute float aS;uniform float uT;varying float vA;void main(){float sp=1.7+aS*1.3,ph=fract(uT*sp+aS*13.);vec3 p=position;p.x+=(fract(floor(uT*sp+aS*13.)*.37+aS*7.)-.5)*3.;p.z+=(fract(floor(uT*sp+aS*13.)*.61+aS*3.)-.5)*1.5;p.y+=ph*.12;vA=(1.-ph)*step(ph,.35);vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(55./-mv.z,1.,3.)*(1.+ph*1.4);gl_Position=projectionMatrix*mv;}',
+   fragmentShader:'uniform float uA;varying float vA;void main(){float d=length(gl_PointCoord-.5);float k=smoothstep(.5,.2,d)*smoothstep(.0,.25,d+.05);gl_FragColor=vec4(vec3(.8,.85,.9)*k*vA*uA,1.);}'});S.add(new T.Points(sg,sM));
+  // 맨홀 · 환기구 김
+  const stM=new T.SpriteMaterial({map:glowT,color:0x9aa3ad,transparent:true,depthWrite:false,opacity:0});const puffs=[];[[-11,6.2],[14,1.2],[3,-4.8]].forEach(([x,z])=>{for(let k=0;k<7;k++){const s=new T.Sprite(stM.clone());s.position.set(x,0,z);S.add(s);puffs.push({s,x,z,ph:k/7,sp:.08+rnd()*.05})}});
+  HID={update(t,P,D,rK){bM.uniforms.uT.value=t;bM.uniforms.uA.value=1-D*.9;sM.uniforms.uT.value=t;sM.uniforms.uA.value=rK*.32;
+   for(const p of puffs){const ph=(t*p.sp+p.ph)%1;p.s.position.set(p.x+Math.sin(t*.5+p.ph*9)*.3*ph,.2+ph*3.2,p.z);p.s.scale.setScalar(.6+ph*2.6);p.s.material.opacity=Math.sin(ph*Math.PI)*.10*(1-D*.5)}}}}
  // ── 차: nice=1 매끈한 쿠페 / 0 낡은 박스 세단
  const carM=[new T.MeshStandardMaterial({color:0x17181b,roughness:.55,metalness:.4}),new T.MeshStandardMaterial({color:0x1d2026,roughness:.18,metalness:.9})],glassM=new T.MeshStandardMaterial({color:0x050608,roughness:.08,metalness:.9}),tireM=new T.MeshStandardMaterial({color:0x050505,roughness:.9});
  function mkCar(nice){const C={g:new T.Group(),nice};const RB=G.RoundedBoxGeometry;
@@ -149,6 +183,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   if(SFX){let nl=0;neons.forEach(n=>nl+=n.m.material.opacity);SFX.update(dt,{P,D,rainK,cars,neon:neons.length?nl/neons.length:0,people:PEO.people.length,sig:PEO.sig()})}
   // 차
   const cr=mood<-.2?0:.1+.32*P;if(Math.random()<cr*dt&&cars.length<3)spawnCar(P);for(let i=cars.length-1;i>=0;i--)if(!moveCar(cars[i],dt,t))cars.splice(i,1);
+  if(HID)HID.update(t,P,D,rainK);
   rips.forEach(r=>{if(r.t>1)return;r.t+=dt*1.6;const s=(.05+r.t*.4)*(r.k||1);r.m.scale.set(s,s,1);r.m.material.opacity=(1-r.t)*.35*rainK;if(r.t>1)r.m.visible=false});
   // 날씨 · 하늘 · 안개
   rainK=Math.max(0,1-P*1.6)*(1-D*.3);rainM.uniforms.uT.value=t;rainM.uniforms.uA.value=Math.max(0,.55-P*.9)*(1-D*.3);skyM.uniforms.uP.value=P;

@@ -853,3 +853,19 @@ body:not(.wpcity) #wpCity{display:none}
 button,.seg button,#mode button{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
 /* 전력망 도시 실루엣: 노심 캔버스 바로 위, 모든 창 아래 */
 #gridC{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+/* ---------- 높음 설정 화면 디테일 ---------- */
+.vcb{display:none}
+body.gfx-hi .vcb{display:block;position:absolute;inset:-1px;pointer-events:none;z-index:3}
+body.gfx-hi .vcb b{position:absolute;width:9px;height:9px;border:0 solid var(--acc);opacity:.85;filter:drop-shadow(0 0 3px var(--acc))}
+body.gfx-hi .vcb b:nth-child(1){left:0;top:0;border-left-width:2px;border-top-width:2px;border-top-left-radius:6px}
+body.gfx-hi .vcb b:nth-child(2){right:0;top:0;border-right-width:2px;border-top-width:2px;border-top-right-radius:6px}
+body.gfx-hi .vcb b:nth-child(3){left:0;bottom:0;border-left-width:2px;border-bottom-width:2px;border-bottom-left-radius:6px}
+body.gfx-hi .vcb b:nth-child(4){right:0;bottom:0;border-right-width:2px;border-bottom-width:2px;border-bottom-right-radius:6px}
+.vled{display:none}
+body.gfx-hi .vled{display:inline-block;width:6px;height:6px;border-radius:50%;flex:none;margin-right:-2px;background:var(--acc);box-shadow:0 0 6px var(--acc);animation:vLed 1.6s steps(1) infinite}
+body.alarm.gfx-hi .vled{background:#ff5040;box-shadow:0 0 6px #ff5040}
+@keyframes vLed{0%{opacity:1}55%{opacity:.25}70%{opacity:1}85%{opacity:.4}}
+#vLog{display:none}
+body.gfx-hi.ui-in #vLog{display:block;position:fixed;left:24px;top:150px;z-index:1;pointer-events:none;font:10px/1.55 var(--mono);letter-spacing:.06em;color:var(--acc);opacity:.6;max-width:300px;white-space:nowrap;overflow:hidden;text-shadow:0 0 6px var(--accA)}
+body.gfx-hi #vLog .w{color:#ff7060;text-shadow:0 0 6px rgba(255,80,60,.6)}
+@media (max-width:1000px),(max-height:640px){body.gfx-hi.ui-in #vLog{display:none}}

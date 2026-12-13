@@ -5,7 +5,7 @@ window.mdSigGL=function(host,opt){
  const KC='#e8364f',EC='#ffc446';
  // ── 렌더러
  const R=new T3.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
- const BUDGET=q<1?1.0e6:2.0e6;let DPR=1,fs=1;
+ const HI=!!opt.hi&&q>=1,BUDGET=q<1?1.0e6:HI?3.2e6:2.0e6;let DPR=1,fs=1;
  R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
  R.toneMapping=T3.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.outputColorSpace=T3.SRGBColorSpace;
  R.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';host.appendChild(R.domElement);
@@ -66,7 +66,7 @@ window.mdSigGL=function(host,opt){
  // ── 조명: 작업등(스포트라이트) + 아주 약한 보조광
  const hemi=new T3.HemisphereLight(0x6b5848,0x120a06,.0);S.add(hemi);
  const lamp=new T3.SpotLight(0xffd29a,0,0,.6,.8,0);lamp.position.set(-40,62,-34);lamp.target.position.set(3,0,2);S.add(lamp,lamp.target);
- lamp.castShadow=true;const SM=q<1?1024:2048;lamp.shadow.mapSize.set(SM,SM);lamp.shadow.bias=-.0004;lamp.shadow.radius=q<1?2.2:3.2;lamp.shadow.focus=1.25;lamp.shadow.normalBias=.03;lamp.shadow.camera.near=40;lamp.shadow.camera.far=220;
+ lamp.castShadow=true;const SM=q<1?1024:HI?4096:2048;lamp.shadow.mapSize.set(SM,SM);lamp.shadow.bias=-.0004;lamp.shadow.radius=q<1?2.2:3.2;lamp.shadow.focus=1.25;lamp.shadow.normalBias=.03;lamp.shadow.camera.near=40;lamp.shadow.camera.far=220;
  const rim=new T3.DirectionalLight(0x8fb4ff,0);rim.position.set(30,70,-120);S.add(rim);
  // 작업등 갓 (화면 왼쪽 위 가장자리에 살짝 걸림)
  const lampG=new T3.Group();S.add(lampG);
@@ -289,11 +289,11 @@ window.mdSigGL=function(host,opt){
  const NS=14,stG=new T3.BufferGeometry(),stP=new Float32Array(NS*3);stG.setAttribute('position',new T3.BufferAttribute(stP,3));
  const stM=new T3.PointsMaterial({map:dotT,size:6,color:0xffffff,transparent:true,opacity:0,depthWrite:false});const steam=new T3.Points(stG,stM);S.add(steam);
  // ── 후처리: 초점 흐림 · 빛 번짐 · 색감/비네팅/필름 입자
- const comp=new G.EffectComposer(R);comp.renderTarget1.samples=comp.renderTarget2.samples=q<1?2:4;comp.addPass(new G.RenderPass(S,cam));
+ const comp=new G.EffectComposer(R);comp.renderTarget1.samples=comp.renderTarget2.samples=q<1?2:4;comp.addPass(new G.RenderPass(S,cam));if(HI&&G.UnrealBloomPass){const bp=new G.UnrealBloomPass(new T3.Vector2(512,320),.28,.55,.86);comp.addPass(bp)}
  comp.addPass(new G.OutputPass());
  const grade=new G.ShaderPass({uniforms:{tDiffuse:{value:null},uT:{value:0},uV:{value:1},uFade:{value:0},uG:{value:0},uPx:{value:new T3.Vector2(1/1280,1/800)},uFl:{value:new T3.Vector3(0,0,0)},uAsp:{value:1.6},uB:{value:q<1?.6:1}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uV,uFade,uG,uB;uniform vec2 uPx;uniform vec3 uFl;uniform float uAsp;float ghost(vec2 p,vec2 c,float r){vec2 d=(p-c)*vec2(uAsp,1.);return smoothstep(r,r*.55,length(d));}varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-  void main(){vec2 uv=vUv;float row=floor(uv.y*28.),rh=h(vec2(row,uT));if(rh>1.-uG*.55)uv.x+=(h(vec2(uT,row))-.5)*.12*uG;vec2 d=uv-.5;float ca=.0016*length(d)*2.+uG*.014;vec3 c;c.r=texture2D(tDiffuse,uv+d*ca+vec2(uG*.006,0.)).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv-d*ca).b;float bl=smoothstep(.2,.7,length(d*vec2(1.,1.25)))*uB;if(bl>.01){vec2 o=uPx*bl*3.2;c=(c*2.+texture2D(tDiffuse,uv+o).rgb+texture2D(tDiffuse,uv-o).rgb+texture2D(tDiffuse,uv+vec2(o.x,-o.y)).rgb+texture2D(tDiffuse,uv+vec2(-o.x,o.y)).rgb)/6.;}c=mix(c,c*vec3(1.25,.55,.55),uG*.6);c*=1.-uG*.25*step(.5,fract(gl_FragCoord.y*.5));c+=(h(uv*700.+uT*3.)-.5)*.22*uG;
+  void main(){vec2 uv=vUv;float row=floor(uv.y*28.),rh=h(vec2(row,uT));if(rh>1.-uG*.55)uv.x+=(h(vec2(uT,row))-.5)*.12*uG;vec2 d=uv-.5;float ca=.0016*length(d)*2.+uG*.014;vec3 c;c.r=texture2D(tDiffuse,uv+d*ca+vec2(uG*.006,0.)).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv-d*ca).b;float bl=smoothstep(.2,.7,length(d*vec2(1.,1.25)))*uB;if(bl>.01){vec2 o=uPx*bl*${HI?'4.6':'3.2'};c=(c*2.+texture2D(tDiffuse,uv+o).rgb+texture2D(tDiffuse,uv-o).rgb+texture2D(tDiffuse,uv+vec2(o.x,-o.y)).rgb+texture2D(tDiffuse,uv+vec2(-o.x,o.y)).rgb)/6.;}c=mix(c,c*vec3(1.25,.55,.55),uG*.6);c*=1.-uG*.25*step(.5,fract(gl_FragCoord.y*.5));c+=(h(uv*700.+uT*3.)-.5)*.22*uG;
    float v=smoothstep(.95,.25,length(d*vec2(1.05,1.15)));c*=mix(1.,v,.75*uV);c=mix(c,c*vec3(1.04,.98,.9),.5);if(uFl.z>.001){vec2 L=uFl.xy,C=vec2(.5),dir=C-L;vec2 q=(vUv-L)*vec2(uAsp,1.);float glow=exp(-length(q)*9.)*.6+exp(-abs(q.y)*90.)*exp(-abs(q.x)*2.2)*.35;
    vec3 fl=vec3(1.,.78,.5)*glow;fl+=vec3(.5,.8,1.)*ghost(vUv,L+dir*1.35,.05)*.18+vec3(1.,.6,.3)*ghost(vUv,L+dir*1.7,.11)*.1+vec3(.6,1.,.7)*ghost(vUv,L+dir*2.15,.035)*.22+vec3(1.,.5,.6)*ghost(vUv,L+dir*.6,.02)*.25;c+=fl*uFl.z;}
    c+= (h(vUv*1000.+uT)-.5)*.035;c*=1.-uFade;gl_FragColor=vec4(c,1.);}`});

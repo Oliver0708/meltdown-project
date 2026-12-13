@@ -274,7 +274,7 @@
   return ()=>{live=false;nz.remove();dump.remove()}}
  let PRE=null;
  function preGL(){if(PRE!==null)return PRE;if(!window.MDGL||typeof mdSigGL!=='function')return null;const host=document.createElement('div');host.className='wd-gl';host.style.visibility='hidden';sp.prepend(host);const ref={f:null};
-  try{const lowQ=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4;const G=mdSigGL(host,{q:lowQ?.75:1,bad,onCue:c=>ref.f&&ref.f(c),isDone:()=>done});PRE={host,G,ref}}catch(e){console.warn('GL',e);host.remove();PRE=false}return PRE}
+  try{const lowQ=Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4;const G=mdSigGL(host,{q:lowQ?.75:1,hi:!!(window.MDP&&MDP.cur==='hi'),bad,onCue:c=>ref.f&&ref.f(c),isDone:()=>done});PRE={host,G,ref}}catch(e){console.warn('GL',e);host.remove();PRE=false}return PRE}
  function glIntro(k,bad){const P=PRE||preGL();if(!P)return false;const host=P.host;host.style.visibility='';sp.classList.add('glm','on');let endDump=null;
   P.ref.f=c=>{if(done)return;if(c==='whoosh1')sx('whoosh',1);else if(c==='slide')sx('slide',1.9*k);else if(c==='lampOn'){sx('room');sx('lampOn')}else if(c==='glitch'){sx('roomOff',.15);sx('static',3.2);endDump=glDump()}else if(c==='pop'){sx('pop');sx('pop',1)}else if(c==='cut'){sx('cut');endDump&&endDump()}else sx(c)};
   GLS=P.G;

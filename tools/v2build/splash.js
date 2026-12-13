@@ -336,7 +336,7 @@
  function optRender(){tt.querySelectorAll('.tt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===optTab));ob.innerHTML='';
   for(const r of OPT[optTab]){const row=document.createElement('div');row.className='tt-row';
    if(r.k==='info'){row.className='tt-info';row.innerHTML=`<div class="tt-ilogo">PROJECT <b>MELTDOWN</b></div><div>멜트다운 사운드 신시사이저 · v2.0</div>
-     <dl><dt>만든 곳</dt><dd>Karly &amp; Elli Workshop</dd><dt>안내</dt><dd>칼리 · 엘리</dd><dt>소리</dt><dd>13가지 원자로 공식으로 만든 신시사이저</dd><dt>빌드</dt><dd>${(document.querySelector('meta[name=md-build]')||{}).content||'v2.0'}</dd></dl>
+     <dl><dt>만든 곳</dt><dd>Karly &amp; Elli Workshop</dd><dt>안내</dt><dd>칼리 · 엘리</dd><dt>소리</dt><dd>13가지 원자로 공식으로 만든 신시사이저</dd><dt>빗소리</dt><dd>"rain ambience" · alex36917 (freesound.org/s/524605) · CC BY 4.0 · 반복용으로 편집</dd><dt>빌드</dt><dd>${(document.querySelector('meta[name=md-build]')||{}).content||'v2.0'}</dd></dl>
      <a class="tt-btn" href="../v1/">예전 버전(v1) 열기</a>`;ob.appendChild(row);continue}
    row.innerHTML=`<div><b>${r.l}</b><small>${r.d}</small></div><div class="tt-ctl"></div>`;const c=row.querySelector('.tt-ctl');
    if(r.k==='sw'||r.k==='lsw'){const on=r.k==='sw'?isOn(r.id):(LS.get(r.key)==='1')!==!!r.inv;const b=document.createElement('button');b.className='tt-sw'+(on?' on':'');b.innerHTML='<i></i>';

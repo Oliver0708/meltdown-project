@@ -886,7 +886,7 @@ body.mm-over #coreC{filter:brightness(1.7) contrast(1.3)}
 /* ---------- 배경화면: 비 오는 도시 장면 · 정보 패널 ---------- */
 #wpCity{position:fixed;inset:0;z-index:22;background:#000;pointer-events:none}
 body:not(.wpcity) #wpCity{display:none}
-#wpHud{--g:var(--glow,#7dff9a);--gd:color-mix(in srgb,var(--g) 38%,transparent);--gf:color-mix(in srgb,var(--g) 9%,transparent);position:fixed;z-index:24;display:none;flex-direction:column;gap:10px;width:clamp(260px,19vw,330px);pointer-events:none;font-family:var(--mono);color:var(--g);font-size:12px;line-height:1.25}
+#wpHud{--g:var(--acc,#7dff9a);--gd:color-mix(in srgb,var(--g) 38%,transparent);--gf:color-mix(in srgb,var(--g) 9%,transparent);position:fixed;z-index:24;display:none;flex-direction:column;gap:10px;width:clamp(260px,19vw,330px);pointer-events:none;font-family:var(--mono);color:var(--g);font-size:12px;line-height:1.25}
 #wpHud.on{display:flex}
 #wpHud.hud-br{right:24px;bottom:calc(var(--wtb,48px) + 26px)}#wpHud.hud-bl{left:24px;bottom:calc(var(--wtb,48px) + 26px)}
 #wpHud.hud-tr{right:24px;top:24px}#wpHud.hud-tl{left:24px;top:24px}
@@ -951,9 +951,10 @@ body.gfx-hi .vled{display:inline-block;width:6px;height:6px;border-radius:50%;fl
 body.alarm.gfx-hi .vled{background:#ff5040;box-shadow:0 0 6px #ff5040}
 @keyframes vLed{0%{opacity:1}55%{opacity:.25}70%{opacity:1}85%{opacity:.4}}
 #vLog{display:none}
-body.gfx-hi.ui-in #vLog{display:block;position:fixed;left:24px;top:150px;z-index:1;pointer-events:none;font:10px/1.55 var(--mono);letter-spacing:.06em;color:var(--acc);opacity:.6;max-width:300px;white-space:nowrap;overflow:hidden;text-shadow:0 0 6px var(--accA)}
-body.gfx-hi #vLog .w{color:#ff7060;text-shadow:0 0 6px rgba(255,80,60,.6)}
-@media (max-width:1000px),(max-height:640px){body.gfx-hi.ui-in #vLog{display:none}}
+body.gfx-log.ui-in #vLog{display:block;position:fixed;left:24px;top:150px;z-index:1;pointer-events:none;font:10px/1.55 var(--mono);letter-spacing:.06em;color:var(--acc);opacity:.6;max-width:300px;white-space:nowrap;overflow:hidden;text-shadow:0 0 6px var(--accA)}
+body.gfx-log #vLog .w{color:#ff7060;text-shadow:0 0 6px rgba(255,80,60,.6)}
+@media (max-width:1000px),(max-height:640px){body.gfx-log.ui-in #vLog{display:none}}
+body.wp.gfx-log #vLog{font-size:11px;opacity:.55;z-index:23}
 /* ---------- 쉬움 · 전문가 모드 ---------- */
 .vmode-chip{gap:7px;font-weight:700;letter-spacing:.04em}
 .vmode-chip i{font-style:normal;font-size:10px;color:var(--acc);text-shadow:0 0 6px var(--acc)}
@@ -985,7 +986,7 @@ body.easy #vSub{display:none!important}
 body.easy #p-quick .steps{counter-reset:egs}
 body.easy #p-quick .step:not(:last-child) h3::before{counter-increment:egs;content:counter(egs);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--acc);color:#000;font-size:14px;vertical-align:1px}
 body.easy #p-quick .step h3{font-size:19px}
-body.easy #vLog{display:none!important}
+body.easy:not(.wp) #vLog{display:none!important}
 .vmode-chip .s{display:none}
 @media (max-width:700px){.vmode-chip .l{display:none}.vmode-chip .s{display:inline}.vmode-chip{padding:0 10px;white-space:nowrap}}
 
@@ -3623,6 +3624,7 @@ function wpApply(k,v){try{
  if(k==='mdclockpos'&&window.wpClock)wpClock('pos',sel(v));
  if(k==='mdsys'&&window.wpClock)wpClock('sys',!!v);
  if(k==='mdnp'&&window.wpClock)wpClock('np',!!v);
+ if(k==='mdlog'){window.__wpLog=!!v;window.__mdLogSync&&__mdLogSync()}
  if(k==='mdkfreq'){const f=sel(v);PET.freq=f==='often'?.4:f==='rare'?2.2:1;if(f==='often'&&PET.mode==='off')PET.next=Math.min(PET.next,performance.now()/1000+3)}
  if(k==='mdkarly'){const was=WP.karly;WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}else if(!was&&PET.mode==='off'){PET.on=true;PET.next=Math.min(PET.next,performance.now()/1000+1.5)}}
 }catch(e){}}
@@ -4465,7 +4467,8 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
 // ---------- 높음 설정 전용 화면 디테일: 창 모서리 표식 · 제목줄 상태등 · 왼쪽 원격 측정 기록 ----------
 (function(){
  const B=document.body;let on=false;
- function sync(){const hi=!!(window.MDP&&MDP.cur==='hi')&&!(typeof WP!=='undefined'&&WP.on);if(hi===on)return;on=hi;B.classList.toggle('gfx-hi',hi)}
+ let logOn=false;function sync(){const wp=typeof WP!=='undefined'&&WP.on,hi=!!(window.MDP&&MDP.cur==='hi')&&!wp;if(hi!==on){on=hi;B.classList.toggle('gfx-hi',hi)}
+  const lg=wp?window.__wpLog!==false&&!window.__wpCity:hi;if(lg!==logOn){logOn=lg;B.classList.toggle('gfx-log',lg)}}
  // 창마다 네 모서리 표식 하나씩 (CSS로 켜고 끔)
  document.querySelectorAll('.vwin').forEach(w=>{if(w.querySelector(':scope>.vcb'))return;const d=document.createElement('i');d.className='vcb';d.setAttribute('aria-hidden','true');d.innerHTML='<b></b><b></b><b></b><b></b>';w.appendChild(d)});
  // 제목줄 왼쪽 작은 상태등(각자 다른 박자로 깜빡)
@@ -4474,13 +4477,13 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
  const log=document.createElement('div');log.id='vLog';log.setAttribute('aria-hidden','true');B.appendChild(log);
  const p2=n=>String(n).padStart(2,'0'),ts=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
  const R=a=>a[Math.random()*a.length|0],hx=()=>'0x'+(Math.random()*65535|0).toString(16).toUpperCase().padStart(4,'0');
- function line(){const h=typeof heat==='number'?heat:0,t=Math.round(290+h*900),play=typeof isPlaying==='function'&&isPlaying();
+ function line(){const h=typeof heat==='number'?heat:0,t=Math.round(290+h*900),play=(typeof isPlaying==='function'&&isPlaying())||(typeof WP!=='undefined'&&WP.on&&WP.live&&WP.musT>0);
   if(h>.78&&Math.random()<.6)return['!! CORE TEMP '+t+'°C · LIMIT','!! ROD BANK '+(1+Math.random()*4|0)+' NO RESPONSE','!! PRESSURE '+(150+h*90|0)+' BAR','!! SCRAM REQUEST '+hx()][Math.random()*4|0];
   return R(['COOLANT LOOP '+R(['A','B','C','D'])+'  ΔT +'+(h*3+Math.random()).toFixed(1)+'°C','FLUX '+(h*100).toFixed(1)+'%  '+(h>.6?'HIGH':'NOMINAL'),'ROD BANK '+(1+Math.random()*4|0)+' → '+Math.round(96-h*90)+'% IN',
    'GRID LOAD '+Math.round(12+h*80)+'%  '+(play?'SYNC':'IDLE'),'PUMP '+(1+Math.random()*3|0)+'  '+Math.round(1450+Math.random()*40)+' RPM','TURBINE '+(play?'SPOOL ':'HOLD ')+Math.round(h*3000)+' RPM','DOSIMETER '+(Math.random()*.4+h*2).toFixed(2)+' mSv/h','CRC '+hx()+'  OK'])}
- const L=[];function push(){if(!on||!B.classList.contains('ui-in')||document.hidden)return;{const s=document.getElementById('vState');if(s){const r=s.getBoundingClientRect();if(r.bottom>0)log.style.top=Math.round(r.bottom+16)+'px'}}L.push('['+ts()+'] '+line());while(L.length>9)L.shift();
+ const L=[];function push(){if(!logOn||!B.classList.contains('ui-in')||document.hidden)return;if(typeof WP!=='undefined'&&WP.on){const hp=window.__wpClock&&__wpClock.pos;log.style.top='24px';log.style.left=hp==='tl'?'auto':'24px';log.style.right=hp==='tl'?'24px':'auto'}else{const s=document.getElementById('vState');if(s){const r=s.getBoundingClientRect();if(r.bottom>0)log.style.top=Math.round(r.bottom+16)+'px'}}L.push('['+ts()+'] '+line());while(L.length>9)L.shift();
   log.innerHTML=L.map((s,i)=>`<div style="opacity:${(.25+.75*(i+1)/L.length).toFixed(2)}"${s.includes('!!')?' class="w"':''}>${s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`).join('')}
- (function loop(){sync();push();const h=typeof heat==='number'?heat:0;setTimeout(loop,(h>.7?450:1100)+Math.random()*900)})();
+ (function loop(){sync();push();window.__mdLogSync=sync;const h=typeof heat==='number'?heat:0;setTimeout(loop,(h>.7?450:1100)+Math.random()*900)})();
  if(window.MDP)MDP.on(sync);
 })();
 

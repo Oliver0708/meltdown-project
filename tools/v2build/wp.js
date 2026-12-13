@@ -194,6 +194,7 @@ function wpApply(k,v){try{
  if(k==='mdclockpos'&&window.wpClock)wpClock('pos',sel(v));
  if(k==='mdsys'&&window.wpClock)wpClock('sys',!!v);
  if(k==='mdnp'&&window.wpClock)wpClock('np',!!v);
+ if(k==='mdlog'){window.__wpLog=!!v;window.__mdLogSync&&__mdLogSync()}
  if(k==='mdkfreq'){const f=sel(v);PET.freq=f==='often'?.4:f==='rare'?2.2:1;if(f==='often'&&PET.mode==='off')PET.next=Math.min(PET.next,performance.now()/1000+3)}
  if(k==='mdkarly'){const was=WP.karly;WP.karly=!!v;document.body.classList.toggle('wpkarly',!!v);if(!v)try{petHide()}catch(e){}else if(!was&&PET.mode==='off'){PET.on=true;PET.next=Math.min(PET.next,performance.now()/1000+1.5)}}
 }catch(e){}}

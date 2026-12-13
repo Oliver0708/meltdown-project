@@ -1,7 +1,8 @@
 // ---------- 높음 설정 전용 화면 디테일: 창 모서리 표식 · 제목줄 상태등 · 왼쪽 원격 측정 기록 ----------
 (function(){
  const B=document.body;let on=false;
- function sync(){const hi=!!(window.MDP&&MDP.cur==='hi')&&!(typeof WP!=='undefined'&&WP.on);if(hi===on)return;on=hi;B.classList.toggle('gfx-hi',hi)}
+ let logOn=false;function sync(){const wp=typeof WP!=='undefined'&&WP.on,hi=!!(window.MDP&&MDP.cur==='hi')&&!wp;if(hi!==on){on=hi;B.classList.toggle('gfx-hi',hi)}
+  const lg=wp?window.__wpLog!==false&&!window.__wpCity:hi;if(lg!==logOn){logOn=lg;B.classList.toggle('gfx-log',lg)}}
  // 창마다 네 모서리 표식 하나씩 (CSS로 켜고 끔)
  document.querySelectorAll('.vwin').forEach(w=>{if(w.querySelector(':scope>.vcb'))return;const d=document.createElement('i');d.className='vcb';d.setAttribute('aria-hidden','true');d.innerHTML='<b></b><b></b><b></b><b></b>';w.appendChild(d)});
  // 제목줄 왼쪽 작은 상태등(각자 다른 박자로 깜빡)
@@ -10,12 +11,12 @@
  const log=document.createElement('div');log.id='vLog';log.setAttribute('aria-hidden','true');B.appendChild(log);
  const p2=n=>String(n).padStart(2,'0'),ts=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
  const R=a=>a[Math.random()*a.length|0],hx=()=>'0x'+(Math.random()*65535|0).toString(16).toUpperCase().padStart(4,'0');
- function line(){const h=typeof heat==='number'?heat:0,t=Math.round(290+h*900),play=typeof isPlaying==='function'&&isPlaying();
+ function line(){const h=typeof heat==='number'?heat:0,t=Math.round(290+h*900),play=(typeof isPlaying==='function'&&isPlaying())||(typeof WP!=='undefined'&&WP.on&&WP.live&&WP.musT>0);
   if(h>.78&&Math.random()<.6)return['!! CORE TEMP '+t+'°C · LIMIT','!! ROD BANK '+(1+Math.random()*4|0)+' NO RESPONSE','!! PRESSURE '+(150+h*90|0)+' BAR','!! SCRAM REQUEST '+hx()][Math.random()*4|0];
   return R(['COOLANT LOOP '+R(['A','B','C','D'])+'  ΔT +'+(h*3+Math.random()).toFixed(1)+'°C','FLUX '+(h*100).toFixed(1)+'%  '+(h>.6?'HIGH':'NOMINAL'),'ROD BANK '+(1+Math.random()*4|0)+' → '+Math.round(96-h*90)+'% IN',
    'GRID LOAD '+Math.round(12+h*80)+'%  '+(play?'SYNC':'IDLE'),'PUMP '+(1+Math.random()*3|0)+'  '+Math.round(1450+Math.random()*40)+' RPM','TURBINE '+(play?'SPOOL ':'HOLD ')+Math.round(h*3000)+' RPM','DOSIMETER '+(Math.random()*.4+h*2).toFixed(2)+' mSv/h','CRC '+hx()+'  OK'])}
- const L=[];function push(){if(!on||!B.classList.contains('ui-in')||document.hidden)return;{const s=document.getElementById('vState');if(s){const r=s.getBoundingClientRect();if(r.bottom>0)log.style.top=Math.round(r.bottom+16)+'px'}}L.push('['+ts()+'] '+line());while(L.length>9)L.shift();
+ const L=[];function push(){if(!logOn||!B.classList.contains('ui-in')||document.hidden)return;if(typeof WP!=='undefined'&&WP.on){const hp=window.__wpClock&&__wpClock.pos;log.style.top='24px';log.style.left=hp==='tl'?'auto':'24px';log.style.right=hp==='tl'?'24px':'auto'}else{const s=document.getElementById('vState');if(s){const r=s.getBoundingClientRect();if(r.bottom>0)log.style.top=Math.round(r.bottom+16)+'px'}}L.push('['+ts()+'] '+line());while(L.length>9)L.shift();
   log.innerHTML=L.map((s,i)=>`<div style="opacity:${(.25+.75*(i+1)/L.length).toFixed(2)}"${s.includes('!!')?' class="w"':''}>${s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`).join('')}
- (function loop(){sync();push();const h=typeof heat==='number'?heat:0;setTimeout(loop,(h>.7?450:1100)+Math.random()*900)})();
+ (function loop(){sync();push();window.__mdLogSync=sync;const h=typeof heat==='number'?heat:0;setTimeout(loop,(h>.7?450:1100)+Math.random()*900)})();
  if(window.MDP)MDP.on(sync);
 })();

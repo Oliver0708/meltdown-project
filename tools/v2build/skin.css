@@ -801,7 +801,7 @@ body.mm-over #coreC{filter:brightness(1.7) contrast(1.3)}
 /* ---------- 배경화면: 비 오는 도시 장면 · 정보 패널 ---------- */
 #wpCity{position:fixed;inset:0;z-index:22;background:#000;pointer-events:none}
 body:not(.wpcity) #wpCity{display:none}
-#wpHud{--g:var(--glow,#7dff9a);--gd:color-mix(in srgb,var(--g) 38%,transparent);--gf:color-mix(in srgb,var(--g) 9%,transparent);position:fixed;z-index:24;display:none;flex-direction:column;gap:10px;width:clamp(260px,19vw,330px);pointer-events:none;font-family:var(--mono);color:var(--g);font-size:12px;line-height:1.25}
+#wpHud{--g:var(--acc,#7dff9a);--gd:color-mix(in srgb,var(--g) 38%,transparent);--gf:color-mix(in srgb,var(--g) 9%,transparent);position:fixed;z-index:24;display:none;flex-direction:column;gap:10px;width:clamp(260px,19vw,330px);pointer-events:none;font-family:var(--mono);color:var(--g);font-size:12px;line-height:1.25}
 #wpHud.on{display:flex}
 #wpHud.hud-br{right:24px;bottom:calc(var(--wtb,48px) + 26px)}#wpHud.hud-bl{left:24px;bottom:calc(var(--wtb,48px) + 26px)}
 #wpHud.hud-tr{right:24px;top:24px}#wpHud.hud-tl{left:24px;top:24px}
@@ -866,9 +866,10 @@ body.gfx-hi .vled{display:inline-block;width:6px;height:6px;border-radius:50%;fl
 body.alarm.gfx-hi .vled{background:#ff5040;box-shadow:0 0 6px #ff5040}
 @keyframes vLed{0%{opacity:1}55%{opacity:.25}70%{opacity:1}85%{opacity:.4}}
 #vLog{display:none}
-body.gfx-hi.ui-in #vLog{display:block;position:fixed;left:24px;top:150px;z-index:1;pointer-events:none;font:10px/1.55 var(--mono);letter-spacing:.06em;color:var(--acc);opacity:.6;max-width:300px;white-space:nowrap;overflow:hidden;text-shadow:0 0 6px var(--accA)}
-body.gfx-hi #vLog .w{color:#ff7060;text-shadow:0 0 6px rgba(255,80,60,.6)}
-@media (max-width:1000px),(max-height:640px){body.gfx-hi.ui-in #vLog{display:none}}
+body.gfx-log.ui-in #vLog{display:block;position:fixed;left:24px;top:150px;z-index:1;pointer-events:none;font:10px/1.55 var(--mono);letter-spacing:.06em;color:var(--acc);opacity:.6;max-width:300px;white-space:nowrap;overflow:hidden;text-shadow:0 0 6px var(--accA)}
+body.gfx-log #vLog .w{color:#ff7060;text-shadow:0 0 6px rgba(255,80,60,.6)}
+@media (max-width:1000px),(max-height:640px){body.gfx-log.ui-in #vLog{display:none}}
+body.wp.gfx-log #vLog{font-size:11px;opacity:.55;z-index:23}
 /* ---------- 쉬움 · 전문가 모드 ---------- */
 .vmode-chip{gap:7px;font-weight:700;letter-spacing:.04em}
 .vmode-chip i{font-style:normal;font-size:10px;color:var(--acc);text-shadow:0 0 6px var(--acc)}
@@ -900,6 +901,6 @@ body.easy #vSub{display:none!important}
 body.easy #p-quick .steps{counter-reset:egs}
 body.easy #p-quick .step:not(:last-child) h3::before{counter-increment:egs;content:counter(egs);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--acc);color:#000;font-size:14px;vertical-align:1px}
 body.easy #p-quick .step h3{font-size:19px}
-body.easy #vLog{display:none!important}
+body.easy:not(.wp) #vLog{display:none!important}
 .vmode-chip .s{display:none}
 @media (max-width:700px){.vmode-chip .l{display:none}.vmode-chip .s{display:inline}.vmode-chip{padding:0 10px;white-space:nowrap}}

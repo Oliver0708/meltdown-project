@@ -278,7 +278,7 @@
   GLS=P.G;
   GLS.play(k,()=>{if(done)return;endDump&&endDump();if(bad){glStop();host.remove();world.style.transform='none';sp.classList.add('flat');load(1400,true)}else{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>finish());setTimeout(finish,700)}});
   return true}
- async function startSig(){pwrHide();const k=again?.8:1;const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)}
+ async function startSig(){pwrHide();const k=again?.8:1;const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();if(done)return;if(!(ok&&glIntro(k,bad)))wsIntro(k,bad)}
  // 브라우저가 소리를 막는 환경(맥·아이폰 사파리 등): 한 번 눌러야 소리가 풀리므로 시작 화면을 먼저 보여줌
  let gateEl=null;
  try{if(typeof aInit==='function'&&!aInit.__md){const f0=aInit;aInit=function(){if(AC&&AC.state!=='closed'){if(AC.state==='suspended')try{AC.resume()}catch(e){}return}f0()};aInit.__md=1}}catch(e){}
@@ -287,7 +287,7 @@
   try{SX&&SX.resume&&SX.resume()}catch(e){}try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state!=='running')IDLE.ac.resume()}catch(e){}}
  function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
  setTimeout(()=>{tt.classList.add('go');ttRun=false;setTimeout(()=>{CITY&&CITY.stop();tt.remove()},700);setTimeout(startSig,520)},BU)}
- gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');if(!LS.get('sigCss')&&hasGL())loadGL();
+ gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');if(LS.get('sigCss')!=='1'&&hasGL())loadGL();
  const tt=document.createElement('div');tt.className='tt ld';window.__mdSig=1;
  tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-scan"></div>
   <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
@@ -302,7 +302,7 @@
  // 미리 불러오기: 엔진 → 공방 장면 → 3D 노심 → 글꼴 (끝나면 메뉴가 나타남)
  (async()=>{const bar=tt.querySelector('.tt-lbar i'),lt=tt.querySelector('.tt-ltx'),tr=window.mdTr||(x=>x);const set=(p,t)=>{bar.style.width=p+'%';lt.textContent=tr(t)+' · '+p+'%'};
   const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
-  try{set(6,'엔진 불러오는 중');const ok=!LS.get('sigCss')&&hasGL()&&await loadGL();
+  try{set(6,'엔진 불러오는 중');const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();
    try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1,refl:lv==='hi'?.5:lv==='mid'?.32:0});window.__city3=c3;cityUse(c3);requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
    if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');

@@ -104,11 +104,11 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // ── 사람들 (city_people.js)
  const PEO=window.mdCityPeople({T,G,S,cam,glowT,lite,lamps,neons,cars,WAVE,halfW,fogU,splash,now,target:()=>target,burstAt:()=>burstAt,rainK:()=>rainK});
  function spawnCar(m){const nice=m>.55?1:0,dir=rnd()<.5?1:-1,sx=dir>0?-(halfW(cam.position.z-4)+6):halfW(cam.position.z-4)+6;if(cars.some(O=>O.dir===dir&&Math.abs(O.x-sx)<9))return;const C=mkCar(nice);C.dir=dir;C.hw=halfW(cam.position.z-4)+6;C.x=dir>0?-C.hw:C.hw;C.z=dir>0?5.6:1.8;C.v=nice?15+rnd()*6:5+rnd()*2;C.v0=C.v;C.g.position.set(C.x,0,C.z);C.g.rotation.y=dir>0?0:Math.PI;S.add(C.g);cars.push(C)}
- function moveCar(C,dt,t){const blk=PEO.yieldFor(C);
+ function moveCar(C,dt,t){const sd=PEO.stopFor(C);
   // 앞차 따라가기: 같은 차선의 바로 앞차와 간격을 두고 줄 서기(겹치지 않게)
   let lead=null,gap=1e9;for(const O of cars)if(O!==C&&O.dir===C.dir){const d=(O.x-C.x)*C.dir;if(d>0&&d<gap){gap=d;lead=O}}
-  let vt=blk?0:C.v0;const SAFE=6.4;if(lead)vt=Math.min(vt,Math.max(0,(gap-SAFE)*1.7));
-  C.v+=(vt-C.v)*Math.min(1,dt*(vt<C.v?2.8:1.1));if(lead&&gap<SAFE-.6)C.v=Math.min(C.v,Math.max(0,lead.v));C.x+=C.dir*C.v*dt;C.g.position.x=C.x;if(!C.nice){C.g.position.y=Math.abs(Math.sin(t*9+C.x))*.03;C.g.rotation.z=Math.sin(t*5)*.008}C.st.position.set(C.x+C.dir*2.4,.02,C.z+4.5);C.st.rotation.z=0;
+  let vt=sd>=0?Math.min(C.v0,sd*1.5):C.v0;const SAFE=6.4;if(lead)vt=Math.min(vt,Math.max(0,(gap-SAFE)*1.7));
+  C.v+=(vt-C.v)*Math.min(1,dt*(vt<C.v?2.8:1.1));if(lead&&gap<SAFE-.6)C.v=Math.min(C.v,Math.max(0,lead.v));if(sd>=0)C.v=Math.min(C.v,sd*2.6);C.x+=C.dir*C.v*dt;C.g.position.x=C.x;if(!C.nice){C.g.position.y=Math.abs(Math.sin(t*9+C.x))*.03;C.g.rotation.z=Math.sin(t*5)*.008}C.st.position.set(C.x+C.dir*2.4,.02,C.z+4.5);C.st.rotation.z=0;
   if(C.x<-C.hw-2||C.x>C.hw+2){S.remove(C.g);S.remove(C.st);C.g.traverse(o=>{o.geometry&&o.geometry.dispose()});return false}return true}
  // ── 비: 화면 앞 공간에 떨어지는 빗줄기 (셰이더로 순환)
  const NR=lite?700:1600,rp=new Float32Array(NR*6);for(let i=0;i<NR;i++){const x=(rnd()-.5)*70,y=rnd()*22,z=-6+rnd()*22;rp.set([x,y,z,x-.05,y-.55,z],i*6)}
@@ -158,4 +158,4 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   start(){if(run)return;run=true;last=now();size();if(!PEO.people.length)PEO.seed(lite?3:5);requestAnimationFrame(frame)},
   stop(){run=false},
   dispose(){run=false;try{R.dispose()}catch(e){}cv.remove()},
-  dbg(v){dbgC=v;if(!v){W=0}},stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles,cars:cars.map(c=>[c.dir,+c.x.toFixed(1),+c.v.toFixed(1)])}},get value(){return mood},canvas:cv}};
+  dbg(v){dbgC=v;if(!v){W=0}},stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles,cars:cars.map(c=>[c.dir,+c.x.toFixed(1),+c.v.toFixed(1)]),sig:PEO.sig()}},get value(){return mood},canvas:cv}};

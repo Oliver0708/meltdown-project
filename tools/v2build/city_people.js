@@ -131,6 +131,19 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   bx(3.2,.08,1.3,0,2.45,0);bx(3.1,1.9,.04,0,1.35,-.6,glassP);bx(.06,2.45,.06,-1.5,1.22,-.6);bx(.06,2.45,.06,1.5,1.22,-.6);bx(2.2,.06,.38,0,.46,-.38);bx(.06,.46,.3,-.9,.23,-.38);bx(.06,.46,.3,.9,.23,-.38);
   bx(.03,2.6,.03,1.95,1.3,.1);const sg=bx(.46,.46,.03,1.95,2.45,.1,addMat(.0));stopLit=[bx(2.9,.02,1.1,0,2.4,0,addMat(0)),sg];S.add(g)}
  // 횡단보도: 차 진행 방향과 나란한 흰 띠
+ // 신호등: 차 신호(위 멈춤·가운데 노랑·아래 진행) + 보행 신호(위 멈춤 / 아래 걸음). 화면이 초록 단색이라 불 '위치'와 깜빡임으로 읽힘
+ // 주기: 0 차 진행 11s → 1 노랑 2s → 2 모두 멈춤 1s → 3 보행 9s → 4 보행 깜빡임 4s → 5 모두 멈춤 1.2s
+ const SPH=[11,2,1,9,4,1.2],SIG={ph:0,t:4+R_()*5,n:0,on:1};const sigLamps=[];
+ {const pm=propM,lamp=(g,x,y,z,r,kind,glow)=>{const o=new T.Mesh(new T.SphereGeometry(r,10,8),addMat(.05));o.position.set(x,y,z);g.add(o);let sp=null;if(glow&&!lite){sp=new T.Sprite(new T.SpriteMaterial({map:glowT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));sp.scale.set(.7,.7,1);sp.position.copy(o.position);g.add(sp)}sigLamps.push({o,sp,kind})};
+  const mk=(x,z,f)=>{const g=new T.Group();g.position.set(x,0,z);const b=(w,h,d,px,py,pz)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),pm);o.position.set(px,py,pz);g.add(o)};
+   b(.08,3.5,.08,0,1.75,0);b(.12,.12,.12,0,.06,0);
+   b(.28,.84,.26,0,3.15,0);for(const s of[-1,1]){lamp(g,s*.15,3.43,0,.07,'cR',s>0);lamp(g,s*.15,3.16,0,.07,'cY',s>0);lamp(g,s*.15,2.89,0,.07,'cG',s>0)}
+   b(.3,.56,.2,0,2.3,f*.16);lamp(g,0,2.44,f*.27,.085,'pS',1);lamp(g,0,2.16,f*.27,.085,'pW',1);S.add(g)};
+  mk(XC+1.95,-2.55,1);mk(XC-1.95,8.75,-1)}
+ const sigWalk=()=>SIG.on&&(SIG.ph===3||SIG.ph===4);
+ function sigTick(dt,D){SIG.on=D<.45?1:0;if((SIG.t+=dt)>SPH[SIG.ph]){SIG.t=0;SIG.ph=(SIG.ph+1)%6;if(SIG.ph===0)SIG.n++}
+  const bl=SIG.ph===4?(Math.sin(SIG.t*Math.PI*3)>0?1:0):1,st={cR:SIG.ph>=2,cY:SIG.ph===1,cG:SIG.ph===0,pS:!sigWalk(),pW:sigWalk()&&bl};
+  for(const L of sigLamps){const k=SIG.on&&st[L.kind]?1:0;L.o.material.opacity=k?.95:.05;if(L.sp)L.sp.material.opacity=k*.55}}
  {const m=new T.MeshBasicMaterial({color:0x8a8a84,transparent:true,opacity:.55,depthWrite:false});for(let z=-1.7;z<8.2;z+=.9){const s=new T.Mesh(new T.PlaneGeometry(3.0,.45),m);s.rotation.x=-Math.PI/2;s.position.set(XC,.012,z);S.add(s)}}
  // 가게 문(1층 네온 아래) · 차양(오른쪽 가게)
  const doors=C.neons.filter(n=>n.m.position.y<6.5&&Math.abs(n.m.position.x)<14).map(n=>n.m.position.x);if(!doors.length)doors.push(-2.5,3.5);
@@ -178,7 +191,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
  const sm=(o,k,v,a)=>{o[k]+=(v-o[k])*a},E=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)),ez=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
  // 우산 각도(풀어 쓴 값): 아래로 늘어뜨림 π → 앞으로 비스듬히 2π-.75 → 머리 위 2π+.3
  const UH=Math.PI,UF=6.2832-.75,UO=6.2832+.3;
- const STOPM={open:1,close:1,look:1,lookup:1,stretch:1,wait:1,photo:1,wave:1,talk:1,point:1,palm:1,freeze:1,linger:1,shake:1,hoodoff:1};
+ const STOPM={xwait:1,open:1,close:1,look:1,lookup:1,stretch:1,wait:1,photo:1,wave:1,talk:1,point:1,palm:1,freeze:1,linger:1,shake:1,hoodoff:1};
  // ── 한 사람 움직이기
  function pose(P,dt,rainK){P.mt+=dt;const b=P.b,now=C.now();
   // 빛의 물결: 빛이 내 자리에 닿는 순간 반응
@@ -201,7 +214,8 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
    else if(P.lane===1&&!P.pal&&Math.abs(P.x-XB)<.6&&!P.used.stop&&people.filter(o=>o.atStop).length<3&&R_()<(rainP>.3?.7:.35)){P.used.stop=1;P.atStop=1;const ox=XB+(R_()-.5)*1.8;goGoal(P,ox,-4.45,()=>{P.mode='wait';P.mt=0;P.waitT=6+R_()*9;P.rot=R_()<.5?0:Math.PI})}
    else if(P.lane===1&&!P.pal&&!P.hasUmb&&rainP>.3&&Math.abs(P.x-XA)<.6&&!P.used.awn&&R_()<.6){P.used.awn=1;P.atAwn=1;goGoal(P,XA+(R_()-.5)*2,-5.25,()=>{P.mode='wait';P.mt=0;P.waitT=99;P.rot=P.x<XA?0:Math.PI})}
    else if(P.lane===1&&!P.pal&&!P.used.door&&doors.some(x=>Math.abs(P.x-x)<.35)&&R_()<(rainP>.3?.45:.15)){P.used.door=1;const dx=doors.find(x=>Math.abs(P.x-x)<.35);goGoal(P,dx,-5.85,()=>{P.gone=1})}
-   else if(P.lane!==2&&!P.pal&&!P.used.cross&&Math.abs(P.x-XC)<.4&&R_()<.35){P.used.cross=1;const to=P.lane===0?ZF:ZN-.6;P.crossing=1;goGoal(P,XC+(R_()-.5)*.8,to,()=>{P.crossing=0;P.lane=P.lane===0?1:0;P.z0=P.z;P.rot=P.dir>0?0:Math.PI})}}
+   else if(P.lane!==2&&!P.pal&&!P.used.cross&&Math.abs(P.x-XC)<.4&&D<.3&&R_()<.45){P.used.cross=1;goGoal(P,XC+(R_()-.5)*1.5,P.z,()=>{P.mode='xwait';P.mt=0;P.rot=P.lane===0?Math.PI/2:-Math.PI/2})}}
+  else if(m==='xwait'){if(D>.3||P.mt>28){P.mode='walk';P.rot=P.dir>0?0:Math.PI}else if(SIG.ph===3&&P.mt>.25+P.jit*.9){P.mode='walk';const to=P.lane===0?ZF:ZN-.6;P.crossing=1;goGoal(P,P.x+(R_()-.5)*.5,to,()=>{P.crossing=0;P.lane=P.lane===0?1:0;P.z0=P.z;P.rot=P.dir>0?0:Math.PI})}}
   else if(m==='open'){if(P.mt>2.0){P.mode='walk'}}
   else if(m==='close'){if(P.mt>2.3)P.mode='walk'}
   else if(m==='shake'){if(P.mt>1.6)P.mode='walk'}
@@ -224,7 +238,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   if(P.goal&&!stop){const gx=P.goal.x-P.x,gz=P.goal.z-(P.z+P.zOff),d=Math.hypot(gx,gz);if(d<.22){const cb=P.onArrive;P.goal=null;P.onArrive=null;P.z+=P.zOff;P.zOff=0;cb&&cb()}else P.rot=Math.atan2(-gz,gx)}
   let dr=P.rot-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));const turning=Math.abs(dr)>.08;if(turning)P.g.rotation.y+=Math.sign(dr)*Math.min(Math.abs(dr),dt*(stop?3.2:2.4));
   // ── 속도: 1~2걸음에 걸쳐 가속 · 감속
-  let vT=stop?0:run?(3.1+D*1.5)*P.spd:md==='leave'?1.75*P.spd:md==='torch'?.35:(.72+.85*u)*(1+D*1.8)*P.spd*(P.cover?1.35:1);if(turning&&!stop)vT*=.55;
+  let vT=stop?0:run?(3.1+D*1.5)*P.spd:md==='leave'?1.75*P.spd:md==='torch'?.35:(.72+.85*u)*(1+D*1.8)*P.spd*(P.cover?1.35:1);if(turning&&!stop)vT*=.55;if(P.crossing&&SIG.ph!==3&&!stop)vT*=1.7;
   const pal=P.pal&&P.pal.on?P.pal:null;
   if(pal&&!stop&&vT>0&&!P.goal){const ah=(pal.x-P.x)*P.dir,lead=P.parent||(P.sheltered?pal:null);vT=Math.max(.25,vT+Math.max(-.35,Math.min(.35,(ah-(lead?.1:.15))*1.2)));if(lead&&lead.sp<.1)vT=0}
   P.zT*=Math.pow(.4,dt);const want=vT;if(!P.goal)for(const o of people){if(o===P||o===pal||o.lane!==P.lane||o.goal)continue;const dx=(o.x-P.x)*P.dir,dz=(o.z+o.zOff)-(P.z+P.zOff);if(dx<=0||dx>2.6||Math.abs(dz)>.6)continue;
@@ -238,7 +252,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   // ── 하체: 위상 곡선
   const A=(run?.62:.2+.2*u+D*.15)*P.stride,k=6.2832/(4*(LT+LS)*Math.sin(A))*(run?1.15:1);P.ph+=v*dt*k;const mv=Math.min(1,v/.35),phs=P.ph;
   const kS=run?1:(.72+.28*u),aS=run?1:(.6+.4*u);let hipH=0;const lg=[[THL,KNL,FTL,0],[THR,KNR,FTR,Math.PI]];
-  const idle=md==='wait'||md==='talk'||md==='linger',ws=idle?Math.sin(now*.7+P.jit*9):0;
+  const idle=md==='wait'||md==='xwait'||md==='talk'||md==='linger',ws=idle?Math.sin(now*.7+P.jit*9):0;
   for(const [th,kn,ft,off] of lg){const pl=phs+off,q=fr((pl-Math.PI/2)/6.2832);const ta=Math.sin(pl)*A*mv;let ka=-(run?curve(KNEE_R,q):curve(KNEE,q))*kS*mv-.03;
    if(idle)ka-=Math.max(0,(off?1:-1)*ws)*.16;const fa=-(ta+ka)+curve(ANK,q)*aS*mv;
    b[th].rotation.z=ta;b[kn].rotation.z=ka;b[ft].rotation.z=fa;const drop=.02+LT*Math.cos(ta)+LS*Math.cos(ta+ka)+.07*Math.cos(fa+ta+ka);hipH=Math.max(hipH,drop)}
@@ -337,9 +351,15 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
    for(let i=people.length-1;i>=0;i--)if(!pose(people[i],dt,rainK))people.splice(i,1);
    // 정전 마지막 한 명: 꺼진 가로등 밑에 잠시 섰다가 떠남
    if(D>.6&&people.length===1){const p=people[0];if(p.mode==='leave'&&!p.lingered){p.lingered=1;let best=null,bd=99;for(const l of C.lamps){const d=Math.abs(l.hx-p.x)+Math.abs(l.hz-p.z)*.5;if(d<bd&&Math.abs(l.hz-p.z)<4){bd=d;best=l}}if(best){goGoal(p,best.hx,p.z,()=>{p.mode='linger';p.mt=0});p.mode='walk'}}}
-   director(dt,D);
+   director(dt,D);sigTick(dt,D);
    const lit=Math.max(0,P);stopLit[0].material.opacity=.06+.22*lit;stopLit[1].material.opacity=.15+.5*lit;doorLit.forEach(d=>d.material.opacity=.03+.12*lit)},
   // 차: 건너는 사람이 있으면 횡단보도 앞에서 멈춤
+ stopFor(c){const line=(XC-c.x)*c.dir-4.2;if(line<-.8||line>45)return -1;
+   if(window.__cityBlock||people.some(p=>p.crossing&&Math.abs(p.x-XC)<2&&p.z<9&&p.z>-2.6))return Math.max(0,line);
+   if(!SIG.on||line<0)return -1;
+   if(SIG.ph===1&&c.yN!==SIG.n){c.yN=SIG.n;c.yGo=line<c.v*.45}
+   const go=c.yN===SIG.n&&c.yGo;if(SIG.ph===0||go)return -1;return line},
+  sig(){return {ph:SIG.ph,t:+SIG.t.toFixed(1),on:SIG.on}},
   yieldFor(c){const ahead=(XC-c.x)*c.dir;if(ahead<1.5||ahead>11)return false;return !!window.__cityBlock||people.some(p=>p.crossing&&Math.abs(p.x-XC)<2&&p.z<9&&p.z>-2.6)},
   seed(n){for(let i=0;i<n;i++)spawn(true)},
   stats(){return people.map(p=>({cr:p.crossing?1:0,mt:+(p.mt||0).toFixed(2),md:p.mode,h:p.hasUmb?1:0,uo:+(p.uo||0).toFixed(2),a:p.A,x:+p.x.toFixed(1),z:+p.z.toFixed(1),sp:+p.sp.toFixed(2),m:p.mode,l:p.lane,u:+p.u.toFixed(2)}))},

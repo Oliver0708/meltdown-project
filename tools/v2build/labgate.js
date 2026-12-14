@@ -1,0 +1,57 @@
+// ---------- 지하 연구소 이스터에그 입구 ----------
+// 입구 ①: 부팅 중 "! SENSOR #4 응답 없음" 줄을 누르면 → 현장 점검으로 내려감 (from=sensor)
+// 입구 ②: 멜트다운 뒤 꺼진 화면에서 B 키를 누르거나 화면을 1.2초 길게 누르면 → 비상 채널로 내려감 (from=melt)
+// 이스터에그 본체는 lab/index.html (별도 페이지, 들어갈 때만 불러옴). 나올 땐 postMessage({md:'lab-exit'})
+(function(){
+ let open_=null;
+ const pauseMain=()=>{const s=[];try{if(typeof AC!=='undefined'&&AC&&AC.state==='running'){AC.suspend();s.push(AC)}}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state==='running'){IDLE.ac.suspend();s.push(IDLE.ac)}}catch(e){}return s};
+ function openLab(from){if(open_)return;const susp=pauseMain();
+  const w=document.createElement('div');w.id='mdLab';w.innerHTML='<div class="ml-fade"></div>';document.body.appendChild(w);
+  requestAnimationFrame(()=>w.classList.add('on'));
+  const f=document.createElement('iframe');f.title='B-WING';f.setAttribute('allow','autoplay; fullscreen; pointer-lock');f.src='lab/index.html?from='+encodeURIComponent(from)+'&lang='+encodeURIComponent(window.MD_LANG||'ko');
+  setTimeout(()=>{w.appendChild(f);f.addEventListener('load',()=>{w.classList.add('ready');try{f.focus()}catch(e){}})},900);
+  open_={w,f,from,susp};document.body.classList.add('lab-on')}
+ function closeLab(){if(!open_)return;const {w,from,susp}=open_;open_=null;w.classList.remove('ready');w.classList.add('out');
+  setTimeout(()=>{w.remove();document.body.classList.remove('lab-on');susp.forEach(c=>{try{c.resume()}catch(e){}});
+   if(from==='melt'){window.__mdLabClosing=1;try{window.mdMelt&&window.mdMelt.reset()}catch(e){}window.__mdLabClosing=0}
+   else if(from==='sensor'){try{window.mdJumpTitle&&window.mdJumpTitle()}catch(e){}}},700)}
+ addEventListener('message',e=>{const d=e.data;if(d&&d.md==='lab-exit'&&open_&&e.source===open_.f.contentWindow)closeLab()});
+ window.mdLabOpen=openLab;
+
+ // 입구 ①: 부팅 글자 속 SENSOR #4
+ document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('#term .s4');if(!s||open_)return;
+  if(typeof booting==='undefined'||!booting)return;e.stopPropagation();
+  try{booting=false;T.forEach(clearTimeout)}catch(e2){}try{idleIntroEnd()}catch(e2){}
+  try{S_.bad()}catch(e2){}try{shakeCrt(2)}catch(e2){}
+  try{buf+='\n<span class="warn">&gt; SENSOR #4 신호 추적… B동 지하</span>\n';draw()}catch(e2){}
+  setTimeout(()=>openLab('sensor'),700)},true);
+
+ // 입구 ②: 멜트다운 뒤 꺼진 화면
+ const after=()=>document.querySelector('.mm-after.on');
+ addEventListener('keydown',e=>{if(open_||!after())return;if(e.code==='KeyB'&&!e.repeat){e.preventDefault();e.stopPropagation();openLab('melt')}},true);
+ let pressT=0,pressTimer=0;
+ document.addEventListener('pointerdown',e=>{if(open_||!after()||!e.target.closest('.mm-after'))return;pressT=performance.now();clearTimeout(pressTimer);
+  pressTimer=setTimeout(()=>{if(pressT&&after()){pressT=0;openLab('melt')}},1200);
+  e.stopImmediatePropagation()},true);
+ document.addEventListener('pointerup',e=>{if(!pressT)return;const held=performance.now()-pressT;pressT=0;clearTimeout(pressTimer);
+  if(held<1200&&after()){try{window.mdMelt&&window.mdMelt.reset()}catch(e2){}}},true);
+ document.addEventListener('pointercancel',()=>{pressT=0;clearTimeout(pressTimer)},true);
+
+ // 입구 ③: 화면을 돌아다니던 칼리가 가끔 떠나지 않고 바닥 해치로 쏙 들어감 → 해치를 누르면 따라 내려감 (from=karly)
+ const LURE_P=.3;let hatch=null;
+ function lure(){if(hatch||open_||typeof PET==='undefined'||PET.mode==='off')return false;
+  const x=Math.max(40,Math.min(innerWidth-40,PET.x+PET.dir*PW*.9)),y=PET.y;
+  PET.mode='idle';PET.act=1e9;PET.dir=x>PET.x?1:-1;
+  const h=document.createElement('button');h.id='kHatch';h.type='button';h.title=KL('칼리를 따라가기','Follow Karly');h.setAttribute('aria-label',h.title);
+  h.style.left=x+'px';h.style.top=Math.min(y,innerHeight-2)+'px';h.innerHTML='<i></i>';document.body.appendChild(h);hatch=h;requestAnimationFrame(()=>h.classList.add('on'));
+  try{snd&&snd('key')}catch(e){}
+  setTimeout(()=>{if(PET.mode!=='idle')return;petSay(KL('쉿… 따라올래요?','Psst… wanna follow me?'),1700)},300);
+  setTimeout(()=>{if(PET.mode!=='idle'||!PET.el)return;PET.el.classList.add('kdive');setTimeout(()=>{if(PET.el)PET.el.classList.remove('kdive');petHide()},650)},2200);
+  h.onclick=e=>{e.stopPropagation();const hh=hatch;hatch=null;hh.classList.add('go');setTimeout(()=>hh.remove(),500);try{if(PET.mode!=='off'){PET.el&&PET.el.classList.remove('kdive');petHide()}}catch(e2){}openLab('karly')};
+  setTimeout(()=>{if(hatch===h){hatch=null;h.classList.remove('on');setTimeout(()=>h.remove(),600)}},16000);return true}
+ window.mdKarlyLure=lure;
+ let lastMode='off';
+ setInterval(()=>{if(typeof PET==='undefined')return;const m=PET.mode;
+  if(m==='exit'&&lastMode!=='exit'&&!(typeof WP!=='undefined'&&WP.on)&&!open_&&!(typeof isPlaying==='function'&&isPlaying())&&Math.random()<LURE_P)lure();
+  lastMode=PET.mode},120);
+})();

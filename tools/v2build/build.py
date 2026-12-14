@@ -207,7 +207,7 @@ function v1Colors(){const b=VT.stops[0][1],r=document.documentElement.style,c='#
  r.setProperty('--glow',c);r.setProperty('--ink',c);r.setProperty('--dim',a(.6));r.setProperty('--line',a(.4));r.setProperty('--pan','rgba(0,8,4,.9)');r.setProperty('--bg','#000');r.setProperty('--yel','#ffd166');r.setProperty('--red','#ff5a3c');r.setProperty('--accD',a(.18));r.setProperty('--vline',a(DM?.32:.55));
  try{applyTheme('crt')}catch(e){}}
 """
-code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'core3d.js').read()+"\n"+open(B+'crtfx.js').read()+"\n"+open(B+'gridfx.js').read()+"\n"+open(B+'ctrlamb.js').read()+"\n"+open(B+'uifx.js').read()+"\n"+open(B+'modes.js').read()+"\n"+open(B+'meltfx.js').read()+"\n"+open(B+'city.js').read()+"\n"+open(B+'city_people.js').read()+"\n"+'window.MD_RAIN="'+__import__('base64').b64encode(open(B+'rain_loop.mp3','rb').read()).decode()+'";'+"\n"+open(B+'city_sfx.js').read()+"\n"+open(B+'city3d.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'wpcity.js').read()+"\n"+open(B+'glue_tail.js').read()
+code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'core3d.js').read()+"\n"+open(B+'crtfx.js').read()+"\n"+open(B+'gridfx.js').read()+"\n"+open(B+'ctrlamb.js').read()+"\n"+open(B+'uifx.js').read()+"\n"+open(B+'modes.js').read()+"\n"+open(B+'meltfx.js').read()+"\n"+open(B+'labgate.js').read()+"\n"+open(B+'city.js').read()+"\n"+open(B+'city_people.js').read()+"\n"+'window.MD_RAIN="'+__import__('base64').b64encode(open(B+'rain_loop.mp3','rb').read()).decode()+'";'+"\n"+open(B+'city_sfx.js').read()+"\n"+open(B+'city3d.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'wpcity.js').read()+"\n"+open(B+'glue_tail.js').read()
 code=code.replace("if(LS.get('tut')!=='done')startTut()},900)","mdModeGate(()=>{if(LS.get('tut')!=='done')startTut()})},900)",1)
 assert 'mdModeGate(()=>' in code
 code=code.replace("$v('skipB').addEventListener('click',endIntro);","$v('skipB').addEventListener('click',()=>{if(window.mdJumpTitle&&powered)mdJumpTitle();else endIntro()});",1)
@@ -218,6 +218,7 @@ assert "mdJumpTitle();else endIntro()}},true)" in code
 end=s.index("}\n</script>\n<script type=\"text/plain\" id=\"lamesrc\">")
 s=s[:end]+code+"\n"+s[end:]
 import json as _j
+import subprocess as _sp;_sp.run(['python3',B+'lab/patch.py'],check=True)
 _d=_j.load(open(B+'i18n_dict.json'));_d['r']=_j.load(open(B+'i18n_rich.json'))
 _code=open(B+'i18n.js').read().replace('__I18N__',_j.dumps(_d,ensure_ascii=False).replace('<','\\u003c'))
 import gzip as _gz,base64 as _b64,sys as _sys

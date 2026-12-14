@@ -817,3 +817,6 @@
 831|O som é muito importante neste jogo. Com fones de ouvido fica muito mais vivo. Comece com o volume um pouco baixo.
 832|Entendi · Continuar
 833|Enter ou toque na tela
+834|> Linha de emergência da ala B respondendo (1)…
+835|Psiu… quer me seguir?
+836|Seguir a Karly

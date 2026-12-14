@@ -819,3 +819,6 @@
 831|Le son compte beaucoup dans ce jeu. Avec un casque ou des écouteurs, c'est bien plus saisissant. Commencez avec un volume un peu bas.
 832|Compris · Continuer
 833|Entrée ou touchez l'écran
+834|> Ligne d'urgence du bâtiment B en réponse (1)…
+835|Psst… tu me suis ?
+836|Suivre Karly

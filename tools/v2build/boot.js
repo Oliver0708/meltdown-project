@@ -270,7 +270,7 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
  // ── 1.6: 드라이브는 금방, 센서는 하나가 응답 없음 → 재시도
  if(!await W(1.6))return;{let b0=buf+'Detecting Primary Drive ...... ';S_.seek();await spin(b0,420);buf=b0+'<span class="ok">CORE-DISK 13F</span>\n';draw();
   b0=buf+'Detecting Neutron Sensors .... ';S_.seek();await spin(b0,650);if(!booting)return;buf=b0+'<span class="warn">3 found</span>\n';draw();S_.bad();shakeCrt(1);
-  await sleep(240);buf+='<span class="warn">  ! SENSOR #4 응답 없음</span>\n';draw();S_.bad();
+  await sleep(240);buf+='<span class="warn s4">  ! SENSOR #4 응답 없음</span>\n';draw();S_.bad();
   await sleep(380);buf+='  재시도 1/3 ';draw();await dots(3,210);buf+=' <span class="warn">실패</span>\n';draw();S_.bad();
   await sleep(160);buf+='  재시도 2/3 ';draw();await dots(3,110);const b1=buf;await spin(b1,Math.max(120,(INTRO_P+2.96-nowBar())*BT*1000))}
  if(!await W(3))return;buf+=' <span class="ok">연결됨 · 4 found</span>\n\n';draw();S_.ok();setTimeout(()=>S_.beep(),90);

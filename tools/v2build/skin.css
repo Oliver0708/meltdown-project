@@ -1039,3 +1039,20 @@ html:not(:lang(ko)) .tt-tabs button{letter-spacing:.04em;padding-inline:3px;over
 @keyframes mwIn{to{opacity:.95}}
 @media (max-width:520px){#mdWarn .mw-box{padding:14px 14px 12px}#mdWarn p{font-size:12.5px}}
 @media (min-width:900px){#mdWarn .mw-box{width:min(700px,100%);padding:22px 26px 18px}#mdWarn p{font-size:14.5px}#mdWarn h3{font-size:15.5px}#mdWarn .mw-sm{font-size:13px}}
+/* 지하 연구소 이스터에그 */
+#term .s4{cursor:pointer;pointer-events:auto}
+#term .s4:hover{text-decoration:underline dotted;filter:brightness(1.4)}
+.mm-after .mm-b{opacity:.42;animation:mmB 2.4s steps(2) infinite;color:#ffb38a}
+@keyframes mmB{50%{opacity:.18}}
+#mdLab{position:fixed;inset:0;z-index:2147483100;background:#000;opacity:0;transition:opacity .8s}
+#mdLab.on{opacity:1}#mdLab.out{opacity:0}
+#mdLab iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity 1.2s;background:#000}
+#mdLab.ready iframe{opacity:1}
+body.lab-on{overflow:hidden}
+#kHatch{position:fixed;z-index:26;width:52px;height:12px;margin:-12px 0 0 -26px;padding:0;border:1px solid rgba(125,255,154,.85);border-radius:2px;background:repeating-linear-gradient(90deg,#020a05 0 4px,#14442a 4px 6px);box-shadow:0 0 10px rgba(125,255,154,.35),inset 0 2px 4px #000;cursor:pointer;transform:scaleX(0);transition:transform .35s steps(5);min-height:0}
+#kHatch.on{transform:scaleX(1);animation:kH 1.6s steps(2) infinite .4s}
+#kHatch.go{transform:scaleY(2.2);opacity:0;transition:.4s}
+#kHatch::after{content:'';position:absolute;inset:-14px -8px}
+@keyframes kH{50%{box-shadow:0 0 18px rgba(125,255,154,.7),inset 0 2px 4px #000}}
+#karPet.kdive{animation:kDive .6s steps(6) forwards}
+@keyframes kDive{to{clip-path:inset(0 0 100% 0);margin-top:30px}}

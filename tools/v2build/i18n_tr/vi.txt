@@ -826,3 +826,6 @@
 831|Âm thanh rất quan trọng trong trò chơi này. Đeo tai nghe sẽ sống động hơn nhiều. Lúc đầu hãy để âm lượng thấp một chút.
 832|Đã hiểu · Tiếp tục
 833|Enter hoặc chạm màn hình
+834|> Đường dây khẩn cấp khu B đang phản hồi (1)…
+835|Suỵt… đi theo tớ không?
+836|Đi theo Karly

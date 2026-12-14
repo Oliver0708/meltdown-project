@@ -818,3 +818,13 @@
 821|ÇEKİRDEK
 822|değişti
 823|Çal
+824|Başlamadan önce
+825|Işığa duyarlı nöbet uyarısı
+826|Bu oyunda hızlı yanıp sönen ışıklar, güçlü parlamalar ve ekran sarsıntısı vardır. Az sayıda kişi bu tür ışıklar nedeniyle nöbet geçirebilir. Sizde ya da ailenizde nöbet veya epilepsi öyküsü varsa oynamadan önce bir doktora danışın. Baş dönmesi, görme bozukluğu, gözde veya yüzde seğirme ya da kasılma hissederseniz hemen bırakın ve dinlenin.
+827|Parlamaları ve ekran sarsıntısını Ayarlar'daki Grafik sekmesinden kapatabilirsiniz.
+828|Korku öğeleri
+829|Bazı sahnelerde ani yüksek sesler, gerilimli anlar ve korku öğeleri bulunur.
+830|Kulaklık önerilir
+831|Bu oyunda ses çok önemli. Kulaklıkla çok daha canlı bir deneyim yaşarsınız. Başta ses düzeyini biraz düşük tutun.
+832|Anladım · Devam
+833|Enter veya ekrana dokun

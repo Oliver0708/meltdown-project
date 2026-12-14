@@ -807,3 +807,13 @@
 821|NÚCLEO
 822|alterado
 823|Tocar
+824|Antes de começar
+825|Aviso de epilepsia fotossensível
+826|Este jogo contém luzes piscando rapidamente, clarões fortes e tremores de tela. Um pequeno número de pessoas pode ter crises causadas por luzes assim. Se você ou alguém da sua família já teve convulsões ou epilepsia, consulte um médico antes de jogar. Se sentir tontura, alterações na visão, tremores nos olhos ou no rosto, ou convulsões, pare imediatamente e descanse.
+827|Você pode desligar os clarões e o tremor de tela na aba Gráficos das Configurações.
+828|Elementos de terror
+829|Algumas cenas têm sons altos repentinos, momentos de tensão e elementos de terror.
+830|Recomendamos usar fones de ouvido
+831|O som é muito importante neste jogo. Com fones de ouvido fica muito mais vivo. Comece com o volume um pouco baixo.
+832|Entendi · Continuar
+833|Enter ou toque na tela

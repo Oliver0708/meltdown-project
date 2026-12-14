@@ -755,7 +755,17 @@
   "멜트다운은 출력이 저절로 올라가다가 마지막에 노심이 터지고 모니터까지 나가 버려요. 화면을 누르면 다시 켜져요. 루프 잼은 터지지 않고 계속 돌아서, 레버로 직접 조절하시면 돼요.": "In Meltdown, power climbs on its own until the core blows and takes the monitor down with it. Tap the screen to turn it back on. Loop jam never explodes and keeps going, so you steer it with the lever.",
   "톱니바퀴를 누르면 설정이 나와요. 일반 · 그래픽 · 소리 · 정보, 네 칸으로 나뉘어 있어요. 화면이 버벅이면 그래픽 칸에서 성능을 낮춰 보세요.": "The gear opens Settings, split into four tabs: General · Graphics · Sound · Info. If things stutter, lower Performance in the Graphics tab.",
   "경보가 부담되면": "If the alarm is too much",
-  "사이렌은 소리 칸, 붉은 경고 띠랑 번쩍임은 그래픽 칸에서 끌 수 있어요. 배경화면이랑 앱 설치는 정보 칸에 있어요. 그럼 즐거운 작업 되세요! 🐾": "You can turn off the siren in the Sound tab, and the red warning band and flashes in the Graphics tab. Wallpapers and app install are in the Info tab. Have a great session! 🐾"
+  "사이렌은 소리 칸, 붉은 경고 띠랑 번쩍임은 그래픽 칸에서 끌 수 있어요. 배경화면이랑 앱 설치는 정보 칸에 있어요. 그럼 즐거운 작업 되세요! 🐾": "You can turn off the siren in the Sound tab, and the red warning band and flashes in the Graphics tab. Wallpapers and app install are in the Info tab. Have a great session! 🐾",
+  "시작하기 전에": "Before you start",
+  "광과민성 발작 주의": "Photosensitive seizure warning",
+  "이 게임에는 빠르게 깜빡이는 빛, 강한 섬광, 화면 흔들림이 나옵니다. 드물게 이런 빛 때문에 발작을 일으키는 분이 있습니다. 본인이나 가족 중 발작이나 뇌전증을 겪은 적이 있다면 시작하기 전에 의사와 상담하세요. 어지러움, 시야 이상, 눈이나 얼굴 떨림, 경련이 느껴지면 바로 멈추고 쉬세요.": "This game contains rapidly flashing lights, intense flashes and screen shaking. A small number of people may have seizures triggered by lights like these. If you or anyone in your family has had seizures or epilepsy, talk to a doctor before playing. If you feel dizzy or notice changes in your vision, twitching of the eyes or face, or convulsions, stop right away and rest.",
+  "섬광과 화면 흔들림은 설정의 그래픽 탭에서 끌 수 있습니다.": "You can turn off flashes and screen shake in the Graphics tab of Settings.",
+  "공포 요소": "Horror elements",
+  "일부 장면에 갑작스러운 큰 소리, 긴장감을 주는 연출, 공포 요소가 들어 있습니다.": "Some scenes contain sudden loud sounds, tense moments and horror elements.",
+  "헤드셋 착용 권장": "Headphones recommended",
+  "소리가 중요한 게임이에요. 헤드셋이나 이어폰을 쓰면 훨씬 생생하게 즐길 수 있어요. 처음엔 볼륨을 조금 낮춰 두세요.": "Sound matters a lot in this game. Headphones or earphones make it far more vivid. Start with the volume a little low.",
+  "확인했어요 · 계속": "Got it · Continue",
+  "Enter 또는 화면 터치": "Enter or tap the screen"
  },
  "t": [
   [

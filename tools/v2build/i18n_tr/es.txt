@@ -809,3 +809,13 @@
 821|NÚCLEO
 822|modificado
 823|Tocar
+824|Antes de empezar
+825|Aviso de epilepsia fotosensible
+826|Este juego contiene luces que parpadean rápido, destellos intensos y sacudidas de pantalla. Un pequeño número de personas puede sufrir crisis por luces como estas. Si tú o alguien de tu familia ha tenido convulsiones o epilepsia, consulta a un médico antes de jugar. Si notas mareo, alteraciones de la vista, espasmos en los ojos o la cara, o convulsiones, para de inmediato y descansa.
+827|Puedes desactivar los destellos y las sacudidas en la pestaña Gráficos de los Ajustes.
+828|Elementos de terror
+829|Algunas escenas contienen sonidos fuertes repentinos, momentos de tensión y elementos de terror.
+830|Se recomiendan auriculares
+831|El sonido es muy importante en este juego. Con auriculares se vive mucho más. Empieza con el volumen un poco bajo.
+832|Entendido · Continuar
+833|Enter o toca la pantalla

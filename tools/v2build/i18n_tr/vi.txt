@@ -816,3 +816,13 @@
 821|LÕI
 822|đã đổi
 823|Chơi
+824|Trước khi bắt đầu
+825|Cảnh báo động kinh do ánh sáng
+826|Trò chơi có ánh sáng nhấp nháy nhanh, chớp sáng mạnh và rung màn hình. Một số ít người có thể bị co giật do loại ánh sáng này. Nếu bạn hoặc người trong gia đình từng bị co giật hay động kinh, hãy hỏi ý kiến bác sĩ trước khi chơi. Nếu thấy chóng mặt, nhìn bất thường, giật mắt hoặc mặt, hay co giật, hãy dừng ngay và nghỉ ngơi.
+827|Bạn có thể tắt chớp sáng và rung màn hình ở thẻ Đồ họa trong Cài đặt.
+828|Yếu tố kinh dị
+829|Một số cảnh có âm thanh lớn bất ngờ, tình tiết căng thẳng và yếu tố kinh dị.
+830|Nên đeo tai nghe
+831|Âm thanh rất quan trọng trong trò chơi này. Đeo tai nghe sẽ sống động hơn nhiều. Lúc đầu hãy để âm lượng thấp một chút.
+832|Đã hiểu · Tiếp tục
+833|Enter hoặc chạm màn hình

@@ -813,3 +813,13 @@
 821|KERN
 822|geändert
 823|Spielen
+824|Bevor du startest
+825|Warnhinweis zu lichtempfindlicher Epilepsie
+826|Dieses Spiel enthält schnell blinkende Lichter, starke Blitze und Bildschirmwackeln. Bei einer kleinen Zahl von Menschen können solche Lichter Anfälle auslösen. Wenn du oder jemand in deiner Familie schon einmal Anfälle oder Epilepsie hatte, sprich vor dem Spielen mit einem Arzt. Wenn dir schwindlig wird, du Sehstörungen, Zuckungen an Augen oder Gesicht oder Krämpfe bemerkst, hör sofort auf und ruh dich aus.
+827|Blitze und Bildschirmwackeln kannst du im Tab Grafik der Einstellungen ausschalten.
+828|Horror-Elemente
+829|Einige Szenen enthalten plötzliche laute Geräusche, angespannte Momente und Horror-Elemente.
+830|Kopfhörer empfohlen
+831|Klang ist in diesem Spiel sehr wichtig. Mit Kopfhörern wirkt alles viel lebendiger. Fang mit etwas leiserer Lautstärke an.
+832|Verstanden · Weiter
+833|Enter oder Bildschirm antippen

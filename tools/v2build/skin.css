@@ -1019,3 +1019,23 @@ html:lang(ar) .tt-sub,html:lang(hi) .tt-sub,html:lang(th) .tt-sub{padding-left:0
 /* 긴 번역이 넘치지 않게 */
 html:not(:lang(ko)) .tt-sub{letter-spacing:.22em;padding-left:.22em;max-width:92vw;margin-inline:auto;white-space:normal;line-height:1.5}
 html:not(:lang(ko)) .tt-tabs button{letter-spacing:.04em;padding-inline:3px;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,3.1vw,13px)}
+/* 공방 → 인트로 사이 주의 화면 */
+#mdWarn{position:fixed;inset:0;z-index:2147482000;background:radial-gradient(ellipse at 50% 40%,#06120b,#000 75%);display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));opacity:0;transition:opacity .45s;overflow:auto;--w:var(--acc,#7dffa5);font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace)}
+#mdWarn.on{opacity:1}#mdWarn.off{opacity:0}
+#mdWarn .mw-box{width:min(640px,100%);border:1px solid color-mix(in srgb,var(--w) 45%,transparent);background:rgba(0,10,4,.72);box-shadow:0 0 40px color-mix(in srgb,var(--w) 12%,transparent),inset 0 0 30px rgba(0,0,0,.6);padding:18px 20px 16px;color:color-mix(in srgb,var(--w) 70%,#fff);transform:translateY(8px);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#mdWarn.on .mw-box{transform:none}
+#mdWarn .mw-hd{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed color-mix(in srgb,var(--w) 30%,transparent)}
+#mdWarn .mw-tag{background:var(--w);color:#021;font-weight:800;font-size:11px;letter-spacing:.2em;padding:3px 8px}
+#mdWarn .mw-tt{font-weight:700;font-size:15px;letter-spacing:.08em;color:var(--w);text-shadow:0 0 10px color-mix(in srgb,var(--w) 50%,transparent)}
+#mdWarn .mw-it{display:grid;grid-template-columns:34px 1fr;gap:10px;margin:12px 0}
+#mdWarn .mw-ic{font-size:22px;line-height:1.2;text-align:center;color:var(--w);text-shadow:0 0 12px color-mix(in srgb,var(--w) 60%,transparent)}
+#mdWarn .mw-it:first-of-type .mw-ic{color:#ffd166;text-shadow:0 0 12px rgba(255,209,102,.6)}
+#mdWarn h3{margin:0 0 4px;font-size:14px;letter-spacing:.06em;color:var(--w)}
+#mdWarn p{margin:0 0 4px;font:13px/1.6 var(--sans,system-ui,sans-serif);color:rgba(220,240,228,.86)}
+#mdWarn .mw-sm{font-size:12px;opacity:.7}
+#mdWarn .mw-go{display:block;margin:16px auto 6px;padding:11px 26px;background:transparent;border:1px solid var(--w);color:var(--w);font:700 13px var(--mono,monospace);letter-spacing:.14em;cursor:pointer;opacity:0;animation:mwIn .4s 1.2s forwards}
+#mdWarn .mw-go:hover,#mdWarn .mw-go:focus-visible{background:var(--w);color:#021;outline:none}
+#mdWarn .mw-hint{text-align:center;font-size:11px;letter-spacing:.12em;opacity:0;animation:mwIn .4s 1.4s forwards;color:color-mix(in srgb,var(--w) 55%,transparent)}
+@keyframes mwIn{to{opacity:.95}}
+@media (max-width:520px){#mdWarn .mw-box{padding:14px 14px 12px}#mdWarn p{font-size:12.5px}}
+@media (min-width:900px){#mdWarn .mw-box{width:min(700px,100%);padding:22px 26px 18px}#mdWarn p{font-size:14.5px}#mdWarn h3{font-size:15.5px}#mdWarn .mw-sm{font-size:13px}}

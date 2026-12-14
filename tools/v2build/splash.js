@@ -208,10 +208,23 @@
   T.push(setTimeout(()=>{run(kar,kpaint,R1,0);run(elli,epaint,R2,90)},420));
   T.push(setTimeout(()=>{sp.classList.add('cut');nz.remove();dump.remove();sx('cut')},END*1000));
   T.push(setTimeout(()=>{sp.classList.remove('gl','cut','on');sp.classList.add('flat');load(1400,true)},END*1000+380))}
- function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();try{const d_=sp.querySelector('.wd-dust');if(d_){d_.width=0;d_.height=0}}catch(e){}glStop();voidBoot()},450)}
+ function finish(){if(done)return;done=true;if(SX)SX.close(1600);T.forEach(x=>{clearTimeout(x);clearInterval(x)});sp.classList.add('out');setTimeout(()=>{sp.remove();try{const d_=sp.querySelector('.wd-dust');if(d_){d_.width=0;d_.height=0}}catch(e){}glStop();mdWarn(voidBoot)},450)}
  // 시그니처 뒤: 완전한 어둠 → 누군가 걸어와 의자에 앉고 → 컴퓨터 스위치 딸깍 → 팬·하드디스크 → '삑' → 기존 CRT 켜짐과 부팅 오프닝
  const VW=2.2,VB=5.75+VW;   // VW: 자리에 앉은 뒤 전원을 켜기까지 쉬는 시간
  function pwrHide(){const pw=document.getElementById('pwr');if(pw&&!pw.classList.contains('gone'))pw.classList.add('void')}
+ // ── 공방 → 인트로 사이: 광과민성·공포 요소 주의와 헤드셋 권장. 눌러서 확인해야 넘어감
+ function mdWarn(next){const prevT=window.__mdTitle;window.__mdTitle=1;const w=document.createElement('div');w.id='mdWarn';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML=`<div class="mw-box"><div class="mw-hd"><span class="mw-tag">NOTICE.TXT</span><span class="mw-tt">시작하기 전에</span></div>
+  <div class="mw-it"><div class="mw-ic">⚠</div><div><h3>광과민성 발작 주의</h3><p>이 게임에는 빠르게 깜빡이는 빛, 강한 섬광, 화면 흔들림이 나옵니다. 드물게 이런 빛 때문에 발작을 일으키는 분이 있습니다. 본인이나 가족 중 발작이나 뇌전증을 겪은 적이 있다면 시작하기 전에 의사와 상담하세요. 어지러움, 시야 이상, 눈이나 얼굴 떨림, 경련이 느껴지면 바로 멈추고 쉬세요.</p><p class="mw-sm">섬광과 화면 흔들림은 설정의 그래픽 탭에서 끌 수 있습니다.</p></div></div>
+  <div class="mw-it"><div class="mw-ic">☢</div><div><h3>공포 요소</h3><p>일부 장면에 갑작스러운 큰 소리, 긴장감을 주는 연출, 공포 요소가 들어 있습니다.</p></div></div>
+  <div class="mw-it"><div class="mw-ic">🎧</div><div><h3>헤드셋 착용 권장</h3><p>소리가 중요한 게임이에요. 헤드셋이나 이어폰을 쓰면 훨씬 생생하게 즐길 수 있어요. 처음엔 볼륨을 조금 낮춰 두세요.</p></div></div>
+  <button class="mw-go" type="button">확인했어요 · 계속</button><div class="mw-hint">Enter 또는 화면 터치</div></div>`;
+  document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));try{sx('blip')}catch(e){}
+  const t0=performance.now();let gone=false;
+  const go=e=>{if(gone)return;if(performance.now()-t0<1200){if(e){e.preventDefault();e.stopPropagation()}return}if(e){e.preventDefault();e.stopPropagation()}gone=true;try{sx('pop')}catch(e2){}
+   removeEventListener('keydown',kd,true);w.classList.remove('on');w.classList.add('off');setTimeout(()=>{w.remove();window.__mdTitle=0;next()},520)};
+  const kd=e=>{e.stopPropagation();if(e.key==='Enter'||e.key===' '||e.key==='Escape')go(e);else e.preventDefault()};
+  addEventListener('keydown',kd,true);w.addEventListener('click',go);setTimeout(()=>{try{w.querySelector('.mw-go').focus({preventScroll:true})}catch(e){}},1250)}
  function voidBoot(){const pw=document.getElementById('pwr');if(!pw||pw.classList.contains('gone')){window.__mdSig=0;document.body.classList.remove('sig-on');return}
   pw.classList.add('void');const snd=LS.get('snd')!=='0'&&VOL.intro>0;
   try{if(snd&&typeof aInit==='function')aInit()}catch(e){}
@@ -291,7 +304,7 @@
  // ── 타이틀 화면: PROJECT MELTDOWN · 시작 / 옵션 / 종료 (시작을 누르는 터치로 소리도 풀림)
  let unl=false;function unlockA(){if(!unl){unl=true;if(!SX)SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}}
   try{SX&&SX.resume&&SX.resume()}catch(e){}try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state!=='running')IDLE.ac.resume()}catch(e){}}
- function ungate(){if(!gated)return;gated=false;window.__mdTitle=0;const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
+ function ungate(){if(!gated)return;gated=false;const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
  setTimeout(()=>{tt.classList.add('go');ttRun=false;setTimeout(()=>{CITY&&CITY.stop();tt.remove()},700);setTimeout(startSig,520)},BU)}
  gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');if(LS.get('sigCss')!=='1'&&hasGL())loadGL();
  const tt=document.createElement('div');tt.className='tt ld';window.__mdSig=1;

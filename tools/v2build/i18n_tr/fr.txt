@@ -809,3 +809,13 @@
 821|CŒUR
 822|modifié
 823|Jouer
+824|Avant de commencer
+825|Avertissement sur l'épilepsie photosensible
+826|Ce jeu contient des lumières qui clignotent rapidement, des flashs intenses et des tremblements d'écran. Un petit nombre de personnes peuvent faire des crises déclenchées par ce type de lumière. Si vous ou un membre de votre famille avez déjà eu des crises ou de l'épilepsie, consultez un médecin avant de jouer. En cas de vertiges, de troubles de la vue, de contractions des yeux ou du visage, ou de convulsions, arrêtez immédiatement et reposez-vous.
+827|Vous pouvez désactiver les flashs et les tremblements d'écran dans l'onglet Graphismes des Réglages.
+828|Éléments d'horreur
+829|Certaines scènes contiennent des bruits forts soudains, des moments de tension et des éléments d'horreur.
+830|Casque recommandé
+831|Le son compte beaucoup dans ce jeu. Avec un casque ou des écouteurs, c'est bien plus saisissant. Commencez avec un volume un peu bas.
+832|Compris · Continuer
+833|Entrée ou touchez l'écran

@@ -816,3 +816,13 @@
 821|INTI
 822|diubah
 823|Main
+824|Sebelum mulai
+825|Peringatan kejang fotosensitif
+826|Game ini berisi cahaya yang berkedip cepat, kilatan kuat, dan guncangan layar. Sebagian kecil orang bisa mengalami kejang karena cahaya seperti ini. Jika kamu atau anggota keluargamu pernah mengalami kejang atau epilepsi, konsultasikan dengan dokter sebelum bermain. Jika merasa pusing, penglihatan berubah, mata atau wajah berkedut, atau kejang, segera berhenti dan istirahat.
+827|Kilatan dan guncangan layar bisa dimatikan di tab Grafis pada Pengaturan.
+828|Unsur horor
+829|Beberapa adegan berisi suara keras mendadak, momen menegangkan, dan unsur horor.
+830|Disarankan memakai headphone
+831|Suara sangat penting di game ini. Headphone atau earphone membuatnya jauh lebih hidup. Mulailah dengan volume yang agak rendah.
+832|Mengerti · Lanjut
+833|Enter atau ketuk layar

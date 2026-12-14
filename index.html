@@ -4135,14 +4135,44 @@ window.mdSigGL=function(host,opt){
    // 비에 젖어 번진 듯 흐리게 한 번 더 덮기
    g.fillStyle='rgba(20,26,34,.18)';g.fillRect(0,0,w,h)});
  const WX=8,WY=53,WW=40,WH=46;
- const glass=new T3.Mesh(new T3.PlaneGeometry(WW,WH),new T3.MeshBasicMaterial({map:tex(nightC),color:0xc0c8dc}));glass.position.set(WX,WY,WZ+.2);room.add(glass);
- const rainC=document.createElement('canvas');rainC.width=256;rainC.height=288;const rg_=rainC.getContext('2d'),rainT=new T3.CanvasTexture(rainC);
- const rainM=new T3.Mesh(new T3.PlaneGeometry(WW,WH),new T3.MeshBasicMaterial({map:rainT,transparent:true,depthWrite:false,blending:T3.AdditiveBlending,opacity:.9}));rainM.position.set(WX,WY,WZ+.3);room.add(rainM);
- const RD=[...Array(70)].map(()=>({x:rnd()*256,y:rnd()*288,r:.6+rnd()*1.6})),RS=[...Array(9)].map(()=>({x:rnd()*256,y:rnd()*288,v:20+rnd()*60,l:8+rnd()*26,w:rnd()}));let rainLT=0;
- function rainUpd(T){if(T-rainLT<.05)return;const dt=Math.min(.1,T-rainLT);rainLT=T;rg_.clearRect(0,0,256,288);
-  for(const d of RD){rg_.fillStyle='rgba(190,205,220,.11)';rg_.beginPath();rg_.arc(d.x,d.y,d.r,0,6.283);rg_.fill();rg_.fillStyle='rgba(255,255,255,.18)';rg_.fillRect(d.x-d.r*.3,d.y-d.r*.5,.8,.8)}
-  for(const s of RS){s.y+=s.v*dt*(.6+.8*Math.sin(T*1.3+s.w*9)**2);s.x+=Math.sin(T*2+s.w*7)*.15;if(s.y-s.l>288){s.y=-5;s.x=rnd()*256;s.v=20+rnd()*60}const gr=rg_.createLinearGradient(0,s.y-s.l,0,s.y);gr.addColorStop(0,'rgba(200,220,235,0)');gr.addColorStop(1,'rgba(220,235,245,.45)');rg_.strokeStyle=gr;rg_.lineWidth=1.4;rg_.beginPath();rg_.moveTo(s.x,s.y-s.l);rg_.lineTo(s.x,s.y);rg_.stroke();rg_.fillStyle='rgba(235,245,255,.6)';rg_.beginPath();rg_.arc(s.x,s.y,1.6,0,6.283);rg_.fill()}
-  rainT.needsUpdate=true}
+ // 젖은 유리: 창밖은 김이 서려 뿌옇고, 물방울 속만 맑게 비치며 거꾸로 굴절됨. 큰 방울은 멈칫거리며 흘러내리고 지나간 자리엔 맑은 길과 잔방울이 남음
+ const blurC=(()=>{const a=document.createElement('canvas');a.width=72;a.height=81;const ga=a.getContext('2d');ga.imageSmoothingQuality='high';ga.drawImage(nightC,0,0,72,81);
+  const b=document.createElement('canvas');b.width=100;b.height=112;const gb=b.getContext('2d');gb.imageSmoothingQuality='high';gb.drawImage(a,0,0,100,112);
+  const c=cv(200,225,(g,w,h)=>{g.imageSmoothingQuality='high';g.drawImage(b,0,0,w,h);g.fillStyle='rgba(120,140,160,.07)';g.fillRect(0,0,w,h)});a.width=b.width=0;return c})();
+ const glassM=new T3.ShaderMaterial({uniforms:{tS:{value:tex(nightC)},tB:{value:tex(blurC)},uT:{value:0},uC:{value:new T3.Color(0xc0c8dc)},uA:{value:WW/WH}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tS,tB;uniform float uT,uA;uniform vec3 uC;varying vec2 vUv;
+vec3 h3(float p){vec3 q=fract(vec3(p)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
+// 붙어 있는 잔방울: 칸마다 하나, 생겼다가 천천히 마름
+vec3 beads(vec2 p,float sc,float t,float dens){p*=sc;vec2 id=floor(p),f=fract(p)-.5;vec3 n=h3(id.x*71.3+id.y*113.7+sc);
+ vec2 c=(n.xy-.5)*.55;float life=fract(t*.035+n.x*7.31);float r=(.1+.27*n.z*n.z)*smoothstep(0.,.08,life)*smoothstep(1.,.75,life)*step(dens,n.y);
+ vec2 d=f-c;d.y*=1.12;float l=length(d);float m=r>1e-3?smoothstep(r,r*.45,l):0.;return vec3(d/max(r,1e-3)*m,m);}
+float wob(float y,vec3 n,float cw){return (n.z-.5)*cw*.45+cw*.09*sin(y*23.+n.x*6.)+cw*.05*sin(y*61.+n.y*4.);}
+// 흘러내리는 방울: 기둥마다 하나, 멈칫멈칫 내려가며 꼬리에 맑은 길과 잔방울을 남김
+vec3 slide(vec2 p,float t,float nc,float sd){float cw=uA/nc;float col=floor(p.x/cw);vec3 n=h3(col*17.13+sd);
+ float lx=p.x-(col+.5)*cw;float sp=.045+.08*n.x;float tt=t*sp+n.y*3.;
+ float s=floor(tt*3.)+pow(fract(tt*3.),3.);float hy=1.15-fract(s/3.+n.z)*1.45;
+ float R=cw*(.2+.12*n.x);vec2 dv=vec2(lx-wob(hy,n,cw),p.y-hy);dv.y*=dv.y>0.?.62:1.15;float l=length(dv);float m=smoothstep(R,R*.42,l);
+ float above=p.y-hy;float tl=.22+.25*n.y;float tx=abs(lx-wob(p.y,n,cw));
+ float trail=smoothstep(R*.75,R*.25,tx)*smoothstep(tl,0.,above)*step(0.,above);
+ float ty=fract(above*34.+n.x)-.5;float tr=R*.32*smoothstep(tl,0.,above)*step(.3,h3(floor(above*34.+n.x)+col).x);
+ vec2 td=vec2(lx-wob(p.y,n,cw),ty/34.);float tm=tr>1e-4?smoothstep(tr,tr*.4,length(td))*step(0.,above):0.;
+ vec2 nr=dv/max(R,1e-3)*m+td/max(tr,1e-4)*tm*.6;return vec3(nr,max(max(m,tm),trail*.55));}
+void main(){vec2 p=vec2(vUv.x*uA,vUv.y);float t=uT;
+ vec3 s1=slide(p,t,7.,3.),s2=slide(p+vec2(.11,0.),t*1.17+9.,11.,7.);float tr=clamp(s1.z+s2.z,0.,1.);
+ vec3 a=beads(p,17.,t,.45),b=beads(p+3.17,31.,t*1.3,.32);float keep=1.-smoothstep(.2,.6,tr);
+ vec2 nr=(a.xy*.55+b.xy*.4)*keep+s1.xy+s2.xy;float clr=clamp((a.z*.85+b.z*.75)*keep+tr,0.,1.);
+ vec3 sharp=texture2D(tS,vUv-nr*.045).rgb,fog=texture2D(tB,vUv+nr*.006).rgb;
+ vec3 col=mix(fog*.9+.01,sharp*1.3+.018,clr);
+ float ln=length(nr);col*=1.-.3*smoothstep(.55,1.05,ln)*clr;col+=fog*.35*smoothstep(.2,.9,ln)*clr;
+ vec3 N=normalize(vec3(-nr*1.3,1.));float sp=pow(max(dot(N,normalize(vec3(-.35,.55,.76))),0.),36.)*clr;float sp2=pow(max(dot(N,normalize(vec3(.5,-.3,.81))),0.),30.)*clr;
+ col+=sp*vec3(1.,.88,.7)*1.3+sp2*vec3(.55,.7,.9)*.25;
+ gl_FragColor=vec4(col*uC,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}`});
+ const glass=new T3.Mesh(new T3.PlaneGeometry(WW,WH),glassM);glass.position.set(WX,WY,WZ+.2);room.add(glass);
+ function rainUpd(T){glassM.uniforms.uT.value=T}
  {const fm=new T3.MeshStandardMaterial({color:0xe9e2d6,roughness:.6}),bar=(w_,h_,x,y)=>{const b=new T3.Mesh(new T3.BoxGeometry(w_,h_,2.2),fm);b.position.set(WX+x,WY+y,WZ+1.1);room.add(b)};
   bar(WW+5,2.6,0,WH/2+1.3);bar(WW+5,2.6,0,-WH/2-1.3);bar(2.6,WH,-WW/2-1.3,0);bar(2.6,WH,WW/2+1.3,0);bar(1.4,WH,0,0);bar(WW,1.4,0,4);
   const sill=new T3.Mesh(new T3.BoxGeometry(WW+10,1.6,6),fm);sill.position.set(WX,WY-WH/2-3.4,WZ+3);sill.castShadow=true;room.add(sill)}
@@ -4259,6 +4289,7 @@ window.mdSigGL=function(host,opt){
   const c=camAt(t),D=Math.max(c[1]*fitK,(SEW/2+2.5)/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)),pt=c[2]*Math.PI/180,yw=c[3]*Math.PI/180;let jx=0,jy=0;const sk=seg(t,6.62,7.1);if(sk>0&&sk<1){const a=(1-sk)*(1-sk)*.9;jx=Math.sin(t*90)*a;jy=Math.cos(t*77)*a}
   cam.position.set(c[4]+Math.sin(yw)*Math.cos(pt)*D+jx,c[6]+Math.sin(pt)*D+jy,c[5]+Math.cos(yw)*Math.cos(pt)*D);const hh=T*1.0;cam.position.x+=(Math.sin(hh*1.3)+Math.sin(hh*2.9+1)*.5)*.22;cam.position.y+=(Math.sin(hh*1.7+2)+Math.sin(hh*3.7)*.4)*.18;
   cam.lookAt(c[4]+jx*.4+Math.sin(hh*.9+.5)*.25,c[6]+Math.sin(hh*1.1)*.15,c[5]);
+  if(window.__sigCam){const k=window.__sigCam;cam.position.set(WX+(k.x||0),WY+(k.y||0),WZ+k.d);cam.lookAt(WX+(k.x||0),WY+(k.y||0),WZ)}
   v3.copy(lamp.position).project(cam);{const on=v3.z<1&&Math.abs(v3.x)<1.15&&Math.abs(v3.y)<1.15;grade.uniforms.uFl.value.set(v3.x*.5+.5,v3.y*.5+.5,on?L*cl(1.2-Math.max(Math.abs(v3.x),Math.abs(v3.y))):0)}
   // 종이: 책상 위를 대각선으로 스르륵 미끄러져 들어옴 → 잠깐 멈춤 → 옆으로 펼침 → 위로 펼침
   if(T<PS){paper.visible=false}else{paper.visible=true;

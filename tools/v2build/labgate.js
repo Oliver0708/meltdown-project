@@ -5,16 +5,16 @@
 (function(){
  let open_=null;
  const pauseMain=()=>{const s=[];try{if(typeof AC!=='undefined'&&AC&&AC.state==='running'){AC.suspend();s.push(AC)}}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state==='running'){IDLE.ac.suspend();s.push(IDLE.ac)}}catch(e){}return s};
- function openLab(from){if(open_)return;const susp=pauseMain();
+ function openLab(from,stay){if(open_)return;const susp=pauseMain();
   const w=document.createElement('div');w.id='mdLab';w.innerHTML='<div class="ml-fade"></div>';document.body.appendChild(w);
   requestAnimationFrame(()=>w.classList.add('on'));
   const f=document.createElement('iframe');f.title='B-WING';f.setAttribute('allow','autoplay; fullscreen; pointer-lock');f.src='lab/index.html?from='+encodeURIComponent(from)+'&lang='+encodeURIComponent(window.MD_LANG||'ko');
   setTimeout(()=>{w.appendChild(f);f.addEventListener('load',()=>{w.classList.add('ready');try{f.focus()}catch(e){}})},900);
-  open_={w,f,from,susp};document.body.classList.add('lab-on')}
- function closeLab(){if(!open_)return;const {w,from,susp}=open_;open_=null;w.classList.remove('ready');w.classList.add('out');
+  open_={w,f,from,susp,stay:!!stay};document.body.classList.add('lab-on')}
+ function closeLab(){if(!open_)return;const {w,from,susp,stay}=open_;open_=null;w.classList.remove('ready');w.classList.add('out');
   setTimeout(()=>{w.remove();document.body.classList.remove('lab-on');susp.forEach(c=>{try{c.resume()}catch(e){}});
    if(from==='melt'){window.__mdLabClosing=1;try{window.mdMelt&&window.mdMelt.reset()}catch(e){}window.__mdLabClosing=0}
-   else if(from==='sensor'){try{window.mdJumpTitle&&window.mdJumpTitle()}catch(e){}}},700)}
+   else if(from==='sensor'&&!stay){try{window.mdJumpTitle&&window.mdJumpTitle()}catch(e){}}},700)}
  addEventListener('message',e=>{const d=e.data;if(d&&d.md==='lab-exit'&&open_&&e.source===open_.f.contentWindow)closeLab()});
  window.mdLabOpen=openLab;
 
@@ -52,8 +52,9 @@
   h.onclick=e=>{e.stopPropagation();const hh=hatch;hatch=null;hh.classList.add('go');setTimeout(()=>hh.remove(),500);try{if(PET.mode!=='off'){PET.el&&PET.el.classList.remove('kdive');petHide()}}catch(e2){}openLab('karly')};
   setTimeout(()=>{if(hatch===h){hatch=null;h.classList.remove('on');setTimeout(()=>h.remove(),600)}},16000);return true}
  window.mdKarlyLure=lure;
+ const lure_try=()=>{if(Math.random()<LURE_P)return lure();if(Math.random()<.25){try{petSay(KL('…바닥 아래에서 무슨 소리가 나요','…there\'s a sound under the floor'),1800)}catch(e){}}return true};
  let lastMode='off';
  setInterval(()=>{if(typeof PET==='undefined')return;const m=PET.mode;
-  if(m==='exit'&&lastMode!=='exit'&&!(typeof WP!=='undefined'&&WP.on)&&!open_&&!(window.mdPlaying&&mdPlaying())&&Math.random()<LURE_P)lure();
+  if(m==='exit'&&lastMode!=='exit'&&!(typeof WP!=='undefined'&&WP.on)&&!open_&&!(window.mdPlaying&&mdPlaying())&&!lure_try())0;
   lastMode=PET.mode},120);
 })();

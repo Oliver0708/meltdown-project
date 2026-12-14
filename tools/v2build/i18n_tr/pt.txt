@@ -822,3 +822,6 @@
 836|Seguir a Karly
 837|Reduzir flashes e tremores
 838|Seu dispositivo está com "Reduzir movimento" ativado, então já foram reduzidos.
+839|…tem um som embaixo do chão
+840|Subsolo da ala B
+841|Sem sinal · sem registro de inspeção

@@ -828,3 +828,6 @@
 836|Karly folgen
 837|Blitze & Wackeln reduzieren
 838|Auf deinem Gerät ist „Bewegung reduzieren“ an, daher sind sie bereits reduziert.
+839|…unter dem Boden ist ein Geräusch
+840|Keller Trakt B
+841|Kein Signal · keine Prüfung verzeichnet

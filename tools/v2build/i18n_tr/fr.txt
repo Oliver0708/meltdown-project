@@ -824,3 +824,6 @@
 836|Suivre Karly
 837|Réduire flashs et secousses
 838|« Réduire les animations » est activé sur ton appareil, ils sont donc déjà réduits.
+839|…il y a un bruit sous le sol
+840|Sous-sol du bâtiment B
+841|Aucun signal · aucune inspection enregistrée

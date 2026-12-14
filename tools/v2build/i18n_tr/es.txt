@@ -824,3 +824,6 @@
 836|Seguir a Karly
 837|Reducir destellos y sacudidas
 838|Tu dispositivo tiene activado "Reducir movimiento", así que ya están reducidos.
+839|…se oye algo bajo el suelo
+840|Sótano del ala B
+841|Sin señal · sin registro de inspección

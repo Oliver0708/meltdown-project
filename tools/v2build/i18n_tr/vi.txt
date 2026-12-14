@@ -831,3 +831,6 @@
 836|Đi theo Karly
 837|Giảm chớp sáng & rung
 838|Thiết bị của bạn đang bật "Giảm chuyển động", nên đã được giảm sẵn.
+839|…có tiếng động dưới sàn
+840|Tầng hầm khu B
+841|Không tín hiệu · không có hồ sơ kiểm tra

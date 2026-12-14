@@ -833,3 +833,6 @@
 836|Karly'yi takip et
 837|Işık çakmalarını ve sarsıntıyı azalt
 838|Cihazında "Hareketi Azalt" açık olduğu için bunlar zaten azaltıldı.
+839|…zeminin altından bir ses geliyor
+840|B blok bodrumu
+841|Sinyal yok · denetim kaydı yok

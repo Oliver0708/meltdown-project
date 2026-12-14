@@ -831,3 +831,6 @@
 836|Ikuti Karly
 837|Kurangi kilatan & guncangan
 838|Perangkatmu mengaktifkan "Kurangi Gerakan", jadi sudah dikurangi.
+839|…ada suara di bawah lantai
+840|Ruang bawah tanah gedung B
+841|Tidak ada sinyal · tidak ada catatan inspeksi

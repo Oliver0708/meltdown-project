@@ -54,6 +54,6 @@
  window.mdKarlyLure=lure;
  let lastMode='off';
  setInterval(()=>{if(typeof PET==='undefined')return;const m=PET.mode;
-  if(m==='exit'&&lastMode!=='exit'&&!(typeof WP!=='undefined'&&WP.on)&&!open_&&!(typeof isPlaying==='function'&&isPlaying())&&Math.random()<LURE_P)lure();
+  if(m==='exit'&&lastMode!=='exit'&&!(typeof WP!=='undefined'&&WP.on)&&!open_&&!(window.mdPlaying&&mdPlaying())&&Math.random()<LURE_P)lure();
   lastMode=PET.mode},120);
 })();

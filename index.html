@@ -1170,6 +1170,11 @@ body.lab-on{overflow:hidden}
 .mm-after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 @media (max-width:440px){.vbrand b{white-space:normal!important;line-height:1.12;font-size:11px!important;letter-spacing:.04em!important;word-spacing:100vw}}
 .vbrand i{flex-shrink:0}
+/* 폰 세로: 펼친 제어창이 노심 자리를 다 먹지 않게 높이 제한 (위 머리줄+수식+노심+도시 ≈ 350px 확보) */
+@media (max-width:760px) and (orientation:portrait){
+ .vpanel:not(.min){height:max(190px,min(50vh,calc(100vh - 490px - env(safe-area-inset-bottom) - env(safe-area-inset-top))))}
+ @supports (height:100dvh){.vpanel:not(.min){height:max(190px,min(50dvh,calc(100dvh - 490px - env(safe-area-inset-bottom) - env(safe-area-inset-top))))}}
+}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -4961,8 +4966,21 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
  window.mdKarlyLure=lure;
  let lastMode='off';
  setInterval(()=>{if(typeof PET==='undefined')return;const m=PET.mode;
-  if(m==='exit'&&lastMode!=='exit'&&!(typeof WP!=='undefined'&&WP.on)&&!open_&&!(typeof isPlaying==='function'&&isPlaying())&&Math.random()<LURE_P)lure();
+  if(m==='exit'&&lastMode!=='exit'&&!(typeof WP!=='undefined'&&WP.on)&&!open_&&!(window.mdPlaying&&mdPlaying())&&Math.random()<LURE_P)lure();
   lastMode=PET.mode},120);
+})();
+
+// ---------- 폰 세로 화면: 제어창 정리 ----------
+// 재생이 시작되면 제어창을 자동으로 접어서 노심·도시를 크게 보여 줌 (손잡이를 누르면 다시 펼침)
+(function(){
+ const port=()=>innerWidth<=760&&innerHeight>innerWidth;
+ const playing=()=>typeof ctx!=='undefined'&&!!ctx;
+ window.mdPlaying=playing;
+ let was=false;
+ setInterval(()=>{const p=playing();
+  if(p&&!was&&port()&&typeof introDone!=='undefined'&&introDone&&!document.body.classList.contains('vshow')){const pn=document.getElementById('vPanel');if(pn&&!pn.classList.contains('min')){pn.classList.add('min');pn.classList.add('autoMin')}}
+  if(!p&&was){const pn=document.getElementById('vPanel');if(pn)pn.classList.remove('autoMin')}
+  was=p},250);
 })();
 
 // ---------- 타이틀 배경: 원자로가 전기를 대는 도시 (형광 단색 실루엣) ----------

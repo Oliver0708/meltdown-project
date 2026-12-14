@@ -118,7 +118,7 @@ window.mdCore3D=function(cv,opt){
  function frame(st){const {now,heat,kick,melted,scr}=st,col=st.col||[120,255,170],dt=Math.min(.05,st.dt||.016),kk=kick||0,hot=Math.min(1,heat*1.1),pre=st.pre||0,mt=st.mt??-1,mb=mt>=0?Math.exp(-mt*1.6):0;
   C3.setRGB(col[0]/255,col[1]/255,col[2]/255);if(pre>0)C3.lerp(WHT,pre*pre*.65);if(mb>0)C3.lerp(WHT,mb*.8);
   W=st.W;H=st.H;box(st.R/(1+.06*kk));cam.aspect=W/H;
-  const pitch=(st.pitch??56)*Math.PI/180,fovY=cam.fov*Math.PI/180,ppu=st.R/U*.84*(1+.014*kk+.1*pre*pre-.06*mb),D=(H/2)/Math.tan(fovY/2)/ppu;
+  const pitch=(st.pitch??56)*Math.PI/180,fovY=cam.fov*Math.PI/180,ppu=st.R/U*.84*(1+.014*kk+.1*pre*pre-.06*mb),D=(H/2)/Math.tan(fovY/2)/ppu;cam.far=Math.max(400,D+160);cam.near=Math.max(1,D-140);
   const sk=(melted?.3:0)+mb*2.2+pre*pre*.12,jx=sk?(Math.random()-.5)*sk:0,jy=sk?(Math.random()-.5)*sk:0,sw=Math.sin(now*.17)*.05;
   cam.position.set(Math.sin(sw)*Math.cos(pitch)*D+jx,Math.sin(pitch)*D+jy,Math.cos(sw)*Math.cos(pitch)*D);cam.lookAt(jx,0,jy);
   st.bx=st.cx-BW/2;st.by=st.cy-BH*.56;cam.setViewOffset(W,H,(W/2-st.cx)+st.bx,(H/2-st.cy+st.R*.06)+st.by,BW,BH);cam.updateProjectionMatrix();

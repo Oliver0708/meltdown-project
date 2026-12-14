@@ -31,3 +31,8 @@
  let fs=parseFloat(getComputedStyle(b).fontSize)||12,n=0;while((b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.parentElement.clientHeight)&&fs>8&&n++<20){fs-=.5;b.style.setProperty('font-size',fs+'px','important');if(n===1)b.style.setProperty('letter-spacing','0','important')}};
  let t=0;const q=()=>{clearTimeout(t);t=setTimeout(fit,60)};addEventListener('resize',q);document.fonts&&document.fonts.ready.then(q);
  new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(q,300);window.mdFitBrand=fit})();
+
+// iOS: 가로↔세로 돌릴 때 resize 시점의 innerWidth가 옛 값인 경우가 있어서, 돌린 뒤 한 번 더 크기 맞춤
+(function(){let last=innerWidth+'x'+innerHeight;const kick=()=>{const k=innerWidth+'x'+innerHeight;if(k!==last){last=k;dispatchEvent(new Event('resize'))}};
+ addEventListener('orientationchange',()=>{[250,600,1100].forEach(t=>setTimeout(kick,t))});
+ addEventListener('resize',()=>{last=innerWidth+'x'+innerHeight;setTimeout(kick,500)})})();

@@ -820,3 +820,5 @@
 834|> Linha de emergência da ala B respondendo (1)…
 835|Psiu… quer me seguir?
 836|Seguir a Karly
+837|Reduzir flashes e tremores
+838|Seu dispositivo está com "Reduzir movimento" ativado, então já foram reduzidos.

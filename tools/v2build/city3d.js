@@ -206,7 +206,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   // 날씨 · 하늘 · 안개
   rainK=Math.max(0,1-P*1.6)*(1-D*.3);rainM.uniforms.uT.value=t;rainM.uniforms.uA.value=Math.max(0,.55-P*.9)*(1-D*.3);skyM.uniforms.uP.value=P;
   const fd=.011+.012*(1-P)+.01*D;S.fog.density=fd;fogU.uFogD.value=fd;const fc=(.018+.03*P)*(1-D*.8);S.fog.color.setRGB(fc,fc*.97,fc*.92);fogU.uFogC.value.copy(S.fog.color);if(roadM)roadM.roughness=.18+.25*P;if(refl){refl.material.uniforms.uT.value=t;refl.material.uniforms.uWet.value=Math.max(.25,1-P*.55)}
-  kick=Math.max(0,kick-dt*3.2);bloom.strength=.45+.4*P+burst*.9+kick*(.25+.45*P);tint.uniforms.uC.value.copy(col);tint.uniforms.uT.value=t%10;ltn=Math.max(0,ltn-dt*2.6);tint.uniforms.uF.value=Math.max(0,burst-.55)*.9+kick*kick*.05*P+(ltn>.05?ltn*ltn*(Math.sin(t*47)>-.3?.45:.1):0);tint.uniforms.uD.value=D;
+  kick=Math.max(0,kick-dt*3.2);bloom.strength=.45+.4*P+burst*.9+kick*(.25+.45*P);tint.uniforms.uC.value.copy(col);tint.uniforms.uT.value=t%10;ltn=Math.max(0,ltn-dt*2.6);tint.uniforms.uF.value=Math.max(0,burst-.55)*.9+kick*kick*.05*P+(ltn>.05?ltn*ltn*(Math.sin(t*47)>-.3?.45:.1)*(window.mdFx&&!mdFx.flash()?.12:1):0);tint.uniforms.uD.value=D;
   comp.render()}
  return {mood(v){if(v===target)return;SFX&&SFX.ev('mood',v,target);prevT=target;target=v;tChg=now()},
   pulse(s){kick=Math.max(kick,s||.6)},

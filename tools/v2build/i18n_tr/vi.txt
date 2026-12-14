@@ -829,3 +829,5 @@
 834|> Đường dây khẩn cấp khu B đang phản hồi (1)…
 835|Suỵt… đi theo tớ không?
 836|Đi theo Karly
+837|Giảm chớp sáng & rung
+838|Thiết bị của bạn đang bật "Giảm chuyển động", nên đã được giảm sẵn.

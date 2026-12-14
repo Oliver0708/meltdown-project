@@ -826,3 +826,5 @@
 834|> Notleitung Trakt B antwortet (1)…
 835|Psst… kommst du mit?
 836|Karly folgen
+837|Blitze & Wackeln reduzieren
+838|Auf deinem Gerät ist „Bewegung reduzieren“ an, daher sind sie bereits reduziert.

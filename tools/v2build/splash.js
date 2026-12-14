@@ -217,10 +217,12 @@
  // ── 게임을 켜자마자(타이틀 전): 광과민성·공포 요소 주의와 헤드셋 권장. 눌러서 확인해야 넘어감
  function mdWarn(next,now){const prevT=window.__mdTitle;window.__mdTitle=1;const w=document.createElement('div');w.id='mdWarn';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
   w.innerHTML=`<div class="mw-box"><div class="mw-hd"><span class="mw-tag">NOTICE.TXT</span><span class="mw-tt">시작하기 전에</span></div>
-  <div class="mw-it"><div class="mw-ic">⚠</div><div><h3>광과민성 발작 주의</h3><p>이 게임에는 빠르게 깜빡이는 빛, 강한 섬광, 화면 흔들림이 나옵니다. 드물게 이런 빛 때문에 발작을 일으키는 분이 있습니다. 본인이나 가족 중 발작이나 뇌전증을 겪은 적이 있다면 시작하기 전에 의사와 상담하세요. 어지러움, 시야 이상, 눈이나 얼굴 떨림, 경련이 느껴지면 바로 멈추고 쉬세요.</p><p class="mw-sm">섬광과 화면 흔들림은 설정의 그래픽 탭에서 끌 수 있습니다.</p></div></div>
+  <div class="mw-it"><div class="mw-ic">⚠</div><div><h3>광과민성 발작 주의</h3><p>이 게임에는 빠르게 깜빡이는 빛, 강한 섬광, 화면 흔들림이 나옵니다. 드물게 이런 빛 때문에 발작을 일으키는 분이 있습니다. 본인이나 가족 중 발작이나 뇌전증을 겪은 적이 있다면 시작하기 전에 의사와 상담하세요. 어지러움, 시야 이상, 눈이나 얼굴 떨림, 경련이 느껴지면 바로 멈추고 쉬세요.</p><p class="mw-sm">섬광과 화면 흔들림은 설정의 그래픽 탭에서 끌 수 있습니다.</p><button class="mw-calm" type="button" aria-pressed="false"><span>섬광·흔들림 줄이기</span><b>[ OFF ]</b></button><p class="mw-sm mw-auto" hidden>기기에서 '동작 줄이기'가 켜져 있어서 미리 줄여 두었어요.</p></div></div>
   <div class="mw-it"><div class="mw-ic">☢</div><div><h3>공포 요소</h3><p>일부 장면에 갑작스러운 큰 소리, 긴장감을 주는 연출, 공포 요소가 들어 있습니다.</p></div></div>
   <div class="mw-it"><div class="mw-ic">🎧</div><div><h3>헤드셋 착용 권장</h3><p>소리가 중요한 게임이에요. 헤드셋이나 이어폰을 쓰면 훨씬 생생하게 즐길 수 있어요. 처음엔 볼륨을 조금 낮춰 두세요.</p></div></div>
   <button class="mw-go" type="button">확인했어요 · 계속</button><div class="mw-hint">Enter 또는 화면 터치</div></div>`;
+  {const cb=w.querySelector('.mw-calm'),sync=()=>{const on=!!(window.mdFx&&mdFx.calm());cb.classList.toggle('on',on);cb.setAttribute('aria-pressed',on);cb.querySelector('b').textContent=on?'[ ON ]':'[ OFF ]'};if(!window.mdFx)cb.hidden=true;else{sync();if(mdFx.auto()&&mdFx.calm())w.querySelector('.mw-auto').hidden=false}
+   cb.addEventListener('click',e=>{e.stopPropagation();if(!window.mdFx)return;mdFx.set(!mdFx.calm());sync();w.querySelector('.mw-auto').hidden=true;try{sx('blip')}catch(e2){}})}
   document.body.appendChild(w);if(now){w.style.transition='none';w.classList.add('on');void w.offsetWidth;w.style.transition=''}else requestAnimationFrame(()=>w.classList.add('on'));try{sx('blip')}catch(e){}
   const t0=performance.now();let gone=false;
   const go=e=>{if(gone)return;if(performance.now()-t0<1200){if(e){e.preventDefault();e.stopPropagation()}return}if(e){e.preventDefault();e.stopPropagation()}gone=true;try{sx('pop')}catch(e2){}

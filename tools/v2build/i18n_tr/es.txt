@@ -822,3 +822,5 @@
 834|> Línea de emergencia del ala B respondiendo (1)…
 835|Psst… ¿me sigues?
 836|Seguir a Karly
+837|Reducir destellos y sacudidas
+838|Tu dispositivo tiene activado "Reducir movimiento", así que ya están reducidos.

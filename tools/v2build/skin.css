@@ -1074,3 +1074,6 @@ body.lab-on{overflow:hidden}
  .vpanel:not(.min){height:max(190px,min(50vh,calc(100vh - 490px - env(safe-area-inset-bottom) - env(safe-area-inset-top))))}
  @supports (height:100dvh){.vpanel:not(.min){height:max(190px,min(50dvh,calc(100dvh - 490px - env(safe-area-inset-bottom) - env(safe-area-inset-top))))}}
 }
+#mdWarn .mw-calm{display:inline-flex;align-items:center;gap:12px;margin-top:8px;min-height:38px;padding:0 12px;border:1px solid color-mix(in srgb,var(--w) 45%,transparent);background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;border-radius:2px}
+#mdWarn .mw-calm b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;opacity:.75}
+#mdWarn .mw-calm.on{background:var(--w);color:#000}#mdWarn .mw-calm.on b{opacity:1}

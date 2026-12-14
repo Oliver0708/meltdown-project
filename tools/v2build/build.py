@@ -247,6 +247,10 @@ import shutil as _sh;_sh.copyfile(B+'mdgl.js',_os.path.join(_root,'mdgl.js'))
 open(_os.path.join(_root,'sw.js'),'w').write(open(B+'sw.js').read().replace('__VER__',_ver))
 open(_os.path.join(_root,'manifest.webmanifest'),'w').write(_j.dumps({'name':'PROJECT MELTDOWN · 멜트다운 사운드 신시사이저','short_name':'MELTDOWN','description':'수식만으로 만드는 원자로 멜트다운 사운드 신시사이저','lang':'ko','start_url':'./','scope':'./','id':'./','display':'standalone','orientation':'any','background_color':'#000000','theme_color':'#020804',
  'icons':[{'src':'icons/icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icons/icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icons/icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},ensure_ascii=False,indent=1))
+# 동작 줄이기 사용자: 애니메이션을 없애면 '서서히 나타나는' 요소가 영영 안 보이므로, 대신 즉시 끝난 상태로
+_rm='prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}'
+assert s.count(_rm)==1,'reduced-motion rule'
+s=s.replace(_rm,'prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}')
 open(OUT,'w').write(s)
 import wp_pack;print('wallpaper ->',wp_pack.make(OUT,B))
 print('built',OUT,len(s))

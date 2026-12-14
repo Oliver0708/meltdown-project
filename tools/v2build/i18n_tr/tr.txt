@@ -831,3 +831,5 @@
 834|> B blok acil hattı yanıt veriyor (1)…
 835|Pşşt… peşimden gelir misin?
 836|Karly'yi takip et
+837|Işık çakmalarını ve sarsıntıyı azalt
+838|Cihazında "Hareketi Azalt" açık olduğu için bunlar zaten azaltıldı.

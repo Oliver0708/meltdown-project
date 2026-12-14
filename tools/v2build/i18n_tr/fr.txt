@@ -822,3 +822,5 @@
 834|> Ligne d'urgence du bâtiment B en réponse (1)…
 835|Psst… tu me suis ?
 836|Suivre Karly
+837|Réduire flashs et secousses
+838|« Réduire les animations » est activé sur ton appareil, ils sont donc déjà réduits.

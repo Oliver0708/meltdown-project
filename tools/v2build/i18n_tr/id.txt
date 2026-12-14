@@ -829,3 +829,5 @@
 834|> Jalur darurat gedung B merespons (1)…
 835|Ssst… mau ikut aku?
 836|Ikuti Karly
+837|Kurangi kilatan & guncangan
+838|Perangkatmu mengaktifkan "Kurangi Gerakan", jadi sudah dikurangi.

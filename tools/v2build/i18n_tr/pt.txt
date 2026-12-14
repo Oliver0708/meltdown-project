@@ -825,3 +825,5 @@
 839|…tem um som embaixo do chão
 840|Subsolo da ala B
 841|Sem sinal · sem registro de inspeção
+842|Entradas encontradas
+843|Todas as entradas encontradas

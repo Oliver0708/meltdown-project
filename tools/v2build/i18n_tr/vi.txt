@@ -834,3 +834,5 @@
 839|…có tiếng động dưới sàn
 840|Tầng hầm khu B
 841|Không tín hiệu · không có hồ sơ kiểm tra
+842|Lối vào đã tìm thấy
+843|Đã tìm thấy mọi lối vào

@@ -1082,3 +1082,5 @@ body.lab-on{overflow:hidden}
 .mdGhost.hit{opacity:1;color:#fff}
 @keyframes mdGh{0%{opacity:.0}6%{opacity:.75}9%{opacity:.1}14%{opacity:.7}70%{opacity:.6}74%{opacity:0}78%{opacity:.5}100%{opacity:0}}
 .mdOff{color:#ff8a6a!important;opacity:.7}
+.mdFoundT{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));z-index:60;transform:translate(-50%,-8px);padding:8px 14px;border:1px solid rgba(255,160,120,.6);background:rgba(10,4,2,.86);color:#ffc6a8;font:12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;white-space:nowrap}
+.mdFoundT b{color:#ff8a6a;margin-right:6px}.mdFoundT.on{opacity:1;transform:translate(-50%,0)}

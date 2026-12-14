@@ -827,3 +827,5 @@
 839|…se oye algo bajo el suelo
 840|Sótano del ala B
 841|Sin señal · sin registro de inspección
+842|Entradas encontradas
+843|Todas las entradas encontradas

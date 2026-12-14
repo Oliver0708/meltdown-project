@@ -831,3 +831,5 @@
 839|…unter dem Boden ist ein Geräusch
 840|Keller Trakt B
 841|Kein Signal · keine Prüfung verzeichnet
+842|Gefundene Eingänge
+843|Alle Eingänge gefunden

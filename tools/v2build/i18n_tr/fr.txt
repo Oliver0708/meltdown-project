@@ -827,3 +827,5 @@
 839|…il y a un bruit sous le sol
 840|Sous-sol du bâtiment B
 841|Aucun signal · aucune inspection enregistrée
+842|Entrées trouvées
+843|Toutes les entrées trouvées

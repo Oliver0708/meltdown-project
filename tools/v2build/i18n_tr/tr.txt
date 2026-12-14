@@ -836,3 +836,5 @@
 839|…zeminin altından bir ses geliyor
 840|B blok bodrumu
 841|Sinyal yok · denetim kaydı yok
+842|Bulunan girişler
+843|Tüm girişler bulundu

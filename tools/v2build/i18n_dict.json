@@ -773,7 +773,9 @@
   "기기에서 '동작 줄이기'가 켜져 있어서 미리 줄여 두었어요.": "Your device has \"Reduce Motion\" on, so these are already reduced.",
   "…바닥 아래에서 무슨 소리가 나요": "…there's a sound under the floor",
   "B동 지하": "B-wing basement",
-  "신호 없음 · 점검 기록 없음": "No signal · no inspection on record"
+  "신호 없음 · 점검 기록 없음": "No signal · no inspection on record",
+  "발견한 입구": "Entrances found",
+  "모든 입구를 찾았어요": "All entrances found"
  },
  "t": [
   [

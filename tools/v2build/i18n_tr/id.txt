@@ -834,3 +834,5 @@
 839|…ada suara di bawah lantai
 840|Ruang bawah tanah gedung B
 841|Tidak ada sinyal · tidak ada catatan inspeksi
+842|Pintu masuk ditemukan
+843|Semua pintu masuk ditemukan

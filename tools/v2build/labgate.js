@@ -10,10 +10,10 @@
   requestAnimationFrame(()=>w.classList.add('on'));
   const f=document.createElement('iframe');f.title='B-WING';f.setAttribute('allow','autoplay; fullscreen; pointer-lock');f.src='lab/index.html?from='+encodeURIComponent(from)+'&lang='+encodeURIComponent(window.MD_LANG||'ko');
   setTimeout(()=>{w.appendChild(f);f.addEventListener('load',()=>{w.classList.add('ready');try{f.focus()}catch(e){}})},900);
-  open_={w,f,from,susp,stay:!!stay};document.body.classList.add('lab-on')}
- function closeLab(){if(!open_)return;const {w,from,susp,stay}=open_;open_=null;w.classList.remove('ready');w.classList.add('out');
+  let nw=false;try{nw=window.mdFound?mdFound(from):false}catch(e){}open_={w,f,from,susp,stay:!!stay,nw};document.body.classList.add('lab-on')}
+ function closeLab(){if(!open_)return;const {w,from,susp,stay,nw}=open_;open_=null;w.classList.remove('ready');w.classList.add('out');
   setTimeout(()=>{w.remove();document.body.classList.remove('lab-on');susp.forEach(c=>{try{c.resume()}catch(e){}});
-   if(from==='melt'){window.__mdLabClosing=1;try{window.mdMelt&&window.mdMelt.reset()}catch(e){}window.__mdLabClosing=0}
+   if(nw&&window.mdFoundToast)setTimeout(()=>mdFoundToast(nw),900);if(from==='melt'){window.__mdLabClosing=1;try{window.mdMelt&&window.mdMelt.reset()}catch(e){}window.__mdLabClosing=0}
    else if(from==='sensor'&&!stay){try{window.mdJumpTitle&&window.mdJumpTitle()}catch(e){}}},700)}
  addEventListener('message',e=>{const d=e.data;if(d&&d.md==='lab-exit'&&open_&&e.source===open_.f.contentWindow)closeLab()});
  window.mdLabOpen=openLab;

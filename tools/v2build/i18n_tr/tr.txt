@@ -841,3 +841,12 @@
 844|Tanıtım sayfası
 845|Arkadaşlarına göstermek için tek sayfalık tanıtım
 846|Bağlantı
+847|Ekran modu
+848|Çözünürlük
+849|Tam ekran
+850|Pencere
+851|Kenarlıksız pencere
+852|Pencere ve tam ekran için ekran boyutu
+853|Kenarlıksız pencere boyutunu izler · diğerleri seçilen çözünürlüğü ölçekler
+854|Pencere boyutunu izler
+855|Pencereyi yeniden boyutlandırınca tüm görüntü ölçeklenir

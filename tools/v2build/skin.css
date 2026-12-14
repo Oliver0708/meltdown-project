@@ -1101,3 +1101,6 @@ body.lab-on{overflow:hidden}
 .mdAchT.on{opacity:1;transform:none}.mdAchT i{font-style:normal;font-size:20px}
 .mdAchT small{display:block;font:10px var(--mono,monospace);letter-spacing:.14em;opacity:.7}.mdAchT b{font:700 14px var(--mono,monospace)}
 @media (max-width:760px){.mdAchT{left:50%;right:auto;transform:translate(-50%,-10px)}.mdAchT.on{transform:translate(-50%,0)}}
+.vDispSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
+.vDispSeg .vbtn{min-height:38px;font-size:12px;padding:0 6px}.vDispSeg .vbtn.on{background:var(--acc);color:#000;text-shadow:none}
+#vDisp select:disabled{opacity:.4}

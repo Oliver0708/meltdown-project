@@ -839,3 +839,12 @@
 844|Trang giới thiệu
 845|Một trang giới thiệu ngắn để cho bạn bè xem
 846|Liên kết
+847|Chế độ hiển thị
+848|Độ phân giải
+849|Toàn màn hình
+850|Cửa sổ
+851|Cửa sổ không viền
+852|Kích thước màn hình cho chế độ cửa sổ và toàn màn hình
+853|Không viền theo kích thước cửa sổ · các chế độ khác phóng to/thu nhỏ theo độ phân giải đã chọn
+854|Theo kích thước cửa sổ
+855|Đổi kích thước cửa sổ sẽ phóng to/thu nhỏ cả màn hình

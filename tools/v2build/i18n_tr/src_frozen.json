@@ -845,5 +845,14 @@
 "All entrances found",
 "About page",
 "A one-page intro to show friends",
-"Link"
+"Link",
+"Display mode",
+"Resolution",
+"Fullscreen",
+"Windowed",
+"Borderless window",
+"Screen size for windowed and fullscreen",
+"Borderless follows the window size · the others scale the chosen resolution",
+"Follows the window size",
+"Resizing the window scales the whole picture"
 ]

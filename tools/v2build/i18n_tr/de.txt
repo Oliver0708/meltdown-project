@@ -836,3 +836,12 @@
 844|Vorstellungsseite
 845|Eine einseitige Vorstellung zum Zeigen für Freunde
 846|Link
+847|Anzeigemodus
+848|Auflösung
+849|Vollbild
+850|Fenster
+851|Randloses Fenster
+852|Bildgröße für Fenster und Vollbild
+853|Randlos folgt der Fenstergröße · die anderen skalieren die gewählte Auflösung
+854|Folgt der Fenstergröße
+855|Beim Ändern der Fenstergröße wird das ganze Bild skaliert

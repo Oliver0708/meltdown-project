@@ -778,7 +778,16 @@
   "모든 입구를 찾았어요": "All entrances found",
   "소개 페이지": "About page",
   "처음 보는 친구에게 보여 주기 좋은 한 장짜리 소개": "A one-page intro to show friends",
-  "링크": "Link"
+  "링크": "Link",
+  "화면 모드": "Display mode",
+  "해상도": "Resolution",
+  "전체화면": "Fullscreen",
+  "창모드": "Windowed",
+  "창모드 전체화면": "Borderless window",
+  "창모드 · 전체화면에서 쓰는 화면 크기": "Screen size for windowed and fullscreen",
+  "창모드 전체화면은 창 크기를 따라가요 · 나머지는 고른 해상도 그대로 확대·축소": "Borderless follows the window size · the others scale the chosen resolution",
+  "창 크기를 그대로 따라가요": "Follows the window size",
+  "창 크기를 바꾸면 화면이 통째로 커지고 작아져요": "Resizing the window scales the whole picture"
  },
  "t": [
   [

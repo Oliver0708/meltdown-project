@@ -832,3 +832,12 @@
 844|Página de presentación
 845|Una presentación de una página para enseñar a tus amigos
 846|Enlace
+847|Modo de pantalla
+848|Resolución
+849|Pantalla completa
+850|Ventana
+851|Ventana sin bordes
+852|Tamaño de pantalla para ventana y pantalla completa
+853|Sin bordes sigue el tamaño de la ventana · los demás escalan la resolución elegida
+854|Sigue el tamaño de la ventana
+855|Al cambiar el tamaño de la ventana, toda la imagen se escala

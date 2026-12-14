@@ -839,3 +839,12 @@
 844|Halaman perkenalan
 845|Perkenalan satu halaman untuk ditunjukkan ke teman
 846|Tautan
+847|Mode tampilan
+848|Resolusi
+849|Layar penuh
+850|Jendela
+851|Jendela tanpa bingkai
+852|Ukuran layar untuk mode jendela dan layar penuh
+853|Tanpa bingkai mengikuti ukuran jendela · mode lain memperbesar/memperkecil resolusi yang dipilih
+854|Mengikuti ukuran jendela
+855|Mengubah ukuran jendela memperbesar/memperkecil seluruh gambar

@@ -830,3 +830,12 @@
 844|Página de apresentação
 845|Uma apresentação de uma página para mostrar aos amigos
 846|Link
+847|Modo de tela
+848|Resolução
+849|Tela cheia
+850|Janela
+851|Janela sem bordas
+852|Tamanho da tela para janela e tela cheia
+853|Sem bordas segue o tamanho da janela · os outros escalam a resolução escolhida
+854|Segue o tamanho da janela
+855|Redimensionar a janela escala a imagem inteira

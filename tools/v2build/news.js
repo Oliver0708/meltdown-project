@@ -9,6 +9,7 @@
    ['폰: 재생하면 제어창 자동 접기, 노심·도시가 화면을 채움','Phone: control panel folds when you play; core and city fill the screen'],
    ['소개 페이지, MP3 곡 정보, 저사양 자동 조절','About page, MP3 tags, automatic low-end tuning'],
    ['도전 과제 12개, 저장한 리믹스마다 이름 붙은 공유 링크','12 achievements, named share links for each saved remix'],
+   ['PC: 해상도 고르기와 전체화면 · 창모드 · 창모드 전체화면','PC: pick a resolution; fullscreen, windowed or borderless'],
    ['고침: 작은 3D 노심이 사라지던 문제, 화면 회전, 재가동 터치','Fixed: small 3D core vanishing, screen rotation, tap to restart']]],
   ['2.2','2026-12-13',[
    ['3D 비 오는 밤의 도시 타이틀(우산 쓴 사람들, 차, 신호등)과 도시 소리','3D rainy night city title (people with umbrellas, cars, traffic lights) with city sounds'],

@@ -832,3 +832,12 @@
 844|Page de présentation
 845|Une présentation d'une page à montrer à tes amis
 846|Lien
+847|Mode d'affichage
+848|Résolution
+849|Plein écran
+850|Fenêtré
+851|Fenêtré sans bordure
+852|Taille d'écran pour le mode fenêtré et le plein écran
+853|Sans bordure suit la taille de la fenêtre · les autres mettent à l'échelle la résolution choisie
+854|Suit la taille de la fenêtre
+855|Redimensionner la fenêtre met toute l'image à l'échelle

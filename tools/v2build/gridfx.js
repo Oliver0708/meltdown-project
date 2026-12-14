@@ -8,8 +8,8 @@
  const A=(a)=>`rgba(${acc[0]},${acc[1]},${acc[2]},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
  const mix=(k,a)=>`rgba(${acc.map(c=>Math.round(c*k)).join(',')},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
  // ── 한 번만 그려 두는 실루엣(가로세로·코어 위치가 바뀔 때만 다시)
- function layout(G){const w=innerWidth,h=innerHeight,vp=document.getElementById('vPanel'),k=[w,h,Math.round(G.cx),Math.round(G.cy),Math.round(G.R),vp?Math.round(vp.getBoundingClientRect().top):0,acc.join()].join();if(k===key)return;key=k;W=w;H=h;cv.width=w;cv.height=h;rnd=sd(7);
-  const port=w<h,pt=port&&vp?vp.getBoundingClientRect().top:h,base=Math.min(h-(port?2:56),pt-2,G.cy+G.R*(port?1.62:1.8)),top=G.cy+G.R*1.18,maxH=Math.max(0,base-top);
+ function layout(G){const w=innerWidth,h=innerHeight,vp=document.getElementById('vPanel'),k=[w,h,Math.round(G.cx),Math.round(G.cy),Math.round(G.R),vp?Math.round(vp.getBoundingClientRect().top):0,Math.round(window.mdGround||0),acc.join()].join();if(k===key)return;key=k;W=w;H=h;cv.width=w;cv.height=h;rnd=sd(7);
+  const port=w<h,pt=port&&vp?vp.getBoundingClientRect().top:h,base=port&&window.mdGround>0?Math.min(h-2,window.mdGround):Math.min(h-(port?2:56),pt-2,G.cy+G.R*(port?1.62:1.8)),top=G.cy+G.R*1.18,maxH=Math.max(0,base-top);
   L={base,maxH,cx:G.cx,cy:G.cy,R:G.R,wins:[],beacons:[],cars:[],towers:[],static:null};if(maxH<14)return;
   const s=Math.max(.6,Math.min(1.5,G.R/180)),st=document.createElement('canvas');st.width=w;st.height=h;const c=st.getContext('2d');
   // 지평선 위 하늘 빛

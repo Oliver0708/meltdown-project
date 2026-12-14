@@ -1185,6 +1185,15 @@ body.lab-on{overflow:hidden}
 .mdOff{color:#ff8a6a!important;opacity:.7}
 .mdFoundT{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));z-index:60;transform:translate(-50%,-8px);padding:8px 14px;border:1px solid rgba(255,160,120,.6);background:rgba(10,4,2,.86);color:#ffc6a8;font:12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;white-space:nowrap}
 .mdFoundT b{color:#ff8a6a;margin-right:6px}.mdFoundT.on{opacity:1;transform:translate(-50%,0)}
+.vrow-news{display:block}
+.mdNews{margin-top:8px;border:1px solid var(--accD,rgba(141,255,174,.25));border-radius:3px;padding:6px 10px}
+.mdNews summary{cursor:pointer;font:12px var(--mono,monospace);letter-spacing:.06em;list-style:none}
+.mdNews summary::-webkit-details-marker{display:none}
+.mdNews summary::before{content:'▸ ';opacity:.7}.mdNews[open] summary::before{content:'▾ '}
+.mdNews summary span{opacity:.6;margin-left:6px}
+.mdNews ul{margin:6px 0 2px;padding-left:18px;font:13px/1.55 var(--sans);opacity:.85}
+.mdNewsT{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,8px);padding:9px 16px;min-height:0;border:1px solid var(--acc);background:rgba(0,10,4,.9);color:var(--acc);font:12px var(--mono,monospace);letter-spacing:.06em;opacity:0;transition:opacity .4s,transform .4s;cursor:pointer;white-space:nowrap}
+.mdNewsT b{background:var(--acc);color:#021;padding:1px 6px;margin-right:6px}.mdNewsT.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -5042,6 +5051,48 @@ window.mdID3=function(title){
  const n=fr.length,sz=[(n>>21)&127,(n>>14)&127,(n>>7)&127,n&127];
  return new Uint8Array([...lat('ID3'),3,0,0,...sz,...fr])};
 
+// ---------- 버전 기록: 설정 › 정보의 "업데이트 내역" + 업데이트 뒤 첫 실행 때 한 번 알림 ----------
+// 새 버전을 낼 때: NEWS 맨 앞에 한 줄 추가하고 MD_VER를 같은 값으로
+(function(){
+ const NEWS=[
+  ['2.3','2026-12-14',[
+   ['지하 연구소 이스터에그: 입구 3곳과 발견 기록','Underground lab easter egg: three entrances and a discovery log'],
+   ['16개 언어 지원','16 languages'],
+   ['시작 주의 화면(광과민성·공포 요소·헤드셋)과 섬광·흔들림 줄이기','Launch notice (photosensitivity, horror, headphones) and a reduce flashes & shake switch'],
+   ['폰: 재생하면 제어창 자동 접기, 노심·도시가 화면을 채움','Phone: control panel folds when you play; core and city fill the screen'],
+   ['소개 페이지, MP3 곡 정보, 저사양 자동 조절','About page, MP3 tags, automatic low-end tuning'],
+   ['고침: 작은 3D 노심이 사라지던 문제, 화면 회전, 재가동 터치','Fixed: small 3D core vanishing, screen rotation, tap to restart']]],
+  ['2.2','2026-12-13',[
+   ['3D 비 오는 밤의 도시 타이틀(우산 쓴 사람들, 차, 신호등)과 도시 소리','3D rainy night city title (people with umbrellas, cars, traffic lights) with city sounds'],
+   ['쉬운 모드 / 전문가 모드','Easy and expert modes'],
+   ['노심 아래 전력망 도시: 출력만큼 창문 불이 번짐','Power-grid city under the core: windows light up with output'],
+   ['공방 창밖 풍경, 대기 중 제어실 소리, 실제 빗소리','Workshop window view, control room ambience, real rain recording']]],
+  ['2.1','2026-12-12',[
+   ['3D 노심(RBMK 상판·수조)과 멜트다운 연출','3D core (RBMK lid and pool) and the meltdown cinematic'],
+   ['타이틀 화면, 칼리 & 엘리 공방 로고','Title screen and the Karly & Elli Workshop logo'],
+   ['설정 탭, CRT 화면 질감, 그래픽 성능 옵션','Settings tabs, CRT screen texture, performance options'],
+   ['앱처럼 설치(PWA), 영어 지원','Install as an app (PWA), English']]],
+  ['2.0','2026-12-11',[
+   ['터미널 디자인 v2, 칼리 산책','v2 terminal design, Karly walks around'],
+   ['움직이는 배경화면(Lively · Wallpaper Engine)','Animated wallpaper (Lively · Wallpaper Engine)'],
+   ['경보 연출, 부팅 인트로, 노심 스펙트럼 눈금','Alarm effects, boot intro, spectrum ticks around the core']]]];
+ const VER=NEWS[0][0];window.MD_VER=VER;
+ const LSg=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem('mdv2-'+k,v)}catch(e){}};
+ function list(){return NEWS.map(([v,d,it],i)=>`<details class="mdNews"${i?'':' open'}><summary><b>v${v}</b> <span>${d}</span></summary><ul>${it.map(x=>`<li>${KL(x[0],x[1])}</li>`).join('')}</ul></details>`).join('')}
+ const add=()=>{const b=document.getElementById('vBuild');if(!b||document.getElementById('vNews'))return;b.textContent='v'+VER;
+  document.querySelectorAll('.vbrand .vbadge').forEach(e=>e.textContent='v'+VER);
+  const row=b.closest('.vrow');const r=document.createElement('div');r.id='vNews';r.className='vrow vrow-news';
+  r.innerHTML=`<div style="width:100%"><b>${KL('업데이트 내역','What\'s new')}</b>${list()}</div>`;row.after(r)};
+ setTimeout(add,1400);
+ // 업데이트 뒤 첫 실행: 한 번만 알림 (처음 온 사람에겐 안 띄움)
+ const seen=LSg('seenVer');
+ if(seen!==VER){if(seen||LSg('splash')==='1'){const show=()=>{if(!document.body.classList.contains('ui-in')){setTimeout(show,1500);return}
+   const t=document.createElement('button');t.type='button';t.className='mdNewsT';t.innerHTML=`<b>v${VER}</b> ${KL('업데이트 · 새 소식 보기','update · see what\'s new')}`;
+   t.onclick=()=>{t.remove();try{document.getElementById('vSet').click();setTimeout(()=>{const tb=document.querySelector('#vSetTabs [data-pane="info"]');tb&&tb.click();setTimeout(()=>{const n=document.getElementById('vNews');n&&n.scrollIntoView({block:'center'})},200)},250)}catch(e){}};
+   document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),600)},9000)};setTimeout(show,4000)}
+  LSs('seenVer',VER)}
+})();
+
 // ---------- 타이틀 배경: 원자로가 전기를 대는 도시 (형광 단색 실루엣) ----------
 // mood: -1 정전·텅 빈 거리 · 0 침울(구부정한 사람, 희미한 폰, 낡은 차, 이슬비) · 1 전기가 돌아온 활기찬 도시
 // 전력은 화면 가운데서부터 퍼지듯 건물마다 시간차를 두고 켜지고 꺼짐
@@ -6128,7 +6179,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
    <div class="tt-load"><div class="tl-hd"><b>BOOT.SYS</b><span class="tl-sp"><i></i></span><span class="tl-pc">000</span><small>%</small></div><div class="tt-lbar"></div><div class="tl-log"></div><span class="tt-ltx">SYSTEM LOADING</span></div>
    <nav class="tt-menu"><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
-  <div class="tt-foot"><span>v2.0 · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
+  <div class="tt-foot"><span>v2.3 · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
   <div class="tt-opt" hidden><div class="tt-win"><div class="tt-bar"><b>OPTIONS.SYS</b><span>옵션</span><button class="tt-x" data-a="back" aria-label="뒤로">×</button></div>
    <div class="tt-tabs"><button data-tab="gen">일반</button><button data-tab="gfx">그래픽</button><button data-tab="snd">소리</button><button data-tab="info">정보</button></div><div class="tt-body"></div>
    <div class="tt-wfoot"><button class="tt-back" data-a="back">‹ 뒤로</button><span class="tt-hint">Esc 뒤로 · ←→ 탭</span></div></div></div>

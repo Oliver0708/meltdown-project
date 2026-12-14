@@ -1,0 +1,41 @@
+// ---------- 버전 기록: 설정 › 정보의 "업데이트 내역" + 업데이트 뒤 첫 실행 때 한 번 알림 ----------
+// 새 버전을 낼 때: NEWS 맨 앞에 한 줄 추가하고 MD_VER를 같은 값으로
+(function(){
+ const NEWS=[
+  ['2.3','2026-12-14',[
+   ['지하 연구소 이스터에그: 입구 3곳과 발견 기록','Underground lab easter egg: three entrances and a discovery log'],
+   ['16개 언어 지원','16 languages'],
+   ['시작 주의 화면(광과민성·공포 요소·헤드셋)과 섬광·흔들림 줄이기','Launch notice (photosensitivity, horror, headphones) and a reduce flashes & shake switch'],
+   ['폰: 재생하면 제어창 자동 접기, 노심·도시가 화면을 채움','Phone: control panel folds when you play; core and city fill the screen'],
+   ['소개 페이지, MP3 곡 정보, 저사양 자동 조절','About page, MP3 tags, automatic low-end tuning'],
+   ['고침: 작은 3D 노심이 사라지던 문제, 화면 회전, 재가동 터치','Fixed: small 3D core vanishing, screen rotation, tap to restart']]],
+  ['2.2','2026-12-13',[
+   ['3D 비 오는 밤의 도시 타이틀(우산 쓴 사람들, 차, 신호등)과 도시 소리','3D rainy night city title (people with umbrellas, cars, traffic lights) with city sounds'],
+   ['쉬운 모드 / 전문가 모드','Easy and expert modes'],
+   ['노심 아래 전력망 도시: 출력만큼 창문 불이 번짐','Power-grid city under the core: windows light up with output'],
+   ['공방 창밖 풍경, 대기 중 제어실 소리, 실제 빗소리','Workshop window view, control room ambience, real rain recording']]],
+  ['2.1','2026-12-12',[
+   ['3D 노심(RBMK 상판·수조)과 멜트다운 연출','3D core (RBMK lid and pool) and the meltdown cinematic'],
+   ['타이틀 화면, 칼리 & 엘리 공방 로고','Title screen and the Karly & Elli Workshop logo'],
+   ['설정 탭, CRT 화면 질감, 그래픽 성능 옵션','Settings tabs, CRT screen texture, performance options'],
+   ['앱처럼 설치(PWA), 영어 지원','Install as an app (PWA), English']]],
+  ['2.0','2026-12-11',[
+   ['터미널 디자인 v2, 칼리 산책','v2 terminal design, Karly walks around'],
+   ['움직이는 배경화면(Lively · Wallpaper Engine)','Animated wallpaper (Lively · Wallpaper Engine)'],
+   ['경보 연출, 부팅 인트로, 노심 스펙트럼 눈금','Alarm effects, boot intro, spectrum ticks around the core']]]];
+ const VER=NEWS[0][0];window.MD_VER=VER;
+ const LSg=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem('mdv2-'+k,v)}catch(e){}};
+ function list(){return NEWS.map(([v,d,it],i)=>`<details class="mdNews"${i?'':' open'}><summary><b>v${v}</b> <span>${d}</span></summary><ul>${it.map(x=>`<li>${KL(x[0],x[1])}</li>`).join('')}</ul></details>`).join('')}
+ const add=()=>{const b=document.getElementById('vBuild');if(!b||document.getElementById('vNews'))return;b.textContent='v'+VER;
+  document.querySelectorAll('.vbrand .vbadge').forEach(e=>e.textContent='v'+VER);
+  const row=b.closest('.vrow');const r=document.createElement('div');r.id='vNews';r.className='vrow vrow-news';
+  r.innerHTML=`<div style="width:100%"><b>${KL('업데이트 내역','What\'s new')}</b>${list()}</div>`;row.after(r)};
+ setTimeout(add,1400);
+ // 업데이트 뒤 첫 실행: 한 번만 알림 (처음 온 사람에겐 안 띄움)
+ const seen=LSg('seenVer');
+ if(seen!==VER){if(seen||LSg('splash')==='1'){const show=()=>{if(!document.body.classList.contains('ui-in')){setTimeout(show,1500);return}
+   const t=document.createElement('button');t.type='button';t.className='mdNewsT';t.innerHTML=`<b>v${VER}</b> ${KL('업데이트 · 새 소식 보기','update · see what\'s new')}`;
+   t.onclick=()=>{t.remove();try{document.getElementById('vSet').click();setTimeout(()=>{const tb=document.querySelector('#vSetTabs [data-pane="info"]');tb&&tb.click();setTimeout(()=>{const n=document.getElementById('vNews');n&&n.scrollIntoView({block:'center'})},200)},250)}catch(e){}};
+   document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),600)},9000)};setTimeout(show,4000)}
+  LSs('seenVer',VER)}
+})();

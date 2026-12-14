@@ -836,3 +836,5 @@
 841|Tidak ada sinyal · tidak ada catatan inspeksi
 842|Pintu masuk ditemukan
 843|Semua pintu masuk ditemukan
+844|Halaman perkenalan
+845|Perkenalan satu halaman untuk ditunjukkan ke teman

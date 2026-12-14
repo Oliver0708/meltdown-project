@@ -838,3 +838,5 @@
 841|Sinyal yok · denetim kaydı yok
 842|Bulunan girişler
 843|Tüm girişler bulundu
+844|Tanıtım sayfası
+845|Arkadaşlarına göstermek için tek sayfalık tanıtım

@@ -833,3 +833,5 @@
 841|Kein Signal · keine Prüfung verzeichnet
 842|Gefundene Eingänge
 843|Alle Eingänge gefunden
+844|Vorstellungsseite
+845|Eine einseitige Vorstellung zum Zeigen für Freunde

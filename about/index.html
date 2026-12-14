@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROJECT MELTDOWN · 소개</title>
+<meta name="description" content="녹음된 소리 없이 수식만으로 원자로 멜트다운 사운드를 만드는 브라우저 신시사이저. 듣고, 만들고, 연주하세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PROJECT MELTDOWN · 멜트다운 사운드 신시사이저">
+<meta property="og:description" content="수식만으로 만드는 원자로 멜트다운 사운드. 설치 없이 브라우저에서 바로.">
+<meta property="og:url" content="https://oliver0708.github.io/meltdown-project/about/">
+<meta property="og:image" content="https://oliver0708.github.io/meltdown-project/icons/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#020805">
+<link rel="icon" href="../icons/favicon-64.png">
+<style>
+:root{--g:#8dffae;--gd:#3f8f5a;--line:rgba(141,255,174,.22);--bg:#020805;--ink:#d9ffe4;--mut:#8fb79b;--warn:#ffb38a;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,"D2Coding",monospace;--sans:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#0b2a17 0,var(--bg) 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+a{color:var(--g)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.brand{font:700 13px var(--mono);letter-spacing:.2em;color:var(--g);display:flex;align-items:center;gap:10px}
+.brand i{width:11px;height:11px;background:var(--g);box-shadow:0 0 10px var(--g)}
+.lang{display:flex;gap:4px}
+.lang button{font:12px var(--mono);background:none;border:1px solid var(--line);color:var(--mut);padding:5px 9px;cursor:pointer;border-radius:2px}
+.lang button[aria-pressed=true]{color:#021;background:var(--g);border-color:var(--g)}
+.hero{position:relative;margin:8px 0 56px;border:1px solid var(--line);overflow:hidden;border-radius:4px;aspect-ratio:16/10;background:#000}
+.hero img{width:100%;height:100%;object-fit:cover;display:block;opacity:.55}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:28px 28px 26px;background:linear-gradient(transparent,rgba(0,0,0,.86) 38%)}
+.k{font:12px var(--mono);letter-spacing:.24em;color:var(--mut);margin:0 0 6px}
+h1{font:800 clamp(30px,6vw,58px)/1.05 var(--mono);letter-spacing:.06em;margin:0 0 10px;color:#eafff0;text-shadow:0 0 24px rgba(141,255,174,.45)}
+.lead{font-size:clamp(15px,2.1vw,19px);max-width:46em;margin:0 0 18px;color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;font:700 14px var(--mono);letter-spacing:.1em;text-decoration:none;border:1px solid var(--g);color:var(--g);border-radius:2px}
+.btn.p{background:var(--g);color:#021;box-shadow:0 0 22px rgba(141,255,174,.35)}
+.btn:hover{filter:brightness(1.15)}
+section{margin:0 0 64px}
+h2{font:700 14px var(--mono);letter-spacing:.22em;color:var(--g);margin:0 0 18px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{border:1px solid var(--line);padding:18px;border-radius:3px;background:rgba(0,20,8,.45)}
+.card b{display:block;font:700 15px var(--mono);color:#eafff0;margin-bottom:6px;letter-spacing:.04em}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+figure{margin:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#000}
+figure img{width:100%;height:auto;display:block;aspect-ratio:16/10;object-fit:cover}
+figcaption{font:12px var(--mono);color:var(--mut);padding:8px 12px;letter-spacing:.06em}
+ul.feat{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 24px}
+ul.feat li{padding-left:22px;position:relative;color:var(--ink)}
+ul.feat li::before{content:"▸";position:absolute;left:0;color:var(--g)}
+.steps{counter-reset:s;display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;padding:12px 14px 12px 52px;position:relative;border:1px solid var(--line);border-radius:3px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--g);color:#021;font:700 13px/26px var(--mono);text-align:center}
+.notice{border:1px solid rgba(255,179,138,.4);background:rgba(30,10,4,.5);padding:16px 18px;border-radius:3px;color:#ffd9c4}
+.notice b{color:var(--warn)}
+.egg{font:13px var(--mono);color:var(--warn);letter-spacing:.06em;opacity:.8;animation:fl 4s steps(1) infinite}
+@keyframes fl{0%,100%{opacity:.8}47%{opacity:.15}49%{opacity:.75}51%{opacity:.2}}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mut);font-size:14px}
+footer .row{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+html:not([lang=ko]) [data-l=ko],html:not([lang=en]) [data-l=en]{display:none!important}
+@media (prefers-reduced-motion:reduce){.egg{animation:none}}
+@media (max-width:640px){.hero{aspect-ratio:auto}.hero img{height:230px}.hero .cap{position:static;background:none;padding:18px 18px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><i></i>PROJECT MELTDOWN</div>
+ <div class="lang" role="group" aria-label="Language"><button type="button" data-set="ko">한국어</button><button type="button" data-set="en">English</button></div>
+</header>
+
+<div class="hero">
+ <img src="img/title.jpg" alt="비 오는 밤의 도시 위로 PROJECT MELTDOWN 글자가 빛나는 타이틀 화면" width="1200" height="750">
+ <div class="cap">
+  <p class="k">REACTOR CONTROL · v2</p>
+  <h1>PROJECT MELTDOWN</h1>
+  <p class="lead" data-l="ko">녹음된 소리 하나 없이, <b>수식만으로</b> 원자로가 폭주하는 소리를 만드는 브라우저 신시사이저예요. 분위기를 고르고 ▶ 재생, 손잡이를 돌리면 끝. 설치 없이 바로 돼요.</p>
+  <p class="lead" data-l="en">A browser synthesizer that makes the sound of a reactor running away <b>using only math</b> — no recordings. Pick a mood, press ▶, turn the knobs. Nothing to install.</p>
+  <div class="cta">
+   <a class="btn p" href="../"><span data-l="ko">▶ 바로 하기</span><span data-l="en">▶ Play now</span></a>
+   <a class="btn" href="#how"><span data-l="ko">어떻게 해요?</span><span data-l="en">How it works</span></a>
+  </div>
+ </div>
+</div>
+
+<section>
+ <h2>// WHAT</h2>
+ <div class="cards">
+  <div class="card"><b data-l="ko">듣기</b><b data-l="en">Listen</b><p data-l="ko">원곡 수식 13개가 차례로 울리다 마지막에 멜트다운. 또는 폭발 없이 끝없이 도는 루프 잼.</p><p data-l="en">Thirteen original formulas play in turn and end in a meltdown — or a loop jam that never blows.</p></div>
+  <div class="card"><b data-l="ko">만들기</b><b data-l="en">Make</b><p data-l="ko">비트, 수식, 음색, 필터를 직접 만지는 곳. 쉬운 모드에선 손잡이 몇 개, 전문가 모드에선 수식까지 다 보여요.</p><p data-l="en">Beats, formulas, tones and filters. Easy mode is a few knobs; expert mode shows every formula.</p></div>
+  <div class="card"><b data-l="ko">연주하기</b><b data-l="en">Perform</b><p data-l="ko">패드를 문질러 출력과 밝기를 조절하고, 효과음 패드로 폭발·경보를 터뜨려요. 키보드로도 연주돼요.</p><p data-l="en">Rub the pad to drive power and brightness, fire explosions and alarms from the SFX pads, or play it from your keyboard.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>// SCREENS</h2>
+ <div class="shots">
+  <figure><img src="img/green.jpg" alt="초록빛 원자로 노심과 밤의 도시, 오른쪽 제어창" loading="lazy" width="1200" height="750"><figcaption data-l="ko">평상시 · 노심이 소리에 맞춰 뛰어요</figcaption><figcaption data-l="en">Normal · the core pulses with the sound</figcaption></figure>
+  <figure><img src="img/game.jpg" alt="출력이 올라 붉게 달아오른 노심과 경고 띠" loading="lazy" width="1200" height="750"><figcaption data-l="ko">출력 상승 · 경보가 울리기 시작</figcaption><figcaption data-l="en">Power rising · the alarms start</figcaption></figure>
+  <figure><img src="img/melt.jpg" alt="하얗게 터져 나오는 노심 섬광" loading="lazy" width="1200" height="750"><figcaption data-l="ko">멜트다운</figcaption><figcaption data-l="en">Meltdown</figcaption></figure>
+ </div>
+</section>
+
+<section id="how">
+ <h2>// HOW</h2>
+ <ol class="steps" data-l="ko"><li>사이트를 열고 <b>시작</b>을 눌러요. 첫 방문엔 짧은 부팅 연출이 나와요(건너뛰기 가능).</li><li><b>분위기 카드</b>를 하나 고르고 <b>▶ RUN</b>.</li><li>큰 손잡이(긴장감·밝기·거칠기…)를 돌리거나 <b>연주하기</b>에서 패드를 문질러요.</li><li>마음에 들면 <b>EXPORT</b>로 MP3나 세로 영상(쇼츠·릴스용)으로 저장하고, 링크로 공유해요.</li></ol>
+ <ol class="steps" data-l="en"><li>Open the site and press <b>Start</b>. The first visit has a short boot sequence (skippable).</li><li>Pick a <b>mood card</b> and press <b>▶ RUN</b>.</li><li>Turn the big knobs (tension, brightness, grit…) or rub the pad in <b>Perform</b>.</li><li>Like it? <b>EXPORT</b> it as an MP3 or a vertical video for Shorts/Reels, or share a link.</li></ol>
+</section>
+
+<section>
+ <h2>// FEATURES</h2>
+ <ul class="feat" data-l="ko"><li>16개 언어 · 자동 감지</li><li>MP3 녹음 · 1080×1920 쇼츠 영상</li><li>설정이 통째로 담긴 공유 링크</li><li>홈 화면에 앱처럼 설치(PWA) · 오프라인 동작</li><li>Lively · Wallpaper Engine 움직이는 배경화면</li><li>주간·야간 근무 모드, 5가지 모니터 색</li><li>사양에 맞춰 그래픽 자동 조절</li><li>섬광·흔들림 줄이기(기기 '동작 줄이기' 자동 반영)</li></ul>
+ <ul class="feat" data-l="en"><li>16 languages · auto-detected</li><li>MP3 recording · 1080×1920 Shorts video</li><li>Share links that carry your whole setup</li><li>Install like an app (PWA) · works offline</li><li>Animated wallpaper for Lively · Wallpaper Engine</li><li>Day/night shift modes, five monitor colors</li><li>Graphics that adapt to your device</li><li>Reduce flashes & shake (follows Reduce Motion)</li></ul>
+ <p style="margin-top:22px"><a class="btn" href="../wallpaper/"><span data-l="ko">배경화면 받기</span><span data-l="en">Get the wallpaper</span></a></p>
+</section>
+
+<section>
+ <h2>// NOTICE</h2>
+ <div class="notice" data-l="ko"><b>광과민성 발작 주의</b> · 빠르게 깜빡이는 빛, 강한 섬광, 화면 흔들림이 나와요. 설정의 그래픽 탭이나 첫 화면에서 줄일 수 있어요. 일부 장면에 갑작스러운 큰 소리와 공포 요소가 있어요. 헤드셋을 권장하지만 처음엔 볼륨을 낮춰 두세요.</div>
+ <div class="notice" data-l="en"><b>Photosensitivity warning</b> · Contains rapidly flashing lights, intense flashes and screen shake. You can reduce them on the first screen or in Settings › Graphics. Some scenes have sudden loud sounds and horror elements. Headphones recommended — start with the volume low.</div>
+ <p class="egg" style="margin-top:20px">! SENSOR #4 ··· B-WING ··· NO RESPONSE</p>
+</section>
+
+<footer>
+ <div class="row">
+  <span>made by <b>elio_pm</b> · Discord <b>elio_pm</b> · Karly &amp; Elli Workshop</span>
+  <span>inspired by @thelab.67 · <a href="../v1/">v1</a> · <a href="https://github.com/Oliver0708/meltdown-project">GitHub</a></span>
+ </div>
+</footer>
+</div>
+<script>
+(function(){
+ const H=document.documentElement;let l='en';
+ try{l=localStorage.getItem('mdv2-lang')||''}catch(e){}
+ if(l!=='ko'&&l!=='en')l=/^ko\b/i.test(navigator.language||'')?'ko':'en';
+ const set=v=>{H.lang=v;document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===v))};
+ set(l);
+ document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.set)));
+})();
+</script>
+</body>
+</html>

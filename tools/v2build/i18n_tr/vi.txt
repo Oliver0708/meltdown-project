@@ -836,3 +836,5 @@
 841|Không tín hiệu · không có hồ sơ kiểm tra
 842|Lối vào đã tìm thấy
 843|Đã tìm thấy mọi lối vào
+844|Trang giới thiệu
+845|Một trang giới thiệu ngắn để cho bạn bè xem

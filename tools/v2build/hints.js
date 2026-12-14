@@ -17,6 +17,7 @@
  // 설정 › 정보
  const add=()=>{const b=document.getElementById('vBuild');if(!b||document.getElementById('vBwing'))return;const row=b.closest('.vrow');if(!row)return;
   const r=document.createElement('div');r.className='vrow';r.id='vBwing';r.innerHTML=`<div><b>${KL('B동 지하','B-wing basement')}</b><div class="vnote">${KL('신호 없음 · 점검 기록 없음','No signal · no inspection on record')}</div></div><span class="vbuild mdOff">OFFLINE</span>`;
+  const ab=document.createElement('div');ab.className='vrow';ab.innerHTML=`<div><b>${KL('소개 페이지','About page')}</b><div class="vnote">${KL('처음 보는 친구에게 보여 주기 좋은 한 장짜리 소개','A one-page intro to show friends')}</div></div><a class="vbtn" href="about/" target="_blank" rel="noopener" style="min-height:32px;font-size:12px;padding:0 10px;display:inline-flex;align-items:center;text-decoration:none">${KL('열기','Open')}</a>`;row.after(ab);
   const sec=row.parentElement;let last=row;for(let n=row.nextElementSibling;n&&n.classList.contains('vrow');n=n.nextElementSibling)last=n;last.after(r)};
  const KEYS=['sensor','melt','karly'];
  const got=()=>{try{const a=JSON.parse(localStorage.getItem('mdv2-found')||'[]');return KEYS.filter(k=>a.includes(k))}catch(e){return []}};

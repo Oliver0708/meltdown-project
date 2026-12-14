@@ -829,3 +829,5 @@
 841|Aucun signal · aucune inspection enregistrée
 842|Entrées trouvées
 843|Toutes les entrées trouvées
+844|Page de présentation
+845|Une présentation d'une page à montrer à tes amis

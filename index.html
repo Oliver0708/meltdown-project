@@ -2292,7 +2292,7 @@ function fTick(now,man,cut){const on=fOn();if(N.fshK!==S.fw){N.fsh.curve=shaperC
   N.fT+=.004}}
 // 계기판 패널 + 그래프
 $('fLights').innerHTML=FEQ.map((q,i)=>`<span data-fl="${i}" title="${q.n}">${q.n}</span>`).join('');
-function plotF(c,i,x,live){const W=c.clientWidth,H=c.clientHeight,dpr=devicePixelRatio||1;if(!W)return;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+function plotF(c,i,x,live){const W=c.clientWidth,H=c.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W)return;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const pad=8,X=v=>pad+v/16*(W-2*pad);
  const rng={0:[-13,1],1:[-2,38],2:[-2,26],3:[-1,9],4:[0,34],5:[-9,1],6:[-1,6],7:[-7,6],8:[-1,8],9:[-13,6],10:[-1,26],11:[-14,7],12:[-1,13],13:[-1,1]}[i],Yp=v=>H-pad-(v-rng[0])/(rng[1]-rng[0])*(H-2*pad);
  g.strokeStyle='#123547';g.lineWidth=1;g.beginPath();g.moveTo(pad,Yp(0));g.lineTo(W-pad,Yp(0));for(let b=0;b<=16;b+=4){g.moveTo(X(b),pad);g.lineTo(X(b),H-pad)}g.stroke();
@@ -2375,7 +2375,7 @@ $('fxp').addEventListener('click',e=>{const b=e.target.closest('.fx');if(b&&e.de
 document.addEventListener('keydown',e=>{if(!/^[1-9]$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;const t=e.target;if(t.closest&&t.closest('input[type=text],input[type=number],textarea,select,[contenteditable]'))return;fxHit(+e.key-1)});
 const xyc=$('xyc'),xg=xyc.getContext('2d');let xyDown=false,trail=[];
 const xyY=()=>Math.max(0,Math.min(1,(S.hi-40)/60));
-function drawXY(){const W=xyc.clientWidth,H=xyc.clientHeight,dpr=devicePixelRatio||1;if(!W)return;if(xyc.width!==Math.round(W*dpr)){xyc.width=Math.round(W*dpr);xyc.height=Math.round(H*dpr)}
+function drawXY(){const W=xyc.clientWidth,H=xyc.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W)return;if(xyc.width!==Math.round(W*dpr)){xyc.width=Math.round(W*dpr);xyc.height=Math.round(H*dpr)}
  xg.setTransform(dpr,0,0,dpr,0,0);xg.clearRect(0,0,W,H);const x=S.lever,y=xyY(),px=x*W,py=(1-y)*H;
  const gr=xg.createLinearGradient(0,0,W,0);gr.addColorStop(0,TH.ga+'0)');gr.addColorStop(1,'rgba(255,77,61,.22)');xg.fillStyle=gr;xg.fillRect(0,0,W,H);
  xg.strokeStyle='#123547';xg.lineWidth=1;for(let i=1;i<4;i++){xg.beginPath();xg.moveTo(i*W/4,0);xg.lineTo(i*W/4,H);xg.moveTo(0,i*H/4);xg.lineTo(W,i*H/4);xg.stroke()}
@@ -2532,7 +2532,7 @@ function svDraw(){const c=$('svC'),W=c.clientWidth,H=c.clientHeight,dpr=Math.min
  // 폭발 섬광
  if(melted){const f=Math.max(0,1-boomT/1.4);if(f>0){g.fillStyle=`rgba(255,250,240,${f})`;g.fillRect(0,0,W,H)}$('svMelt').style.opacity=Math.min(1,Math.max(0,(boomT-.6)/1))}else{$('svMelt').style.opacity=0;SV.blown=0}
 }
-function svHist(h,play){if(play){SV.hist.push(h);if(SV.hist.length>600)SV.hist.shift()}const c=$('svG'),W=c.clientWidth,H=c.clientHeight,dpr=devicePixelRatio||1;if(!W)return;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+function svHist(h,play){if(play){SV.hist.push(h);if(SV.hist.length>600)SV.hist.shift()}const c=$('svG'),W=c.clientWidth,H=c.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W)return;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.strokeStyle='rgba(120,200,255,.15)';g.beginPath();for(let i=1;i<4;i++){g.moveTo(0,H*i/4);g.lineTo(W,H*i/4)}g.stroke();
  const col=heatCol(h);g.strokeStyle=`rgb(${col})`;g.lineWidth=2.5;g.shadowColor=`rgb(${col})`;g.shadowBlur=10;g.beginPath();SV.hist.forEach((v,i)=>{const x=i/599*W,y=H-6-v*(H-12);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.shadowBlur=0}
 // ---------- 화면 연출
@@ -2686,7 +2686,7 @@ function tick(){
 function markStep(st){if(st===curStep)return;document.querySelectorAll('.cell.now').forEach(c=>c.classList.remove('now'));if(st>=0)document.querySelectorAll(`.cell[data-c="${st}"]`).forEach(c=>c.classList.add('now'));curStep=st}
 const sc=$('sc'),g2=sc.getContext('2d');let buf=null;
 function loop(){raf=requestAnimationFrame(loop);if(!N)return;
- const W=sc.clientWidth,H=sc.clientHeight,dpr=devicePixelRatio||1;if(sc.width!==Math.round(W*dpr)){sc.width=Math.round(W*dpr);sc.height=Math.round(H*dpr)}
+ const W=sc.clientWidth,H=sc.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(sc.width!==Math.round(W*dpr)){sc.width=Math.round(W*dpr);sc.height=Math.round(H*dpr)}
  if(!buf||buf.length!==N.an.fftSize)buf=new Float32Array(N.an.fftSize);N.an.getFloatTimeDomainData(buf);
  g2.setTransform(dpr,0,0,dpr,0,0);g2.fillStyle='rgba(2,12,18,.35)';g2.fillRect(0,0,W,H);
  g2.strokeStyle=(N.curP||0)>.7?TH.hot:TH.glow;g2.lineWidth=2;g2.shadowColor=g2.strokeStyle;g2.shadowBlur=8;g2.beginPath();
@@ -2708,7 +2708,7 @@ function meters(now){for(const id of LAYERS){const m=N.mon[id];m.an.getFloatTime
   const lb=$('lv-'+id);if(lb){lb.style.width=(m.l*100).toFixed(1)+'%';lb.classList.toggle('up',tr>0)}}}
 function clearMeters(){LAYERS.forEach(id=>{const el=$('mx-'+id);el.classList.remove('up','dn');el.querySelector('.ar').textContent='·';el.querySelector('i').style.height='0';el.querySelector('small').textContent='—';const lb=$('lv-'+id);if(lb)lb.style.width='0'})}
 const sp=$('sp'),g3=sp.getContext('2d');let fa=null,fb=null;
-function drawSpec(){const W=sp.clientWidth,H=sp.clientHeight,dpr=devicePixelRatio||1;if(!W)return;
+function drawSpec(){const W=sp.clientWidth,H=sp.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W)return;
  if(sp.width!==Math.round(W*dpr)){sp.width=Math.round(W*dpr);sp.height=Math.round(H*dpr)}
  g3.setTransform(dpr,0,0,dpr,0,0);g3.clearRect(0,0,W,H);g3.font='12px system-ui';g3.textAlign='center';
  for(const [f,t] of [[100,'100Hz'],[1000,'1kHz'],[10000,'10kHz']]){const x=Math.log(f/20)/Math.log(1000)*W;g3.fillStyle='#1d4152';g3.fillRect(x,0,1,H);g3.fillStyle='#8fb2c0';g3.fillText(W<420&&f==100?'100':t,x,H-6)}
@@ -5538,7 +5538,7 @@ window.mdCitySfx=function(o){
 // ---------- 타이틀 배경 (3D): 원자로가 전기를 대는 밤의 도시 ----------
 // 비에 젖은 거리 · 길 건너 건물들 · 끝없이 이어지는 도시. 마지막에 모니터 형광색 한 가지로 물들여 CRT 감시 화면처럼
 // mood: -1 정전(텅 빈 거리) · 0 침울(구부정한 사람, 우산, 희미한 폰, 낡은 차, 비) · 1 전기가 돌아온 활기찬 도시
-window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lite=!!opt.lite,PR=opt.pr||1.5;
+window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lite=!!opt.lite;let PR=opt.pr||1.5;
  const cv=document.createElement('canvas');cv.className='tt-bg3';host.insertBefore(cv,host.firstChild);
  const R=new T.WebGLRenderer({canvas:cv,antialias:!lite,alpha:false,powerPreference:'high-performance'});R.setClearColor(0x000000,1);R.info.autoReset=false;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
  const S=new T.Scene();S.fog=new T.FogExp2(0x000000,.012);const cam=new T.PerspectiveCamera(42,1,.1,600);
@@ -5751,6 +5751,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   start(){SFX&&SFX.start();if(run)return;run=true;last=now();size();if(!PEO.people.length)PEO.seed(lite?3:5);requestAnimationFrame(frame)},
   stop(){run=false;SFX&&SFX.stop()},
   dispose(){run=false;SFX&&SFX.stop();try{S.traverse(o=>{[].concat(o.material||[]).forEach(m=>{for(const k in m){const v=m[k];if(v&&v.isTexture&&v.image&&v.image.getContext){try{v.image.width=0;v.image.height=0}catch(e){}}}})})}catch(e){}try{R.dispose()}catch(e){}try{R.forceContextLoss()}catch(e){}cv.remove()},
+  lower(){if(PR<=.76)return false;PR=PR>1?1:.75;W=0;size();return true},
   dbg(v){dbgC=v;if(!v){W=0}},_s:()=>S,_c:()=>cam,stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles,cars:cars.map(c=>[c.dir,+c.x.toFixed(1),+c.v.toFixed(1)]),sig:PEO.sig()}},get value(){return mood},canvas:cv}};
 
 // ---------- 시작 로고: 칼리 & 엘리 공방 → 시스템 불러오기 → 전원 화면 ----------
@@ -6085,7 +6086,9 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   const set=(p,t)=>{segs.dataset.p=p;const tx=tr(t);if(tx!==lastT){[...logE.children].forEach(d=>{d.classList.add('ok')});const d=document.createElement('div');d.innerHTML=`<span class="tl-st"></span>${tx}`;logE.appendChild(d);while(logE.children.length>4)logE.firstChild.remove();lastT=tx}lt.textContent=tx};
   const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
   try{set(6,'엔진 불러오는 중');const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();
-   try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1,refl:lv==='hi'?.5:lv==='mid'?.32:0});window.__city3=c3;cityUse(c3);requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
+   try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1,refl:lv==='hi'?.5:lv==='mid'?.32:0});window.__city3=c3;cityUse(c3);
+    // 저사양 자동 대응: 타이틀 도시가 버벅이면(평균 36fps 미만이 2.5초) 해상도를 한 단계씩 낮춤 (최대 2번)
+    if(!window.MDP||MDP.mode==='auto'){let lt0=0,ema=60,slow=0,steps=0;const f=t=>{if(!tt.isConnected||steps>=2)return;requestAnimationFrame(f);const dt=t-lt0;lt0=t;if(dt<=0||dt>250||document.hidden)return;ema+=(1000/dt-ema)*.05;if(ema<36){slow+=dt;if(slow>2500){slow=0;ema=60;steps=c3.lower()?steps+1:9;window.__cityLow=steps}}else slow=Math.max(0,slow-dt*.5)};requestAnimationFrame(f)}requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
    if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}

@@ -1,7 +1,7 @@
 // ---------- 타이틀 배경 (3D): 원자로가 전기를 대는 밤의 도시 ----------
 // 비에 젖은 거리 · 길 건너 건물들 · 끝없이 이어지는 도시. 마지막에 모니터 형광색 한 가지로 물들여 CRT 감시 화면처럼
 // mood: -1 정전(텅 빈 거리) · 0 침울(구부정한 사람, 우산, 희미한 폰, 낡은 차, 비) · 1 전기가 돌아온 활기찬 도시
-window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lite=!!opt.lite,PR=opt.pr||1.5;
+window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lite=!!opt.lite;let PR=opt.pr||1.5;
  const cv=document.createElement('canvas');cv.className='tt-bg3';host.insertBefore(cv,host.firstChild);
  const R=new T.WebGLRenderer({canvas:cv,antialias:!lite,alpha:false,powerPreference:'high-performance'});R.setClearColor(0x000000,1);R.info.autoReset=false;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
  const S=new T.Scene();S.fog=new T.FogExp2(0x000000,.012);const cam=new T.PerspectiveCamera(42,1,.1,600);
@@ -214,4 +214,5 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   start(){SFX&&SFX.start();if(run)return;run=true;last=now();size();if(!PEO.people.length)PEO.seed(lite?3:5);requestAnimationFrame(frame)},
   stop(){run=false;SFX&&SFX.stop()},
   dispose(){run=false;SFX&&SFX.stop();try{S.traverse(o=>{[].concat(o.material||[]).forEach(m=>{for(const k in m){const v=m[k];if(v&&v.isTexture&&v.image&&v.image.getContext){try{v.image.width=0;v.image.height=0}catch(e){}}}})})}catch(e){}try{R.dispose()}catch(e){}try{R.forceContextLoss()}catch(e){}cv.remove()},
+  lower(){if(PR<=.76)return false;PR=PR>1?1:.75;W=0;size();return true},
   dbg(v){dbgC=v;if(!v){W=0}},_s:()=>S,_c:()=>cam,stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles,cars:cars.map(c=>[c.dir,+c.x.toFixed(1),+c.v.toFixed(1)]),sig:PEO.sig()}},get value(){return mood},canvas:cv}};

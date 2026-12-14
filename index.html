@@ -2104,7 +2104,7 @@ function finishRec(){if(!REC.on)return;REC.on=false;clearInterval(REC.timer);rec
  out.push(new Uint8Array(enc.flush()));postMessage({done:out})}`;
  let w;try{w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){recBox.innerHTML='<b>이 브라우저에서는 MP3를 만들 수 없어요.</b>';return}
  w.onmessage=e=>{if(e.data.p!=null){$('encP').textContent=Math.round(e.data.p*100)+'%';$('encB').style.width=(e.data.p*100)+'%'}
-  if(e.data.done){w.terminate();if(REC.url)URL.revokeObjectURL(REC.url);REC.blob=new Blob(e.data.done,{type:'audio/mpeg'});REC.url=URL.createObjectURL(REC.blob);
+  if(e.data.done){w.terminate();if(REC.url)URL.revokeObjectURL(REC.url);REC.blob=new Blob((window.mdID3?[mdID3((window.MD_LANG==='ko'?'멜트다운 리믹스':(window.mdX||String)('Meltdown remix'))+' '+new Date().toISOString().slice(0,10))]:[]).concat(e.data.done),{type:'audio/mpeg'});REC.url=URL.createObjectURL(REC.blob);
    const d=new Date(),pad=v=>String(v).padStart(2,'0');REC.name=`멜트다운 리믹스 ${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.mp3`;
    recBox.innerHTML=`<b>MP3 완성: ${(n/sr).toFixed(1)}초 · ${(REC.blob.size/1048576).toFixed(1)}MB</b><audio controls src="${REC.url}"></audio><div class="util"><button class="btn hot" id="mp3save">MP3 파일 저장</button><button class="btn" id="mp3close">닫기</button></div><small id="mp3msg"></small>`}};
  w.onerror=()=>{recBox.innerHTML='<b>MP3를 만드는 중에 문제가 생겼어요.</b><small>다시 녹음해 보세요.</small>'};
@@ -2610,7 +2610,7 @@ async function unpackState(t){const u=ub64(t.slice(1));const txt=t[0]=='z'?await
  const full=clone(BASE);for(const k in o){if(k=='d')full.D=String(o.d).split('|').map(r=>[...r].map(c=>c=='x'?1:0));else if(k=='b')full.B=[...String(o.b)].map(c=>c=='-'?-1:+c);else full[k]=o[k]}return clean(full)}
 async function updLink(){try{LINK=SITE+'#r='+await packState()}catch(e){LINK=SITE}const o=$('linkOut');if(o)o.value=LINK}
 function shareLink(){const url=LINK;
- if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'멜트다운 리믹스',text:'수식으로 만든 멜트다운 리믹스 들어봐',url}).catch(()=>{});return}
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:window.MD_LANG==='ko'?'멜트다운 리믹스':(window.mdX||String)('Meltdown remix'),text:window.MD_LANG==='ko'?'수식으로 만든 멜트다운 리믹스 들어봐':(window.mdX||String)('Listen to this meltdown remix made from math'),url}).catch(()=>{});return}
  const done=()=>toast('링크를 복사했어요. 디스코드나 카톡에 붙여넣으세요.'),fail=()=>{showTab('save');const o=$('linkOut');o.value=url;o.focus();o.select();toast('자동 복사가 막혀서 저장·공유 탭에 링크를 띄워뒀어요. 길게 눌러 복사하세요.')};
  try{navigator.clipboard.writeText(url).then(done,fail)}catch(e){fail()}}
 $('shareBtn').addEventListener('click',shareLink);$('shareBtn2').addEventListener('click',shareLink);
@@ -5023,6 +5023,23 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
  window.mdFoundToast=n=>{const t=document.createElement('div');t.className='mdFoundT';t.innerHTML='<b>B-WING</b> '+(n===3?KL('모든 입구를 찾았어요','All entrances found'):KL('발견한 입구','Entrances found')+' '+n+'/3');document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),600)},3800)};
  setTimeout(()=>{add();paint()},1500);
 })();
+
+// ---------- 공유 다듬기: MP3에 곡 정보(ID3) 넣기 ----------
+// 음악 앱·파일 앱에서 "PROJECT MELTDOWN" 이름과 사이트 주소가 보이게 함
+window.mdID3=function(title){
+ const SITE='https://oliver0708.github.io/meltdown-project/';
+ const u16=s=>{const b=[1,0xFF,0xFE];for(const ch of s){const c=ch.charCodeAt(0);b.push(c&255,c>>8)}b.push(0,0);return b};
+ const lat=s=>[...s].map(c=>c.charCodeAt(0)&255);
+ const frame=(id,body)=>{const n=body.length;return [...lat(id),(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255,0,0,...body]};
+ const fr=[].concat(
+  frame('TIT2',u16(title||'Meltdown remix')),
+  frame('TPE1',u16('PROJECT MELTDOWN')),
+  frame('TALB',u16('PROJECT MELTDOWN · Karly & Elli Workshop')),
+  frame('TYER',[0,...lat(String(new Date().getFullYear()))]),
+  frame('COMM',[1,...lat('eng'),0xFF,0xFE,0,0,...u16(SITE).slice(1)]),
+  frame('WXXX',[0,0,...lat(SITE)]));
+ const n=fr.length,sz=[(n>>21)&127,(n>>14)&127,(n>>7)&127,n&127];
+ return new Uint8Array([...lat('ID3'),3,0,0,...sz,...fr])};
 
 // ---------- 타이틀 배경: 원자로가 전기를 대는 도시 (형광 단색 실루엣) ----------
 // mood: -1 정전·텅 빈 거리 · 0 침울(구부정한 사람, 희미한 폰, 낡은 차, 이슬비) · 1 전기가 돌아온 활기찬 도시

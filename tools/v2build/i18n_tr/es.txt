@@ -1,0 +1,811 @@
+0|Chillido
+2|s
+3|Bombo
+4|Piu
+7|Curva S
+8|Forma V
+9|Aviso
+10|Transcurrido
+11|Alarma
+12|Agudos
+13|Resonancia
+14|Verde
+15|Predeterminado
+16|Otro
+17|Caída
+18|Refrigeración
+19|¿Miau?
+20|Neón
+21|Grabar
+22|Siguiente
+23|Cerrar
+24|Batería
+25|Dron
+26|Escuchar
+27|Aleatorio
+28|Retumbo
+29|Rodante
+31|Brillo
+32|Panal
+33|Volumen
+34|Ritmo
+35|Cuadrada
+36|Seno
+37|Eliminar
+38|Triangular
+39|Destello
+40|Swing
+41|Error
+42|¡Ay!
+43|Ámbar
+44|Ninguno
+45|Abrir
+46|Vaivén
+47|Espacio
+48|Mantener
+49|Uau
+50|Anterior
+51|Crítico
+52|Graves
+53|Guardar
+54|Todo
+56|Apagón
+57|Medios
+58|Vapor
+59|Exponencial
+60|Lineal
+61|Cian
+62|Desplome
+63|Potencia
+64|¡Bonk!
+65|¡Bum!
+66|Palmada
+67|Turbina
+68|Tema
+69|Tempo
+70|Sierra
+71|Metralla
+72|Pegada
+73|Plano
+74|Explosión
+76|Geiger
+77|Aspereza
+78|Indicadores
+79|Aire
+80|Dibujar
+81|Tensión
+82|Hasta el final
+83|Terminar
+84|Sin fin
+85|¡Nya!
+86|Ayuda
+87|¡Pum-pum!
+88|Riser
+89|Remix
+90|Maestro
+91|Crear
+92|Peso
+93|Walkie-talkie
+94|Vida media
+95|Bajo
+96|Vaciar
+97|Sirena
+98|Shepard
+99|Siseo
+100|Acid
+101|¡Yupi~!
+102|¡Hop!
+103|Charles abierto
+105|¡Uau!
+106|¡Salto!
+107|Silencioso
+108|Sonidos de interfaz
+109|Medios altos
+110|Medios bajos
+111|¡Aterricé!
+112|Sub
+113|Sibilancia
+114|¡Boing!
+115|Charles
+116|Blanco
+117|Silbido
+118|% potencia
+119|+ Palmada
+121|↑ Más brillo
+122|▶ Reproducir
+123|● Grabar
+124|Solo Geiger
+125|Saltar
+126|Tono simple
+127|Duración T
+128|Duración d
+129|Limpio
+130|Exportar
+131|Deshacer
+132|Saturación
+133|Tono del dron
+134|Escuchar ▾
+135|Nota raíz
+136|Loop Jam
+137|Fusión
+138|Violeta
+139|En bucle
+140|Cargar
+141|Navegador
+142|Ajustes ▾
+143|Sssss
+144|Empezar
+145|Reproducir
+146|¡Uaaah!
+147|Una nota
+148|Bombo original
+149|Más bajo
+150|Sala pequeña
+151|Flujo de neutrones
+152|Desde el inicio
+153|Potencia →
+154|Tema 2
+155|Relajado
+156|Medio tiempo
+157|+ Bajo
+158|+ Octava
+159|°C núcleo
+160|− Octava
+161|▲ Subiendo
+162|▼ Bajando
+163|Ajuste fino
+164|Inicio del crescendo
+165|Modo escenario
+166|Enlace para compartir
+167|Código para compartir
+168|Modo turno
+169|Restablecer predeterminados
+170|Bomba de refrigeración
+171|Fábrica grande
+172|Fusión del núcleo
+173|Grabando…
+174|Música de espera
+175|Bum-chas
+176|Cantidad de delay
+177|Tormenta de clics
+178|Riser · Redoble
+179|Cantidad de reverb
+180|Color del monitor
+181|Ajustes rápidos
+182|Inicio rápido
+183|Cómo instalar
+184|Mezclador
+185|Teclas de fórmulas
+186|Respiro
+187|Asfixiante
+188|Modo fácil
+189|Redoble de caja
+190|Barra espaciadora
+191|Válvula de presión
+192|Turno de noche
+193|Fórmulas originales
+194|Tono original
+195|¡Uaaaah!
+196|Tono
+197|Escribe un nombre
+198|Ecualizador
+199|Acorde crítico
+200|Modo de reproducción
+201|Reproducción
+202|Dron grave
+203|Refuerzo de graves
+204|Guardar · Compartir
+205|Descarga de arco
+206|Encender
+207|Volumen general
+208|Modo de control
+209|Un poco más grave
+210|Un poco más agudo
+211|Chorro de vapor
+212|Tonalidad actual:
+213|Búnker subterráneo
+214|¿Eres nuevo?
+215|Clics máximos
+216|Potencia 0%
+217|Palanca de potencia
+218|Paseos de Karly
+219|Subiendo
+220|Corte c
+221|Golpes fuertes
+222|Perillas grandes
+223|Acelerón de tempo
+224|Filtro · EQ
+225|Hard techno
+226|N/D
+227|Efectos de pantalla
+228|¡Bienvenido!
+229|Placa de circuito
+230|Fiuuu—
+231|Barrido CRT
+232|P = palanca
+233|■ Parar grabación
+234|♫ ¡Qué divertido!
+235|Geiger desatado
+236|Saltar ×
+237|Saltar ›
+238|Sirena de alarma
+239|Jam versión canción
+240|Efectos de espacio
+241|Tensión creciente
+242|Profundidad de caída n
+243|Silbido que cae
+244|¡Estoy volando~!
+245|Grave y oscuro
+246|Radiación del núcleo
+247|¡Me asustaste!
+248|Repeticiones del delay
+249|Remix aleatorio
+250|Compartir por enlace
+251|para la fusión
+252|Tono base f₀
+253|Rejilla radial
+254|Fondo
+255|Breakbeat
+256|Creador de ritmos
+257|Acelerón de sirena
+258|Tres pestañas
+259|Vaciar orden
+260|Fiuu… bum
+261|Tono inicial f₀
+262|¡Hola!
+263|Subida inversa
+264|Crear vídeo
+265|Sala de control original
+266|Curva del reactor
+267|Núcleo del reactor
+268|Potencia del reactor
+269|Escuchar solo esto
+270|Apagándose
+271|Guardado.
+272|Modo experto
+273|Toque electrónico
+274|Caída de barras de control
+275|Alarma suave
+276|Líneas de barrido
+277|Ruido de vapor
+278|Chisporroteo
+279|Llamar ahora
+280|Bzzt-pum
+281|Restablecer todo
+282|Subidón de potencia
+283|Empieza en
+284|Bombo y charles
+285|Patrón a editar
+286|Estilo de pantalla
+287|Dificultad
+288|Sacudida de pantalla
+289|Pads de efectos
+290|Rave de 64 segundos
+291|> Ignición del núcleo
+292|Para Lively
+293|▶ Ver de nuevo
+294|☀ Turno de día
+295|☾ Turno de noche
+296|♪ Ritmo de fondo
+297|♪ Quitar ritmo
+298|Contador Geiger
+299|Elegir y superponer
+300|Es demasiado complicado
+301|Agudo y cortante
+302|Control por palanca
+303|Si algo sale mal
+304|Brillante y nítido
+305|Elige un ambiente
+306|De paseo
+307|Descenso de Shepard
+308|Bajar octava
+309|Subir octava
+310|Reproducir / Pausa
+311|Reintento 1/3
+312|Reintento 2/3
+313|Remixes guardados
+314|Se quedó en silencio…
+315|CRT verde
+316|Potencia (auto)
+317|Respuesta de potencia r
+318|Cargar código
+319|Explota
+320|Ritmo del tutorial
+321|La calma antes de la explosión
+322|Desboque g
+323|Velocidad de caída r
+324|Fiuuu— bum
+325|🔥 ¡Quema!
+326|Pulso 3+3+2
+327|> Circulación del refrigerante
+328|[ EMPEZAR ]
+329|[?] Tutorial
+330|°C temperatura del núcleo
+331|■ Parar vídeo
+332|Pulsa el gran
+333|Bomba de refrigeración ralentizándose
+334|Precalentando el núcleo…
+335|Aviso de temperatura del núcleo
+336|Apagar música de espera
+337|Volumen de la música de espera
+338|Encender música de espera
+339|Copiar · compartir enlace
+340|Remix de la fusión
+341|Un ciclo de sirena
+342|Octavas de subida k
+343|Ver sin sonido
+344|No hay sonido
+345|Tocar a mano
+346|Grabar vídeo para Shorts
+347|La fórmula tal cual, bum
+348|Añadir al orden
+349|Las 13 en orden
+350|¡Hasta luego~!
+351|Acid break
+352|Oscuro y pesado
+353|Grabando vídeo…
+354|Guardar archivo de vídeo
+355|Todas las fórmulas originales
+356|Fondo de pantalla de Windows
+357|¿Se acabó la música?
+358|Seguir sin nombre
+359|Preguntas frecuentes
+360|Onda actual
+361|Caída γ
+362|Plegar / desplegar panel
+363|Filtro · Ecualizador
+364|Una octava más grave
+365|Una octava más aguda
+366|Efectos de pantalla desactivados
+367|Efectos de pantalla activados
+368|> Detectores de neutrones
+369|Guardar archivo MP3
+370|■ Parar REC
+371|¡Volveré pronto!
+372|Caída de presión del refrigerante
+373|Grabar y compartir
+374|Atajos (ordenador)
+375|Ajustar cada sonido
+376|Tono inicial f_top
+377|Intro al iniciar
+378|Conviene saber
+379|Versión antigua (v1)
+380|Curva de potencia del reactor
+381|¡Me encanta esta canción!
+382|Volumen de la intro
+383|Guardar y compartir
+384|No se pudo guardar
+385|Se va la luz y el tono se hunde
+386|Accionamiento de barras de control
+387|Barras de control cerca del límite
+388|Tensión del blindaje inestable
+389|Luces brillantes y destellos
+390|Comunicaciones CORE-13
+391|Creando MP3…
+392|¡Listo! Vuelve aquí cuando quieras
+393|Extremo grave f_low
+394|Medidor de radiación del núcleo
+395|Ayuda · Tutorial
+396|Dos modos de reproducción
+397|Volumen ∝ P(t)²
+398|Bastan tres pasos
+399|Empieza aquí
+400|Guardado cancelado.
+401|Flujo de neutrones por encima del crítico
+402|No hay fórmulas activadas
+403|Cinco perillas grandes
+404|Dale forma con las perillas grandes
+405|Repetir tutorial
+406|Onda y gráfica de potencia
+407|&nbsp; Exportar
+408|> Barras de control bloqueadas
+409|KICK · versión canción
+410|■ Parar grabación de vídeo
+411|● Grabar a MP3
+412|Indicadores · curva de potencia
+413|Solo agudos (2kHz~)
+414|Compartir · Guardar en Fotos
+415|La grabación es demasiado corta.
+416|Extremo agudo f_high
+417|Prueba a grabar de nuevo.
+418|Restablecer todos los ajustes
+419|¿No oyes nada?
+420|Reproducir en orden
+421|Vídeo de fondo para iPhone
+422|El vídeo es demasiado corto.
+423|La pantalla parpadea demasiado
+424|PULSE · versión canción
+425|Seguir con la versión canción
+426|¡El núcleo está ardiendo!
+427|Rayas y parpadeo del monitor
+428|bajo los indicadores, o la
+429|Mezclar ajustes al azar
+430|Solo graves (~200Hz)
+431|Ver la intro completa de nuevo
+432|Quiero enviárselo a un amigo
+433|No se encontró la pantalla.
+434|&nbsp; Estilo de pantalla
+435|Luces de aviso · sacudidas · explosiones
+436|Modo escenario: solo pantalla grande
+437|Loop jam · control por palanca
+438|Volver un paso atrás
+439|Programa tú el ritmo y el bajo
+440|El eje vertical controla el brillo
+441|Conectado · 4 found
+442|13 fórmulas del Short original
+443|Escucha solo el rango que quieras
+444|Copiar ajustes actuales como código
+445|Del 1 al 13 en orden
+446|THEME 2 · versión canción
+447|Indicadores a pantalla completa
+448|Iniciar secuencia de ignición del núcleo ▶
+449|Pulsa de nuevo para grabar.
+450|Música que suena mientras está parado
+451|Fusión · explota sola
+452|Sintetizador de sonido Fusión
+453|Para trabajar de noche · menos deslumbramiento
+454|Toca aquí para que suene
+455|Encadena patrones para hacer una canción
+456|> Moviendo barras de control a posición estable
+457|— Sin respuesta · aprobado automáticamente
+458|Salir del modo escenario (Esc)
+459|La grabación no funcionó
+460|Compartir por enlace (lo más fácil)
+461|Quiero guardar mi sonido
+462|Qué sube y qué baja
+463|Un sonido que cae de agudo a grave
+464|Copiar un enlace con los ajustes actuales
+465|Copiar este patrón a la siguiente casilla
+466|MELTDOWN · Fusión del núcleo
+467|■ Parar y crear MP3
+468|Bajar / subir octava del teclado
+469|Aviso · temperatura del núcleo por encima del crítico
+470|¿Aprobar la ignición del núcleo?
+471|Modo fácil, temas, efectos de pantalla
+472|Espectro · arrastra para fijar el rango
+473|Aún no hay remixes guardados.
+474|Solo medios (200Hz–2kHz)
+475|! SENSOR #4 sin respuesta
+476|Para Wallpaper Engine
+477|Y · Enter · toca la pantalla
+478|[ ESC ] Salir del modo escenario
+479|Cerrar modo escenario / tutorial / ayuda
+480|y el sonido sube y baja siguiendo esa forma.
+481|Volver la potencia a 0 al soltar
+482|Funcionamiento estable · CORE-13
+483|Pega aquí el código que recibiste
+484|No se pudo iniciar la grabación de vídeo.
+485|Osciloscopio · onda actual
+486|Grabar mientras suena y guardar como MP3
+487|Dibuja la gráfica de potencia con el dedo
+488|> CORE-13 saliendo de espera
+489|Sistema de refrigeración del núcleo ........
+490|Nombre (p. ej. Fusión a las 3 AM)
+491|Sensor de flujo de neutrones ........
+492|Sonidos que suben y bajan ahora
+493|REACTOR 1 · Unidad 1
+494|Sistema de alarma ............
+495|Revisa el dispositivo de audio en los ajustes
+496|Tocar teclas de fórmulas (de Do a Do agudo)
+497|Sonido de fusión hecho solo con matemáticas ·
+498|Abre aquí la versión anterior
+499|Código cargado. Prueba a reproducirlo.
+500|Tutorial, atajos, preguntas frecuentes
+501|No se pudo leer el remix del enlace.
+502|Motor de fórmulas 13/13 ........
+503|Escucha este remix de fusión hecho con matemáticas
+504|Grabar vídeo vertical reproduciendo desde el inicio
+505|Salida = tanh(saturación · entrada)
+506|Algo salió mal al crear el MP3.
+507|Fondo de pantalla PROJECT MELTDOWN
+508|El modo fácil oculta las fórmulas y los valores detallados.
+509|No se puede activar el audio en este navegador
+510|Ecualizador · arrastra los puntos arriba y abajo
+511|Pantalla de arranque de PROJECT MELTDOWN
+512|REACTOR POWER · Potencia del reactor
+513|Poner el bombo original en cada pulso (modo en orden)
+514|La pantalla destella en blanco con explosiones y graves
+515|Breakbeat bamboleante y bajo chillón.
+516|Pulsa "Deshacer" o "Restablecer todo".
+517|El núcleo reacciona a la música de tu PC ·
+518|λ(x) = 2·2^(x/4)  clics por pulso
+519|Escucha solo los clics del contador Geiger.
+520|Versión rave larga y áspera. Aprieta hasta el final.
+521|Sonidos de teclado retro y confirmación al pulsar botones
+522|Solo alarmas y drones, sin ritmo. Fondo tenso.
+523|La pantalla tiembla con explosiones, alarmas y graves
+524|Pads de efectos (explosión, alarma, golpe metálico…)
+525|AUDIO ○ sin sonido · la música se detuvo
+526|Música y efectos de arranque · se aplica desde la próxima intro
+527|Para guardar el sonido como MP3, pulsa bajo los indicadores
+528|Potencia del reactor P(t) · arrastra para dibujarla tú
+529|Este navegador no puede crear MP3.
+530|El código está seleccionado. Cópialo tú mismo.
+531|Intensidad = volumen · (1 − r + r·P(t))
+532|En modo en orden, las fórmulas anteriores siguen sonando suaves
+533|Código copiado. Pégaselo a un amigo.
+534|Déjalo tranquilo el tiempo suficiente… y puede que algo te hable
+535|Una guía de un minuto que señala cada parte de la pantalla.
+536|f = 660 ↔ 880 Hz (alternando a 0,8Hz)
+537|▲ Rojo = el tono sube · ▼ Azul = el tono baja
+538|Crescendo G = smoothstep(inicio, 1, u)
+539|para ver todas las fórmulas ocultas y los valores detallados.
+540|Enlace copiado. Pégalo en Discord o en un chat.
+541|Este sitio se inspira en el Short del canal de YouTube @thelab.67
+542|La alarma es una onda cuadrada en el tono, que alterna dos notas cada medio pulso.
+543|Fusión: pulsos de neutrones y alarmas juntos a máxima potencia.
+544|pulsa "Solo" para oír únicamente ese sonido.
+545|sin(x²): la oscilación se acelera a medida que crece x.
+546|Tiempo de delay = 0.75 · 60/BPM (corchea con puntillo)
+547|Unos 4 min 30 s · en próximas visitas solo un arranque corto
+548|El sonido insignia. El reactor se desboca sobre hard techno y estalla.
+549|Activa Audio recording en las propiedades del fondo
+550|x = pulsos, y = semitonos (detalles en la pestaña "Fórmulas originales")
+551|Remix compartido cargado. Pulsa ▶ Reproducir para escucharlo.
+552|Toca la pantalla o pulsa cualquier tecla para encender · habrá sonido
+553|Revisa la carpeta Descargas (en iPhone, Descargas en la app Archivos).
+554|Este navegador no puede guardar. Usa un código para compartir.
+555|El orden está vacío. Apila patrones con los botones + de arriba.
+556|Aquí el guardado está bloqueado. Abre la dirección del sitio y vuelve a intentarlo.
+557|Este botón reproduce y detiene. ¡También puedes pulsar la barra espaciadora!
+558|La copia automática se bloqueó, así que el código está seleccionado. Cópialo tú mismo.
+559|PROJECT MELTDOWN · Sintetizador de sonido Fusión v2
+560|Una alarma que alterna dos notas. Empieza en un punto de la curva.
+561|0 sigue los ajustes generales de arriba. Suma o resta solo para esta fórmula.
+562|La mitad de los átomos desaparece cada semicorchea. Y cada vez baja una octava.
+563|P(t) = e^{kt},  k > 0  →  la potencia crece sola
+564|Aplastar la onda con tanh la vuelve más áspera y peligrosa.
+565|El delay añade ecos; la reverb, la resonancia de una gran fábrica.
+566|Sobre todo sonidos que caen: descenso de Shepard, silbidos y bombas. Sensación de derrumbe.
+567|Una perilla cambia muchos sonidos a la vez. Gírala mientras suena.
+568|Intervalo de clics = −ln(U) / λ(t),  λ = λmax·P(t)
+569|⚠ TEMPERATURA DEL NÚCLEO CRÍTICA
+570|Karly a veces pasea por la pantalla · arrástrala para moverla, tócala para saludar
+571|La grabación se detiene sola al parar la reproducción o al terminar la explosión. Máx. 10 min.
+572|Vídeo de 10 segundos del tamaño de tu pantalla · conviértelo en Live Photo para la pantalla de bloqueo
+573|La turbina empieza a girar (primeros 4 pulsos) y luego las barras de control caen de nuevo (últimos 4 pulsos).
+574|Ruido blanco por un filtro pasabanda para un "siseo". Crece al final.
+575|La presión se acumula hasta que salta la válvula. Una sierra hecha con la parte fraccionaria { }.
+576|No se pudo leer el código. Asegúrate de haberlo copiado entero.
+577|Toca la pantalla otra vez o revisa el volumen y el modo silencio del móvil.
+578|para grabar mientras suena y guardarlo como MP3 al terminar.
+579|MP4 vertical 1080×1920, listo para Shorts, Reels y TikTok.
+580|Desactiva los efectos de pantalla en "Ajustes ▾" para quitar luces de aviso, sacudidas y explosiones.
+581|Clics de ruido de 3ms aleatorios (Poisson). Se aceleran hasta un chisporroteo de estática.
+582|Esta app no puede guardar archivos. Abre el sitio en un navegador.
+583|La turbina empieza a girar. Sube rápido al principio y luego se acerca despacio al máximo.
+584|Solo suenan las teclas y los pads. Pulsa ▶ Reproducir para sumar también los ajustes del creador de ritmos.
+585|La copia automática se bloqueó, así que el enlace se muestra en la pestaña Guardar · Compartir. Mantén pulsado para copiar.
+586|Exponencial: P = (e^{g·u} − 1)/(e^{g} − 1),  u = t/T
+587|Una exponencial por corchea. Un pulso que baja una octava con un "piu".
+588|. En móviles o tabletas en vertical, está en la barra de control de abajo del todo.
+589|Toca el que te guste y todos los ajustes cambian a la vez. Puedes tocar mientras suena.
+590|Primero, elige un ambiente. Un toque cambia todos los ajustes de sonido.
+591|Caída libre: una única línea de sonido continua rueda escaleras abajo cada vez más rápido.
+592|Dos ondas ligeramente desafinadas; al subir la potencia, el tono y el filtro se abren juntos.
+593|Fórmulas de reactor inspiradas en los Shorts de @thelab.67, convertidas en tono.
+594|f = 55 · 2^{(root+scale)/12},  cutoff = c·(1+3P) → cerrándose
+595|Las barras muestran el volumen; ▲ rojo es tono que sube, ▼ azul que baja.
+596|Este navegador no admite grabar vídeo. Prueba la última versión de Chrome o Safari.
+597|Poisson: la probabilidad de un clic en un dt corto es λ·dt. λ se duplica en cada compás.
+598|Una nota por paso. Toca de nuevo para borrar. Las filas más altas son notas más agudas.
+599|Grabación MP3, vídeo vertical para Shorts, compartir por enlace y ajustes guardados: todo está aquí.
+600|Aquí el guardado está bloqueado. Prueba Descargar en el menú del reproductor (⋮) a la derecha.
+601|Una perilla cambia muchos sonidos a la vez. ¡Gírala mientras suena, es divertido!
+602|Banda de paso = paso alto(f_low) → paso bajo(f_high), 24dB/oct por lado
+603|Las fórmulas de la versión canción (bombo, pulso 3+3+2, Tema 2, alarma F↔B♭, resonancia) se repiten sin parar.
+604|Revisa la carpeta Descargas. Si no está, prueba Descargar en el menú del reproductor (⋮).
+605|Toca una tarjeta y todos los ajustes cambian a ese ambiente. Puedes tocar mientras suena.
+606|Cada fórmula suena un ciclo en orden, de 1 Flujo de neutrones a 13 Tema 2. Luego, la fusión.
+607|Pulsa ▶ Reproducir para empezar ya. En ordenador, la barra espaciadora también reproduce y pausa.
+608|(Este navegador guarda WEBM. En iPhone, hazlo en Safari para obtener MP4)
+609|El sonido de un reactor desbocado, hecho solo con matemáticas, sin grabaciones. La barra espaciadora reproduce y pausa.
+610|Graba mientras suena desde el inicio. El modo Fusión se detiene solo tras la explosión. Máx. 3 min.
+611|T(u) = 12·(1 − e^(−u/1.2)), luego 12 − 12·((u − 4)/4)²
+612|El bombo es una sola onda senoidal. Cae al instante de 260Hz a la raíz y se apaga despacio.
+613|Bombo, dron, bajo y bomba son graves; sirena y silbido, medios; Geiger, vapor y charles, agudos.
+614|Explosión, alarma, apagón… ¡los efectos del núcleo saltan en cuanto pulsas! Las teclas numéricas 1–9 también sirven.
+615|φ(x) = r(x) − 12 + 12·e^(−6Δx),  Δx = pulsos desde el golpe 3+3+2
+616|Bandas = shelf grave (50Hz) · 6 de pico (Q 1.1) · shelf agudo (15kHz), ±15dB cada una
+617|El bombo es un seno descendente; palmada y charles son ruido filtrado. Sube r para que crezcan con la potencia.
+618|En Loop Jam, arrastra esta palanca para subir y bajar la potencia. El número de la derecha es el tiempo que queda para la fusión.
+619|Lo contrario de los sonidos que suben. Superponlos para tener a la vez tensión creciente y sensación de derrumbe.
+620|El mismo pulso de neutrones con ritmo 3+3+2. La raíz cambia D♭, E♭, G♭, F en cada compás.
+621|para grabar pantalla y sonido como vídeo vertical reproduciendo desde el inicio. Listo para Shorts y Reels.
+622|Cuanto más se calienta el reactor, más fuerza pierde la bomba de refrigeración y su tono se hunde bajo los sonidos que suben.
+623|frota el pad para controlar a mano la potencia y el brillo, y lanza explosiones o alarmas con los pads de efectos.
+624|"Compartir por enlace" copia un enlace con todos tus ajustes. Quien lo abra oirá exactamente el mismo sonido.
+625|Tensión, brillo, aspereza, espacio, ritmo. Una perilla cambia muchos sonidos a la vez. Gírala mientras suena.
+626|Hay tres pestañas: Escuchar · Crear · Tocar. Ritmos, fórmulas originales, mezclador y filtros están en Crear.
+627|¿Trabajas de noche? Pulsa el botón de la luna. Reduce el deslumbramiento y cambia a un modo especial con auroras y brasas flotantes.
+628|Un enlace con todos tus ajustes actuales. Pégalo en Discord o en un chat y se abrirá exactamente el mismo remix.
+629|El "fiuuu—" de una bomba que cae. Se desliza n octavas hacia abajo de forma exponencial, más fuerte cuanto mayor la potencia.
+630|¡La última! El engranaje cambia el color del monitor, el fondo, el volumen de la música e incluso el fondo de pantalla. ¡Disfruta! 🐾
+631|Elige el modo fácil en "Ajustes ▾" para ocultar fórmulas y valores detallados. Si algo sale mal, pulsa "Deshacer" o "Restablecer todo".
+632|Dibuja la curva de potencia con el dedo y el sonido seguirá esa forma. Aquí también están el osciloscopio, los indicadores y las barras de subida/bajada.
+633|Frota el pad: en horizontal, potencia; en vertical, brillo. Debajo hay pads de efectos y teclas de fórmulas que puedes tocar con A–K.
+634|La Fusión sube la potencia sola y hace BUM al final. Loop Jam sigue sin explotar, así que la controlas con la palanca.
+635|Arriba está la onda del sonido actual; abajo, la curva de potencia del reactor. Dibuja en la gráfica de abajo y el sonido seguirá esa forma.
+636|"Fusión" sube la potencia sola y explota al final. "Loop Jam" sigue sin explotar; apriétalo y aflójalo con la palanca de potencia.
+637|Toca los pasos para activarlos. 16 pasos forman un compás. Si cuesta, empieza con los botones de patrón. Toca el nombre de una fila de batería para silenciarla.
+638|"Grabar vídeo para Shorts" guarda un vídeo vertical y "Grabar" un MP3. "Compartir por enlace" copia un enlace con tu sonido actual.
+639|El director de todos los sonidos. Elige una forma o arrastra sobre la gráfica de potencia de arriba para dibujar la tuya. g es lo empinado de la exponencial, la curva S y el vaivén.
+640|"Fusión" sube la potencia sola y explota al final. "Loop Jam" sigue sin explotar; puedes apretarlo y aflojarlo con la palanca de potencia.
+641|Hacia el final el riser trepa, el redoble se acelera de negras a fusas y el tempo y la sirena se aceleran. El silencio cae justo antes de la explosión.
+642|Este navegador guarda WebM. Se puede subir tal cual a YouTube Shorts. Instagram Reels necesita MP4, así que prueba a grabar en Safari o en la última versión de Chrome.
+643|¿Atascado? Pulsa "Ayuda" para ver el tutorial, los atajos y las preguntas frecuentes. "Ajustes ▾" cambia el modo fácil, los temas y los efectos de pantalla.
+644|Actívalos con los interruptores y usa "Solo" para oír un sonido. El modo fácil solo muestra el volumen. El modo experto revela la fórmula y los valores detallados de cada sonido.
+645|¿Eres nuevo? Empieza aquí. Elige un ambiente, pulsa reproducir y gira algunas perillas grandes. Para ir más allá, prueba las pestañas de arriba o el modo experto.
+646|Ocho ondas senoidales separadas por una octava caen juntas. Las notas que tocan fondo vuelven arriba en silencio, creando la ilusión de una caída sin fin. Durante el crescendo caen más rápido.
+647|Pon ritmos y bajos distintos en los patrones A–D y apílalos en la fila de orden de abajo. Una casilla es un compás (16 pasos). El patrón elegido se abre en la cuadrícula de abajo.
+648|¡Hola, soy Karly! 🐾 Hoy soy tu guía del reactor. Este es el núcleo: salta con el sonido y se calienta al subir la potencia. Pasado el 72% las luces de aviso empiezan a girar, ¡cuidado!
+649|⚠ AVISO  ·  TEMPERATURA DEL NÚCLEO CRÍTICA  ·  LAS BARRAS DE CONTROL NO RESPONDEN  ·  EVACUEN DE INMEDIATO  ·
+650|Pulsa "● Grabar a MP3" bajo los indicadores para un MP3, o "Grabar vídeo para Shorts" para un vídeo vertical. Los ajustes en sí se pueden guardar con un nombre en la pestaña "Guardar · Compartir".
+651|Toca las notas del secuenciador. Timbres: Acid es el sonido chillón del 303 (la resonancia fija el chillido), Retumbo es el grave pesado y zumbante del hard techno, Pegada es corto y seco, sin chillido.
+652|Sube o baja cada rango. Arrastra un punto hacia arriba para que ese rango suene más fuerte, hacia abajo para que suene más suave. Toca dos veces un punto para volver a 0. A diferencia del filtro, solo colorea el sonido sin quitarlo.
+653|Sube el volumen multimedia del móvil y vuelve a tocar la pantalla. El HTML abierto en la vista previa de una app de mensajes o de archivos puede no sonar. Abre la dirección del sitio en un navegador como Safari o Chrome.
+654|El sonido son muchas ondas de tonos distintos superpuestas. Solo quedan las notas entre las dos líneas amarillas; el resto se corta. Arrastra la gráfica o pulsa los botones de abajo. Lo gris tenue es antes del corte; lo brillante es lo que realmente oyes.
+655|Aquí creas el sonido de un reactor desbocado solo con matemáticas, sin grabaciones. Echar un vistazo lleva un minuto. Al pulsar "Siguiente" entra un ritmo de fondo ligero (quítalo con ♪). Pulsa "Saltar" cuando quieras.
+656|k > 1: un neutrón genera dos o más, así que la reacción se alimenta sola. Un acorde de sierra con raíz C2, quinta y octava suena sin parar y se desliza una quinta entera hacia arriba. Vuelve a empezar desde C cada cuatro compases.
+657|Parece que este navegador no admite grabar la pantalla. En iPhone, abre el sitio (oliver0708.github.io/meltdown-project) directamente en Safari con iOS 16.4 o posterior.
+658|① Elige una tarjeta de ambiente en "Inicio rápido", ② pulsa ▶ Reproducir, ③ gira las perillas grandes (tensión, brillo, aspereza…). Para oír el original, pulsa "Del 1 al 13 en orden" en la pestaña "Fórmulas originales".
+659|. Los ajustes de remix guardados solo quedan en este navegador. Para enviárselo a un amigo, copia el código para compartir; lo pega y lo carga y obtiene exactamente el mismo remix. Tus ajustes actuales se recuerdan automáticamente.
+660|Frota el pad grande con el dedo o el ratón para cambiar el sonido al instante. Más a la derecha, más potencia del reactor; más arriba, más brillo. Los pads de efectos suenan en cuanto pulsas. Las teclas numéricas 1–9 también sirven (9 es el bombo original).
+661|Fórmulas de reactor inspiradas en los Shorts de @thelab.67, convertidas en sonido. Este botón las reproduce del 1 al 13 en orden. "Ajuste fino" en la tarjeta de fórmula permite cambiar volumen, peso, toque electrónico y tono de cada nota.
+662|Pulsa una tecla y la nota se moverá desde ahí con la forma de la fórmula elegida. Por ejemplo, "Vida media" baja de octava en octava desde la nota que pulses. Toca con A W S E D F T G Y H U J K en el teclado del ordenador y cambia de octava con Z / X. Puedes pulsar varias notas a la vez.
+663|El tono desplaza toda la melodía arriba o abajo manteniendo la forma de la fórmula (12 semitonos = una octava). En el modo "En orden", Fusión (auto) divide el tiempo en 14 partes y pasa a otra fórmula en cada ciclo; Loop Jam elige la fórmula con la palanca de potencia. En el modo "Elegir y superponer", las fórmulas activadas abajo se repiten cada 16 pulsos.
+664|Un sintetizador de navegador para principiantes con el que crear y remezclar efectos de sonido de la fusión de un reactor y temas de hard techno usando solo matemáticas. Elige una tarjeta de ambiente, pulsa reproducir y dale forma con perillas grandes como tensión, brillo, aspereza, espacio y ritmo; en modo experto, ajusta los valores de las fórmulas de cada capa, como el dron, el Geiger, la sirena y el descenso de Shepard. Incluye secuenciador de batería de 16 pasos, piano roll para el bajo, filtro de frecuencias, medidores de subida/bajada, deshacer y códigos para guardar y compartir.
+665|. Es un vídeo que expresa en matemáticas los últimos 64 segundos de un reactor fundiéndose y reproduce esas fórmulas como sonido. Aquí se recrean como sonido las 10 fórmulas de ese vídeo y las 3 fórmulas de la versión canción del Short posterior del canal, "La fusión del reactor, convertida en una canción de verdad". No se usa nada del audio del vídeo; todo se sintetiza a partir de fórmulas en tu navegador. Abre "Ajuste fino" en una tarjeta de fórmula para cambiar el volumen, el peso, el toque electrónico y el tono de cada nota. x está en pulsos (negras) e y es el tono en semitonos. Cuando y sube, el tono sube. "Del 1 al 13 en orden" reproduce un ciclo (16 pulsos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, unos 1 min 23 s en total.
+666|AUDIO ○ sin datos de sonido
+667|Tonalidad actual
+668|Timbre
+669|Solo
+670|LANGUAGE · Idioma
+671|Karly te vuelve a guiar por la pantalla desde el principio
+672|[ !! ] KARLY.EXE · NO RESPONDE (se escapó)
+673|Instalar como app
+674|Añade un icono al escritorio o a la pantalla de inicio y funciona sin conexión
+675|Instalar
+676|Instalada
+677|¡Instalada! Ábrela desde el escritorio o la lista de apps
+678|Abre la dirección del sitio (oliver0708.github.io/meltdown-project) para instalar
+679|En Safari, toca el botón Compartir → "Añadir a pantalla de inicio"
+680|Haz clic en el icono de instalar de la barra de direcciones, o en el menú del navegador → "Instalar app"
+681|¡Mmmh…!
+682|¡Bzzt!
+683|¡Ay! ¡Eso pica!
+684|¡Iih!
+685|¡Toc! ¡Toc!
+686|¡Uno~ dos~!
+688|empieza con sonido
+689|OPCIONES
+690|SALIR
+691|General
+692|Gráficos
+693|Sonido
+694|Acerca de
+695|‹ Atrás
+696|↑↓ elegir · Enter confirmar
+697|Esc atrás · ←→ pestañas
+698|Idioma
+699|Brillo de pantalla e intensidad de destellos
+700|Karly a veces pasea por la pantalla
+701|Color del fósforo del terminal
+702|Destellos en explosiones y alarmas
+703|Firma 3D del taller
+704|Desactivado: versión 2D más ligera
+705|Música y efectos de arranque
+706|Creado por
+707|Guías
+708|Karly · Elli
+709|Un sintetizador construido con 13 fórmulas de reactor
+710|Compilación
+711|Abrir versión antigua (v1)
+712|Sintetizador de sonido Fusión · v2.0
+713|APAGADO
+714|toca para encender
+715|Núcleo 3D
+716|Reactor 3D · desactivado: núcleo 2D más ligero
+717|cargando motor
+718|preparando escena del taller
+719|preparando núcleo 3D
+720|comprobando fuentes
+721|listo
+722|Rendimiento
+723|Auto
+724|Alto
+725|Medio
+726|Ligero
+727|Ahora
+728|Bájalo si va a tirones · Auto se adapta a tu dispositivo
+729|Textura de pantalla CRT
+730|Líneas de barrido · máscara de fósforo · cristal curvo · reflejos
+731|Intensidad de la textura
+732|Cuánto se nota el aspecto de monitor antiguo
+733|Sutil
+734|Fuerte
+735|La sirena de alarma que suena a alta potencia
+736|Efectos de alarma roja
+737|Banda de aviso · balizas · destellos rojos · fallos de pantalla
+738|Sintetizador de sonido Fusión · Karly &amp; Elli Workshop
+739|Instalar · Fondos
+740|Pantalla
+741|Efectos
+742|Ajustes
+743|Toca para reiniciar
+744|¡Hola, soy Karly! 🐾 Hoy seré tu guía del reactor. Esta es la tapa del núcleo: el bombo le manda ondas y la caja y el charles la hacen saltar. ¡Cuidado cuando la potencia pase del 72%, las balizas de aviso empiezan a girar!
+745|En Fusión, la potencia sube sola hasta que el núcleo estalla y se lleva el monitor por delante. Toca la pantalla para volver a encenderlo. Loop jam nunca explota y sigue, así que lo diriges con la palanca.
+746|El engranaje abre los Ajustes, divididos en cuatro pestañas: General · Gráficos · Sonido · Acerca de. Si va a tirones, baja el Rendimiento en la pestaña Gráficos.
+747|Si la alarma es demasiado
+748|Puedes apagar la sirena en la pestaña Sonido, y la banda roja de aviso y los destellos en la pestaña Gráficos. Los fondos y la instalación de la app están en la pestaña Acerca de. ¡Disfruta! 🐾
+749|Activar ${l.t}
+750|Activar ${q.n}
+751|Editar patrón ${k}
+752|Tecla ${KNM[i]}
+753|● Grabando ${s2}
+754|"${n}" eliminado.
+755|"${n}" guardado.
+756|Introduce ${s[0]}
+757|${n} paso ${c+1}
+758|Quitar ${k} #${i+1}
+759|AUDIO ○ esperando conexión · ${api}
+760|Patrón ${S.pcur} copiado a ${nx}.
+762|● Grabando ${Math.ceil((N-i)/fps)}
+763|"${a[b.dataset.load].n}" cargado.
+764|${(n/sr).toFixed(1)} s de audio. Espera un momento.
+765|Paso ${c+1} ${NN[(S.root+SCALE[r])%12]}
+766|Solo se oye la fórmula "${FEQ[i].n}". Los demás sonidos vuelven en otra pestaña.
+767|Potencia ${Math.round(x*100)}% · Brillo ${Math.round(y*100)}%
+768|AUDIO ● recibiendo sonido · ${WP.src==='we'?'Wallpaper Engine':'Lively'}
+769|Vídeo listo: ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}
+770|MP3 listo: ${(n/sr).toFixed(1)} s · ${(REC.blob.size/1048576).toFixed(1)}MB
+773|Pulsa el gran botón <b>▶ Reproducir</b> bajo los indicadores, o la <b>barra espaciadora</b> del teclado. En móviles o tabletas en vertical, está en la barra de control de abajo del todo.
+774|Este sitio se inspira en el Short del canal de YouTube @thelab.67 <a href="https://www.youtube.com/shorts/bBGPBCWVl-M" target="_blank" rel="noopener">"Cómo se funde un reactor: sus últimos 64 segundos, en matemáticas"</a>. Es un vídeo que expresa en matemáticas los últimos 64 segundos de un reactor fundiéndose y reproduce esas fórmulas como sonido. Aquí se recrean como sonido las 10 fórmulas de ese vídeo y las 3 fórmulas de la versión canción del Short posterior del canal, "La fusión del reactor, convertida en una canción de verdad". No se usa nada del audio del vídeo; todo se sintetiza a partir de fórmulas en tu navegador. Abre "Ajuste fino" en una tarjeta de fórmula para cambiar el volumen, el peso, el toque electrónico y el tono de cada nota. x está en pulsos (negras) e y es el tono en semitonos. Cuando y sube, el tono sube. "Del 1 al 13 en orden" reproduce un ciclo (16 pulsos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, unos 1 min 23 s en total.
+775|Para guardar el sonido como MP3, pulsa <b>● Grabar a MP3</b> bajo los indicadores. Los ajustes de remix guardados solo quedan en este navegador. Para enviárselo a un amigo, copia el código para compartir; lo pega y lo carga y obtiene exactamente el mismo remix. Tus ajustes actuales se recuerdan automáticamente.
+776|En la pestaña <b>Ajustar cada sonido</b>, pulsa "Solo" para oír únicamente ese sonido.
+777|<b>Si algo sale mal</b>, pulsa "Deshacer" o "Restablecer todo".
+778|Pulsa <b>● Grabar a MP3</b> para grabar mientras suena y guardarlo como MP3 al terminar.
+779|En la pestaña <b>Tocar</b>, frota el pad para controlar a mano la potencia y el brillo, y lanza explosiones o alarmas con los pads de efectos.
+780|Pulsa <b>Grabar vídeo para Shorts</b> para grabar pantalla y sonido como vídeo vertical reproduciendo desde el inicio. Listo para Shorts y Reels.
+781|Cambia al <b>Modo experto</b> para ver todas las fórmulas ocultas y los valores detallados.
+782|Es tarde… vete a dormir
+783|¡Buenos días!
+784|¿Ya almorzaste?
+785|¡Ánimo!
+786|Buen trabajo hoy
+787|Se está haciendo tarde
+788|¡Se encendieron las luces!
+789|La ciudad despertó
+790|Llueve otra vez…
+791|Está lloviendo
+792|Debí traer paraguas…
+793|Qué siesta tan buena
+794|¡Oh, música!
+795|Qué sueño…
+796|Fácil
+797|Experto
+798|Cambiar modo
+799|¡Modo fácil! Solo tres pasos
+800|¡Modo experto! Todo desbloqueado
+801|Primeros pasos
+802|¡Hola, soy Karly! 🐾 ¿Cómo quieres empezar?
+803|Primera vez. Elegir ambiente, pulsar reproducir, girar unas perillas.
+804|Recomendado
+805|Secuenciador por pasos, fórmulas, valores por sonido y filtros.
+806|Puedes cambiar cuando quieras con el botón de modo de arriba.
+808|① Toca una tarjeta de ambiente que te guste
+809|② ¡Ahora pulsa reproducir!
+810|③ Desliza una perilla a izquierda y derecha
+811|¡Genial! Prueba el modo experto para un control más fino 🐾
+812|Ve a la pestaña Escuchar
+813|a. m.
+814|p. m.
+815|RELEVO EN
+816|NÚCLEO ACTIVO
+817|¡La CPU está ardiendo!
+818|¡La GPU a tope!
+819| HILOS
+820|El uso en vivo solo se muestra en Lively
+821|NÚCLEO
+822|modificado
+823|Tocar

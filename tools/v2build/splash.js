@@ -335,7 +335,7 @@
  // 옵션: 기존 설정 화면의 항목을 그대로 조작 (값이 하나로 유지됨)
  const $q=q=>document.querySelector(q),isOn=id=>{const b=document.getElementById(id);return !!(b&&b.classList.contains('on'))};
  const OPT={
-  gen:[{k:'seg',l:'언어',d:'LANGUAGE',get:()=>window.MD_LANG||'ko',o:[['ko','한국어'],['en','English']],set:v=>{window.mdSetLang&&window.mdSetLang(v)}},
+  gen:[{k:'sel',l:'언어',d:'LANGUAGE',get:()=>window.MD_LANG||'ko',o:(window.MD_LANGS||[['ko','한국어'],['en','English']]),set:v=>{window.mdSetLang&&window.mdSetLang(v)}},
    {k:'seg',l:'근무 모드',d:'화면 밝기와 섬광 세기',get:()=>{const b=$q('#vModes .vmode.on');return b?b.dataset.m:'0'},o:[['0','☀ 주간 근무'],['1','☾ 야간 근무']],set:v=>{const b=$q(`#vModes .vmode[data-m="${v}"]`);b&&b.click()}},
    {k:'sw',id:'vIntro',l:'시작할 때 인트로',d:'PROJECT MELTDOWN 부팅 화면'},{k:'sw',id:'vPet',l:'칼리 산책',d:'가끔 칼리가 화면을 돌아다녀요'}],
   gfx:[{k:'swatch',l:'모니터 색',d:'터미널 형광 색'},{k:'sw',id:'vCore3d',l:'3D 노심',d:'입체 원자로 · 끄면 가벼운 2D 노심'},{k:'seg',l:'성능',d:'버벅이면 낮춰 보세요 · 자동은 기기에 맞춰 조절',get:()=>window.MDP?MDP.mode:'auto',o:[['auto','자동'],['hi','높음'],['mid','보통'],['lo','가벼움']],set:v=>{window.MDP&&MDP.set(v);const b=document.querySelector(`#vPerf button[data-perf="${v}"]`);b&&b.classList.add('on')}},{k:'sw',id:'vScan',l:'CRT 화면 질감',d:'주사선 · 형광 무늬 · 둥근 유리 · 반사'},{k:'seg',l:'질감 세기',d:'옛날 모니터 느낌을 얼마나 진하게',get:()=>String(window.mdCrt?mdCrt.get():2),o:[['1','은은하게'],['2','보통'],['3','진하게']],set:v=>{window.mdCrt&&mdCrt.set(+v)}},{k:'sw',id:'vFx',l:'화면 흔들림',d:'폭발 · 경보 · 저음 때 화면이 흔들려요'},{k:'sw',id:'vFlash',l:'섬광',d:'폭발 · 경보 때 화면이 번쩍여요'},{k:'sw',id:'vRedFx',l:'붉은 경보 효과',d:'경고 띠 · 경광등 · 붉은 번쩍임 · 화면 간섭'},
@@ -351,6 +351,7 @@
    row.innerHTML=`<div><b>${r.l}</b><small>${r.d}</small></div><div class="tt-ctl"></div>`;const c=row.querySelector('.tt-ctl');
    if(r.k==='sw'||r.k==='lsw'){const on=r.k==='sw'?isOn(r.id):(LS.get(r.key)==='1')!==!!r.inv;const b=document.createElement('button');b.className='tt-sw'+(on?' on':'');b.innerHTML='<i></i>';
     b.onclick=()=>{if(r.k==='sw'){const el=document.getElementById(r.id);el&&el.click()}else{const cur=LS.get(r.key)==='1';LS.set(r.key,cur?'0':'1')}sx('tick');setTimeout(optRender,30)};c.appendChild(b)}
+   else if(r.k==='sel'){const cur=r.get(),se=document.createElement('select');se.className='tt-sel';se.setAttribute('translate','no');r.o.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.selected=cur===v;se.appendChild(o)});se.onchange=()=>{sx('tick');r.set(se.value)};c.appendChild(se)}
    else if(r.k==='seg'){const cur=r.get();r.o.forEach(([v,t])=>{const b=document.createElement('button');b.className='tt-seg'+(cur===v?' on':'');b.textContent=t;b.onclick=()=>{r.set(v);sx('tick');setTimeout(optRender,30)};c.appendChild(b)})}
    else if(r.k==='swatch'){document.querySelectorAll('#vSwatches .vswatch').forEach(sw=>{const b=document.createElement('button');b.className='tt-swatch'+(sw.classList.contains('on')?' on':'');b.title=sw.textContent.trim();b.innerHTML=sw.querySelector('i')?sw.querySelector('i').outerHTML:'';b.onclick=()=>{sw.click();sx('tick');setTimeout(optRender,30)};c.appendChild(b)})}
    else if(r.k==='rng'){const src=document.getElementById(r.id);if(!src)continue;const i_=document.createElement('input');i_.type='range';i_.min=src.min;i_.max=src.max;i_.step=src.step;i_.value=src.value;const v=document.createElement('span');v.textContent=src.value+'%';

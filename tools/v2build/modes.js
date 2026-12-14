@@ -1,6 +1,6 @@
 // ---------- 쉬움 · 전문가 모드: 처음 고르기 · 위쪽 모드 단추 · 쉬움 모드 길잡이(칼리) ----------
 (function(){
- const B=document.body,KO=()=>window.MD_LANG!=='en',L=(k,e)=>KO()?k:e,isEasy=()=>B.classList.contains('easy');
+ const B=document.body,KO=()=>window.MD_LANG==='ko',L=(k,e)=>KO()?k:(window.mdX||String)(e),isEasy=()=>B.classList.contains('easy');
  const getLvl=()=>{try{return localStorage.getItem('meltdown-lvl')||'easy'}catch(e){return 'easy'}};
  // ── 위쪽 모드 단추: 지금 모드가 늘 보이고, 누르면 바로 바뀜
  const chip=document.createElement('button');chip.className='vbtn vmode-chip';chip.id='vModeChip';

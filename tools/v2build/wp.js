@@ -186,7 +186,7 @@ function wpApply(k,v){try{
  if(k==='mdfps'){const n=+v||0;window.__mdFps=n>0?n:0}
  if(k==='mdquality'){window.__mdQ=Math.max(.4,Math.min(1,+v||1));size()}
  if(k==='mdintro'&&!v)wpBootSkip();
- if(k==='mdlang'){const l=typeof v==='number'?['auto','ko','en'][v]:v;if(l==='auto'){try{localStorage.removeItem('mdv2-lang')}catch(e){}const d=/^ko\b/i.test(navigator.language||'')?'ko':'en';if(d!==window.MD_LANG)location.reload()}else if(l==='ko'||l==='en')window.mdSetLang(l)}
+ if(k==='mdlang'){const LL=['auto'].concat((window.MD_LANGS||[]).map(x=>x[0]));const l=typeof v==='number'?LL[v]:v;if(l&&LL.includes(l))window.mdSetLang(l)}
  const sel=x=>typeof x==='number'&&WPO[k]?WPO[k][x]:x;
  if(k==='mdscene'){const s=sel(v);if(window.wpScene)wpScene(s);else WP.scene0=s}
  if(k==='mdperf'&&window.MDP){MDP.set(sel(v))}
@@ -216,7 +216,7 @@ function wpBoot(){if(WPB)return;const box=document.createElement('div');box.id='
  WPB={box,st,tm:[],t0:performance.now()/1000};WP.bootUntil=WPB.t0+6;IGN=0;
  const L=[[.15,'> CORE-13 대기 모드 해제',''],[.85,'> 냉각수 순환 ',' 정상'],[1.55,'> 중성자 감지기 ',' 정상'],[2.25,'> 제어봉 안정 위치로 이동',''],[3.05,'> 노심 점화',''],[5.45,'> 제어봉 고정 완료',' OK']];
  const at=(t,f)=>WPB.tm.push(setTimeout(f,t*1000));
- L.forEach(([t,a,ok])=>at(t,()=>{const tr_=window.mdTr||(x=>x);a=tr_(a);ok=ok&&tr_(ok);const d=document.createElement('div');d.className='ln';box.appendChild(d);let i=0;const full=ok?a.trimEnd()+' '+'.'.repeat(Math.max(3,(window.MD_LANG==='en'?30:21)-a.trimEnd().length)):a;
+ L.forEach(([t,a,ok])=>at(t,()=>{const tr_=window.mdTr||(x=>x);a=tr_(a);ok=ok&&tr_(ok);const d=document.createElement('div');d.className='ln';box.appendChild(d);let i=0;const full=ok?a.trimEnd()+' '+'.'.repeat(Math.max(3,(window.MD_LANG==='ko'?21:30)-a.trimEnd().length)):a;
   const ty=setInterval(()=>{i++;d.textContent=full.slice(0,i);if(i>=full.length){clearInterval(ty);if(ok)setTimeout(()=>{const s_=document.createElement('em');s_.textContent=ok;d.appendChild(s_)},180)}},22);WPB.tm.push(ty)}));
  at(3.05,()=>{try{coreReveal(2.2)}catch(e){IGN=1}});
  at(5.6,()=>{const n=performance.now()/1000;(SV2.cb=SV2.cb||[]).push({t:n,pat:3,n:1,s:.9});SV2.arcT=(SV2.arcT||0)+Math.PI});

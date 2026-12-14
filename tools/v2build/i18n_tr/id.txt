@@ -1,0 +1,818 @@
+0|Squelch
+2|dtk
+3|Kick
+4|Piu
+5|/dtk
+6|0 dtk
+7|Kurva S
+8|Bentuk V
+9|Peringatan
+10|Berlalu
+11|Alarm
+12|Treble
+13|Resonansi
+14|Hijau
+15|Bawaan
+16|Lainnya
+17|Jatuh
+18|Pendinginan
+19|Meong?
+20|Neon
+21|Rekam
+22|Lanjut
+23|Tutup
+24|Drum
+25|Drone
+26|Dengar
+27|Acak
+28|Gemuruh
+29|Bergulir
+30|st
+31|Kecerahan
+32|Sarang lebah
+33|Volume
+34|Ketukan
+35|Kotak
+36|Sinus
+37|Hapus
+38|Segitiga
+39|Kilatan
+40|Swing
+41|Gagal
+42|Aduh!
+43|Amber
+44|Tidak ada
+45|Buka
+46|Goyangan
+47|Ruang
+48|Tahan
+49|Wah
+50|Sebelumnya
+51|Kritis
+52|Bass
+53|Simpan
+54|Semua
+56|Padam
+57|Tengah
+58|Uap
+59|Eksponensial
+60|Linear
+61|Sian
+62|Anjlok
+63|Daya
+64|Duk!
+65|Bum!
+66|Tepuk
+67|Turbin
+68|Tema
+69|Tempo
+70|Gergaji
+71|Serpihan
+72|Pukulan
+73|Datar
+74|Ledakan
+75|0/dtk
+76|Geiger
+77|Kasar
+78|Instrumen
+79|Udara
+80|Gambar
+81|Ketegangan
+82|Sampai akhir
+83|Selesai
+84|Tanpa henti
+85|Nyah!
+86|Bantuan
+87|Deg-deg!
+88|Riser
+89|Remix
+90|Master
+91|Buat
+92|Bobot
+93|Walkie-talkie
+94|Waktu paruh
+95|Bass
+96|Kosongkan
+97|Sirene
+98|Shepard
+99|Desis
+100|Acid
+101|Yahoo~
+102|Hup!
+103|Open hat
+104|okt/dtk
+105|Wah!
+106|Lompat!
+107|Tenang
+108|Suara UI
+109|Tengah atas
+110|Tengah bawah
+111|Mendarat!
+112|Sub
+113|Desis huruf
+114|Boing!
+115|Hi-hat
+116|Putih
+117|Siulan
+118|% daya
+119|+ Tepuk
+120|0.0 dtk
+121|↑ Lebih terang
+122|▶ Putar
+123|● Rekam
+124|Hanya Geiger
+125|Lewati
+126|Nada polos
+127|Panjang T
+128|Panjang d
+129|Bersih
+130|Ekspor
+131|Urungkan
+132|Drive
+133|Nada drone
+134|Dengar ▾
+135|Nada dasar
+136|Loop Jam
+137|Meltdown
+138|Ungu
+139|Mengulang
+140|Muat
+141|Peramban
+142|Pengaturan ▾
+143|Desisss
+144|Mulai
+145|Putar
+146|Waaah!
+147|Satu nada
+148|Kick asli
+149|Lebih pelan
+150|Ruang kecil
+151|Fluks neutron
+152|Dari awal
+153|Daya →
+154|Tema 2
+155|Santai
+156|Setengah tempo
+157|+ Bass
+158|+ Oktaf
+159|°C inti
+160|− Oktaf
+161|▲ Naik
+162|▼ Turun
+163|Atur rinci
+164|Awal kenaikan
+165|Mode panggung
+166|Tautan berbagi
+167|Kode berbagi
+168|Mode shift
+169|Kembali ke bawaan
+170|Pompa pendingin
+171|Pabrik besar
+172|Inti meleleh
+173|Merekam…
+174|Musik siaga
+175|Dum-ces
+176|Jumlah delay
+177|Badai klik
+178|Riser · Gulungan
+179|Jumlah reverb
+180|Warna monitor
+181|Pengaturan cepat
+182|Mulai cepat
+183|Cara memasang
+184|Mixer suara
+185|Tuts rumus
+186|Jeda napas
+187|Menyesakkan
+188|Mode mudah
+189|Gulungan snare
+190|Spasi
+191|Katup tekanan
+192|Shift malam
+193|Rumus asli
+194|Nada asli
+195|Waaaah!
+196|Tinggi nada
+197|Masukkan nama
+198|Equalizer
+199|Akor kritis
+200|Mode putar
+201|Pemutaran
+202|Drone bass
+203|Penguat bass
+204|Simpan · Bagikan
+205|Busur listrik
+206|Nyalakan
+207|Volume utama
+208|Mode kontrol
+209|Sedikit lebih rendah
+210|Sedikit lebih tinggi
+211|Semburan uap
+212|Kunci sekarang:
+213|Bunker bawah tanah
+214|Baru di sini?
+215|Klik maksimum
+216|Daya 0%
+217|Tuas daya
+218|Karly jalan-jalan
+219|Naik
+220|Cutoff c
+221|Dentuman keras
+222|Kenop besar
+223|Tempo melaju
+224|Filter · EQ
+225|Hard techno
+226|T/A
+227|Efek layar
+228|Selamat datang!
+229|Papan sirkuit
+230|Wiiiuuu—
+231|Pindai CRT
+232|P = tuas
+233|■ Stop rekam
+234|♫ Seru!
+235|Geiger menggila
+236|Lewati ×
+237|Lewati ›
+238|Sirene alarm
+239|Jam versi lagu
+240|Efek ruang
+241|Ketegangan memuncak
+242|Kedalaman jatuh n
+243|Siulan jatuh
+244|Aku terbang~!
+245|Rendah dan gelap
+246|Radiasi inti
+247|Kamu mengagetkanku!
+248|Pengulangan delay
+249|Remix acak
+250|Bagikan lewat tautan
+251|menuju meltdown
+252|Nada dasar bawah f₀
+253|Kisi radial
+254|Latar
+255|Breakbeat
+256|Pembuat beat
+257|Sirene melaju
+258|Tiga tab
+259|Kosongkan urutan
+260|Wus… bum
+261|Nada awal f₀
+262|Halo!
+263|Naik terbalik
+264|Buat video
+265|Ruang kendali asli
+266|Kurva reaktor
+267|Inti reaktor
+268|Daya reaktor
+269|Dengar ini saja
+270|Memudar
+271|Tersimpan.
+272|Mode ahli
+273|Nuansa elektronik
+274|Batang kendali jatuh
+275|Alarm pelan
+276|Garis pindai
+277|Derau uap
+278|Mendesis
+279|Panggil sekarang
+280|Bzzt-pow
+281|Atur ulang semua
+282|Lonjakan daya
+283|Mulai di
+284|Kick & hi-hat
+285|Pola yang disunting
+286|Gaya layar
+287|Tingkat kesulitan
+288|Guncangan layar
+289|Pad efek
+290|Rave 64 detik
+291|> Penyalaan inti
+292|Untuk Lively
+293|▶ Tonton lagi
+294|☀ Shift siang
+295|☾ Shift malam
+296|♪ Beat latar
+297|♪ Matikan beat
+298|Penghitung Geiger
+299|Pilih & tumpuk
+300|Terlalu rumit
+301|Tinggi dan tajam
+302|Kendali tuas
+303|Kalau berantakan
+304|Terang dan jernih
+305|Pilih suasana
+306|Sedang jalan-jalan
+307|Turunan Shepard
+308|Turun oktaf
+309|Naik oktaf
+310|Putar / Jeda
+311|Coba lagi 1/3
+312|Coba lagi 2/3
+313|Remix tersimpan
+314|Jadi sepi…
+315|CRT hijau
+316|Daya (otomatis)
+317|Respons daya r
+318|Muat kode
+319|Meledak
+320|Beat tutorial
+321|Tenang sebelum ledakan
+322|Lepas kendali g
+323|Kecepatan jatuh r
+324|Wiiiuuu— bum
+325|🔥 Panas!
+326|Denyut 3+3+2
+327|> Sirkulasi pendingin
+328|[ MULAI ]
+329|[?] Tutorial
+330|°C suhu inti
+331|■ Stop video
+332|Tekan tombol besar
+333|Pompa pendingin melambat
+334|Memanaskan inti…
+335|Peringatan suhu inti
+336|Matikan musik siaga
+337|Volume musik siaga
+338|Nyalakan musik siaga
+339|Salin · bagikan tautan
+340|Remix meltdown
+341|Satu putaran sirene
+342|Oktaf naik k
+343|Tonton tanpa suara
+344|Tidak ada suara
+345|Main dengan tangan
+346|Rekam video Shorts
+347|Rumus apa adanya, bum
+348|Tambah ke urutan
+349|Ke-13 berurutan
+350|Sampai jumpa~
+351|Acid break
+352|Gelap dan berat
+353|Merekam video…
+354|Simpan file video
+355|Semua rumus asli
+356|Wallpaper Windows
+357|Musiknya sudah selesai?
+358|Lanjut tanpa nama
+359|Tanya jawab
+360|Bentuk gelombang saat ini
+361|Kendur γ
+362|Ciutkan / bentangkan panel
+363|Filter · Equalizer
+364|Satu oktaf lebih rendah
+365|Satu oktaf lebih tinggi
+366|Efek layar mati
+367|Efek layar nyala
+368|> Detektor neutron
+369|Simpan file MP3
+370|■ Stop REC
+371|Aku akan kembali!
+372|Tekanan pendingin turun
+373|Rekam & bagikan
+374|Pintasan (komputer)
+375|Atur tiap suara
+376|Nada awal f_top
+377|Intro saat mulai
+378|Perlu diketahui
+379|Versi lama (v1)
+380|Kurva daya reaktor
+381|Aku suka lagu ini!
+382|Volume intro
+383|Simpan & bagikan
+384|Tidak bisa menyimpan
+385|Listrik padam, nada melorot
+386|Penggerak batang kendali
+387|Batang kendali mendekati batas
+388|Tegangan perisai tidak stabil
+389|Cahaya terang dan kilatan
+390|Komunikasi CORE-13
+391|Membuat MP3…
+392|Selesai! Kembali ke sini kapan saja
+393|Ujung bawah f_low
+394|Pengukur radiasi inti
+395|Bantuan · Tutorial
+396|Dua mode putar
+397|Volume ∝ P(t)²
+398|Tiga langkah sudah cukup
+399|Mulai dari sini
+400|Penyimpanan dibatalkan.
+401|Fluks neutron melewati kritis
+402|Tidak ada rumus yang aktif
+403|Lima kenop besar
+404|Bentuk dengan kenop besar
+405|Ulangi tutorial
+406|Gelombang dan grafik daya
+407|&nbsp; Ekspor
+408|> Batang kendali terkunci
+409|KICK · versi lagu
+410|■ Stop rekam video
+411|● Rekam ke MP3
+412|Instrumen · kurva daya
+413|Treble saja (2kHz~)
+414|Bagikan · Simpan ke Foto
+415|Rekaman terlalu pendek.
+416|Ujung atas f_high
+417|Coba rekam lagi.
+418|Atur ulang semua pengaturan
+419|Tidak terdengar apa-apa?
+420|Putar berurutan
+421|Video wallpaper iPhone
+422|Videonya terlalu pendek.
+423|Layar terlalu sering berkedip
+424|PULSE · versi lagu
+425|Terus putar versi lagu
+426|Intinya terlalu panas!
+427|Garis dan kedipan monitor
+428|di bawah instrumen, atau
+429|Acak pengaturan
+430|Bass saja (~200Hz)
+431|Putar ulang intro lengkap
+432|Aku mau kirim ke teman
+433|Layar tidak ditemukan.
+434|&nbsp; Gaya layar
+435|Lampu peringatan · guncangan · efek ledakan
+436|Mode panggung: layar besar saja
+437|Loop jam · kendali tuas
+438|Mundur satu langkah
+439|Susun beat dan bass sendiri
+440|Arah vertikal mengatur kecerahan
+441|Terhubung · 4 found
+442|13 rumus dari Shorts asli
+443|Dengar rentang yang kamu mau saja
+444|Salin pengaturan sebagai kode
+445|1 sampai 13 berurutan
+446|THEME 2 · versi lagu
+447|Instrumen layar penuh
+448|Mulai urutan penyalaan inti ▶
+449|Tekan lagi untuk merekam.
+450|Musik yang diputar saat berhenti
+451|Meltdown · meledak otomatis
+452|Synthesizer Suara Meltdown
+453|Untuk kerja malam · silau berkurang
+454|Ketuk di sini untuk bersuara
+455|Rangkai pola jadi lagu
+456|> Memindahkan batang kendali ke posisi stabil
+457|— Tidak ada respons · disetujui otomatis
+458|Keluar mode panggung (Esc)
+459|Rekaman tidak berhasil
+460|Bagikan lewat tautan (paling mudah)
+461|Aku ingin menyimpan suaraku
+462|Apa yang naik dan turun
+463|Suara yang jatuh dari tinggi ke rendah
+464|Salin tautan berisi pengaturan saat ini
+465|Salin pola ini ke slot berikutnya
+466|MELTDOWN · Inti meleleh
+467|■ Stop dan buat MP3
+468|Turun / naik oktaf keyboard
+469|Peringatan · suhu inti melewati kritis
+470|Setujui penyalaan inti?
+471|Mode mudah, tema, efek layar
+472|Spektrum · seret untuk atur rentang
+473|Belum ada remix tersimpan.
+474|Tengah saja (200Hz–2kHz)
+475|! SENSOR #4 tidak merespons
+476|Untuk Wallpaper Engine
+477|Y · Enter · ketuk layar
+478|[ ESC ] Keluar mode panggung
+479|Tutup mode panggung / tutorial / bantuan
+480|dan suara naik turun mengikuti bentuk itu.
+481|Kembalikan daya ke 0 saat dilepas
+482|Operasi stabil · CORE-13
+483|Tempel kode yang kamu terima di sini
+484|Tidak bisa mulai merekam video.
+485|Osiloskop · gelombang saat ini
+486|Rekam sambil memutar, simpan sebagai MP3
+487|Gambar grafik daya dengan jarimu
+488|> CORE-13 keluar dari siaga
+489|Sistem pendingin inti ........
+490|Nama (mis. Meltdown jam 3 pagi)
+491|Sensor fluks neutron ........
+492|Suara yang sedang naik dan turun
+493|REACTOR 1 · Unit Reaktor 1
+494|Sistem alarm ............
+495|Periksa perangkat audio di pengaturan
+496|Mainkan tuts rumus (Do sampai Do tinggi)
+497|Suara meltdown yang dibuat hanya dari matematika ·
+498|Buka versi sebelumnya di sini
+499|Kode dimuat. Coba putar.
+500|Tutorial, pintasan, tanya jawab
+501|Tidak bisa membaca remix di tautan.
+502|Mesin rumus 13/13 ........
+503|Dengarkan remix meltdown dari matematika ini
+504|Rekam video vertikal sambil memutar dari awal
+505|Keluaran = tanh(drive · masukan)
+506|Ada masalah saat membuat MP3.
+507|Wallpaper PROJECT MELTDOWN
+508|Mode mudah menyembunyikan rumus dan nilai rinci.
+509|Audio tidak bisa dinyalakan di peramban ini
+510|Equalizer · seret titik naik turun
+511|Layar boot PROJECT MELTDOWN
+512|REACTOR POWER · Daya reaktor
+513|Taruh kick asli di setiap ketukan (mode berurutan)
+514|Layar berkilat putih saat ledakan dan bass
+515|Breakbeat bergoyang dan bass squelch.
+516|Tekan "Urungkan" atau "Atur ulang semua".
+517|Inti bereaksi pada musik yang diputar di PC-mu ·
+518|λ(x) = 2·2^(x/4)  klik per ketukan
+519|Dengar klik penghitung Geiger saja.
+520|Versi rave panjang dan kasar. Makin mencekik sampai akhir.
+521|Suara keyboard retro dan konfirmasi saat menekan tombol
+522|Hanya alarm dan drone, tanpa beat. Latar yang tegang.
+523|Layar berguncang saat ledakan, alarm, dan bass
+524|Pad efek (ledakan, alarm, dentang logam…)
+525|AUDIO ○ tidak ada suara · musik berhenti
+526|Musik dan efek boot · berlaku mulai intro berikutnya
+527|Untuk menyimpan suara sebagai file MP3, tekan di bawah instrumen
+528|Daya reaktor P(t) · seret untuk menggambar sendiri
+529|Peramban ini tidak bisa membuat MP3.
+530|Kode sudah dipilih. Silakan salin sendiri.
+531|Kekuatan = volume · (1 − r + r·P(t))
+532|Di mode berurutan, rumus sebelumnya tetap berbunyi pelan
+533|Kode disalin. Tempel dan kirim ke teman.
+534|Biarkan cukup lama… mungkin ada sesuatu yang mengajakmu bicara
+535|Panduan satu menit yang menunjukkan tiap bagian layar.
+536|f = 660 ↔ 880 Hz (bergantian pada 0,8Hz)
+537|▲ Merah = nada naik · ▼ Biru = nada turun
+538|Kenaikan G = smoothstep(awal, 1, u)
+539|untuk memunculkan semua rumus dan nilai rinci yang tersembunyi.
+540|Tautan disalin. Tempel di Discord atau chat.
+541|Situs ini terinspirasi dari Shorts kanal YouTube @thelab.67
+542|Alarm adalah gelombang kotak pada nada, bergantian dua nada tiap setengah ketukan.
+543|Meltdown: denyut neutron dan alarm bersamaan dengan daya penuh.
+544|tab, tekan "Solo" untuk mendengar suara itu saja.
+545|sin(x²): goyangan makin cepat saat x membesar.
+546|Waktu delay = 0.75 · 60/BPM (seperdelapan bertitik)
+547|Sekitar 4 mnt 30 dtk · kunjungan berikutnya hanya boot singkat
+548|Suara khas. Reaktor lepas kendali di atas hard techno, lalu meledak.
+549|Nyalakan Audio recording di properti wallpaper
+550|x = ketukan, y = semitone (rinci di tab "Rumus asli")
+551|Remix yang dibagikan sudah dimuat. Tekan ▶ Putar untuk mendengar.
+552|Ketuk layar atau tekan tombol apa saja untuk menyalakan · akan ada suara
+553|Periksa folder Unduhan (di iPhone, Unduhan di aplikasi File).
+554|Peramban ini tidak bisa menyimpan. Gunakan kode berbagi.
+555|Urutan kosong. Tumpuk pola dengan tombol + di atas.
+556|Penyimpanan diblokir di sini. Buka alamat situs lalu coba lagi.
+557|Tombol ini memutar dan menghentikan. Bisa juga tekan spasi!
+558|Salin otomatis diblokir, jadi kode sudah dipilih. Silakan salin sendiri.
+559|PROJECT MELTDOWN · Synthesizer Suara Meltdown v2
+560|Alarm dua nada bergantian. Dimulai pada titik di kurva.
+561|0 mengikuti pengaturan umum di atas. Menambah atau mengurangi untuk rumus ini saja.
+562|Separuh atom lenyap tiap not seperenambelas. Setiap kali turun satu oktaf.
+563|P(t) = e^{kt},  k > 0  →  daya tumbuh sendiri
+564|Menekan gelombang dengan tanh membuatnya lebih kasar dan berbahaya.
+565|Delay menambah gema; reverb menambah gaung pabrik besar.
+566|Kebanyakan suara jatuh seperti turunan Shepard, siulan, dan pompa. Rasa runtuh.
+567|Satu kenop mengubah banyak suara sekaligus. Putar saat lagu berjalan.
+568|Jarak klik = −ln(U) / λ(t),  λ = λmax·P(t)
+569|⚠ SUHU INTI KRITIS
+570|Karly kadang berjalan-jalan di layar · seret untuk memindahkan, ketuk untuk menyapa
+571|Rekaman berhenti otomatis saat pemutaran berhenti atau ledakan selesai. Maks 10 menit.
+572|Video 10 detik seukuran layarmu · jadikan Live Photo untuk layar kunci
+573|Turbin mulai berputar (4 ketukan pertama), lalu batang kendali jatuh lagi (4 ketukan terakhir).
+574|Derau putih lewat filter band-pass untuk "desis". Membesar di akhir.
+575|Tekanan menumpuk sampai katup meletup. Gergaji dari bagian pecahan { }.
+576|Tidak bisa membaca kode. Pastikan kamu menyalin semuanya.
+577|Ketuk layar lagi, atau periksa volume dan mode senyap ponselmu.
+578|untuk merekam sambil memutar dan menyimpannya sebagai MP3 setelah selesai.
+579|MP4 vertikal 1080×1920, siap untuk Shorts, Reels, dan TikTok.
+580|Matikan efek layar di "Pengaturan ▾" untuk menonaktifkan lampu peringatan, guncangan, dan ledakan.
+581|Klik derau 3ms acak (Poisson). Makin cepat jadi gemeresik statis.
+582|Aplikasi ini tidak bisa menyimpan file. Buka situs di peramban.
+583|Turbin mulai berputar. Awalnya naik cepat, lalu merayap menuju puncak.
+584|Hanya tuts dan pad yang berbunyi. Tekan ▶ Putar untuk ikut memutar pengaturan pembuat beat.
+585|Salin otomatis diblokir, jadi tautan ditampilkan di tab Simpan · Bagikan. Tekan lama untuk menyalin.
+586|Eksponensial: P = (e^{g·u} − 1)/(e^{g} − 1),  u = t/T
+587|Satu eksponensial per seperdelapan. Denyut yang turun satu oktaf dengan "piu".
+588|. Di ponsel atau tablet posisi tegak, ada di bilah kontrol paling bawah.
+589|Ketuk yang kamu suka dan semua pengaturan berubah sekaligus. Bisa diketuk saat memutar.
+590|Pertama, pilih suasana. Satu ketukan mengubah semua pengaturan suara.
+591|Jatuh bebas: satu garis suara tak terputus terguling menuruni tangga makin cepat.
+592|Dua gelombang yang sedikit berbeda nada; saat daya naik, nada dan filter terbuka bersama.
+593|Rumus reaktor yang terinspirasi Shorts @thelab.67, diubah menjadi nada.
+594|f = 55 · 2^{(root+scale)/12},  cutoff = c·(1+3P) → menutup
+595|Batang menunjukkan kekerasan; ▲ merah nada naik, ▼ biru turun.
+596|Peramban ini tidak mendukung rekam video. Coba Chrome atau Safari terbaru.
+597|Poisson: peluang klik dalam dt singkat adalah λ·dt. λ berlipat dua tiap birama.
+598|Satu nada per langkah. Ketuk lagi untuk menghapus. Baris lebih tinggi nada lebih tinggi.
+599|Rekam MP3, video Shorts vertikal, berbagi tautan, dan pengaturan tersimpan ada di sini.
+600|Penyimpanan diblokir di sini. Coba Unduh di menu pemutar (⋮) di kanan.
+601|Satu kenop mengubah banyak suara sekaligus. Putar saat lagu berjalan, seru!
+602|Pita lolos = high-pass(f_low) → low-pass(f_high), 24dB/oct tiap sisi
+603|Rumus versi lagu (kick, denyut 3+3+2, Tema 2, alarm F↔B♭, resonansi) terus berulang.
+604|Periksa folder Unduhan. Kalau tidak ada, coba Unduh di menu pemutar (⋮).
+605|Ketuk satu kartu dan semua pengaturan beralih ke suasana itu. Bisa diketuk saat memutar.
+606|Tiap rumus diputar satu siklus berurutan, dari 1 Fluks neutron sampai 13 Tema 2. Lalu meltdown.
+607|Tekan ▶ Putar untuk langsung mulai. Di komputer, spasi juga memutar dan menjeda.
+608|(Peramban ini menyimpan WEBM. Di iPhone, buat di Safari untuk mendapat MP4)
+609|Suara reaktor yang lepas kendali, dibuat hanya dari matematika tanpa rekaman. Spasi untuk putar dan jeda.
+610|Merekam sambil memutar dari awal. Mode Meltdown berhenti sendiri setelah ledakan. Maks 3 menit.
+611|T(u) = 12·(1 − e^(−u/1.2)), lalu 12 − 12·((u − 4)/4)²
+612|Kick adalah satu gelombang sinus. Langsung jatuh dari 260Hz ke nada dasar dan memudar perlahan.
+613|Kick, drone, bass, dan pompa rendah; sirene dan siulan tengah; Geiger, uap, dan hi-hat tinggi.
+614|Ledakan, alarm, padam… efek inti berbunyi saat ditekan! Tombol angka 1–9 juga bisa.
+615|φ(x) = r(x) − 12 + 12·e^(−6Δx),  Δx = ketukan sejak pukulan 3+3+2
+616|Pita = low shelf (50Hz) · 6 peaking (Q 1.1) · high shelf (15kHz), masing-masing ±15dB
+617|Kick adalah sinus yang turun; tepuk dan hi-hat adalah derau terfilter. Naikkan r agar ikut membesar bersama daya.
+618|Di Loop Jam, seret tuas ini untuk menaikkan dan menurunkan daya. Angka di kanan adalah sisa waktu menuju meltdown.
+619|Kebalikan dari suara yang naik. Tumpuk untuk ketegangan memuncak sekaligus rasa runtuh.
+620|Denyut neutron yang sama dalam ritme 3+3+2. Nada dasar berganti D♭, E♭, G♭, F tiap birama.
+621|untuk merekam layar dan suara sebagai video vertikal sambil memutar dari awal. Siap untuk Shorts dan Reels.
+622|Makin panas reaktor, pompa pendingin makin lemah dan nadanya melorot, tenggelam di bawah suara yang naik.
+623|tab, gosok pad untuk mengatur daya dan kecerahan dengan tangan, dan picu ledakan atau alarm dengan pad efek.
+624|"Bagikan lewat tautan" menyalin tautan berisi semua pengaturanmu. Siapa pun yang membukanya mendengar suara yang persis sama.
+625|Ketegangan, kecerahan, kasar, ruang, beat. Satu kenop mengubah banyak suara sekaligus. Putar saat lagu berjalan.
+626|Ada tiga tab: Dengar · Buat · Main. Beat, rumus asli, mixer suara, dan filter semuanya ada di Buat.
+627|Kerja malam? Tekan tombol bulan. Silau dikurangi dan beralih ke mode khusus dengan aurora dan bara yang melayang.
+628|Tautan berisi semua pengaturanmu saat ini. Tempel di Discord atau chat, dan remix yang persis sama akan terbuka.
+629|"Wiiiuuu—" bom yang jatuh. Meluncur turun n oktaf secara eksponensial, makin keras saat daya tinggi.
+630|Terakhir! Roda gigi bisa mengubah warna monitor, latar, volume musik, bahkan wallpaper. Selamat bersenang-senang! 🐾
+631|Pilih mode mudah di "Pengaturan ▾" untuk menyembunyikan rumus dan nilai rinci. Kalau berantakan, tekan "Urungkan" atau "Atur ulang semua".
+632|Gambar kurva daya dengan jarimu dan suara mengikuti bentuk itu. Osiloskop, instrumen, dan bilah naik/turun juga ada di sini.
+633|Gosok pad: horizontal untuk daya, vertikal untuk kecerahan. Di bawahnya ada pad efek dan tuts rumus yang bisa dimainkan dengan A–K.
+634|Meltdown menaikkan daya sendiri dan BUM di akhir. Loop Jam terus berjalan tanpa meledak, jadi kamu kendalikan dengan tuas.
+635|Atas adalah gelombang suara saat ini, bawah adalah kurva daya reaktor. Gambar di grafik bawah dan suara mengikuti bentuk itu.
+636|"Meltdown" menaikkan daya sendiri dan meledak di akhir. "Loop Jam" terus berjalan tanpa meledak; kencangkan dan kendurkan dengan tuas daya.
+637|Ketuk langkah untuk menyalakan atau mematikan. 16 langkah satu birama. Kalau sulit, mulai dari tombol pola. Ketuk nama baris drum untuk membisukannya.
+638|"Rekam video Shorts" menyimpan video vertikal, "Rekam" menyimpan MP3. "Bagikan lewat tautan" menyalin tautan berisi suaramu saat ini.
+639|Dirigen semua suara. Pilih bentuk, atau seret di grafik daya di atas untuk menggambar sendiri. g adalah kecuraman eksponensial, kurva S, dan goyangan.
+640|"Meltdown" menaikkan daya sendiri dan meledak di akhir. "Loop Jam" terus berjalan tanpa meledak; kamu bisa mengencangkan dan mengendurkannya dengan tuas daya.
+641|Menjelang akhir riser naik, gulungan snare melaju dari seperempat ke sepertigapuluh dua, tempo dan sirene ikut mempercepat. Hening tepat sebelum ledakan.
+642|Peramban ini menyimpan WebM. Bisa langsung diunggah ke YouTube Shorts. Instagram Reels butuh MP4, jadi coba rekam di Safari atau Chrome terbaru.
+643|Bingung? Tekan "Bantuan" untuk tutorial, pintasan, dan tanya jawab. "Pengaturan ▾" mengubah mode mudah, tema, dan efek layar.
+644|Nyalakan dengan sakelar dan pakai "Solo" untuk mendengar satu suara. Mode mudah hanya menampilkan volume. Mode ahli memperlihatkan rumus dan nilai rinci tiap suara.
+645|Baru di sini? Mulai dari sini. Pilih suasana, tekan putar, dan putar beberapa kenop besar. Untuk lebih dalam, coba tab di atas atau mode ahli.
+646|Delapan gelombang sinus berjarak satu oktaf jatuh bersama. Nada yang sampai dasar diam-diam kembali ke atas, menciptakan ilusi jatuh tanpa akhir. Jatuh lebih cepat saat bagian naik.
+647|Isi pola A–D dengan beat dan bass berbeda, lalu tumpuk di baris urutan di bawah. Satu slot satu birama (16 langkah). Pola terpilih terbuka di kisi bawah.
+648|Hai, aku Karly! 🐾 Hari ini aku pemandu reaktormu. Ini intinya: ia melompat mengikuti suara dan memanas saat daya naik. Lewat 72% lampu peringatan mulai berputar, jadi hati-hati!
+649|⚠ PERINGATAN  ·  SUHU INTI KRITIS  ·  BATANG KENDALI TIDAK MERESPONS  ·  SEGERA EVAKUASI  ·
+650|Tekan "● Rekam ke MP3" di bawah instrumen untuk MP3, atau "Rekam video Shorts" untuk video vertikal. Pengaturannya sendiri bisa disimpan dengan nama di tab "Simpan · Bagikan".
+651|Memainkan nada di sequencer. Warna suara: Acid adalah suara 303 yang squelch (resonansi mengatur squelch), Gemuruh adalah bass berat mendengung khas hard techno, Pukulan rapat dan pendek tanpa squelch.
+652|Naikkan atau turunkan tiap rentang. Seret titik ke atas agar rentang itu lebih keras, ke bawah agar lebih pelan. Ketuk dua kali titik untuk kembali ke 0. Berbeda dengan filter, ini hanya mewarnai suara tanpa membuangnya.
+653|Naikkan volume media ponselmu lalu ketuk layar lagi. HTML yang dibuka di pratinjau messenger atau aplikasi file mungkin tidak bersuara. Buka alamat situs di peramban seperti Safari atau Chrome.
+654|Suara adalah banyak gelombang dengan nada berbeda yang bertumpuk. Hanya nada di antara dua garis kuning yang tersisa; sisanya dipotong. Seret grafik atau tekan tombol di bawah. Abu-abu pudar adalah sebelum dipotong, bagian terang adalah yang benar-benar kamu dengar.
+655|Di sini kamu membuat suara reaktor yang lepas kendali hanya dengan matematika, tanpa rekaman. Butuh semenit untuk melihat-lihat. Menekan "Lanjut" menambahkan beat latar ringan (matikan dengan ♪). Tekan "Lewati" kapan saja.
+656|k > 1: satu neutron menghasilkan dua atau lebih, jadi reaksinya memperkuat diri. Akor gergaji dari nada dasar C2, kwint, dan oktaf berbunyi tanpa putus dan meluncur naik satu kwint penuh. Mulai lagi dari C tiap empat birama.
+657|Sepertinya peramban ini tidak mendukung rekam layar. Di iPhone, buka situs (oliver0708.github.io/meltdown-project) langsung di Safari iOS 16.4 atau lebih baru.
+658|① Pilih kartu suasana di "Mulai cepat", ② tekan ▶ Putar, ③ putar kenop besar (ketegangan, kecerahan, kasar…). Untuk mendengar versi asli, tekan "1 sampai 13 berurutan" di tab "Rumus asli".
+659|. Pengaturan remix tersimpan hanya ada di peramban ini. Untuk mengirim ke teman, salin kode berbagi; mereka menempel dan memuatnya untuk mendapat remix yang persis sama. Pengaturanmu saat ini diingat otomatis.
+660|Gosok pad besar dengan jari atau mouse untuk langsung mengubah suara. Makin ke kanan daya reaktor makin tinggi, makin ke atas makin terang. Pad efek berbunyi saat ditekan. Tombol angka 1–9 juga bisa (9 adalah kick asli).
+661|Rumus reaktor yang terinspirasi Shorts @thelab.67, diubah jadi suara. Tombol ini memutarnya dari 1 sampai 13 berurutan. "Atur rinci" di kartu rumus memungkinkanmu mengubah volume, bobot, nuansa elektronik, dan nada per not.
+662|Tekan satu tuts dan nadanya bergerak dari situ mengikuti bentuk rumus yang dipilih. Misalnya, "Waktu paruh" turun satu oktaf demi satu oktaf dari nada yang kamu tekan. Mainkan dengan A W S E D F T G Y H U J K di keyboard komputer dan ganti oktaf dengan Z / X. Kamu bisa menekan beberapa nada sekaligus.
+663|Tinggi nada menggeser seluruh melodi naik atau turun sambil mempertahankan bentuk rumus (12 semitone = satu oktaf). Di mode "Berurutan", Meltdown (otomatis) membagi waktu putar jadi 14 bagian dan berpindah satu rumus tiap siklus; Loop Jam memilih rumus dengan tuas daya. Di mode "Pilih & tumpuk", rumus yang dinyalakan di bawah berulang tiap 16 ketukan.
+664|Synthesizer peramban yang ramah pemula untuk membuat dan me-remix efek suara reaktor meleleh dan lagu hard techno hanya dengan matematika. Pilih kartu suasana, tekan putar, lalu bentuk dengan kenop besar seperti ketegangan, kecerahan, kasar, ruang, dan beat; di mode ahli, atur nilai rumus tiap lapisan seperti drone, Geiger, sirene, dan turunan Shepard. Dilengkapi sequencer drum 16 langkah, piano roll bass, filter frekuensi, pengukur naik/turun, urungkan, dan kode simpan/berbagi.
+665|. Video itu menggambarkan 64 detik terakhir reaktor yang meleleh dengan matematika dan memutar rumus-rumus itu sebagai suara. Di sini, 10 rumus dari video itu dan 3 rumus versi lagu dari Shorts lanjutan kanal tersebut, "Reaktor meleleh, dijadikan lagu sungguhan", dihidupkan kembali sebagai suara. Tidak ada audio dari video yang dipakai; semuanya disintesis dari rumus di peramban kamu. Buka "Atur rinci" di kartu rumus untuk mengubah volume, bobot, nuansa elektronik, dan nada per not. x dalam ketukan (seperempat), y adalah nada dalam semitone. Saat y naik, nada naik. "1 sampai 13 berurutan" memutar satu siklus (16 ketukan) tiap rumus. Pada 150 BPM tiap rumus 6,4 detik, total sekitar 1 menit 23 detik.
+666|AUDIO ○ tidak ada data suara
+667|Kunci sekarang
+668|Warna suara
+669|Solo
+670|LANGUAGE · Bahasa
+671|Karly memandumu keliling layar lagi dari awal
+672|[ !! ] KARLY.EXE · TIDAK MERESPONS (kabur)
+673|Pasang sebagai aplikasi
+674|Menambah ikon di desktop atau layar utama dan bisa jalan offline
+675|Pasang
+676|Terpasang
+677|Terpasang! Buka dari desktop atau daftar aplikasi
+678|Buka alamat situs (oliver0708.github.io/meltdown-project) untuk memasang
+679|Di Safari, ketuk tombol Bagikan → "Tambah ke Layar Utama"
+680|Klik ikon pasang di bilah alamat, atau menu peramban → "Pasang aplikasi"
+681|Nngh…!
+682|Zzzt!
+683|Aduh! Perih!
+684|Iih!
+685|Tusuk! Tusuk!
+686|Satu~ dua~!
+688|mulai dengan suara
+689|OPSI
+690|KELUAR
+691|Umum
+692|Grafis
+693|Suara
+694|Tentang
+695|‹ Kembali
+696|↑↓ pilih · Enter konfirmasi
+697|Esc kembali · ←→ tab
+698|Bahasa
+699|Kecerahan layar dan kekuatan kilatan
+700|Karly kadang berjalan-jalan di layar
+701|Warna fosfor terminal
+702|Kilatan saat ledakan dan alarm
+703|Tanda tangan bengkel 3D
+704|Mati: versi 2D yang lebih ringan
+705|Musik dan efek boot
+706|Dibuat oleh
+707|Pemandu
+708|Karly · Elli
+709|Synthesizer yang dibangun dari 13 rumus reaktor
+710|Build
+711|Buka versi lama (v1)
+712|Synthesizer Suara Meltdown · v2.0
+713|DAYA MATI
+714|ketuk untuk menyalakan
+715|Inti 3D
+716|Reaktor 3D · mati: inti 2D lebih ringan
+717|memuat mesin
+718|menyiapkan adegan bengkel
+719|menyiapkan inti 3D
+720|memeriksa font
+721|siap
+722|Performa
+723|Otomatis
+724|Tinggi
+725|Sedang
+726|Ringan
+727|Sekarang
+728|Turunkan jika tersendat · Otomatis menyesuaikan perangkatmu
+729|Tekstur layar CRT
+730|Garis pindai · masker fosfor · kaca melengkung · pantulan
+731|Kekuatan tekstur
+732|Seberapa kuat nuansa monitor lama
+733|Halus
+734|Kuat
+735|Sirene alarm yang berbunyi pada daya tinggi
+736|Efek alarm merah
+737|Pita peringatan · suar · kilatan merah · gangguan layar
+738|Synthesizer Suara Meltdown · Karly &amp; Elli Workshop
+739|Pasang · Wallpaper
+740|Tampilan
+741|Efek
+742|Pengaturan
+743|Ketuk untuk memulai ulang
+744|Hai, aku Karly! 🐾 Hari ini aku jadi pemandu reaktormu. Ini tutup inti: kick mengirim riak di permukaannya, snare dan hi-hat membuatnya melompat. Hati-hati setelah daya lewat 72%, suar peringatan mulai berputar!
+745|Di Meltdown, daya naik sendiri sampai inti meledak dan ikut mematikan monitor. Ketuk layar untuk menyalakannya lagi. Loop jam tidak pernah meledak dan terus berjalan, jadi kamu kemudikan dengan tuas.
+746|Roda gigi membuka Pengaturan, terbagi empat tab: Umum · Grafis · Suara · Tentang. Kalau tersendat, turunkan Performa di tab Grafis.
+747|Kalau alarmnya terlalu berisik
+748|Sirene bisa dimatikan di tab Suara, dan pita peringatan merah serta kilatan di tab Grafis. Wallpaper dan pemasangan aplikasi ada di tab Tentang. Selamat bersenang-senang! 🐾
+749|Nyalakan ${l.t}
+750|Nyalakan ${q.n}
+751|Sunting pola ${k}
+752|Tombol ${KNM[i]}
+753|● Merekam ${s2}
+754|"${n}" dihapus.
+755|"${n}" disimpan.
+756|Masukkan ${s[0]}
+757|${n} langkah ${c+1}
+758|Hapus ${k} #${i+1}
+759|AUDIO ○ menunggu koneksi · ${api}
+760|Pola ${S.pcur} disalin ke ${nx}.
+761|(${S.fTr>0?'+':''}${S.fTr} st)
+762|● Merekam ${Math.ceil((N-i)/fps)}
+763|"${a[b.dataset.load].n}" dimuat.
+764|${(n/sr).toFixed(1)} dtk audio. Mohon tunggu sebentar.
+765|Langkah ${c+1} ${NN[(S.root+SCALE[r])%12]}
+766|Hanya rumus "${FEQ[i].n}" yang terdengar. Suara lain kembali di tab lain.
+767|Daya ${Math.round(x*100)}% · Kecerahan ${Math.round(y*100)}%
+768|AUDIO ● menerima suara · ${WP.src==='we'?'Wallpaper Engine':'Lively'}
+769|Video selesai: ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}
+770|MP3 selesai: ${(n/sr).toFixed(1)} dtk · ${(REC.blob.size/1048576).toFixed(1)}MB
+773|Tekan tombol besar <b>▶ Putar</b> di bawah instrumen, atau <b>spasi</b> di keyboard. Di ponsel atau tablet posisi tegak, ada di bilah kontrol paling bawah.
+774|Situs ini terinspirasi dari Shorts kanal YouTube @thelab.67 <a href="https://www.youtube.com/shorts/bBGPBCWVl-M" target="_blank" rel="noopener">"Bagaimana reaktor meleleh: 64 detik terakhirnya, dalam matematika"</a>. Video itu menggambarkan 64 detik terakhir reaktor yang meleleh dengan matematika dan memutar rumus-rumus itu sebagai suara. Di sini, 10 rumus dari video itu dan 3 rumus versi lagu dari Shorts lanjutan kanal tersebut, "Reaktor meleleh, dijadikan lagu sungguhan", dihidupkan kembali sebagai suara. Tidak ada audio dari video yang dipakai; semuanya disintesis dari rumus di peramban kamu. Buka "Atur rinci" di kartu rumus untuk mengubah volume, bobot, nuansa elektronik, dan nada per not. x dalam ketukan (seperempat), y adalah nada dalam semitone. Saat y naik, nada naik. "1 sampai 13 berurutan" memutar satu siklus (16 ketukan) tiap rumus. Pada 150 BPM tiap rumus 6,4 detik, total sekitar 1 menit 23 detik.
+775|Untuk menyimpan suara sebagai file MP3, tekan <b>● Rekam ke MP3</b> di bawah instrumen. Pengaturan remix tersimpan hanya ada di peramban ini. Untuk mengirim ke teman, salin kode berbagi; mereka menempel dan memuatnya untuk mendapat remix yang persis sama. Pengaturanmu saat ini diingat otomatis.
+776|Di tab <b>Atur tiap suara</b>, tekan "Solo" untuk mendengar suara itu saja.
+777|<b>Kalau berantakan</b>, tekan "Urungkan" atau "Atur ulang semua".
+778|Tekan <b>● Rekam ke MP3</b> untuk merekam sambil memutar dan menyimpannya sebagai MP3 setelah selesai.
+779|Di tab <b>Main</b>, gosok pad untuk mengatur daya dan kecerahan dengan tangan, dan picu ledakan atau alarm dengan pad efek.
+780|Tekan <b>Rekam video Shorts</b> untuk merekam layar dan suara sebagai video vertikal sambil memutar dari awal. Siap untuk Shorts dan Reels.
+781|Beralih ke <b>Mode ahli</b> untuk memunculkan semua rumus dan nilai rinci yang tersembunyi.
+782|Sudah larut… tidurlah
+783|Selamat pagi!
+784|Sudah makan siang?
+785|Semangat!
+786|Kerja bagus hari ini
+787|Sudah mulai larut
+788|Lampu menyala!
+789|Kota sudah bangun
+790|Hujan lagi…
+791|Sedang hujan
+792|Harusnya bawa payung…
+793|Tidur siang yang nyenyak
+794|Oh, musik!
+795|Ngantuk…
+796|Mudah
+797|Ahli
+798|Ganti mode
+799|Mode mudah! Cuma tiga langkah
+800|Mode ahli! Semua terbuka
+801|Memulai
+802|Hai, aku Karly! 🐾 Mau mulai dengan cara apa?
+803|Pertama kali. Pilih suasana, tekan putar, putar beberapa kenop.
+804|Disarankan
+805|Step sequencer, rumus, nilai tiap suara, dan filter.
+806|Kamu bisa mengganti kapan saja lewat tombol mode di atas.
+808|① Ketuk kartu suasana yang kamu suka
+809|② Sekarang tekan putar!
+810|③ Geser kenop ke kiri dan kanan
+811|Bagus! Coba mode ahli untuk kendali lebih halus 🐾
+812|Buka tab Dengar
+813|AM
+814|PM
+815|GANTI SHIFT
+816|INTI AKTIF
+817|CPU kepanasan!
+818|GPU bekerja penuh!
+819| THREAD
+820|Penggunaan langsung hanya tampil di Lively
+821|INTI
+822|diubah
+823|Main

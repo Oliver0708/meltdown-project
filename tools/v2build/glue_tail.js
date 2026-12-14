@@ -16,8 +16,8 @@ addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)},{passive:true}
 requestAnimationFrame(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))});setTimeout(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))},400);
 })();
 
-document.querySelectorAll('#vLang [data-l]').forEach(b=>{b.classList.toggle('on',b.dataset.l===window.MD_LANG);b.addEventListener('click',()=>{try{window.mdSetLang(b.dataset.l)}catch(e){}})});
+{const se=document.getElementById('vLangSel');if(se){(window.MD_LANGS||[]).forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.selected=v===window.MD_LANG;se.appendChild(o)});se.addEventListener('change',()=>{try{window.mdSetLang(se.value)}catch(e){}})}}
 
 
 // 스크립트가 다 준비되면 처음 덮개를 걷음 (그 전엔 값이 빈 본편 화면·전원 버튼이 비치지 않게)
-requestAnimationFrame(()=>{document.body.classList.add('md-ready');const p_=document.getElementById('mdPre');p_&&p_.remove()});
+{const rdy=()=>requestAnimationFrame(()=>{document.body.classList.add('md-ready');const p_=document.getElementById('mdPre');p_&&p_.remove()});Promise.race([window.__i18nP||Promise.resolve(),new Promise(r=>setTimeout(r,2500))]).then(rdy,rdy)}

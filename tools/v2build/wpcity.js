@@ -24,7 +24,7 @@
 
  // ── 정보 패널(HUD): 근무조 시계 · 시스템 상태 · 지금 재생 중. 원자로 제어실 단말기처럼
  const CK={on:true,h12:false,pos:'br',sys:true,np:true,t0:Date.now()};window.__wpClock=CK;
- const KO=()=>window.MD_LANG!=='en',L=(k,e)=>KO()?k:e,p2=n=>String(n).padStart(2,'0');
+ const KO=()=>window.MD_LANG==='ko',L=(k,e)=>KO()?k:(window.mdX||String)(e),p2=n=>String(n).padStart(2,'0');
  const el=document.createElement('div');el.id='wpHud';
  el.innerHTML=`<section class="h-ck"><div class="h-hd"><b>SHIFT.CLK</b><span class="h-tz"></span></div>
   <div class="h-time"><span class="h-ghost">88:88</span><span class="h-real"><span class="h-h"></span><i class="h-col">:</i><span class="h-m"></span></span><span class="h-side"><span class="h-ap"></span><span class="h-s"></span></span></div>

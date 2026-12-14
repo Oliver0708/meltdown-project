@@ -1,0 +1,823 @@
+0	Squelch
+1	oct
+2	s
+3	Kick
+4	Pew
+5	/s
+6	0s
+7	S-curve
+8	V-shape
+9	Warning
+10	Elapsed
+11	Alarm
+12	Highs
+13	Resonance
+14	Green
+15	Default
+16	Other
+17	Drop
+18	Cooling
+19	Meow?
+20	Neon
+21	Record
+22	Next
+23	Close
+24	Drums
+25	Drone
+26	Listen
+27	Random
+28	Rumble
+29	Rolling
+30	st
+31	Brightness
+32	Honeycomb
+33	Volume
+34	Beat
+35	Square
+36	Sine
+37	Delete
+38	Triangle
+39	Flash
+40	Swing
+41	Failed
+42	Eek!
+43	Amber
+44	None
+45	Open
+46	Wobble
+47	Space
+48	Hold
+49	Whoa
+50	Previous
+51	Critical
+52	Lows
+53	Save
+54	All
+55	OK
+56	Blackout
+57	Mids
+58	Steam
+59	Exponential
+60	Linear
+61	Cyan
+62	Plunge
+63	Output
+64	Bonk!
+65	Boom!
+66	Clap
+67	Turbine
+68	Theme
+69	Tempo
+70	Saw
+71	Shrapnel
+72	Punch
+73	Flat
+74	Explosion
+75	0/s
+76	Geiger
+77	Grit
+78	Gauges
+79	Air
+80	Draw
+81	Tension
+82	To the end
+83	Finish
+84	Endless
+85	Nyah!
+86	Help
+87	Ba-dum!
+88	Riser
+89	Remix
+90	Master
+91	Make
+92	Weight
+93	Walkie-talkie
+94	Half-life
+95	Bass
+96	Clear
+97	Siren
+98	Shepard
+99	Hiss
+100	Acid
+101	Yahoo~
+102	Hup!
+103	Open hat
+104	oct/s
+105	Whoa!
+106	Jump!
+107	Quiet
+108	UI sounds
+109	Upper mids
+110	Low mids
+111	Landed!
+112	Sub
+113	Sibilance
+114	Boing!
+115	Hi-hat
+116	White
+117	Whistle
+118	% power
+119	+ Clap
+120	0.0s
+121	↑ Brighter
+122	▶ Play
+123	● Record
+124	Geiger only
+125	Skip
+126	Plain tone
+127	Length T
+128	Length d
+129	Clean
+130	Export
+131	Undo
+132	Drive
+133	Drone pitch
+134	Listen ▾
+135	Root note
+136	Loop Jam
+137	Meltdown
+138	Violet
+139	Looping
+140	Load
+141	Browser
+142	Settings ▾
+143	Hissss
+144	Start
+145	Play
+146	Whoaaa!
+147	One note
+148	Original kick
+149	Quieter
+150	Small room
+151	Neutron flux
+152	From start
+153	Power →
+154	Theme 2
+155	Relaxed
+156	Half-time
+157	+ Bass
+158	+ Octave
+159	°C core
+160	− Octave
+161	▲ Rising
+162	▼ Falling
+163	Fine-tune
+164	Build start
+165	Stage mode
+166	Share link
+167	Share code
+168	Shift mode
+169	Reset to default
+170	Coolant pump
+171	Big factory
+172	Core meltdown
+173	Recording…
+174	Idle music
+175	Boom-chk
+176	Delay amount
+177	Click storm
+178	Riser · Roll
+179	Reverb amount
+180	Monitor color
+181	Quick settings
+182	Quick start
+183	How to install
+184	Sound mixer
+185	Formula keys
+186	Breather
+187	Suffocating
+188	Easy mode
+189	Snare roll
+190	Space bar
+191	Pressure valve
+192	Night shift
+193	Original formulas
+194	Original pitch
+195	Waaaah!
+196	Pitch
+197	Enter a name
+198	Equalizer
+199	Critical chord
+200	Playback mode
+201	Playback
+202	Bass drone
+203	Bass boost
+204	Save · Share
+205	Arc discharge
+206	Power on
+207	Master volume
+208	Control mode
+209	A bit lower
+210	A bit higher
+211	Steam burst
+212	Key now:
+213	Underground bunker
+214	New here?
+215	Max clicks
+216	Power 0%
+217	Power lever
+218	Karly walks
+219	Rising
+220	Cutoff c
+221	Hard thumps
+222	Big knobs
+223	Tempo rush
+224	Filter · EQ
+225	Hard techno
+226	N/A
+227	Screen FX
+228	Welcome!
+229	Circuit board
+230	Wheee-ooo—
+231	CRT scan
+232	P = lever
+233	■ Stop rec
+234	♫ So fun!
+235	Geiger frenzy
+236	Skip ×
+237	Skip ›
+238	Alarm siren
+239	Song-version jam
+240	Space FX
+241	Tension build
+242	Drop depth n
+243	Falling whistle
+244	I'm flying~!
+245	Low and dark
+246	Core radiation
+247	You startled me!
+248	Delay repeats
+249	Random remix
+250	Share via link
+251	to meltdown
+252	Floor pitch f₀
+253	Radial grid
+254	Background
+255	Breakbeat
+256	Beat maker
+257	Siren rush
+258	Three tabs
+259	Clear order
+260	Whoosh… boom
+261	Start pitch f₀
+262	Hello!
+263	Reverse rise
+264	Make video
+265	Original control room
+266	Reactor curve
+267	Reactor core
+268	Reactor power
+269	Solo this
+270	Fading
+271	Saved.
+272	Expert mode
+273	Electronic feel
+274	Control rod drop
+275	Quiet alarm
+276	Scanlines
+277	Steam noise
+278	Sizzle
+279	Call now
+280	Bzzt-pow
+281	Reset all
+282	Power surge
+283	Starts at
+284	Kick & hi-hat
+285	Pattern to edit
+286	Screen style
+287	Difficulty
+288	Screen shake
+289	SFX pads
+290	64-second rave
+291	> Core ignition
+292	For Lively
+293	▶ Watch again
+294	☀ Day shift
+295	☾ Night shift
+296	♪ Background beat
+297	♪ Beat off
+298	Geiger counter
+299	Pick & layer
+300	It's too complicated
+301	High and sharp
+302	Lever control
+303	If you mess up
+304	Bright and crisp
+305	Pick a mood
+306	Out for a walk
+307	Shepard descent
+308	Octave down
+309	Octave up
+310	Play / Pause
+311	Retry 1/3
+312	Retry 2/3
+313	Saved remixes
+314	It got quiet…
+315	Green CRT
+316	Power (auto)
+317	Power response r
+318	Load code
+319	Goes boom
+320	Tutorial beat
+321	Calm before the blast
+322	Runaway g
+323	Fall speed r
+324	Wheee-ooo— boom
+325	🔥 It's hot!
+326	3+3+2 pulse
+327	> Coolant circulation
+328	[ START ]
+329	[?] Tutorial
+330	°C core temp
+331	■ Stop video
+332	Press the big
+333	Coolant pump slowdown
+334	Preheating core…
+335	Core temperature warning
+336	Idle music off
+337	Idle music volume
+338	Idle music on
+339	Copy · share link
+340	Meltdown remix
+341	One siren cycle
+342	Rise octaves k
+343	Watch without sound
+344	There's no sound
+345	Play by hand
+346	Record Shorts video
+347	Formula as-is boom
+348	Add to order
+349	All 13 in order
+350	See you later~
+351	Acid break
+352	Dark and heavy
+353	Recording video…
+354	Save video file
+355	All original formulas
+356	Windows wallpaper
+357	Did the music end?
+358	Continue without a name
+359	FAQ
+360	Current waveform
+361	Sag γ
+362	Collapse / expand panel
+363	Filter · Equalizer
+364	One octave lower
+365	One octave higher
+366	Screen FX off
+367	Screen FX on
+368	> Neutron detectors
+369	Save MP3 file
+370	■ Stop REC
+371	I'll come back soon!
+372	Coolant pressure drop
+373	Record & share
+374	Shortcuts (computer)
+375	Adjust each sound
+376	Start pitch f_top
+377	Intro at start
+378	Good to know
+379	Old version (v1)
+380	Reactor power curve
+381	I love this song!
+382	Intro sound volume
+383	Save & share
+384	Couldn't save
+385	Power dies, sagging
+386	Control rod drive
+387	Control rods near limit
+388	Shield voltage unstable
+389	Bright lights and flashes
+390	CORE-13 comms
+391	Making MP3…
+392	Done! Come back here anytime
+393	Low end f_low
+394	Core radiation gauge
+395	Help · Tutorial
+396	Two playback modes
+397	Volume ∝ P(t)²
+398	Three steps is all it takes
+399	Start here
+400	Save cancelled.
+401	Neutron flux over critical
+402	No formulas are on
+403	Five big knobs
+404	Shape it with big knobs
+405	Replay tutorial
+406	Waveform and power graph
+407	&nbsp; Export
+408	> Control rods locked
+409	KICK · song version
+410	■ Stop video recording
+411	● Record to MP3
+412	Gauges · power curve
+413	Highs only (2kHz~)
+414	Share · Save to Photos
+415	The recording is too short.
+416	High end f_high
+417	Try recording again.
+418	Reset every setting
+419	Can't hear anything?
+420	Play in sequence
+421	iPhone wallpaper video
+422	The video is too short.
+423	The screen flashes too much
+424	PULSE · song version
+425	Keep playing the song version
+426	The core is way too hot!
+427	Monitor stripes and flicker
+428	button or the
+429	Shuffle settings randomly
+430	Lows only (~200Hz)
+431	Replay the full intro
+432	I want to send it to a friend
+433	Couldn't find the screen.
+434	&nbsp; Screen style
+435	Warning lights · shake · explosion FX
+436	Stage mode: big screen only
+437	Loop jam · lever control
+438	Go back one step
+439	Program beats and bass yourself
+440	Vertical controls brightness
+441	Connected · 4 found
+442	13 formulas from the original Short
+443	Hear only the range you want
+444	Copy current settings as code
+445	1 through 13 in order
+446	THEME 2 · song version
+447	Gauges fullscreen
+448	Start core ignition sequence ▶
+449	Press again to record.
+450	Music that plays while stopped
+451	Meltdown · explodes automatically
+452	Meltdown Sound Synthesizer
+453	For night work · less glare
+454	Tap here to make sound
+455	Chain patterns into a song
+456	> Moving control rods to stable position
+457	— No response · auto-approved
+458	Exit stage mode (Esc)
+459	The recording didn't work
+460	Share via link (easiest)
+461	I want to save my sound
+462	What's rising and falling
+463	A sound that falls from high to low
+464	Copy a link with current settings
+465	Copy this pattern to the next slot
+466	MELTDOWN · Core meltdown
+467	■ Stop and make MP3
+468	Keyboard octave down / up
+469	Warning · core temperature over critical
+470	Approve core ignition?
+471	Easy mode, themes, screen FX
+472	Spectrum · drag to set range
+473	No saved remixes yet.
+474	Mids only (200Hz–2kHz)
+475	! SENSOR #4 not responding
+476	For Wallpaper Engine
+477	Y · Enter · tap screen
+478	[ ESC ] Exit stage mode
+479	Close stage mode / tutorial / help
+480	and the sound rises and falls with that shape.
+481	Return output to 0 on release
+482	Stable operation · CORE-13
+483	Paste the code you received here
+484	Couldn't start video recording.
+485	Oscilloscope · current waveform
+486	Record while playing, save as MP3
+487	Draw the power graph with your finger
+488	> CORE-13 leaving standby
+489	Core cooling system ........
+490	Name (e.g. 3 AM Meltdown)
+491	Neutron flux sensor ........
+492	Sounds rising and falling right now
+493	REACTOR 1 · Reactor Unit 1
+494	Alarm system ............
+495	Check the audio device in settings
+496	Play formula keys (C to high C)
+497	Meltdown sound made only from math ·
+498	Open the previous version here
+499	Code loaded. Try playing it.
+500	Tutorial, shortcuts, FAQ
+501	Couldn't read the remix in the link.
+502	Formula engine 13/13 ........
+503	Listen to this meltdown remix made from math
+504	Record vertical video while playing from the start
+505	Output = tanh(drive · input)
+506	Something went wrong while making the MP3.
+507	PROJECT MELTDOWN wallpaper
+508	Easy mode hides formulas and detailed values.
+509	Audio can't be turned on in this browser
+510	Equalizer · drag points up and down
+511	PROJECT MELTDOWN boot screen
+512	REACTOR POWER
+513	Lay the original kick on every beat (sequence mode)
+514	Screen flashes white on explosions and bass
+515	Shuffling breakbeat and squelchy bass.
+516	Press "Undo" or "Reset all".
+517	The core reacts to music playing on your PC ·
+518	λ(x) = 2·2^(x/4)  clicks per beat
+519	Hear just the Geiger counter clicks.
+520	Long, gritty rave version. Tightens to the very end.
+521	Retro keyboard and confirm sounds on button presses
+522	Just alarms and drones, no beat. Tense background.
+523	Screen shakes on explosions, alarms and bass
+524	SFX pads (explosion, alarm, metal clang…)
+525	AUDIO ○ no sound · the music stopped
+526	Boot music and SFX · applies from the next intro
+527	To save the sound as an MP3 file, press
+528	Reactor power P(t) · drag to draw it yourself
+529	This browser can't make MP3s.
+530	The code is selected. Please copy it yourself.
+531	Strength = volume · (1 − r + r·P(t))
+532	In sequence mode, keep earlier formulas playing softly
+533	Code copied. Paste it to a friend.
+534	Leave it alone long enough… and something might talk to you
+535	A one-minute guide that points out each part of the screen.
+536	f = 660 ↔ 880 Hz (alternating at 0.8Hz)
+537	▲ Red = pitch rising · ▼ Blue = pitch falling
+538	Build G = smoothstep(start, 1, u)
+539	reveals all the hidden formulas and detailed values.
+540	Link copied. Paste it into Discord or a chat.
+541	This site was inspired by the YouTube channel @thelab.67's Short
+542	The alarm is a square wave at pitch, switching between two notes every half beat.
+543	Meltdown: neutron pulses and alarms together at full power.
+544	tab, press "Solo" to hear just that sound.
+545	sin(x²): the wobble gets faster as x grows.
+546	Delay time = 0.75 · 60/BPM (dotted eighth)
+547	About 4 min 30 s · later visits show only a short boot
+548	The signature sound. The reactor runs away over hard techno, then blows.
+549	Turn on Audio recording in the wallpaper properties
+550	x = beats, y = semitones (details in the "Original formulas" tab)
+551	Loaded the shared remix. Press ▶ Play to listen.
+552	Tap the screen or press any key to power on · sound will play
+553	Check your Downloads folder (on iPhone, Downloads in the Files app).
+554	This browser can't save. Please use a share code.
+555	The order is empty. Stack patterns with the + buttons above.
+556	Saving is blocked here. Open the site address and try again.
+557	This button plays and stops. You can press the space bar too!
+558	Auto-copy was blocked, so the code is selected. Please copy it yourself.
+559	PROJECT MELTDOWN · Meltdown Sound Synthesizer v2
+560	An alarm alternating two notes. It starts at a point on the curve.
+561	0 follows the global settings above. Adds or subtracts for this formula only.
+562	Half the atoms vanish every 16th note. Each time it drops one octave.
+563	P(t) = e^{kt},  k > 0  →  power grows on its own
+564	Squashing the wave with tanh makes it rougher and more dangerous.
+565	Delay adds echoes; reverb adds the ring of a big factory.
+566	Mostly falling sounds like Shepard descent, whistles and pumps. A collapsing feel.
+567	One knob changes many sounds at once. Turn them while it plays.
+568	Click interval = −ln(U) / λ(t),  λ = λmax·P(t)
+569	⚠ CORE TEMPERATURE CRITICAL
+570	Karly sometimes wanders the screen · drag to move her, tap to say hi
+571	Recording stops automatically when playback stops or the explosion ends. Max 10 min.
+572	A 10-second video at your screen size · turn it into a Live Photo for your lock screen
+573	The turbine spins up (first 4 beats), then the control rods drop again (last 4 beats).
+574	White noise through a band-pass filter for a "hiss". It swells at the end.
+575	Pressure builds until the valve pops. A sawtooth made by the fractional part { }.
+576	Couldn't read the code. Make sure you copied all of it.
+577	Tap the screen again, or check your phone volume and silent mode.
+578	to record while playing and save it as an MP3 when done.
+579	Vertical 1080×1920 MP4, ready for Shorts, Reels and TikTok.
+580	Turn off screen FX in "Settings ▾" to disable warning lights, shake and explosions.
+581	Random (Poisson) 3ms noise clicks. They speed up into crackling static.
+582	This app can't save files. Please open the site in a browser.
+583	The turbine starts spinning. It rises fast at first, then creeps toward the top.
+584	Only keys and pads make sound. Press ▶ Play to bring in the beat-maker settings too.
+585	Auto-copy was blocked, so the link is shown in the Save · Share tab. Long-press to copy.
+586	Exponential: P = (e^{g·u} − 1)/(e^{g} − 1),  u = t/T
+587	One exponential per eighth note. A pulse that drops an octave with a "pew".
+588	. On phones or tablets held upright, it's in the control bar at the very bottom.
+589	Tap one you like and every setting changes at once. You can tap while playing.
+590	First, pick a mood. One tap changes all the sound settings at once.
+591	Free fall: one unbroken line of sound tumbles down the stairs faster and faster.
+592	Two slightly detuned waves; as power rises, the pitch and filter open together.
+593	Reactor formulas inspired by the @thelab.67 Shorts, turned into pitch.
+594	f = 55 · 2^{(root+scale)/12},  cutoff = c·(1+3P) → closing
+595	Bars show loudness; ▲ red is pitch rising, ▼ blue is falling.
+596	This browser doesn't support video recording. Try the latest Chrome or Safari.
+597	Poisson: the chance of a click in a short dt is λ·dt. λ doubles every bar.
+598	One note per step. Tap again to erase. Higher rows are higher notes.
+599	MP3 recording, vertical Shorts video, link sharing and saved settings are all here.
+600	Saving is blocked here. Try Download in the player menu (⋮) on the right.
+601	One knob changes many sounds at once. Turn them while it plays, it's fun!
+602	Pass band = high-pass(f_low) → low-pass(f_high), 24dB/oct each side
+603	The song-version formulas (kick, 3+3+2 pulse, Theme 2, F↔B♭ alarm, resonance) keep repeating.
+604	Check your Downloads folder. If it's not there, try Download in the player menu (⋮).
+605	Tap one card and every setting switches to that mood. You can tap while playing.
+606	Each formula plays one cycle in order, from 1 Neutron flux to 13 Theme 2. Then meltdown.
+607	Press ▶ Play to start right away. On a computer, the space bar plays and pauses too.
+608	(This browser saves WEBM. On iPhone, make it in Safari to get MP4)
+609	The sound of a reactor running away, made only from math, no recordings. Space bar plays and pauses.
+610	Records while playing from the start. Meltdown mode stops itself after the explosion. Max 3 min.
+611	T(u) = 12·(1 − e^(−u/1.2)),  then 12 − 12·((u − 4)/4)²
+612	The kick is a single sine wave. It drops from 260Hz to the root instantly and fades slowly.
+613	Kick, drone, bass and pump are low; siren and whistle are mid; Geiger, steam and hi-hat are high.
+614	Explosion, alarm, blackout… the core effects go off the moment you press! Number keys 1–9 work too.
+615	φ(x) = r(x) − 12 + 12·e^(−6Δx),  Δx = beats since the 3+3+2 hit
+616	Bands = low shelf (50Hz) · 6 peaking (Q 1.1) · high shelf (15kHz), ±15dB each
+617	The kick is a falling sine; clap and hi-hat are filtered noise. Raise r to make them grow with power.
+618	In Loop Jam, drag this lever to raise and lower power. The number on the right is the time left to meltdown.
+619	The opposite of the rising sounds. Layer them for rising tension and a collapsing feel at once.
+620	The same neutron pulse in a 3+3+2 rhythm. The root changes D♭, E♭, G♭, F each bar.
+621	to record the screen and sound as a vertical video while playing from the start. Ready for Shorts and Reels.
+622	As the reactor heats up, the coolant pump loses strength and its pitch sags, sinking under the rising sounds.
+623	tab, rub the pad to control power and brightness by hand, and fire explosions or alarms with the SFX pads.
+624	"Share via link" copies a link with all your settings. Whoever opens it hears the exact same sound.
+625	Tension, brightness, grit, space, beat. One knob changes many sounds at once. Turn them while it plays.
+626	There are three tabs: Listen · Make · Play. Beats, original formulas, sound mixer and filters are all under Make.
+627	Working at night? Press the moon button. It cuts the glare and switches to a special mode with floating auroras and embers.
+628	A link containing all your current settings. Paste it into Discord or a chat, and it opens the exact same remix.
+629	The "wheee-ooo—" of a falling bomb. It glides down n octaves exponentially, louder at higher power.
+630	Last one! The gear lets you change the monitor color, background, music volume and even the wallpaper. Have a great session! 🐾
+631	Choose easy mode in "Settings ▾" to hide formulas and detailed values. If you mess up, press "Undo" or "Reset all".
+632	Draw the power curve with your finger and the sound follows that shape. The oscilloscope, gauges and rise/fall bars are here too.
+633	Rub the pad: horizontal is power, vertical is brightness. Below are SFX pads and formula keys you can play with A–K.
+634	Meltdown raises power on its own and goes BOOM at the end. Loop Jam keeps going without exploding, so you control it with the lever.
+635	Top is the waveform of the current sound, bottom is the reactor power curve. Draw on the bottom graph and the sound follows that shape.
+636	"Meltdown" raises power on its own and explodes at the end. "Loop Jam" keeps going without exploding; tighten and loosen it with the power lever.
+637	Tap steps to toggle them. 16 steps make one bar. If it's hard, start with the pattern buttons. Tap a drum row name to mute that row.
+638	"Record Shorts video" saves a vertical video, "Record" saves an MP3. "Share via link" copies a link with your current sound.
+639	The conductor of every sound. Pick a shape, or drag on the power graph above to draw your own. g is the steepness of exponential, S-curve and wobble.
+640	"Meltdown" raises power on its own and explodes at the end. "Loop Jam" keeps going without exploding; you can tighten and loosen it with the power lever.
+641	Toward the end the riser climbs, the snare roll speeds from quarters to 32nds, and tempo and siren accelerate. Silence falls just before the blast.
+642	This browser saves WebM. It uploads to YouTube Shorts as-is. Instagram Reels needs MP4, so try recording in Safari or the latest Chrome.
+643	Stuck? Press "Help" for the tutorial, shortcuts and FAQ. "Settings ▾" changes easy mode, themes and screen FX.
+644	Toggle with the switches and use "Solo" to hear one sound. Easy mode shows only volume. Expert mode reveals the formula and detailed values for each sound.
+645	New here? Start here. Pick a mood, press play, and turn a few big knobs. To go deeper, try the tabs above or expert mode.
+646	Eight sine waves an octave apart fall together. Notes that hit bottom silently return to the top, creating an endless falling illusion. It falls faster during the build.
+647	Put different beats and bass in patterns A–D, then stack them in the order row below. One slot is one bar (16 steps). The selected pattern opens in the grid below.
+648	Hi, I'm Karly! 🐾 I'm your reactor guide today. This is the core: it jumps with the sound and heats up as power rises. Past 72% the warning lights start spinning, so be careful!
+649	⚠ WARNING  ·  CORE TEMPERATURE CRITICAL  ·  CONTROL RODS NOT RESPONDING  ·  EVACUATE IMMEDIATELY  ·
+650	Press "● Record to MP3" below the gauges for an MP3, or "Record Shorts video" for a vertical video. Settings themselves can be saved with a name in the "Save · Share" tab.
+651	Plays the notes in the sequencer. Tones: Acid is the squelchy 303 sound (resonance sets the squelch), Rumble is the heavy droning low end of hard techno, Punch is tight and clipped with no squelch.
+652	Boost or cut each range. Drag a point up to make that range louder, down to make it quieter. Double-tap a point to reset it to 0. Unlike the filter, it only colors the sound without removing it.
+653	Turn up your phone's media volume and tap the screen again. HTML opened in a messenger preview or files app may not play sound. Open the site address in a browser like Safari or Chrome.
+654	Sound is many waves of different pitches layered together. Only notes between the two yellow lines remain; the rest is cut. Drag the graph or press the buttons below. Faded gray is before cutting, bright is what you actually hear.
+655	This is where you make the sound of a reactor running away using only math, no recordings. It takes a minute to look around. Pressing "Next" adds a light background beat (turn it off with ♪). Press "Skip" anytime.
+656	k > 1: one neutron makes two or more, so the reaction feeds itself. A sawtooth chord of C2 root, fifth and octave rings once without stopping and glides all the way up a fifth. It restarts from C every four bars.
+657	This browser doesn't seem to support screen recording. On iPhone, open the site (oliver0708.github.io/meltdown-project) directly in Safari on iOS 16.4 or later.
+658	① Pick a mood card in "Quick start", ② press ▶ Play, ③ turn the big knobs (tension, brightness, grit…). To hear the original, press "1 through 13 in order" in the "Original formulas" tab.
+659	. Saved remix settings stay only in this browser. To send one to a friend, copy the share code; they paste it and load the exact same remix. Your current settings are remembered automatically.
+660	Rub the big pad with your finger or mouse to change the sound instantly. Further right raises reactor power, higher makes it brighter. SFX pads fire the moment you press. Number keys 1–9 work too (9 is the original kick).
+661	Reactor formulas inspired by @thelab.67's Shorts, turned into sound. This button plays them 1 through 13 in order. "Fine-tune" on a formula card lets you change volume, weight, electronic feel and pitch per note.
+662	Press a key and the note moves in the shape of the chosen formula from there. For example, "Half-life" drops by an octave at a time from the note you press. Play with A W S E D F T G Y H U J K on a computer keyboard and switch octaves with Z / X. You can press several notes at once.
+663	Pitch shifts the whole melody up or down while keeping the formula's shape (12 semitones = one octave). In "In sequence" mode, Meltdown (auto) splits the play time into 14 parts and moves one formula per cycle; Loop Jam picks the formula by the power lever. In "Pick & layer" mode, formulas switched on below repeat every 16 beats.
+664	A beginner-friendly browser synthesizer for making and remixing reactor-meltdown sound effects and hard techno tracks using only math. Pick a mood card, press play, then shape it with big knobs like tension, brightness, grit, space and beat; in expert mode, adjust the formula values of each layer such as drone, Geiger, siren and Shepard descent. Includes a 16-step drum sequencer, bass piano roll, frequency filter, rise/fall gauges, undo, and save/share codes.
+665	. It's a video that expresses the last 64 seconds of a reactor melting down as math and plays those formulas as sound. Here, the 10 formulas from that video and the 3 song-version formulas from the channel's follow-up Short "The reactor meltdown, turned into a real song" are recreated as sound. Nothing from the video's audio is used; everything is synthesized from formulas in your browser. Open "Fine-tune" on a formula card to change volume, weight, electronic feel and pitch per note. x is in beats (quarter notes), y is pitch in semitones. When y goes up, the pitch goes up. "1 through 13 in order" plays one cycle (16 beats) of each formula. At 150 BPM each formula is 6.4 s, about 1 min 23 s in total.
+666	AUDIO ○ no sound data
+667	Key now
+668	Tone
+669	Solo
+670	LANGUAGE · 언어
+671	Karly walks you through the screen again from the start
+672	[ !! ] KARLY.EXE · NOT RESPONDING (ran away)
+673	Install as app
+674	Adds an icon to your desktop or home screen and runs offline
+675	Install
+676	Installed
+677	Installed! Open it from your desktop or app list
+678	Open the site address (oliver0708.github.io/meltdown-project) to install
+679	In Safari, tap the Share button → "Add to Home Screen"
+680	Click the install icon in the address bar, or browser menu → "Install app"
+681	Nngh…!
+682	Zzzt!
+683	Ow! That stings!
+684	Eep!
+685	Dab! Dab!
+686	One~ two~!
+687	TAP TO START
+688	starts with sound
+689	OPTIONS
+690	QUIT
+691	General
+692	Graphics
+693	Sound
+694	About
+695	‹ Back
+696	↑↓ select · Enter confirm
+697	Esc back · ←→ tabs
+698	Language
+699	Screen brightness and flash strength
+700	Karly sometimes wanders the screen
+701	Terminal phosphor color
+702	Flashes on explosions and alarms
+703	3D workshop signature
+704	Off: lighter 2D version
+705	Boot music and effects
+706	Made by
+707	Guides
+708	Karly · Elli
+709	A synthesizer built from 13 reactor formulas
+710	Build
+711	Open old version (v1)
+712	Meltdown Sound Synthesizer · v2.0
+713	POWER OFF
+714	tap to power on
+715	3D core
+716	3D reactor · off: lighter 2D core
+717	loading engine
+718	preparing workshop scene
+719	preparing 3D core
+720	checking fonts
+721	ready
+722	Performance
+723	Auto
+724	High
+725	Medium
+726	Light
+727	Now
+728	Lower it if things stutter · Auto adjusts to your device
+729	CRT screen texture
+730	Scanlines · phosphor mask · curved glass · reflections
+731	Texture strength
+732	How strong the old-monitor look is
+733	Subtle
+734	Strong
+735	The alarm siren that sounds at high power
+736	Red alarm effects
+737	Warning band · beacons · red flashes · screen glitches
+738	Meltdown Sound Synthesizer · Karly &amp; Elli Workshop
+739	Install · Wallpaper
+740	Display
+741	Effects
+742	Settings
+743	Tap to restart
+744	Hi, I'm Karly! 🐾 I'll be your reactor guide today. This is the core lid: kicks send ripples across it, and snares and hi-hats make it jump. Watch out once power passes 72%, the warning beacons start spinning!
+745	In Meltdown, power climbs on its own until the core blows and takes the monitor down with it. Tap the screen to turn it back on. Loop jam never explodes and keeps going, so you steer it with the lever.
+746	The gear opens Settings, split into four tabs: General · Graphics · Sound · Info. If things stutter, lower Performance in the Graphics tab.
+747	If the alarm is too much
+748	You can turn off the siren in the Sound tab, and the red warning band and flashes in the Graphics tab. Wallpapers and app install are in the Info tab. Have a great session! 🐾
+749	Turn on ${l.t}
+750	Turn on ${q.n}
+751	Edit pattern ${k}
+752	${KNM[i]} key
+753	● Recording ${s2}
+754	Deleted "${n}".
+755	Saved "${n}".
+756	Enter ${s[0]}
+757	${n} step ${c+1}
+758	Remove ${k} #${i+1}
+759	AUDIO ○ waiting for connection · ${api}
+760	Copied pattern ${S.pcur} to ${nx}.
+761	(${S.fTr>0?'+':''}${S.fTr} st)
+762	● Recording ${Math.ceil((N-i)/fps)}
+763	Loaded "${a[b.dataset.load].n}".
+764	${(n/sr).toFixed(1)} s of audio. Please wait a moment.
+765	Step ${c+1} ${NN[(S.root+SCALE[r])%12]}
+766	Only the "${FEQ[i].n}" formula is heard. Other sounds come back on another tab.
+767	Power ${Math.round(x*100)}% · Brightness ${Math.round(y*100)}%
+768	AUDIO ● receiving sound · ${WP.src==='we'?'Wallpaper Engine':'Lively'}
+769	Video done: ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}
+770	MP3 done: ${(n/sr).toFixed(1)}s · ${(REC.blob.size/1048576).toFixed(1)}MB
+771	Meltdown Remix ${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.mp3
+772	Meltdown Shorts ${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.${ext}
+773	Press the big <b>▶ Play</b> button below the gauges, or the <b>space bar</b> on your keyboard. On phones or tablets held upright, it's in the control bar at the very bottom.
+774	This site was inspired by the YouTube channel @thelab.67's Short <a href="https://www.youtube.com/shorts/bBGPBCWVl-M" target="_blank" rel="noopener">"How a reactor melts down: its last 64 seconds, as math"</a>. The video expresses the last 64 seconds of a reactor melting down as math and plays those formulas as sound. Here, the 10 formulas from that video and the 3 song-version formulas from the channel's follow-up Short "The reactor meltdown, turned into a real song" are recreated as sound. Nothing from the video's audio is used; everything is synthesized from formulas in your browser. Open "Fine-tune" on a formula card to change volume, weight, electronic feel and pitch per note. x is in beats (quarter notes), y is pitch in semitones. When y goes up, the pitch goes up. "1 through 13 in order" plays one cycle (16 beats) of each formula. At 150 BPM each formula is 6.4 s, about 1 min 23 s in total.
+775	To save the sound as an MP3 file, press <b>● Record to MP3</b> below the gauges. Saved remix settings stay only in this browser. To send one to a friend, copy the share code; they paste it and load the exact same remix. Your current settings are remembered automatically.
+776	In the <b>Adjust each sound</b> tab, press "Solo" to hear just that sound.
+777	<b>If you mess up</b>, press "Undo" or "Reset all".
+778	Press <b>● Record to MP3</b> to record while playing and save it as an MP3 when done.
+779	In the <b>Play</b> tab, rub the pad to control power and brightness by hand, and fire explosions or alarms with the SFX pads.
+780	Press <b>Record Shorts video</b> to record the screen and sound as a vertical video while playing from the start. Ready for Shorts and Reels.
+781	Switch to <b>Expert mode</b> to reveal all the hidden formulas and detailed values.
+782	It's late… get some sleep
+783	Good morning!
+784	Had lunch yet?
+785	Hang in there!
+786	Good work today
+787	It's getting late
+788	Lights on!
+789	The city woke up
+790	Raining again…
+791	It's raining
+792	Should've brought an umbrella…
+793	That was a nice nap
+794	Oh, music!
+795	Sleepy…
+796	Easy
+797	Expert
+798	Switch mode
+799	Easy mode! Just three steps
+800	Expert mode! Everything unlocked
+801	Getting started
+802	Hi, I'm Karly! 🐾 How would you like to start?
+803	First time. Pick a mood, press play, turn a few knobs.
+804	Recommended
+805	Step sequencer, formulas, per-sound values and filters.
+806	You can switch anytime from the mode button at the top.
+807	hi how start
+808	① Tap a mood card you like
+809	② Now press play!
+810	③ Slide a knob left and right
+811	Nice! Try expert mode for finer control 🐾
+812	Go to the Listen tab
+813	AM
+814	PM
+815	RELIEF IN 
+816	CORE UPTIME 
+817	CPU is running hot!
+818	GPU at full blast!
+819	 THREADS
+820	Live usage is shown in Lively only
+821	CORE
+822	changed

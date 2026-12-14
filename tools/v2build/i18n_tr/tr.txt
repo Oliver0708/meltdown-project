@@ -1,0 +1,820 @@
+0|Cıyaklama
+1|okt
+2|sn
+3|Kick
+4|Piu
+5|/sn
+6|0 sn
+7|S-eğrisi
+8|V-şekli
+9|Uyarı
+10|Geçen
+11|Alarm
+12|Tizler
+13|Rezonans
+14|Yeşil
+15|Varsayılan
+16|Diğer
+17|Düşüş
+18|Soğutma
+19|Miyav?
+20|Neon
+21|Kaydet
+22|İleri
+23|Kapat
+24|Davullar
+25|Dron
+26|Dinle
+27|Rastgele
+28|Gümbürtü
+29|Yuvarlanma
+30|yt
+31|Parlaklık
+32|Bal peteği
+33|Ses
+34|Ritim
+35|Kare
+36|Sinüs
+37|Sil
+38|Üçgen
+39|Parlama
+40|Swing
+41|Başarısız
+42|Eyvah!
+43|Kehribar
+44|Yok
+45|Aç
+46|Salınım
+47|Uzay
+48|Tut
+49|Vay
+50|Geri
+51|Kritik
+52|Basslar
+53|Kaydet
+54|Tümü
+55|Tamam
+56|Elektrik kesintisi
+57|Ortalar
+58|Buhar
+59|Üstel
+60|Doğrusal
+61|Camgöbeği
+62|Çöküş
+63|Güç
+64|Tak!
+65|Bum!
+66|Alkış
+67|Türbin
+68|Tema
+69|Tempo
+70|Testere
+71|Şarapnel
+72|Punch
+73|Düz
+74|Patlama
+75|0/sn
+76|Geiger
+77|Pürüz
+78|Göstergeler
+79|Hava
+80|Çiz
+81|Gerilim
+82|Sonuna kadar
+83|Bitir
+84|Sonsuz
+85|Nya!
+86|Yardım
+87|Güm güm!
+88|Yükselen
+89|Remiks
+90|Ana
+91|Yap
+92|Ağırlık
+93|Telsiz
+94|Yarı ömür
+95|Bas
+96|Temizle
+97|Siren
+98|Shepard
+99|Tıss
+100|Acid
+101|Yuhu~
+102|Hop!
+103|Açık hat
+104|okt/sn
+105|Vay!
+106|Zıpla!
+107|Sessiz
+108|Arayüz sesleri
+109|Üst orta
+110|Alt orta
+111|İndim!
+112|Sub
+113|Sızıltı
+114|Boing!
+115|Hi-hat
+116|Beyaz
+117|Islık
+118|% güç
+119|+ Alkış
+120|0.0 sn
+121|↑ Daha parlak
+122|▶ Oynat
+123|● Kayıt
+124|Sadece Geiger
+125|Atla
+126|Düz ton
+127|Uzunluk T
+128|Uzunluk d
+129|Temiz
+130|Dışa aktar
+131|Geri al
+132|Sürüş
+133|Dron perdesi
+134|Dinle ▾
+135|Kök nota
+136|Döngü Jam
+137|Erime
+138|Menekşe
+139|Döngüde
+140|Yükle
+141|Tarayıcı
+142|Ayarlar ▾
+143|Tısss
+144|Başla
+145|Oynat
+146|Vaaay!
+147|Tek nota
+148|Orijinal kick
+149|Daha sessiz
+150|Küçük oda
+151|Nötron akısı
+152|Baştan
+153|Güç →
+154|Tema 2
+155|Rahat
+156|Yarım tempo
+157|+ Bas
+158|+ Oktav
+159|°C çekirdek
+160|− Oktav
+161|▲ Yükseliyor
+162|▼ Alçalıyor
+163|İnce ayar
+164|Yükseliş başlangıcı
+165|Sahne modu
+166|Paylaşım bağlantısı
+167|Paylaşım kodu
+168|Vardiya modu
+169|Varsayılana dön
+170|Soğutma pompası
+171|Büyük fabrika
+172|Çekirdek erimesi
+173|Kaydediliyor…
+174|Bekleme müziği
+175|Bum-çık
+176|Gecikme miktarı
+177|Tık fırtınası
+178|Yükselen · Trampet
+179|Yankı miktarı
+180|Monitör rengi
+181|Hızlı ayarlar
+182|Hızlı başlangıç
+183|Nasıl kurulur
+184|Ses mikseri
+185|Formül tuşları
+186|Nefes molası
+187|Boğucu
+188|Kolay mod
+189|Trampet rulosu
+190|Boşluk tuşu
+191|Basınç vanası
+192|Gece vardiyası
+193|Orijinal formüller
+194|Orijinal perde
+195|Vaaaay!
+196|Perde
+197|Bir ad girin
+198|Ekolayzer
+199|Kritik akor
+200|Çalma modu
+201|Çalma
+202|Bas dron
+203|Bas güçlendirme
+204|Kaydet · Paylaş
+205|Ark deşarjı
+206|Gücü aç
+207|Ana ses düzeyi
+208|Kontrol modu
+209|Biraz daha pes
+210|Biraz daha tiz
+211|Buhar fışkırması
+212|Şu anki ton:
+213|Yeraltı sığınağı
+214|Yeni misin?
+215|Maks. tık
+216|Güç %0
+217|Güç kolu
+218|Karly yürüyüşleri
+219|Yükseliyor
+220|Kesim c
+221|Sert vuruşlar
+222|Büyük düğmeler
+223|Tempo hızlanması
+224|Filtre · EQ
+225|Hard techno
+226|Yok
+227|Ekran efektleri
+228|Hoş geldin!
+229|Devre kartı
+230|Viyuuu—
+231|CRT tarama
+232|P = kol
+233|■ Kaydı durdur
+234|♫ Çok eğlenceli!
+235|Geiger çılgınlığı
+236|Atla ×
+237|Atla ›
+238|Alarm sireni
+239|Şarkı sürümü jam
+240|Uzay efektleri
+241|Gerilim yükselişi
+242|Düşüş derinliği n
+243|Düşen ıslık
+244|Uçuyorum~!
+245|Pes ve karanlık
+246|Çekirdek radyasyonu
+247|Beni korkuttun!
+248|Gecikme tekrarları
+249|Rastgele remiks
+250|Bağlantıyla paylaş
+251|erimeye kalan
+252|Taban perdesi f₀
+253|Radyal ızgara
+254|Arka plan
+255|Breakbeat
+256|Ritim yapıcı
+257|Siren hızlanması
+258|Üç sekme
+259|Sırayı temizle
+260|Vuş… bum
+261|Başlangıç perdesi f₀
+262|Merhaba!
+263|Ters yükseliş
+264|Video yap
+265|Orijinal kontrol odası
+266|Reaktör eğrisi
+267|Reaktör çekirdeği
+268|Reaktör gücü
+269|Sadece bunu dinle
+270|Sönüyor
+271|Kaydedildi.
+272|Uzman modu
+273|Elektronik his
+274|Kontrol çubuğu düşüşü
+275|Sessiz alarm
+276|Tarama çizgileri
+277|Buhar gürültüsü
+278|Cızırtı
+279|Şimdi çağır
+280|Bızzt-pat
+281|Her şeyi sıfırla
+282|Güç dalgalanması
+283|Başlangıç noktası
+284|Kick ve hi-hat
+285|Düzenlenecek desen
+286|Ekran stili
+287|Zorluk
+288|Ekran sarsıntısı
+289|Efekt pedleri
+290|64 saniyelik rave
+291|> Çekirdek ateşleme
+292|Lively için
+293|▶ Tekrar izle
+294|☀ Gündüz vardiyası
+295|☾ Gece vardiyası
+296|♪ Arka plan ritmi
+297|♪ Ritmi kapat
+298|Geiger sayacı
+299|Seç ve katmanla
+300|Çok karmaşık
+301|Tiz ve keskin
+302|Kol kontrolü
+303|Bir şeyleri bozarsan
+304|Parlak ve net
+305|Bir hava seç
+306|Yürüyüşte
+307|Shepard inişi
+308|Oktav aşağı
+309|Oktav yukarı
+310|Oynat / Duraklat
+311|Tekrar dene 1/3
+312|Tekrar dene 2/3
+313|Kayıtlı remiksler
+314|Ortalık sessizleşti…
+315|Yeşil CRT
+316|Güç (otomatik)
+317|Güç tepkisi r
+318|Kodu yükle
+319|Patlıyor
+320|Eğitim ritmi
+321|Patlama öncesi sessizlik
+322|Kontrolden çıkma g
+323|Düşüş hızı r
+324|Viyuuu— bum
+325|🔥 Çok sıcak!
+326|3+3+2 nabız
+327|> Soğutucu dolaşımı
+328|[ BAŞLA ]
+329|[?] Eğitim
+330|°C çekirdek sıcaklığı
+331|■ Videoyu durdur
+332|Göstergelerin altındaki büyük
+333|Soğutma pompası yavaşlıyor
+334|Çekirdek ön ısıtılıyor…
+335|Çekirdek sıcaklık uyarısı
+336|Bekleme müziği kapalı
+337|Bekleme müziği ses düzeyi
+338|Bekleme müziği açık
+339|Bağlantıyı kopyala · paylaş
+340|Erime remiksi
+341|Bir siren turu
+342|Yükseliş oktavı k
+343|Sessiz izle
+344|Ses yok
+345|Elle çal
+346|Shorts videosu kaydet
+347|Formül olduğu gibi, bum
+348|Sıraya ekle
+349|13'ü sırayla
+350|Görüşürüz~
+351|Acid break
+352|Karanlık ve ağır
+353|Video kaydediliyor…
+354|Video dosyasını kaydet
+355|Tüm orijinal formüller
+356|Windows duvar kâğıdı
+357|Müzik bitti mi?
+358|İsimsiz devam et
+359|SSS
+360|Şu anki dalga biçimi
+361|Sarkma γ
+362|Paneli daralt / genişlet
+363|Filtre · Ekolayzer
+364|Bir oktav pes
+365|Bir oktav tiz
+366|Ekran efektleri kapalı
+367|Ekran efektleri açık
+368|> Nötron dedektörleri
+369|MP3 dosyası kaydet
+370|■ REC durdur
+371|Yakında geri geleceğim!
+372|Soğutucu basıncı düşüyor
+373|Kaydet ve paylaş
+374|Kısayollar (bilgisayar)
+375|Her sesi ayarla
+376|Başlangıç perdesi f_top
+377|Açılışta intro
+378|Bilmekte fayda var
+379|Eski sürüm (v1)
+380|Reaktör güç eğrisi
+381|Bu şarkıya bayılıyorum!
+382|İntro ses düzeyi
+383|Kaydet ve paylaş
+384|Kaydedilemedi
+385|Güç kesilir, ses çöker
+386|Kontrol çubuğu sürücüsü
+387|Kontrol çubukları sınıra yakın
+388|Kalkan voltajı kararsız
+389|Parlak ışıklar ve flaşlar
+390|CORE-13 iletişimi
+391|MP3 hazırlanıyor…
+392|Bitti! İstediğin zaman buraya dön
+393|Alt uç f_low
+394|Çekirdek radyasyon göstergesi
+395|Yardım · Eğitim
+396|İki çalma modu
+397|Ses düzeyi ∝ P(t)²
+398|Üç adım yeter
+399|Buradan başla
+400|Kaydetme iptal edildi.
+401|Nötron akısı kritiğin üstünde
+402|Açık formül yok
+403|Beş büyük düğme
+404|Büyük düğmelerle şekillendir
+405|Eğitimi tekrar oynat
+406|Dalga biçimi ve güç grafiği
+407|&nbsp; Dışa aktar
+408|> Kontrol çubukları kilitlendi
+409|KICK · şarkı sürümü
+410|■ Video kaydını durdur
+411|● MP3'e kaydet
+412|Göstergeler · güç eğrisi
+413|Sadece tizler (2kHz~)
+414|Paylaş · Fotoğraflar'a kaydet
+415|Kayıt çok kısa.
+416|Üst uç f_high
+417|Tekrar kaydetmeyi dene.
+418|Tüm ayarları sıfırla
+419|Bir şey duymuyor musun?
+420|Sırayla çal
+421|iPhone duvar kâğıdı videosu
+422|Video çok kısa.
+423|Ekran çok fazla yanıp sönüyor
+424|PULSE · şarkı sürümü
+425|Şarkı sürümünü çalmaya devam et
+426|Çekirdek çok sıcak!
+427|Monitör çizgileri ve titreme
+428|düğmesine ya da klavyedeki
+429|Ayarları rastgele karıştır
+430|Sadece basslar (~200Hz)
+431|Tüm introyu tekrar izle
+432|Bir arkadaşıma göndermek istiyorum
+433|Ekran bulunamadı.
+434|&nbsp; Ekran stili
+435|Uyarı ışıkları · sarsıntı · patlama efektleri
+436|Sahne modu: sadece büyük ekran
+437|Döngü jam · kol kontrolü
+438|Bir adım geri git
+439|Ritmi ve bası kendin programla
+440|Dikey yön parlaklığı ayarlar
+441|Bağlandı · 4 found
+442|Orijinal Shorts'tan 13 formül
+443|Sadece istediğin aralığı dinle
+444|Mevcut ayarları kod olarak kopyala
+445|1'den 13'e sırayla
+446|THEME 2 · şarkı sürümü
+447|Göstergeler tam ekran
+448|Çekirdek ateşleme dizisini başlat ▶
+449|Kaydetmek için tekrar bas.
+450|Durunca çalan müzik
+451|Erime · kendiliğinden patlar
+452|Erime Ses Sentezleyici
+453|Gece çalışması için · daha az parlama
+454|Ses için buraya dokun
+455|Desenleri birleştirip şarkı yap
+456|> Kontrol çubukları kararlı konuma taşınıyor
+457|— Yanıt yok · otomatik onaylandı
+458|Sahne modundan çık (Esc)
+459|Kayıt başarısız oldu
+460|Bağlantıyla paylaş (en kolayı)
+461|Yaptığım sesi kaydetmek istiyorum
+462|Ne yükseliyor, ne alçalıyor
+463|Yüksekten alçağa düşen bir ses
+464|Mevcut ayarları içeren bağlantıyı kopyala
+465|Bu deseni bir sonraki yuvaya kopyala
+466|MELTDOWN · Çekirdek erimesi
+467|■ Durdur ve MP3 yap
+468|Klavye oktavı aşağı / yukarı
+469|Uyarı · çekirdek sıcaklığı kritiğin üstünde
+470|Çekirdek ateşlemesi onaylansın mı?
+471|Kolay mod, temalar, ekran efektleri
+472|Spektrum · aralığı ayarlamak için sürükle
+473|Henüz kayıtlı remiks yok.
+474|Sadece ortalar (200Hz–2kHz)
+475|! SENSOR #4 yanıt vermiyor
+476|Wallpaper Engine için
+477|Y · Enter · ekrana dokun
+478|[ ESC ] Sahne modundan çık
+479|Sahne modunu / eğitimi / yardımı kapat
+480|ve ses o şekle göre yükselip alçalır.
+481|Bırakınca gücü 0'a döndür
+482|Kararlı çalışma · CORE-13
+483|Aldığın kodu buraya yapıştır
+484|Video kaydı başlatılamadı.
+485|Osiloskop · şu anki dalga biçimi
+486|Çalarken kaydet, MP3 olarak kaydet
+487|Güç grafiğini parmağınla çiz
+488|> CORE-13 bekleme modundan çıkıyor
+489|Çekirdek soğutma sistemi ........
+490|Ad (örn. Gece 3'te Erime)
+491|Nötron akısı sensörü ........
+492|Şu an yükselen ve alçalan sesler
+493|REACTOR 1 · 1 No'lu Reaktör
+494|Alarm sistemi ............
+495|Ayarlardaki ses aygıtını kontrol et
+496|Formül tuşlarını çal (Do'dan tiz Do'ya)
+497|Sadece matematikle yapılmış erime sesi ·
+498|Önceki sürümü buradan aç
+499|Kod yüklendi. Çalmayı dene.
+500|Eğitim, kısayollar, SSS
+501|Bağlantıdaki remiks okunamadı.
+502|Formül motoru 13/13 ........
+503|Matematikle yapılmış bu erime remiksini dinle
+504|Baştan çalarken dikey video kaydet
+505|Çıkış = tanh(sürüş · giriş)
+506|MP3 hazırlanırken bir sorun oluştu.
+507|PROJECT MELTDOWN duvar kâğıdı
+508|Kolay mod formülleri ve ayrıntılı değerleri gizler.
+509|Bu tarayıcıda ses açılamıyor
+510|Ekolayzer · noktaları yukarı aşağı sürükle
+511|PROJECT MELTDOWN açılış ekranı
+512|REACTOR POWER · Reaktör gücü
+513|Her vuruşa orijinal kick koy (sıralı mod)
+514|Patlamalarda ve baslarda ekran beyaz parlar
+515|Kıpır kıpır breakbeat ve cıyaklayan bas.
+516|"Geri al" ya da "Her şeyi sıfırla"ya bas.
+517|Çekirdek bilgisayarında çalan müziğe tepki verir ·
+518|λ(x) = 2·2^(x/4)  vuruş başına tık
+519|Sadece Geiger sayacının tıklarını dinle.
+520|Uzun, pürüzlü rave sürümü. Sonuna kadar sıkıştırır.
+521|Düğmelere basınca retro klavye ve onay sesleri
+522|Sadece alarmlar ve dronlar, ritim yok. Gergin bir arka plan.
+523|Patlama, alarm ve baslarda ekran sarsılır
+524|Efekt pedleri (patlama, alarm, metal çınlaması…)
+525|AUDIO ○ ses yok · müzik durdu
+526|Açılış müziği ve efektleri · bir sonraki introdan itibaren
+527|Sesi MP3 dosyası olarak kaydetmek için göstergelerin altındaki
+528|Reaktör gücü P(t) · kendin çizmek için sürükle
+529|Bu tarayıcı MP3 yapamıyor.
+530|Kod seçildi. Lütfen kendin kopyala.
+531|Şiddet = ses düzeyi · (1 − r + r·P(t))
+532|Sıralı modda geçmiş formüller kısık sesle çalmaya devam etsin
+533|Kod kopyalandı. Arkadaşına yapıştırıp gönder.
+534|Yeterince uzun süre kendi haline bırakırsan… biri seninle konuşabilir
+535|Ekranın her bölümünü sırayla gösteren bir dakikalık rehber.
+536|f = 660 ↔ 880 Hz (0,8Hz'de değişerek)
+537|▲ Kırmızı = perde yükseliyor · ▼ Mavi = perde alçalıyor
+538|Yükseliş G = smoothstep(başlangıç, 1, u)
+539|geçince gizli tüm formüller ve ayrıntılı değerler görünür.
+540|Bağlantı kopyalandı. Discord'a veya sohbete yapıştır.
+541|Bu site YouTube kanalı @thelab.67'nin Shorts videosundan esinlendi
+542|Alarm, perdede bir kare dalgadır; her yarım vuruşta iki nota arasında geçer.
+543|Erime: nötron atımları ve alarmlar tam güçte birlikte.
+544|sekmesinde "Solo"ya basarak yalnızca o sesi dinleyebilirsin.
+545|sin(x²): x büyüdükçe salınım hızlanır.
+546|Gecikme süresi = 0.75 · 60/BPM (noktalı sekizlik)
+547|Yaklaşık 4 dk 30 sn · sonraki ziyaretlerde sadece kısa açılış
+548|İmza ses. Reaktör hard techno üzerinde kontrolden çıkar, sonra patlar.
+549|Duvar kâğıdı özelliklerinde Audio recording'i aç
+550|x = vuruşlar, y = yarım tonlar (ayrıntılar "Orijinal formüller" sekmesinde)
+551|Paylaşılan remiks yüklendi. Dinlemek için ▶ Oynat'a bas.
+552|Açmak için ekrana dokun ya da bir tuşa bas · ses çıkacak
+553|İndirilenler klasörünü kontrol et (iPhone'da Dosyalar uygulamasındaki İndirilenler).
+554|Bu tarayıcı kaydedemiyor. Lütfen paylaşım kodu kullan.
+555|Sıra boş. Yukarıdaki + düğmeleriyle desenleri dizebilirsin.
+556|Burada kaydetme engellenmiş. Site adresini açıp tekrar dene.
+557|Bu düğme çalar ve durdurur. Boşluk tuşuna da basabilirsin!
+558|Otomatik kopyalama engellendi, bu yüzden kod seçildi. Lütfen kendin kopyala.
+559|PROJECT MELTDOWN · Erime Ses Sentezleyici v2
+560|İki notayı sırayla çalan bir alarm. Eğri üzerindeki bir noktada başlar.
+561|0 yukarıdaki genel ayarları izler. Sadece bu formül için ekler ya da çıkarır.
+562|Her on altılıkta atomların yarısı yok olur. Her seferinde bir oktav düşer.
+563|P(t) = e^{kt},  k > 0  →  güç kendi kendine artar
+564|Dalgayı tanh ile ezmek sesi daha pürüzlü ve tehlikeli yapar.
+565|Gecikme yankı ekler; yankı efekti büyük bir fabrikanın çınlamasını ekler.
+566|Çoğunlukla Shepard inişi, ıslıklar ve pompalar gibi düşen sesler. Çöküş hissi.
+567|Tek bir düğme birçok sesi birden değiştirir. Çalarken çevir.
+568|Tık aralığı = −ln(U) / λ(t),  λ = λmax·P(t)
+569|⚠ ÇEKİRDEK SICAKLIĞI KRİTİK
+570|Karly bazen ekranda dolaşır · taşımak için sürükle, selam vermek için dokun
+571|Çalma durunca veya patlama bitince kayıt kendiliğinden durur. En fazla 10 dk.
+572|Ekran boyutunda 10 saniyelik video · kilit ekranı için Live Photo'ya çevir
+573|Türbin dönmeye başlar (ilk 4 vuruş), sonra kontrol çubukları yeniden düşer (son 4 vuruş).
+574|"Tıss" için bant geçiren filtreden geçen beyaz gürültü. Sonunda büyür.
+575|Basınç, vana patlayana kadar birikir. Kesirli kısım { } ile yapılmış testere dalgası.
+576|Kod okunamadı. Tamamını kopyaladığından emin ol.
+577|Ekrana tekrar dokun ya da telefonunun ses düzeyini ve sessiz modu kontrol et.
+578|bas; çalarken kaydeder ve bitince MP3 olarak saklar.
+579|Dikey 1080×1920 MP4; Shorts, Reels ve TikTok için hazır.
+580|Uyarı ışıklarını, sarsıntıyı ve patlamaları kapatmak için "Ayarlar ▾"dan ekran efektlerini kapat.
+581|Rastgele (Poisson) 3ms gürültü tıkları. Hızlanarak cızırtılı paraziye dönüşür.
+582|Bu uygulama dosya kaydedemiyor. Lütfen siteyi bir tarayıcıda aç.
+583|Türbin dönmeye başlar. Önce hızla yükselir, sonra tepeye doğru ağır ağır yaklaşır.
+584|Sadece tuşlar ve pedler ses çıkarır. Ritim yapıcı ayarlarını da katmak için ▶ Oynat'a bas.
+585|Otomatik kopyalama engellendi, bu yüzden bağlantı Kaydet · Paylaş sekmesinde gösteriliyor. Kopyalamak için basılı tut.
+586|Üstel: P = (e^{g·u} − 1)/(e^{g} − 1),  u = t/T
+587|Sekizlik başına bir üstel. "Piu" diye bir oktav düşen bir atım.
+588|. Dik tutulan telefon ya da tabletlerde en alttaki kontrol çubuğundadır.
+589|Beğendiğine dokun, tüm ayarlar bir anda değişsin. Çalarken de dokunabilirsin.
+590|Önce bir hava seç. Tek dokunuş tüm ses ayarlarını değiştirir.
+591|Serbest düşüş: tek ve kesintisiz bir ses çizgisi merdivenlerden giderek hızlanarak yuvarlanır.
+592|Hafifçe ayarı kaçık iki dalga; güç arttıkça perde ve filtre birlikte açılır.
+593|@thelab.67 Shorts videolarından esinlenen reaktör formülleri, perdeye dönüştürüldü.
+594|f = 55 · 2^{(root+scale)/12},  cutoff = c·(1+3P) → kapanıyor
+595|Çubuklar yüksekliği gösterir; ▲ kırmızı perde yükseliyor, ▼ mavi alçalıyor.
+596|Bu tarayıcı video kaydını desteklemiyor. En yeni Chrome veya Safari'yi dene.
+597|Poisson: kısa bir dt içinde tık olasılığı λ·dt'dir. λ her ölçüde ikiye katlanır.
+598|Her adımda bir nota. Silmek için tekrar dokun. Üst satırlar daha tiz notalar.
+599|MP3 kaydı, dikey Shorts videosu, bağlantı paylaşımı ve kayıtlı ayarların hepsi burada.
+600|Burada kaydetme engellenmiş. Sağdaki oynatıcı menüsünden (⋮) İndir'i dene.
+601|Tek bir düğme birçok sesi birden değiştirir. Çalarken çevir, çok eğlenceli!
+602|Geçiş bandı = yüksek geçiren(f_low) → alçak geçiren(f_high), her yanda 24dB/oct
+603|Şarkı sürümü formülleri (kick, 3+3+2 nabız, Tema 2, F↔B♭ alarm, rezonans) tekrar tekrar çalar.
+604|İndirilenler klasörünü kontrol et. Orada yoksa oynatıcı menüsünden (⋮) İndir'i dene.
+605|Bir karta dokun, tüm ayarlar o havaya geçsin. Çalarken de dokunabilirsin.
+606|Her formül sırayla bir tur çalar: 1 Nötron akısı'ndan 13 Tema 2'ye. Sonra erime.
+607|Hemen başlamak için ▶ Oynat'a bas. Bilgisayarda boşluk tuşu da çalar ve duraklatır.
+608|(Bu tarayıcı WEBM kaydeder. MP4 için iPhone'da Safari'de yap)
+609|Kontrolden çıkan bir reaktörün sesi; kayıt yok, sadece matematik. Boşluk tuşu çalar ve duraklatır.
+610|Baştan çalarken kaydeder. Erime modu patlamadan sonra kendiliğinden durur. En fazla 3 dk.
+611|T(u) = 12·(1 − e^(−u/1.2)), sonra 12 − 12·((u − 4)/4)²
+612|Kick tek bir sinüs dalgasıdır. 260Hz'den köke anında düşer ve yavaşça söner.
+613|Kick, dron, bas ve pompa pesler; siren ve ıslık ortalar; Geiger, buhar ve hi-hat tizler.
+614|Patlama, alarm, karartma… çekirdek efektleri bastığın anda çalar! 1–9 rakam tuşları da çalışır.
+615|φ(x) = r(x) − 12 + 12·e^(−6Δx),  Δx = 3+3+2 vuruşundan bu yana vuruş
+616|Bantlar = alçak raf (50Hz) · 6 tepe (Q 1.1) · yüksek raf (15kHz), her biri ±15dB
+617|Kick düşen bir sinüs; alkış ve hi-hat filtrelenmiş gürültü. Güçle birlikte büyümeleri için r'yi artır.
+618|Döngü Jam'de gücü artırıp azaltmak için bu kolu sürükle. Sağdaki sayı erimeye kalan süredir.
+619|Yükselen seslerin tersi. Katmanlarsan aynı anda hem yükselen gerilim hem çöküş hissi elde edersin.
+620|Aynı nötron atımı 3+3+2 ritminde. Kök her ölçüde D♭, E♭, G♭, F olarak değişir.
+621|bas; baştan çalarken ekranı ve sesi dikey video olarak kaydeder. Shorts ve Reels için hazır.
+622|Reaktör ısındıkça soğutma pompası güç kaybeder ve perdesi çöker, yükselen seslerin altına gömülür.
+623|sekmesinde pedi ovarak gücü ve parlaklığı elle kontrol et, efekt pedleriyle patlama veya alarm tetikle.
+624|"Bağlantıyla paylaş" tüm ayarlarını içeren bir bağlantı kopyalar. Açan herkes tıpatıp aynı sesi duyar.
+625|Gerilim, parlaklık, pürüz, uzay, ritim. Tek bir düğme birçok sesi birden değiştirir. Çalarken çevir.
+626|Üç sekme var: Dinle · Yap · Çal. Ritimler, orijinal formüller, ses mikseri ve filtrelerin hepsi Yap sekmesinde.
+627|Gece mi çalışıyorsun? Ay düğmesine bas. Parlamayı azaltır ve süzülen kutup ışıkları ile korlarla özel bir moda geçer.
+628|Tüm mevcut ayarlarını içeren bir bağlantı. Discord'a veya sohbete yapıştır, tıpatıp aynı remiks açılır.
+629|Düşen bir bombanın "viyuuu—" sesi. n oktav üstel olarak kayar, güç arttıkça daha yüksek çıkar.
+630|Son olarak! Dişli monitör rengini, arka planı, müzik ses düzeyini ve hatta duvar kâğıdını değiştirmeni sağlar. İyi eğlenceler! 🐾
+631|Formülleri ve ayrıntılı değerleri gizlemek için "Ayarlar ▾"dan kolay modu seç. Bir şeyleri bozarsan "Geri al" ya da "Her şeyi sıfırla"ya bas.
+632|Güç eğrisini parmağınla çiz, ses o şekli izlesin. Osiloskop, göstergeler ve yükseliş/düşüş çubukları da burada.
+633|Pedi ov: yatay güç, dikey parlaklık. Altında efekt pedleri ve A–K ile çalınabilen formül tuşları var.
+634|Erime gücü kendi kendine artırır ve sonunda BUM. Döngü Jam patlamadan sürer, onu kolla kontrol edersin.
+635|Üstte şu anki sesin dalga biçimi, altta reaktör güç eğrisi. Alttaki grafiğe çiz, ses o şekli izlesin.
+636|"Erime" gücü kendi kendine artırır ve sonunda patlar. "Döngü Jam" patlamadan devam eder; güç koluyla sıkıp gevşet.
+637|Adımlara dokunarak aç/kapa. 16 adım bir ölçü eder. Zor gelirse desen düğmeleriyle başla. Bir davul satırının adına dokunarak o satırı sustur.
+638|"Shorts videosu kaydet" dikey video kaydeder, "Kayıt" MP3 kaydeder. "Bağlantıyla paylaş" şu anki sesini içeren bir bağlantı kopyalar.
+639|Tüm seslerin şefi. Bir şekil seç ya da kendi şeklini çizmek için yukarıdaki güç grafiğinde sürükle. g; üstel, S-eğrisi ve salınımın dikliğidir.
+640|"Erime" gücü kendi kendine artırır ve sonunda patlar. "Döngü Jam" patlamadan devam eder; güç koluyla sıkıp gevşetebilirsin.
+641|Sona doğru yükselen tırmanır, trampet rulosu dörtlükten otuz ikiliğe hızlanır, tempo ve siren hızlanır. Patlamadan hemen önce sessizlik çöker.
+642|Bu tarayıcı WebM kaydeder. Olduğu gibi YouTube Shorts'a yüklenebilir. Instagram Reels MP4 ister; Safari'de veya en yeni Chrome'da kaydetmeyi dene.
+643|Takıldın mı? Eğitim, kısayollar ve SSS için "Yardım"a bas. "Ayarlar ▾" kolay modu, temaları ve ekran efektlerini değiştirir.
+644|Anahtarlarla aç/kapa, tek bir sesi dinlemek için "Solo" kullan. Kolay mod sadece ses düzeyini gösterir. Uzman modu her sesin formülünü ve ayrıntılı değerlerini açar.
+645|Yeni misin? Buradan başla. Bir hava seç, oynat'a bas ve birkaç büyük düğmeyi çevir. Daha derine inmek için yukarıdaki sekmeleri veya uzman modunu dene.
+646|Birer oktav arayla sekiz sinüs dalgası birlikte düşer. Dibe ulaşan notalar sessizce tepeye döner ve sonsuz bir düşüş yanılsaması yaratır. Yükseliş bölümünde daha hızlı düşer.
+647|A–D desenlerine farklı ritimler ve baslar koy, sonra bunları alttaki sıra satırına diz. Bir yuva bir ölçüdür (16 adım). Seçilen desen alttaki ızgarada açılır.
+648|Merhaba, ben Karly! 🐾 Bugün reaktör rehberinim. Bu çekirdek: sesle zıplar ve güç arttıkça ısınır. %72'yi geçince uyarı ışıkları dönmeye başlar, dikkat et!
+649|⚠ UYARI  ·  ÇEKİRDEK SICAKLIĞI KRİTİK  ·  KONTROL ÇUBUKLARI YANIT VERMİYOR  ·  DERHAL TAHLİYE EDİN  ·
+650|MP3 için göstergelerin altındaki "● MP3'e kaydet"e, dikey video için "Shorts videosu kaydet"e bas. Ayarların kendisi "Kaydet · Paylaş" sekmesinde bir adla kaydedilebilir.
+651|Dizileyicideki notaları çalar. Tonlar: Acid cıyaklayan 303 sesidir (rezonans cıyaklamayı belirler), Gümbürtü hard techno'nun ağır, uğuldayan alt ucudur, Punch cıyaklamasız, sıkı ve kısadır.
+652|Her aralığı artır ya da azalt. Bir noktayı yukarı sürüklersen o aralık yükselir, aşağı sürüklersen alçalır. Sıfırlamak için noktaya çift dokun. Filtreden farklı olarak sesi çıkarmaz, yalnızca renklendirir.
+653|Telefonunun medya ses düzeyini aç ve ekrana tekrar dokun. Mesajlaşma önizlemesinde veya dosya uygulamasında açılan HTML ses çalmayabilir. Site adresini Safari veya Chrome gibi bir tarayıcıda aç.
+654|Ses, farklı perdelerdeki birçok dalganın üst üste binmesidir. Yalnızca iki sarı çizgi arasındaki notalar kalır; gerisi kesilir. Grafiği sürükle ya da alttaki düğmelere bas. Soluk gri kesimden öncesi, parlak kısım gerçekten duyduğun sestir.
+655|Burada kayıt kullanmadan, yalnızca matematikle kontrolden çıkan bir reaktörün sesini yaparsın. Etrafa bakmak bir dakika sürer. "İleri"ye basmak hafif bir arka plan ritmi ekler (♪ ile kapat). İstediğin zaman "Atla"ya bas.
+656|k > 1: bir nötron iki ya da daha fazlasını üretir, böylece tepkime kendini besler. C2 kökü, beşli ve oktavdan oluşan testere akoru durmadan çınlar ve tam bir beşli yukarı kayar. Her dört ölçüde C'den yeniden başlar.
+657|Bu tarayıcı ekran kaydını desteklemiyor gibi görünüyor. iPhone'da siteyi (oliver0708.github.io/meltdown-project) doğrudan iOS 16.4 veya üstündeki Safari'de aç.
+658|① "Hızlı başlangıç"tan bir hava kartı seç, ② ▶ Oynat'a bas, ③ büyük düğmeleri çevir (gerilim, parlaklık, pürüz…). Orijinali duymak için "Orijinal formüller" sekmesinde "1'den 13'e sırayla"ya bas.
+659|. Kayıtlı remiks ayarları yalnızca bu tarayıcıda kalır. Bir arkadaşa göndermek için paylaşım kodunu kopyala; o yapıştırıp yükleyince tıpatıp aynı remiksi alır. Mevcut ayarların otomatik olarak hatırlanır.
+660|Sesi anında değiştirmek için büyük pedi parmağınla ya da fareyle ov. Sağa gittikçe reaktör gücü artar, yukarı gittikçe parlaklaşır. Efekt pedleri bastığın anda çalar. 1–9 rakam tuşları da çalışır (9 orijinal kick).
+661|@thelab.67 Shorts videolarından esinlenen reaktör formülleri sese dönüştürüldü. Bu düğme onları 1'den 13'e sırayla çalar. Formül kartındaki "İnce ayar" her nota için ses düzeyini, ağırlığı, elektronik hissi ve perdeyi değiştirmeni sağlar.
+662|Bir tuşa bas, nota oradan seçilen formülün şeklinde hareket eder. Örneğin "Yarı ömür" bastığın notadan itibaren oktav oktav düşer. Bilgisayar klavyesinde A W S E D F T G Y H U J K ile çal, oktavı Z / X ile değiştir. Aynı anda birkaç notaya basabilirsin.
+663|Perde, formülün şeklini koruyarak tüm melodiyi yukarı ya da aşağı kaydırır (12 yarım ton = bir oktav). "Sırayla" modunda Erime (otomatik) çalma süresini 14 parçaya böler ve her turda bir formüle geçer; Döngü Jam formülü güç koluyla seçer. "Seç ve katmanla" modunda aşağıda açılan formüller her 16 vuruşta tekrarlanır.
+664|Sadece matematikle reaktör erimesi ses efektleri ve hard techno parçaları yapıp remiksleyebileceğin, yeni başlayanlara uygun bir tarayıcı sentezleyicisi. Bir hava kartı seç, oynat'a bas, sonra gerilim, parlaklık, pürüz, uzay ve ritim gibi büyük düğmelerle şekillendir; uzman modunda dron, Geiger, siren ve Shepard inişi gibi her katmanın formül değerlerini ayarla. 16 adımlı davul dizileyici, bas piyano rulosu, frekans filtresi, yükseliş/düşüş göstergeleri, geri alma ve kaydetme/paylaşma kodları içerir.
+665|. Video, bir reaktörün erimeden önceki son 64 saniyesini matematikle ifade eder ve bu formülleri ses olarak çalar. Burada o videodaki 10 formül ve kanalın devam Shorts videosu "Reaktör erimesi, gerçek bir şarkıya dönüştü"den 3 şarkı sürümü formülü sesle yeniden yaratıldı. Videonun sesinden hiçbir şey kullanılmadı; her şey tarayıcında formüllerden sentezleniyor. Her nota için ses düzeyini, ağırlığı, elektronik hissi ve perdeyi değiştirmek üzere formül kartında "İnce ayar"ı aç. x vuruş (dörtlük) cinsinden, y yarım ton cinsinden perdedir. y yükseldiğinde perde yükselir. "1'den 13'e sırayla" her formülün bir turunu (16 vuruş) çalar. 150 BPM'de her formül 6,4 sn, toplam yaklaşık 1 dk 23 sn.
+666|AUDIO ○ ses verisi yok
+667|Şu anki ton
+668|Ton
+669|Solo
+670|LANGUAGE · Dil
+671|Karly ekranı sana baştan tekrar tanıtır
+672|[ !! ] KARLY.EXE · YANIT VERMİYOR (kaçtı)
+673|Uygulama olarak yükle
+674|Masaüstüne veya ana ekrana simge ekler ve çevrimdışı çalışır
+675|Yükle
+676|Yüklendi
+677|Yüklendi! Masaüstünden veya uygulama listesinden aç
+678|Yüklemek için site adresini (oliver0708.github.io/meltdown-project) aç
+679|Safari'de Paylaş düğmesine dokun → "Ana Ekrana Ekle"
+680|Adres çubuğundaki yükle simgesine tıkla ya da tarayıcı menüsü → "Uygulamayı yükle"
+681|Hıhh…!
+682|Bızzt!
+683|Ay! Acıttı!
+684|İii!
+685|Dürt! Dürt!
+686|Bir~ iki~!
+688|sesle başlar
+689|SEÇENEKLER
+690|ÇIKIŞ
+691|Genel
+692|Grafik
+693|Ses
+694|Hakkında
+695|‹ Geri
+696|↑↓ seç · Enter onayla
+697|Esc geri · ←→ sekmeler
+698|Dil
+699|Ekran parlaklığı ve flaş gücü
+700|Karly bazen ekranda dolaşır
+701|Terminal fosfor rengi
+702|Patlama ve alarmlarda flaş
+703|3D atölye imzası
+704|Kapalı: daha hafif 2D sürüm
+705|Açılış müziği ve efektleri
+706|Yapan
+707|Rehberler
+708|Karly · Elli
+709|13 reaktör formülünden yapılmış bir sentezleyici
+710|Sürüm
+711|Eski sürümü aç (v1)
+712|Erime Ses Sentezleyici · v2.0
+713|GÜÇ KAPALI
+714|açmak için dokun
+715|3D çekirdek
+716|3D reaktör · kapalı: daha hafif 2D çekirdek
+717|motor yükleniyor
+718|atölye sahnesi hazırlanıyor
+719|3D çekirdek hazırlanıyor
+720|yazı tipleri kontrol ediliyor
+721|hazır
+722|Performans
+723|Otomatik
+724|Yüksek
+725|Orta
+726|Hafif
+727|Şimdi
+728|Takılırsa düşür · Otomatik cihazına göre ayarlar
+729|CRT ekran dokusu
+730|Tarama çizgileri · fosfor maskesi · kavisli cam · yansımalar
+731|Doku gücü
+732|Eski monitör görünümünün ne kadar güçlü olduğu
+733|Hafif
+734|Güçlü
+735|Yüksek güçte çalan alarm sireni
+736|Kırmızı alarm efektleri
+737|Uyarı şeridi · işaret ışıkları · kırmızı flaşlar · ekran bozulmaları
+738|Erime Ses Sentezleyici · Karly &amp; Elli Workshop
+739|Yükle · Duvar kâğıdı
+740|Ekran
+741|Efektler
+742|Ayarlar
+743|Yeniden başlatmak için dokun
+744|Merhaba, ben Karly! 🐾 Bugün reaktör rehberin olacağım. Bu çekirdek kapağı: kick üzerinde dalgacıklar yayar, trampet ve hi-hat onu zıplatır. Güç %72'yi geçince dikkat et, uyarı ışıkları dönmeye başlar!
+745|Erime'de güç kendi kendine tırmanır, çekirdek patlar ve monitörü de beraberinde söndürür. Yeniden açmak için ekrana dokun. Döngü jam hiç patlamaz ve sürer, onu kolla yönetirsin.
+746|Dişli Ayarlar'ı açar; dört sekmeye ayrılır: Genel · Grafik · Ses · Hakkında. Takılırsa Grafik sekmesinde Performans'ı düşür.
+747|Alarm fazla gelirse
+748|Sireni Ses sekmesinden, kırmızı uyarı şeridini ve flaşları Grafik sekmesinden kapatabilirsin. Duvar kâğıtları ve uygulama kurulumu Hakkında sekmesinde. İyi eğlenceler! 🐾
+749|${l.t} aç
+750|${q.n} aç
+751|${k} desenini düzenle
+752|${KNM[i]} tuşu
+753|● Kaydediliyor ${s2}
+754|"${n}" silindi.
+755|"${n}" kaydedildi.
+756|${s[0]} gir
+757|${n} adım ${c+1}
+758|${k} #${i+1} kaldır
+759|AUDIO ○ bağlantı bekleniyor · ${api}
+760|${S.pcur} deseni ${nx} yuvasına kopyalandı.
+761|(${S.fTr>0?'+':''}${S.fTr} yt)
+762|● Kaydediliyor ${Math.ceil((N-i)/fps)}
+763|"${a[b.dataset.load].n}" yüklendi.
+764|${(n/sr).toFixed(1)} sn ses. Lütfen biraz bekle.
+765|Adım ${c+1} ${NN[(S.root+SCALE[r])%12]}
+766|Sadece "${FEQ[i].n}" formülü duyuluyor. Diğer sesler başka bir sekmede geri gelir.
+767|Güç ${Math.round(x*100)}% · Parlaklık ${Math.round(y*100)}%
+768|AUDIO ● ses alınıyor · ${WP.src==='we'?'Wallpaper Engine':'Lively'}
+769|Video hazır: ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}
+770|MP3 hazır: ${(n/sr).toFixed(1)} sn · ${(REC.blob.size/1048576).toFixed(1)}MB
+773|Göstergelerin altındaki büyük <b>▶ Oynat</b> düğmesine ya da klavyedeki <b>boşluk tuşuna</b> bas. Dik tutulan telefon ya da tabletlerde en alttaki kontrol çubuğundadır.
+774|Bu site YouTube kanalı @thelab.67'nin <a href="https://www.youtube.com/shorts/bBGPBCWVl-M" target="_blank" rel="noopener">"Bir reaktör nasıl erir: son 64 saniyesi, matematikle"</a> Shorts videosundan esinlendi. Video, bir reaktörün erimeden önceki son 64 saniyesini matematikle ifade eder ve bu formülleri ses olarak çalar. Burada o videodaki 10 formül ve kanalın devam Shorts videosu "Reaktör erimesi, gerçek bir şarkıya dönüştü"den 3 şarkı sürümü formülü sesle yeniden yaratıldı. Videonun sesinden hiçbir şey kullanılmadı; her şey tarayıcında formüllerden sentezleniyor. Her nota için ses düzeyini, ağırlığı, elektronik hissi ve perdeyi değiştirmek üzere formül kartında "İnce ayar"ı aç. x vuruş (dörtlük) cinsinden, y yarım ton cinsinden perdedir. y yükseldiğinde perde yükselir. "1'den 13'e sırayla" her formülün bir turunu (16 vuruş) çalar. 150 BPM'de her formül 6,4 sn, toplam yaklaşık 1 dk 23 sn.
+775|Sesi MP3 dosyası olarak kaydetmek için göstergelerin altındaki <b>● MP3'e kaydet</b>e bas. Kayıtlı remiks ayarları yalnızca bu tarayıcıda kalır. Bir arkadaşa göndermek için paylaşım kodunu kopyala; o yapıştırıp yükleyince tıpatıp aynı remiksi alır. Mevcut ayarların otomatik olarak hatırlanır.
+776|<b>Her sesi ayarla</b> sekmesinde "Solo"ya basarak yalnızca o sesi dinleyebilirsin.
+777|<b>Bir şeyleri bozarsan</b> "Geri al" ya da "Her şeyi sıfırla"ya bas.
+778|<b>● MP3'e kaydet</b>e bas; çalarken kaydeder ve bitince MP3 olarak saklar.
+779|<b>Çal</b> sekmesinde pedi ovarak gücü ve parlaklığı elle kontrol et, efekt pedleriyle patlama veya alarm tetikle.
+780|<b>Shorts videosu kaydet</b>e bas; baştan çalarken ekranı ve sesi dikey video olarak kaydeder. Shorts ve Reels için hazır.
+781|<b>Uzman modu</b>na geçince gizli tüm formüller ve ayrıntılı değerler görünür.
+782|Geç oldu… erken yat
+783|Günaydın!
+784|Öğle yemeği yedin mi?
+785|Dayan!
+786|Bugün iyi iş çıkardın
+787|Saat geç oluyor
+788|Işıklar yandı!
+789|Şehir uyandı
+790|Yine yağmur…
+791|Yağmur yağıyor
+792|Şemsiye getirmeliydim…
+793|Güzel bir şekerlemeydi
+794|Aa, müzik!
+795|Uykum geldi…
+796|Kolay
+797|Uzman
+798|Mod değiştir
+799|Kolay mod! Sadece üç adım
+800|Uzman modu! Her şey açık
+801|Başlarken
+802|Merhaba, ben Karly! 🐾 Nasıl başlamak istersin?
+803|İlk kez. Bir hava seç, oynat'a bas, birkaç düğme çevir.
+804|Önerilen
+805|Adım dizileyici, formüller, ses başına değerler ve filtreler.
+806|Üstteki mod düğmesinden istediğin zaman değiştirebilirsin.
+808|① Beğendiğin bir hava kartına dokun
+809|② Şimdi oynat'a bas!
+810|③ Bir düğmeyi sağa sola kaydır
+811|Harika! Daha ince kontrol için uzman modunu dene 🐾
+812|Dinle sekmesine git
+813|ÖÖ
+814|ÖS
+815|VARDİYA DEĞİŞİMİNE
+816|ÇEKİRDEK ÇALIŞMA
+817|İşlemci ısınıyor!
+818|Ekran kartı tam güçte!
+819| İŞ PARÇACIĞI
+820|Canlı kullanım yalnızca Lively'de gösterilir
+821|ÇEKİRDEK
+822|değişti
+823|Çal

@@ -46,7 +46,7 @@ function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='
  addEventListener('pointerup',upW);addEventListener('pointercancel',upW)}
 function petSpawn(){if(!PET.on||(WP.on&&!WP.karly)||!introDone)return;petMake();petScale();PET.el.classList.add('on');PET.dir=Math.random()<.5?1:-1;PET.x=40+Math.random()*(innerWidth-80);PET.y=-PH;PET.vy=0;PET.mode='fall';PET.life=WP.on?(70+Math.random()*80)*(PET.freq<1?1.5:1):25+Math.random()*25;PET.t=0;PET.act=1.5;petSay(WP.on?petGreet():'🐾',1600)}
 // ── 배경화면 칼리: 시간 인사 · 정각 알림 · 잠 · 도시 반응
-const KL=(ko,en)=>window.MD_LANG==='en'?en:ko,KR=a=>a[Math.random()*a.length|0];
+const KL=(ko,en)=>window.MD_LANG==='ko'?ko:(window.mdX||String)(en),KR=a=>a[Math.random()*a.length|0];
 function petGreet(){const h=new Date().getHours();if(Math.random()<.35)return '🐾';return h<5?KL('늦었어요… 일찍 자요','It\'s late… get some sleep'):h<11?KL('좋은 아침이에요!','Good morning!'):h<14?KL('점심은 먹었어요?','Had lunch yet?'):h<18?KL('오후도 힘내요!','Hang in there!'):h<23?KL('오늘도 수고했어요','Good work today'):KL('밤이 깊었네요','It\'s getting late')}
 function petChime(h){const t=KL(h+'시예요!',(h%12||12)+(h<12?' AM':' PM')+'!');if(PET.mode==='off'){if(WP.karly&&PET.on){PET.next=0;setTimeout(()=>petSay('⏰ '+t,2200),900)}}else{petSay('⏰ '+t,2200);if(PET.mode==='sleep'){PET.mode='idle';PET.act=1}else if(PET.mode==='walk'||PET.mode==='idle'){PET.mode='hop';PET.vy=-200;PET.vx=0}}}
 window.petChime=petChime;

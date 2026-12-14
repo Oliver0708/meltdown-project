@@ -1,0 +1,818 @@
+0|Rít
+2|giây
+3|Kick
+4|Viu
+5|/giây
+6|0 giây
+7|Đường S
+8|Hình V
+9|Cảnh báo
+10|Đã qua
+11|Báo động
+12|Âm cao
+13|Cộng hưởng
+14|Xanh lục
+15|Mặc định
+16|Khác
+17|Rơi
+18|Làm mát
+19|Meo?
+20|Neon
+21|Ghi âm
+22|Tiếp
+23|Đóng
+24|Trống
+25|Drone
+26|Nghe
+27|Ngẫu nhiên
+28|Rumble
+29|Cuộn
+30|nửa cung
+31|Độ sáng
+32|Tổ ong
+33|Âm lượng
+34|Nhịp
+35|Vuông
+36|Sin
+37|Xóa
+38|Tam giác
+39|Chớp sáng
+40|Swing
+41|Thất bại
+42|Ối!
+43|Hổ phách
+44|Không
+45|Mở
+46|Dao động
+47|Không gian
+48|Giữ
+49|Ồ
+50|Trước
+51|Tới hạn
+52|Âm trầm
+53|Lưu
+54|Tất cả
+56|Mất điện
+57|Âm trung
+58|Hơi nước
+59|Hàm mũ
+60|Tuyến tính
+61|Lục lam
+62|Lao xuống
+63|Công suất
+64|Cốp!
+65|Bùm!
+66|Vỗ tay
+67|Tua-bin
+68|Chủ đề
+69|Tempo
+70|Răng cưa
+71|Mảnh vỡ
+72|Punch
+73|Phẳng
+74|Vụ nổ
+75|0/giây
+76|Geiger
+77|Độ thô
+78|Đồng hồ đo
+79|Độ thoáng
+80|Vẽ
+81|Căng thẳng
+82|Đến cuối
+83|Kết thúc
+84|Vô tận
+85|Nyah!
+86|Trợ giúp
+87|Thình thịch!
+88|Riser
+89|Remix
+90|Tổng
+91|Tạo
+92|Độ nặng
+93|Bộ đàm
+94|Chu kỳ bán rã
+95|Bass
+96|Xóa hết
+97|Còi hú
+98|Shepard
+99|Xì
+100|Acid
+101|Yahoo~
+102|Hây!
+103|Hi-hat mở
+104|oct/giây
+105|Oa!
+106|Nhảy!
+107|Yên tĩnh
+108|Âm thao tác
+109|Trung cao
+110|Trung trầm
+111|Hạ cánh!
+112|Siêu trầm
+113|Âm xì
+114|Boing!
+115|Hi-hat
+116|Trắng
+117|Huýt sáo
+118|% công suất
+119|+ Vỗ tay
+120|0.0 giây
+121|↑ Sáng hơn
+122|▶ Phát
+123|● Ghi âm
+124|Chỉ Geiger
+125|Bỏ qua
+126|Âm đơn thuần
+127|Độ dài T
+128|Độ dài d
+129|Sạch
+130|Xuất
+131|Hoàn tác
+132|Drive
+133|Cao độ drone
+134|Nghe ▾
+135|Nốt gốc
+136|Loop Jam
+137|Tan chảy
+138|Tím
+139|Đang lặp
+140|Tải
+141|Trình duyệt
+142|Cài đặt ▾
+143|Xììì
+144|Bắt đầu
+145|Phát
+146|Oaaa!
+147|Một nốt
+148|Kick gốc
+149|Nhỏ hơn
+150|Phòng nhỏ
+151|Thông lượng neutron
+152|Từ đầu
+153|Công suất →
+154|Chủ đề 2
+155|Thư thái
+156|Nửa nhịp
+157|+ Bass
+158|+ Quãng tám
+159|°C lõi
+160|− Quãng tám
+161|▲ Đi lên
+162|▼ Đi xuống
+163|Tinh chỉnh
+164|Điểm bắt đầu cao trào
+165|Chế độ biểu diễn
+166|Liên kết chia sẻ
+167|Mã chia sẻ
+168|Chế độ ca trực
+169|Về mặc định
+170|Bơm làm mát
+171|Nhà máy lớn
+172|Tan chảy lõi
+173|Đang ghi…
+174|Nhạc chờ
+175|Bùm-chát
+176|Lượng delay
+177|Bão tiếng tách
+178|Riser · Cuộn
+179|Lượng reverb
+180|Màu màn hình
+181|Cài đặt nhanh
+182|Bắt đầu nhanh
+183|Cách cài đặt
+184|Bộ trộn âm
+185|Phím công thức
+186|Nghỉ lấy hơi
+187|Ngột ngạt
+188|Chế độ dễ
+189|Cuộn trống snare
+190|Phím cách
+191|Van áp suất
+192|Ca đêm
+193|Công thức gốc
+194|Cao độ gốc
+195|Oaaaa!
+196|Cao độ
+197|Nhập tên
+198|Bộ cân bằng
+199|Hợp âm tới hạn
+200|Kiểu phát
+201|Điều khiển phát
+202|Drone trầm
+203|Tăng âm trầm
+204|Lưu · Chia sẻ
+205|Phóng điện hồ quang
+206|Bật nguồn
+207|Âm lượng tổng
+208|Chế độ điều khiển
+209|Thấp hơn chút
+210|Cao hơn chút
+211|Phun hơi nước
+212|Giọng hiện tại:
+213|Hầm ngầm
+214|Lần đầu đến?
+215|Số tiếng tách tối đa
+216|Công suất 0%
+217|Cần gạt công suất
+218|Karly đi dạo
+219|Đang tăng
+220|Cắt tần c
+221|Đập mạnh
+222|Núm lớn
+223|Tăng tốc tempo
+224|Bộ lọc · EQ
+225|Hard techno
+226|Không áp dụng
+227|Hiệu ứng màn hình
+228|Chào mừng!
+229|Bảng mạch
+230|Víuuu—
+231|Quét CRT
+232|P = cần gạt
+233|■ Dừng ghi
+234|♫ Vui quá!
+235|Geiger điên cuồng
+236|Bỏ qua ×
+237|Bỏ qua ›
+238|Còi báo động
+239|Jam bản bài hát
+240|Hiệu ứng không gian
+241|Dồn nén căng thẳng
+242|Độ sâu rơi n
+243|Tiếng huýt rơi
+244|Bay đây~!
+245|Trầm và tối
+246|Bức xạ lõi
+247|Làm tôi giật mình!
+248|Số lần lặp delay
+249|Remix ngẫu nhiên
+250|Chia sẻ qua liên kết
+251|đến lúc tan chảy
+252|Cao độ đáy f₀
+253|Lưới tỏa tròn
+254|Nền
+255|Breakbeat
+256|Tạo nhịp
+257|Còi tăng tốc
+258|Ba thẻ
+259|Xóa thứ tự
+260|Vù… bùm
+261|Cao độ đầu f₀
+262|Xin chào!
+263|Đi lên ngược
+264|Tạo video
+265|Phòng điều khiển gốc
+266|Đường cong lò phản ứng
+267|Lõi lò phản ứng
+268|Công suất lò phản ứng
+269|Chỉ nghe cái này
+270|Đang nhỏ dần
+271|Đã lưu.
+272|Chế độ chuyên gia
+273|Chất điện tử
+274|Thả thanh điều khiển
+275|Báo động khẽ
+276|Đường quét
+277|Nhiễu hơi nước
+278|Xèo xèo
+279|Gọi ngay
+280|Rè rè bụp
+281|Đặt lại tất cả
+282|Công suất tăng vọt
+283|Bắt đầu tại
+284|Kick & hi-hat
+285|Mẫu cần sửa
+286|Kiểu màn hình
+287|Độ khó
+288|Rung màn hình
+289|Pad hiệu ứng
+290|Rave 64 giây
+291|> Kích hoạt lõi
+292|Cho Lively
+293|▶ Xem lại
+294|☀ Ca ngày
+295|☾ Ca đêm
+296|♪ Nhịp nền
+297|♪ Tắt nhịp
+298|Máy đếm Geiger
+299|Chọn & chồng lớp
+300|Phức tạp quá
+301|Cao và sắc
+302|Đang điều khiển cần gạt
+303|Nếu lỡ làm hỏng
+304|Sáng và rõ
+305|Chọn không khí
+306|Đang đi dạo
+307|Shepard đi xuống
+308|Hạ quãng tám
+309|Tăng quãng tám
+310|Phát / Tạm dừng
+311|Thử lại 1/3
+312|Thử lại 2/3
+313|Remix đã lưu
+314|Yên ắng quá…
+315|CRT xanh lục
+316|Công suất (tự động)
+317|Phản ứng công suất r
+318|Tải mã
+319|Nổ tung
+320|Nhịp hướng dẫn
+321|Lặng trước vụ nổ
+322|Mức mất kiểm soát g
+323|Tốc độ rơi r
+324|Víuuu— bùm
+325|🔥 Nóng quá!
+326|Xung 3+3+2
+327|> Tuần hoàn nước làm mát
+328|[ BẮT ĐẦU ]
+329|[?] Hướng dẫn
+330|°C nhiệt độ lõi
+331|■ Dừng video
+332|Nhấn nút lớn
+333|Bơm làm mát chậm lại
+334|Đang làm nóng lõi…
+335|Cảnh báo nhiệt độ lõi
+336|Tắt nhạc chờ
+337|Âm lượng nhạc chờ
+338|Bật nhạc chờ
+339|Sao chép · chia sẻ liên kết
+340|Remix tan chảy
+341|Một vòng còi
+342|Số quãng tám lên k
+343|Xem không tiếng
+344|Không có âm thanh
+345|Chơi bằng tay
+346|Quay video Shorts
+347|Bùm nguyên công thức
+348|Thêm vào thứ tự
+349|Cả 13 theo thứ tự
+350|Hẹn gặp lại~
+351|Acid break
+352|Tối và nặng
+353|Đang quay video…
+354|Lưu tệp video
+355|Tất cả công thức gốc
+356|Hình nền Windows
+357|Nhạc hết rồi à?
+358|Tiếp tục không đặt tên
+359|Câu hỏi thường gặp
+360|Dạng sóng hiện tại
+361|Độ võng γ
+362|Thu gọn / mở rộng bảng
+363|Bộ lọc · Cân bằng
+364|Thấp một quãng tám
+365|Cao một quãng tám
+366|Tắt hiệu ứng màn hình
+367|Bật hiệu ứng màn hình
+368|> Đầu dò neutron
+369|Lưu tệp MP3
+370|■ Dừng REC
+371|Mình sẽ quay lại sớm!
+372|Áp suất nước làm mát giảm
+373|Quay & chia sẻ
+374|Phím tắt (máy tính)
+375|Chỉnh từng âm
+376|Cao độ đầu f_top
+377|Intro khi khởi động
+378|Nên biết
+379|Phiên bản cũ (v1)
+380|Đường cong công suất lò
+381|Mình thích bài này!
+382|Âm lượng intro
+383|Lưu & chia sẻ
+384|Không lưu được
+385|Mất điện, trĩu xuống
+386|Bộ dẫn động thanh điều khiển
+387|Thanh điều khiển gần giới hạn
+388|Điện áp che chắn không ổn định
+389|Ánh sáng rực rỡ và chớp
+390|Liên lạc CORE-13
+391|Đang tạo MP3…
+392|Xong! Quay lại đây bất cứ lúc nào
+393|Đầu thấp f_low
+394|Đồng hồ bức xạ lõi
+395|Trợ giúp · Hướng dẫn
+396|Hai kiểu phát
+397|Âm lượng ∝ P(t)²
+398|Chỉ cần ba bước
+399|Bắt đầu từ đây
+400|Đã hủy lưu.
+401|Thông lượng neutron vượt tới hạn
+402|Không có công thức nào bật
+403|Năm núm lớn
+404|Tinh chỉnh bằng núm lớn
+405|Xem lại hướng dẫn
+406|Dạng sóng và đồ thị công suất
+407|&nbsp; Xuất
+408|> Đã khóa thanh điều khiển
+409|KICK · bản bài hát
+410|■ Dừng quay video
+411|● Ghi thành MP3
+412|Đồng hồ · đường công suất
+413|Chỉ âm cao (2kHz~)
+414|Chia sẻ · Lưu vào Ảnh
+415|Bản ghi quá ngắn.
+416|Đầu cao f_high
+417|Hãy thử ghi lại.
+418|Đặt lại mọi cài đặt
+419|Không nghe thấy gì?
+420|Phát theo thứ tự
+421|Video hình nền iPhone
+422|Video quá ngắn.
+423|Màn hình chớp quá nhiều
+424|PULSE · bản bài hát
+425|Phát tiếp bản bài hát
+426|Lõi nóng quá rồi!
+427|Sọc và nhấp nháy màn hình
+428|bên dưới đồng hồ, hoặc
+429|Trộn cài đặt ngẫu nhiên
+430|Chỉ âm trầm (~200Hz)
+431|Xem lại toàn bộ intro
+432|Mình muốn gửi cho bạn
+433|Không tìm thấy màn hình.
+434|&nbsp; Kiểu màn hình
+435|Đèn cảnh báo · rung · hiệu ứng nổ
+436|Chế độ biểu diễn: chỉ màn hình lớn
+437|Loop jam · điều khiển bằng cần gạt
+438|Quay lại một bước
+439|Tự soạn nhịp và bass
+440|Chiều dọc chỉnh độ sáng
+441|Đã kết nối · 4 found
+442|13 công thức từ video Shorts gốc
+443|Chỉ nghe dải âm bạn muốn
+444|Sao chép cài đặt hiện tại thành mã
+445|Từ 1 đến 13 theo thứ tự
+446|THEME 2 · bản bài hát
+447|Đồng hồ toàn màn hình
+448|Bắt đầu chuỗi kích hoạt lõi ▶
+449|Nhấn lại để ghi.
+450|Nhạc phát khi dừng
+451|Tan chảy · tự phát nổ
+452|Bộ tổng hợp âm thanh Tan chảy
+453|Làm việc ban đêm · giảm chói
+454|Chạm vào đây để phát âm
+455|Nối mẫu thành bài hát
+456|> Đưa thanh điều khiển về vị trí ổn định
+457|— Không phản hồi · tự động phê duyệt
+458|Thoát chế độ biểu diễn (Esc)
+459|Quay không thành công
+460|Chia sẻ qua liên kết (dễ nhất)
+461|Mình muốn lưu âm thanh đã tạo
+462|Âm nào đang lên, âm nào đang xuống
+463|Âm rơi từ cao xuống thấp
+464|Sao chép liên kết kèm cài đặt hiện tại
+465|Sao chép mẫu này sang ô tiếp theo
+466|MELTDOWN · Tan chảy lõi
+467|■ Dừng và tạo MP3
+468|Hạ / tăng quãng tám bàn phím
+469|Cảnh báo · nhiệt độ lõi vượt tới hạn
+470|Phê duyệt kích hoạt lõi?
+471|Chế độ dễ, chủ đề, hiệu ứng màn hình
+472|Phổ tần · kéo để chọn dải
+473|Chưa có remix nào được lưu.
+474|Chỉ âm trung (200Hz–2kHz)
+475|! SENSOR #4 không phản hồi
+476|Cho Wallpaper Engine
+477|Y · Enter · chạm màn hình
+478|[ ESC ] Thoát chế độ biểu diễn
+479|Đóng chế độ biểu diễn / hướng dẫn / trợ giúp
+480|và âm thanh lên xuống theo đúng hình đó.
+481|Thả tay thì công suất về 0
+482|Vận hành ổn định · CORE-13
+483|Dán mã bạn nhận được vào đây
+484|Không thể bắt đầu quay video.
+485|Máy hiện sóng · dạng sóng hiện tại
+486|Ghi trong khi phát, lưu thành MP3
+487|Dùng ngón tay vẽ đồ thị công suất
+488|> CORE-13 thoát chế độ chờ
+489|Hệ thống làm mát lõi ........
+490|Tên (vd: Tan chảy lúc 3 giờ sáng)
+491|Cảm biến thông lượng neutron ........
+492|Âm đang lên và đang xuống
+493|REACTOR 1 · Lò phản ứng số 1
+494|Hệ thống báo động ............
+495|Hãy kiểm tra thiết bị âm thanh trong cài đặt
+496|Chơi phím công thức (Đô đến Đô cao)
+497|Âm thanh tan chảy chỉ làm từ toán học ·
+498|Mở phiên bản trước tại đây
+499|Đã tải mã. Hãy thử phát.
+500|Hướng dẫn, phím tắt, câu hỏi thường gặp
+501|Không đọc được bản remix trong liên kết.
+502|Động cơ công thức 13/13 ........
+503|Nghe thử bản remix tan chảy làm từ toán học này
+504|Quay video dọc khi phát từ đầu
+505|Đầu ra = tanh(drive · đầu vào)
+506|Có lỗi khi tạo MP3.
+507|Hình nền PROJECT MELTDOWN
+508|Chế độ dễ ẩn công thức và giá trị chi tiết.
+509|Trình duyệt này không bật được âm thanh
+510|Bộ cân bằng · kéo điểm lên xuống
+511|Màn hình khởi động PROJECT MELTDOWN
+512|REACTOR POWER · Công suất lò
+513|Đặt kick gốc vào mỗi phách (chế độ theo thứ tự)
+514|Màn hình chớp trắng khi nổ và khi bass mạnh
+515|Breakbeat lắc lư và bass rít.
+516|Nhấn "Hoàn tác" hoặc "Đặt lại tất cả".
+517|Lõi phản ứng theo nhạc phát trên máy tính ·
+518|λ(x) = 2·2^(x/4)  tiếng tách mỗi phách
+519|Chỉ nghe tiếng tách của máy đếm Geiger.
+520|Bản rave dài và thô ráp. Siết chặt đến tận cuối.
+521|Tiếng bàn phím cổ và âm xác nhận khi nhấn nút
+522|Chỉ còi báo và drone, không nhịp. Nền căng thẳng.
+523|Màn hình rung khi nổ, báo động và bass
+524|Pad hiệu ứng (nổ, báo động, tiếng kim loại…)
+525|AUDIO ○ không có âm · nhạc đã dừng
+526|Nhạc và hiệu ứng khởi động · áp dụng từ intro sau
+527|Để lưu âm thanh thành tệp MP3, nhấn
+528|Công suất lò P(t) · kéo để tự vẽ
+529|Trình duyệt này không tạo được MP3.
+530|Mã đã được chọn. Hãy tự sao chép.
+531|Cường độ = âm lượng · (1 − r + r·P(t))
+532|Ở chế độ theo thứ tự, công thức đã qua vẫn phát nhỏ
+533|Đã sao chép mã. Dán gửi cho bạn bè nhé.
+534|Để yên đủ lâu… có thể sẽ có thứ gì đó bắt chuyện với bạn
+535|Hướng dẫn một phút chỉ lần lượt từng phần của màn hình.
+536|f = 660 ↔ 880 Hz (luân phiên ở 0,8Hz)
+537|▲ Đỏ = cao độ đi lên · ▼ Xanh = cao độ đi xuống
+538|Mức cao trào G = smoothstep(bắt đầu, 1, u)
+539|sẽ hiện toàn bộ công thức và giá trị chi tiết bị ẩn.
+540|Đã sao chép liên kết. Dán vào Discord hoặc tin nhắn nhé.
+541|Trang này lấy cảm hứng từ video Shorts của kênh YouTube @thelab.67
+542|Còi báo là sóng vuông theo cao độ, đổi giữa hai nốt mỗi nửa phách.
+543|Tan chảy: xung neutron và còi báo cùng lúc ở công suất tối đa.
+544|thẻ, nhấn "Solo" để chỉ nghe âm đó.
+545|sin(x²): x càng lớn, dao động càng nhanh.
+546|Thời gian delay = 0.75 · 60/BPM (móc đơn chấm)
+547|Khoảng 4 phút 30 giây · lần sau chỉ hiện khởi động ngắn
+548|Âm thanh tiêu biểu. Lò phản ứng mất kiểm soát trên nền hard techno rồi phát nổ.
+549|Hãy bật Audio recording trong thuộc tính hình nền
+550|x = phách, y = nửa cung (chi tiết ở thẻ "Công thức gốc")
+551|Đã tải bản remix được chia sẻ. Nhấn ▶ Phát để nghe.
+552|Chạm màn hình hoặc nhấn phím bất kỳ để bật · sẽ có âm thanh
+553|Hãy kiểm tra thư mục Tải về (trên iPhone là mục Tải về trong ứng dụng Tệp).
+554|Trình duyệt này không lưu được. Hãy dùng mã chia sẻ.
+555|Thứ tự đang trống. Hãy xếp mẫu bằng nút + ở trên.
+556|Ở đây không cho lưu. Hãy mở bằng địa chỉ trang web rồi thử lại.
+557|Nút này để phát và dừng. Nhấn phím cách cũng được!
+558|Sao chép tự động bị chặn nên mã đã được chọn. Hãy tự sao chép.
+559|PROJECT MELTDOWN · Bộ tổng hợp âm thanh Tan chảy v2
+560|Còi báo luân phiên hai nốt. Điểm bắt đầu là vị trí trên đường cong.
+561|0 theo cài đặt chung phía trên. Chỉ cộng hoặc trừ cho công thức này.
+562|Mỗi nốt móc kép, một nửa số nguyên tử biến mất. Mỗi lần lại xuống một quãng tám.
+563|P(t) = e^{kt},  k > 0  →  công suất tự tăng
+564|Ép dạng sóng bằng tanh khiến âm thô ráp và nguy hiểm hơn.
+565|Delay thêm tiếng vọng; reverb thêm cảm giác vang trong nhà máy lớn.
+566|Chủ yếu là âm rơi như Shepard đi xuống, huýt sáo và bơm. Cảm giác sụp đổ.
+567|Một núm thay đổi nhiều âm cùng lúc. Hãy xoay khi đang phát.
+568|Khoảng cách tiếng tách = −ln(U) / λ(t),  λ = λmax·P(t)
+569|⚠ NHIỆT ĐỘ LÕI TỚI HẠN
+570|Karly đôi khi đi dạo trên màn hình · kéo để di chuyển, chạm để chào
+571|Ghi tự dừng khi ngừng phát hoặc vụ nổ kết thúc. Tối đa 10 phút.
+572|Video 10 giây theo kích thước màn hình · biến thành Live Photo cho màn hình khóa
+573|Tua-bin bắt đầu quay (4 phách đầu), rồi thanh điều khiển lại rơi (4 phách cuối).
+574|Nhiễu trắng qua bộ lọc thông dải tạo tiếng "xì". Lớn dần ở cuối.
+575|Áp suất tích tụ đến khi van bật. Sóng răng cưa tạo từ phần thập phân { }.
+576|Không đọc được mã. Hãy chắc chắn bạn đã sao chép hết.
+577|Chạm màn hình lần nữa, hoặc kiểm tra âm lượng và chế độ im lặng của điện thoại.
+578|để ghi trong khi phát và lưu thành MP3 khi xong.
+579|MP4 dọc 1080×1920, sẵn sàng cho Shorts, Reels và TikTok.
+580|Tắt hiệu ứng màn hình trong "Cài đặt ▾" để bỏ đèn cảnh báo, rung và vụ nổ.
+581|Tiếng tách nhiễu 3ms ngẫu nhiên (Poisson). Nhanh dần thành tiếng lách tách.
+582|Ứng dụng này không lưu được tệp. Hãy mở trang web trong trình duyệt.
+583|Tua-bin bắt đầu quay. Lúc đầu tăng nhanh, rồi chậm rãi tiến gần đỉnh.
+584|Chỉ phím đàn và pad phát âm. Nhấn ▶ Phát để thêm cả cài đặt tạo nhịp.
+585|Sao chép tự động bị chặn nên liên kết được hiện ở thẻ Lưu · Chia sẻ. Nhấn giữ để sao chép.
+586|Hàm mũ: P = (e^{g·u} − 1)/(e^{g} − 1),  u = t/T
+587|Mỗi móc đơn một hàm mũ. Một xung rơi một quãng tám với tiếng "viu".
+588|. Trên điện thoại hoặc máy tính bảng cầm dọc, nó nằm ở thanh điều khiển dưới cùng.
+589|Chạm vào cái bạn thích là mọi cài đặt đổi cùng lúc. Có thể chạm khi đang phát.
+590|Trước tiên, chọn một không khí. Một lần chạm đổi toàn bộ cài đặt âm thanh.
+591|Rơi tự do: một dòng âm liền mạch lăn xuống cầu thang ngày càng nhanh.
+592|Hai sóng hơi lệch nhau; khi công suất tăng, cao độ và bộ lọc cùng mở ra.
+593|Công thức lò phản ứng lấy cảm hứng từ Shorts của @thelab.67, chuyển thành cao độ.
+594|f = 55 · 2^{(root+scale)/12},  cutoff = c·(1+3P) → đóng dần
+595|Thanh thể hiện độ lớn; ▲ đỏ là cao độ đi lên, ▼ xanh là đi xuống.
+596|Trình duyệt này không hỗ trợ quay video. Hãy thử Chrome hoặc Safari mới nhất.
+597|Poisson: xác suất có tiếng tách trong dt ngắn là λ·dt. λ gấp đôi mỗi ô nhịp.
+598|Mỗi bước một nốt. Chạm lại để xóa. Hàng càng cao nốt càng cao.
+599|Ghi MP3, video Shorts dọc, chia sẻ liên kết và lưu cài đặt đều ở đây.
+600|Ở đây không cho lưu. Hãy thử Tải xuống trong menu trình phát (⋮) bên phải.
+601|Một núm thay đổi nhiều âm cùng lúc. Xoay khi đang phát, vui lắm!
+602|Dải thông = thông cao(f_low) → thông thấp(f_high), mỗi phía 24dB/oct
+603|Các công thức bản bài hát (kick, xung 3+3+2, Chủ đề 2, còi F↔B♭, cộng hưởng) lặp đi lặp lại.
+604|Hãy kiểm tra thư mục Tải về. Nếu không có, thử Tải xuống trong menu trình phát (⋮).
+605|Chạm một thẻ là mọi cài đặt chuyển sang không khí đó. Có thể chạm khi đang phát.
+606|Mỗi công thức phát một vòng theo thứ tự, từ 1 Thông lượng neutron đến 13 Chủ đề 2. Rồi tan chảy.
+607|Nhấn ▶ Phát để bắt đầu ngay. Trên máy tính, phím cách cũng phát và tạm dừng.
+608|(Trình duyệt này lưu WEBM. Trên iPhone, hãy tạo trong Safari để có MP4)
+609|Âm thanh lò phản ứng mất kiểm soát, chỉ làm từ toán học, không dùng bản ghi. Phím cách để phát và dừng.
+610|Ghi trong khi phát từ đầu. Chế độ Tan chảy tự dừng sau vụ nổ. Tối đa 3 phút.
+611|T(u) = 12·(1 − e^(−u/1.2)), sau đó 12 − 12·((u − 4)/4)²
+612|Kick là một sóng sin. Rơi tức thì từ 260Hz xuống nốt gốc rồi tắt dần.
+613|Kick, drone, bass và bơm ở âm trầm; còi và huýt sáo ở âm trung; Geiger, hơi nước và hi-hat ở âm cao.
+614|Nổ, báo động, mất điện… hiệu ứng lõi bật ngay khi bạn nhấn! Phím số 1–9 cũng được.
+615|φ(x) = r(x) − 12 + 12·e^(−6Δx),  Δx = số phách từ cú 3+3+2
+616|Dải = low shelf (50Hz) · 6 peaking (Q 1.1) · high shelf (15kHz), mỗi dải ±15dB
+617|Kick là sóng sin đi xuống; vỗ tay và hi-hat là nhiễu đã lọc. Tăng r để chúng lớn theo công suất.
+618|Trong Loop Jam, kéo cần gạt này để tăng giảm công suất. Số bên phải là thời gian còn lại đến lúc tan chảy.
+619|Ngược với các âm đi lên. Chồng chúng lên nhau để vừa căng thẳng dâng cao vừa có cảm giác sụp đổ.
+620|Cùng xung neutron theo nhịp 3+3+2. Nốt gốc đổi D♭, E♭, G♭, F mỗi ô nhịp.
+621|để quay màn hình và âm thanh thành video dọc khi phát từ đầu. Sẵn sàng cho Shorts và Reels.
+622|Lò càng nóng, bơm làm mát càng yếu và cao độ trĩu xuống, chìm dưới các âm đang đi lên.
+623|thẻ, xoa pad để tự điều khiển công suất và độ sáng, và kích hoạt nổ hay báo động bằng pad hiệu ứng.
+624|"Chia sẻ qua liên kết" sao chép liên kết chứa mọi cài đặt. Ai mở cũng nghe đúng âm thanh đó.
+625|Căng thẳng, độ sáng, độ thô, không gian, nhịp. Một núm thay đổi nhiều âm cùng lúc. Hãy xoay khi đang phát.
+626|Có ba thẻ: Nghe · Tạo · Chơi. Nhịp, công thức gốc, bộ trộn âm và bộ lọc đều nằm trong Tạo.
+627|Làm việc ban đêm? Nhấn nút mặt trăng. Nó giảm chói và chuyển sang chế độ đặc biệt với cực quang và tàn lửa bay.
+628|Liên kết chứa toàn bộ cài đặt hiện tại. Dán vào Discord hoặc tin nhắn là mở ra đúng bản remix đó.
+629|Tiếng "víuuu—" của quả bom rơi. Trượt xuống n quãng tám theo hàm mũ, công suất càng cao càng to.
+630|Cuối cùng! Bánh răng cho phép đổi màu màn hình, nền, âm lượng nhạc và cả hình nền. Chúc vui vẻ! 🐾
+631|Chọn chế độ dễ trong "Cài đặt ▾" để ẩn công thức và giá trị chi tiết. Nếu lỡ làm hỏng, nhấn "Hoàn tác" hoặc "Đặt lại tất cả".
+632|Dùng ngón tay vẽ đường công suất và âm thanh sẽ theo hình đó. Máy hiện sóng, đồng hồ và thanh lên/xuống cũng ở đây.
+633|Xoa pad: chiều ngang là công suất, chiều dọc là độ sáng. Bên dưới là pad hiệu ứng và phím công thức chơi bằng A–K.
+634|Tan chảy tự tăng công suất và BÙM ở cuối. Loop Jam chạy mãi không nổ, nên bạn điều khiển bằng cần gạt.
+635|Trên là dạng sóng của âm hiện tại, dưới là đường công suất lò. Vẽ trên đồ thị dưới và âm thanh sẽ theo hình đó.
+636|"Tan chảy" tự tăng công suất và phát nổ ở cuối. "Loop Jam" chạy mãi không nổ; siết và nới bằng cần gạt công suất.
+637|Chạm vào bước để bật tắt. 16 bước là một ô nhịp. Nếu khó, bắt đầu từ các nút mẫu. Chạm tên hàng trống để tắt tiếng hàng đó.
+638|"Quay video Shorts" lưu video dọc, "Ghi âm" lưu MP3. "Chia sẻ qua liên kết" sao chép liên kết chứa âm thanh hiện tại.
+639|Nhạc trưởng của mọi âm thanh. Chọn một hình dạng, hoặc kéo trên đồ thị công suất phía trên để tự vẽ. g là độ dốc của hàm mũ, đường S và dao động.
+640|"Tan chảy" tự tăng công suất và phát nổ ở cuối. "Loop Jam" chạy mãi không nổ; bạn có thể siết và nới bằng cần gạt công suất.
+641|Về cuối, riser leo lên, cuộn snare tăng từ nốt đen đến móc ba, tempo và còi cũng tăng tốc. Sự im lặng ập xuống ngay trước vụ nổ.
+642|Trình duyệt này lưu WebM. Có thể đăng thẳng lên YouTube Shorts. Instagram Reels cần MP4, hãy thử quay trên Safari hoặc Chrome mới nhất.
+643|Bị kẹt? Nhấn "Trợ giúp" để xem hướng dẫn, phím tắt và câu hỏi thường gặp. "Cài đặt ▾" đổi chế độ dễ, chủ đề và hiệu ứng màn hình.
+644|Bật tắt bằng công tắc và dùng "Solo" để nghe một âm. Chế độ dễ chỉ hiện âm lượng. Chế độ chuyên gia hiện công thức và giá trị chi tiết của từng âm.
+645|Lần đầu đến? Bắt đầu từ đây. Chọn một không khí, nhấn phát và xoay vài núm lớn. Muốn sâu hơn, thử các thẻ phía trên hoặc chế độ chuyên gia.
+646|Tám sóng sin cách nhau một quãng tám cùng rơi. Nốt chạm đáy lặng lẽ quay về đỉnh, tạo ảo giác rơi mãi không dứt. Ở đoạn cao trào rơi nhanh hơn.
+647|Đặt các nhịp và bass khác nhau vào mẫu A–D, rồi xếp chúng ở hàng thứ tự bên dưới. Một ô là một ô nhịp (16 bước). Mẫu đã chọn mở trong lưới bên dưới.
+648|Chào, mình là Karly! 🐾 Hôm nay mình là hướng dẫn viên lò phản ứng. Đây là lõi: nó nảy theo âm thanh và nóng lên khi công suất tăng. Quá 72% thì đèn cảnh báo bắt đầu quay, cẩn thận nhé!
+649|⚠ CẢNH BÁO  ·  NHIỆT ĐỘ LÕI TỚI HẠN  ·  THANH ĐIỀU KHIỂN KHÔNG PHẢN HỒI  ·  SƠ TÁN NGAY  ·
+650|Nhấn "● Ghi thành MP3" bên dưới đồng hồ để có MP3, hoặc "Quay video Shorts" để có video dọc. Bản thân cài đặt có thể lưu kèm tên ở thẻ "Lưu · Chia sẻ".
+651|Phát các nốt trong bộ sắp xếp. Âm sắc: Acid là tiếng 303 rít (cộng hưởng chỉnh độ rít), Rumble là âm trầm ù nặng của hard techno, Punch gọn và ngắn, không rít.
+652|Tăng hoặc giảm từng dải. Kéo điểm lên để dải đó to hơn, kéo xuống để nhỏ hơn. Chạm đúp vào điểm để về 0. Khác bộ lọc, nó chỉ tô màu âm thanh chứ không loại bỏ.
+653|Tăng âm lượng phương tiện của điện thoại rồi chạm màn hình lại. HTML mở trong bản xem trước của ứng dụng nhắn tin hoặc ứng dụng tệp có thể không phát âm. Hãy mở địa chỉ trang trong trình duyệt như Safari hoặc Chrome.
+654|Âm thanh là nhiều sóng có cao độ khác nhau chồng lên nhau. Chỉ các nốt giữa hai vạch vàng được giữ lại, phần còn lại bị cắt. Kéo đồ thị hoặc nhấn các nút bên dưới. Màu xám mờ là trước khi cắt, phần sáng là những gì bạn thực sự nghe.
+655|Đây là nơi tạo âm thanh lò phản ứng mất kiểm soát chỉ bằng toán học, không dùng bản ghi. Xem qua mất khoảng một phút. Nhấn "Tiếp" sẽ thêm nhịp nền nhẹ (tắt bằng ♪). Nhấn "Bỏ qua" bất cứ lúc nào.
+656|k > 1: một neutron tạo ra hai hoặc nhiều hơn, nên phản ứng tự khuếch đại. Hợp âm răng cưa gồm nốt gốc C2, quãng năm và quãng tám vang liền một hơi và trượt lên hết một quãng năm. Bắt đầu lại từ C sau mỗi bốn ô nhịp.
+657|Trình duyệt này có vẻ không hỗ trợ quay màn hình. Trên iPhone, hãy mở trực tiếp trang (oliver0708.github.io/meltdown-project) trong Safari iOS 16.4 trở lên.
+658|① Chọn thẻ không khí trong "Bắt đầu nhanh", ② nhấn ▶ Phát, ③ xoay các núm lớn (căng thẳng, độ sáng, độ thô…). Để nghe bản gốc, nhấn "Từ 1 đến 13 theo thứ tự" ở thẻ "Công thức gốc".
+659|. Cài đặt remix đã lưu chỉ nằm trong trình duyệt này. Để gửi cho bạn bè, hãy sao chép mã chia sẻ; họ dán vào và tải để có đúng bản remix đó. Cài đặt hiện tại được tự động ghi nhớ.
+660|Xoa pad lớn bằng ngón tay hoặc chuột để đổi âm ngay lập tức. Càng sang phải công suất lò càng cao, càng lên trên càng sáng. Pad hiệu ứng kêu ngay khi nhấn. Phím số 1–9 cũng được (9 là kick gốc).
+661|Công thức lò phản ứng lấy cảm hứng từ Shorts của @thelab.67, biến thành âm thanh. Nút này phát lần lượt từ 1 đến 13. "Tinh chỉnh" trên thẻ công thức cho phép đổi âm lượng, độ nặng, chất điện tử và cao độ cho từng nốt.
+662|Nhấn một phím và nốt sẽ di chuyển theo hình dạng của công thức đã chọn từ đó. Ví dụ, "Chu kỳ bán rã" hạ từng quãng tám từ nốt bạn nhấn. Chơi bằng A W S E D F T G Y H U J K trên bàn phím máy tính và đổi quãng tám bằng Z / X. Có thể nhấn nhiều nốt cùng lúc.
+663|Cao độ dịch toàn bộ giai điệu lên hoặc xuống mà vẫn giữ hình dạng công thức (12 nửa cung = một quãng tám). Ở chế độ "Theo thứ tự", Tan chảy (tự động) chia thời gian phát thành 14 phần và chuyển một công thức mỗi vòng; Loop Jam chọn công thức bằng cần gạt công suất. Ở chế độ "Chọn & chồng lớp", các công thức bật bên dưới lặp lại mỗi 16 phách.
+664|Bộ tổng hợp âm thanh trên trình duyệt thân thiện với người mới, để tạo và remix hiệu ứng âm thanh lò phản ứng tan chảy và nhạc hard techno chỉ bằng toán học. Chọn một thẻ không khí, nhấn phát, rồi tinh chỉnh bằng các núm lớn như căng thẳng, độ sáng, độ thô, không gian và nhịp; ở chế độ chuyên gia, chỉnh giá trị công thức của từng lớp như drone, Geiger, còi và Shepard đi xuống. Có bộ sắp xếp trống 16 bước, piano roll cho bass, bộ lọc tần số, đồng hồ lên/xuống, hoàn tác và mã lưu/chia sẻ.
+665|. Video thể hiện 64 giây cuối cùng của một lò phản ứng tan chảy bằng toán học và phát các công thức đó thành âm thanh. Tại đây, 10 công thức từ video đó và 3 công thức bản bài hát từ Shorts tiếp theo của kênh "Lò phản ứng tan chảy, biến thành một bài hát thật" được tái tạo thành âm thanh. Không dùng bất kỳ âm thanh nào từ video; mọi thứ được tổng hợp từ công thức ngay trong trình duyệt của bạn. Mở "Tinh chỉnh" trên thẻ công thức để đổi âm lượng, độ nặng, chất điện tử và cao độ cho từng nốt. x tính theo phách (nốt đen), y là cao độ theo nửa cung. Khi y tăng, cao độ tăng. "Từ 1 đến 13 theo thứ tự" phát một vòng (16 phách) của mỗi công thức. Ở 150 BPM mỗi công thức dài 6,4 giây, tổng cộng khoảng 1 phút 23 giây.
+666|AUDIO ○ không có dữ liệu âm thanh
+667|Giọng hiện tại
+668|Âm sắc
+669|Solo
+670|LANGUAGE · Ngôn ngữ
+671|Karly hướng dẫn lại màn hình từ đầu
+672|[ !! ] KARLY.EXE · KHÔNG PHẢN HỒI (đã bỏ chạy)
+673|Cài như ứng dụng
+674|Thêm biểu tượng vào màn hình chính và chạy cả khi ngoại tuyến
+675|Cài đặt
+676|Đã cài
+677|Đã cài! Mở từ màn hình chính hoặc danh sách ứng dụng
+678|Mở địa chỉ trang (oliver0708.github.io/meltdown-project) để cài đặt
+679|Trong Safari, chạm nút Chia sẻ → "Thêm vào MH chính"
+680|Nhấn biểu tượng cài đặt trên thanh địa chỉ, hoặc menu trình duyệt → "Cài đặt ứng dụng"
+681|Ưm…!
+682|Xẹt!
+683|Ui! Tê quá!
+684|Ối!
+685|Chọc! Chọc!
+686|Một~ hai~!
+688|có âm thanh
+689|TÙY CHỌN
+690|THOÁT
+691|Chung
+692|Đồ họa
+693|Âm thanh
+694|Thông tin
+695|‹ Quay lại
+696|↑↓ chọn · Enter xác nhận
+697|Esc quay lại · ←→ thẻ
+698|Ngôn ngữ
+699|Độ sáng màn hình và độ mạnh chớp sáng
+700|Karly đôi khi đi dạo trên màn hình
+701|Màu phốt pho của terminal
+702|Chớp sáng khi nổ và báo động
+703|Chữ ký xưởng 3D
+704|Tắt: bản 2D nhẹ hơn
+705|Nhạc và hiệu ứng khởi động
+706|Thực hiện bởi
+707|Hướng dẫn viên
+708|Karly · Elli
+709|Bộ tổng hợp âm thanh dựng từ 13 công thức lò phản ứng
+710|Bản dựng
+711|Mở phiên bản cũ (v1)
+712|Bộ tổng hợp âm thanh Tan chảy · v2.0
+713|ĐÃ TẮT NGUỒN
+714|chạm để bật nguồn
+715|Lõi 3D
+716|Lò phản ứng 3D · tắt: lõi 2D nhẹ hơn
+717|đang tải động cơ
+718|đang chuẩn bị cảnh xưởng
+719|đang chuẩn bị lõi 3D
+720|đang kiểm tra phông chữ
+721|sẵn sàng
+722|Hiệu năng
+723|Tự động
+724|Cao
+725|Trung bình
+726|Nhẹ
+727|Hiện tại
+728|Giảm xuống nếu bị giật · Tự động điều chỉnh theo thiết bị
+729|Kết cấu màn hình CRT
+730|Đường quét · mặt nạ phốt pho · kính cong · phản chiếu
+731|Độ mạnh kết cấu
+732|Mức độ giống màn hình cũ
+733|Nhẹ nhàng
+734|Mạnh
+735|Còi báo động kêu ở công suất cao
+736|Hiệu ứng báo động đỏ
+737|Dải cảnh báo · đèn xoay · chớp đỏ · nhiễu màn hình
+738|Bộ tổng hợp âm thanh Tan chảy · Karly &amp; Elli Workshop
+739|Cài đặt · Hình nền
+740|Hiển thị
+741|Hiệu ứng
+742|Cài đặt
+743|Chạm để khởi động lại
+744|Chào, mình là Karly! 🐾 Hôm nay mình sẽ hướng dẫn bạn về lò phản ứng. Đây là nắp lõi: kick tạo gợn sóng lan ra, snare và hi-hat làm nó nảy lên. Cẩn thận khi công suất quá 72%, đèn cảnh báo sẽ bắt đầu quay!
+745|Ở Tan chảy, công suất tự leo lên đến khi lõi nổ và kéo cả màn hình tắt theo. Chạm màn hình để bật lại. Loop jam không bao giờ nổ và chạy mãi, nên bạn điều khiển bằng cần gạt.
+746|Bánh răng mở Cài đặt, chia thành bốn thẻ: Chung · Đồ họa · Âm thanh · Thông tin. Nếu bị giật, hãy giảm Hiệu năng ở thẻ Đồ họa.
+747|Nếu báo động quá ồn
+748|Bạn có thể tắt còi ở thẻ Âm thanh, và dải cảnh báo đỏ cùng chớp sáng ở thẻ Đồ họa. Hình nền và cài ứng dụng ở thẻ Thông tin. Chúc vui vẻ! 🐾
+749|Bật ${l.t}
+750|Bật ${q.n}
+751|Sửa mẫu ${k}
+752|Phím ${KNM[i]}
+753|● Đang ghi ${s2}
+754|Đã xóa "${n}".
+755|Đã lưu "${n}".
+756|Nhập ${s[0]}
+757|${n} bước ${c+1}
+758|Xóa ${k} #${i+1}
+759|AUDIO ○ đang chờ kết nối · ${api}
+760|Đã sao chép mẫu ${S.pcur} sang ${nx}.
+761|(${S.fTr>0?'+':''}${S.fTr} nửa cung)
+762|● Đang quay ${Math.ceil((N-i)/fps)}
+763|Đã tải "${a[b.dataset.load].n}".
+764|${(n/sr).toFixed(1)} giây âm thanh. Vui lòng chờ chút.
+765|Bước ${c+1} ${NN[(S.root+SCALE[r])%12]}
+766|Chỉ nghe công thức "${FEQ[i].n}". Âm khác sẽ trở lại khi sang thẻ khác.
+767|Công suất ${Math.round(x*100)}% · Độ sáng ${Math.round(y*100)}%
+768|AUDIO ● đang nhận âm thanh · ${WP.src==='we'?'Wallpaper Engine':'Lively'}
+769|Xong video: ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}
+770|Xong MP3: ${(n/sr).toFixed(1)} giây · ${(REC.blob.size/1048576).toFixed(1)}MB
+773|Nhấn nút lớn <b>▶ Phát</b> bên dưới đồng hồ, hoặc <b>phím cách</b> trên bàn phím. Trên điện thoại hoặc máy tính bảng cầm dọc, nó nằm ở thanh điều khiển dưới cùng.
+774|Trang này lấy cảm hứng từ video Shorts <a href="https://www.youtube.com/shorts/bBGPBCWVl-M" target="_blank" rel="noopener">"Một lò phản ứng tan chảy thế nào: 64 giây cuối cùng, bằng toán học"</a> của kênh YouTube @thelab.67. Video thể hiện 64 giây cuối cùng của một lò phản ứng tan chảy bằng toán học và phát các công thức đó thành âm thanh. Tại đây, 10 công thức từ video đó và 3 công thức bản bài hát từ Shorts tiếp theo của kênh "Lò phản ứng tan chảy, biến thành một bài hát thật" được tái tạo thành âm thanh. Không dùng bất kỳ âm thanh nào từ video; mọi thứ được tổng hợp từ công thức ngay trong trình duyệt của bạn. Mở "Tinh chỉnh" trên thẻ công thức để đổi âm lượng, độ nặng, chất điện tử và cao độ cho từng nốt. x tính theo phách (nốt đen), y là cao độ theo nửa cung. Khi y tăng, cao độ tăng. "Từ 1 đến 13 theo thứ tự" phát một vòng (16 phách) của mỗi công thức. Ở 150 BPM mỗi công thức dài 6,4 giây, tổng cộng khoảng 1 phút 23 giây.
+775|Để lưu âm thanh thành tệp MP3, nhấn <b>● Ghi thành MP3</b> bên dưới đồng hồ. Cài đặt remix đã lưu chỉ nằm trong trình duyệt này. Để gửi cho bạn bè, hãy sao chép mã chia sẻ; họ dán vào và tải để có đúng bản remix đó. Cài đặt hiện tại được tự động ghi nhớ.
+776|Trong thẻ <b>Chỉnh từng âm</b>, nhấn "Solo" để chỉ nghe âm đó.
+777|<b>Nếu lỡ làm hỏng</b>, nhấn "Hoàn tác" hoặc "Đặt lại tất cả".
+778|Nhấn <b>● Ghi thành MP3</b> để ghi trong khi phát và lưu thành MP3 khi xong.
+779|Trong thẻ <b>Chơi</b>, xoa pad để tự điều khiển công suất và độ sáng, và kích hoạt nổ hay báo động bằng pad hiệu ứng.
+780|Nhấn <b>Quay video Shorts</b> để quay màn hình và âm thanh thành video dọc khi phát từ đầu. Sẵn sàng cho Shorts và Reels.
+781|Chuyển sang <b>Chế độ chuyên gia</b> để hiện toàn bộ công thức và giá trị chi tiết bị ẩn.
+782|Khuya rồi… ngủ sớm đi nhé
+783|Chào buổi sáng!
+784|Ăn trưa chưa?
+785|Cố lên nhé!
+786|Hôm nay vất vả rồi
+787|Muộn rồi đấy
+788|Đèn sáng rồi!
+789|Thành phố thức dậy rồi
+790|Lại mưa nữa…
+791|Trời đang mưa
+792|Biết thế mang ô…
+793|Ngủ ngon quá~
+794|Ồ, có nhạc!
+795|Buồn ngủ…
+796|Dễ
+797|Chuyên gia
+798|Đổi chế độ
+799|Chế độ dễ! Chỉ ba bước thôi
+800|Chế độ chuyên gia! Mở khóa tất cả
+801|Bắt đầu
+802|Chào, mình là Karly! 🐾 Bạn muốn bắt đầu thế nào?
+803|Lần đầu. Chọn không khí, nhấn phát, xoay vài núm.
+804|Đề xuất
+805|Bộ sắp xếp bước, công thức, giá trị từng âm và bộ lọc.
+806|Bạn có thể đổi bất cứ lúc nào bằng nút chế độ ở trên.
+808|① Chạm vào thẻ không khí bạn thích
+809|② Giờ nhấn phát nào!
+810|③ Trượt núm sang trái và phải
+811|Giỏi lắm! Thử chế độ chuyên gia để chỉnh kỹ hơn 🐾
+812|Sang thẻ Nghe nhé
+813|SA
+814|CH
+815|ĐỔI CA SAU
+816|LÕI HOẠT ĐỘNG
+817|CPU đang nóng!
+818|GPU chạy hết công suất!
+819| LUỒNG
+820|Mức sử dụng trực tiếp chỉ hiện trong Lively
+821|LÕI
+822|đã đổi
+823|Chơi

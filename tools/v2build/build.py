@@ -220,6 +220,15 @@ s=s[:end]+code+"\n"+s[end:]
 import json as _j
 _d=_j.load(open(B+'i18n_dict.json'));_d['r']=_j.load(open(B+'i18n_rich.json'))
 _code=open(B+'i18n.js').read().replace('__I18N__',_j.dumps(_d,ensure_ascii=False).replace('<','\\u003c'))
+import gzip as _gz,base64 as _b64,sys as _sys
+_sys.path.insert(0,B);import i18n_src as _is
+_src=_is.build_src();_gzb=lambda o:_b64.b64encode(_gz.compress(_j.dumps(o,ensure_ascii=False).encode('utf8'),9,mtime=0)).decode()
+_X={'s':_gzb(_src),'l':{}}
+for _L in ['ja','zh-CN','zh-TW','vi','ru','ar','id','tr','es','pt','fr','de','th','hi']:
+  _a=_is.load_tr(_L,_src)
+  if _a:
+    _miss=sum(1 for x in _a if not x);_X['l'][_L]=_gzb(_a);print('i18n',_L,'missing',_miss)
+_code=_code.replace('__I18NX__',_j.dumps(_X))
 _h=s.index('</head>');s=s[:_h]+'<script>'+_code+'</script>\n'+s[_h:]
 s=s.replace('<meta name="theme-color" content="#000000">','<meta name="theme-color" content="#020804">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icons/favicon-64.png">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MELTDOWN">',1)
 _U='https://oliver0708.github.io/meltdown-project/'

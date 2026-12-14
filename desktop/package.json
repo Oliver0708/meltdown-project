@@ -1,0 +1,64 @@
+{
+  "name": "project-meltdown-desktop",
+  "productName": "PROJECT MELTDOWN",
+  "version": "0.1.0",
+  "description": "Desktop (Steam test) build of PROJECT MELTDOWN",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "smoke": "MELTDOWN_SMOKE=smoke.png electron . --no-sandbox",
+    "dist:win": "electron-builder --win zip --x64",
+    "dist:linux": "electron-builder --linux dir --x64"
+  },
+  "build": {
+    "appId": "io.github.oliver0708.meltdown",
+    "productName": "PROJECT MELTDOWN",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/steamworks.js/**"
+    ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "web",
+        "filter": [
+          "index.html",
+          "mdgl.js",
+          "sw.js",
+          "manifest.webmanifest",
+          "icons/**",
+          "lab/**",
+          "signature/**",
+          "about/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    }
+  },
+  "dependencies": {
+    "steamworks.js": "^0.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

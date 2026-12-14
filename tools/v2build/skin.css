@@ -1056,3 +1056,16 @@ body.lab-on{overflow:hidden}
 @keyframes kH{50%{box-shadow:0 0 18px rgba(125,255,154,.7),inset 0 2px 4px #000}}
 #karPet.kdive{animation:kDive .6s steps(6) forwards}
 @keyframes kDive{to{clip-path:inset(0 0 100% 0);margin-top:30px}}
+/* 폰: 로고 글자가 상자 밖으로 나가지 않게 (글자 크기는 uifx의 fitBrand가 맞춤) */
+.vbrand{min-width:0;flex-shrink:1;overflow:hidden}
+.vbrand b{min-width:0;flex:0 1 auto;overflow:hidden}
+.vhbtns{flex-shrink:0}
+/* 설정 줄: 오른쪽 버튼 묶음이 밀려나지 않게 */
+.vrow>div:first-child{min-width:0}
+.vrow>div:last-child,.vrow>button,.vrow>span{flex-shrink:0}
+.vrow .vbtn{white-space:nowrap}
+@media (max-width:440px){#vPetNow{padding:0 6px!important;font-size:11px!important}}
+/* 멜트다운 뒤 화면: iOS 길게 누르기 메뉴·선택 막기 */
+.mm-after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+@media (max-width:440px){.vbrand b{white-space:normal!important;line-height:1.12;font-size:11px!important;letter-spacing:.04em!important;word-spacing:100vw}}
+.vbrand i{flex-shrink:0}

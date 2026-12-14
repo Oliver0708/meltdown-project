@@ -35,7 +35,9 @@
   e.stopImmediatePropagation()},true);
  document.addEventListener('pointerup',e=>{if(!pressT)return;const held=performance.now()-pressT;pressT=0;clearTimeout(pressTimer);
   if(held<1200&&after()){try{window.mdMelt&&window.mdMelt.reset()}catch(e2){}}},true);
- document.addEventListener('pointercancel',()=>{pressT=0;clearTimeout(pressTimer)},true);
+ document.addEventListener('pointercancel',()=>{const held=pressT?performance.now()-pressT:9e9;pressT=0;clearTimeout(pressTimer);if(held<1200&&after()){try{window.mdMelt&&window.mdMelt.reset()}catch(e2){}}},true);
+ // 혹시 pointerup을 못 받는 브라우저(iOS 앱 안 웹뷰 등)용 대비: 클릭으로도 재가동
+ document.addEventListener('click',e=>{if(open_||!after()||!e.target.closest||!e.target.closest('.mm-after'))return;if(window.mdMelt&&window.mdMelt.state==='after')window.mdMelt.reset()},true);
 
  // 입구 ③: 화면을 돌아다니던 칼리가 가끔 떠나지 않고 바닥 해치로 쏙 들어감 → 해치를 누르면 따라 내려감 (from=karly)
  const LURE_P=.3;let hatch=null;

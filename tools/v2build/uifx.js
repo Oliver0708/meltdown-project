@@ -25,3 +25,9 @@
  (function loop(){sync();push();window.__mdLogSync=sync;const h=typeof heat==='number'?heat:0;setTimeout(loop,(h>.7?450:1100)+Math.random()*900)})();
  if(window.MDP)MDP.on(sync);
 })();
+
+// 로고 글자 맞춤: 폰에서 버튼(전문가 등)이 넓어지면 PROJECT MELTDOWN 글자를 줄여 상자 안에 둠
+(function(){const fit=()=>{const b=document.querySelector('.vbrand b');if(!b)return;b.style.removeProperty('font-size');b.style.removeProperty('letter-spacing');
+ let fs=parseFloat(getComputedStyle(b).fontSize)||12,n=0;while((b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.parentElement.clientHeight)&&fs>8&&n++<20){fs-=.5;b.style.setProperty('font-size',fs+'px','important');if(n===1)b.style.setProperty('letter-spacing','0','important')}};
+ let t=0;const q=()=>{clearTimeout(t);t=setTimeout(fit,60)};addEventListener('resize',q);document.fonts&&document.fonts.ready.then(q);
+ new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(q,300);window.mdFitBrand=fit})();

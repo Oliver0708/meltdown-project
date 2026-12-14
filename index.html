@@ -1157,6 +1157,19 @@ body.lab-on{overflow:hidden}
 @keyframes kH{50%{box-shadow:0 0 18px rgba(125,255,154,.7),inset 0 2px 4px #000}}
 #karPet.kdive{animation:kDive .6s steps(6) forwards}
 @keyframes kDive{to{clip-path:inset(0 0 100% 0);margin-top:30px}}
+/* 폰: 로고 글자가 상자 밖으로 나가지 않게 (글자 크기는 uifx의 fitBrand가 맞춤) */
+.vbrand{min-width:0;flex-shrink:1;overflow:hidden}
+.vbrand b{min-width:0;flex:0 1 auto;overflow:hidden}
+.vhbtns{flex-shrink:0}
+/* 설정 줄: 오른쪽 버튼 묶음이 밀려나지 않게 */
+.vrow>div:first-child{min-width:0}
+.vrow>div:last-child,.vrow>button,.vrow>span{flex-shrink:0}
+.vrow .vbtn{white-space:nowrap}
+@media (max-width:440px){#vPetNow{padding:0 6px!important;font-size:11px!important}}
+/* 멜트다운 뒤 화면: iOS 길게 누르기 메뉴·선택 막기 */
+.mm-after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+@media (max-width:440px){.vbrand b{white-space:normal!important;line-height:1.12;font-size:11px!important;letter-spacing:.04em!important;word-spacing:100vw}}
+.vbrand i{flex-shrink:0}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -4720,6 +4733,12 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
  if(window.MDP)MDP.on(sync);
 })();
 
+// 로고 글자 맞춤: 폰에서 버튼(전문가 등)이 넓어지면 PROJECT MELTDOWN 글자를 줄여 상자 안에 둠
+(function(){const fit=()=>{const b=document.querySelector('.vbrand b');if(!b)return;b.style.removeProperty('font-size');b.style.removeProperty('letter-spacing');
+ let fs=parseFloat(getComputedStyle(b).fontSize)||12,n=0;while((b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.parentElement.clientHeight)&&fs>8&&n++<20){fs-=.5;b.style.setProperty('font-size',fs+'px','important');if(n===1)b.style.setProperty('letter-spacing','0','important')}};
+ let t=0;const q=()=>{clearTimeout(t);t=setTimeout(fit,60)};addEventListener('resize',q);document.fonts&&document.fonts.ready.then(q);
+ new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(q,300);window.mdFitBrand=fit})();
+
 // ---------- 쉬움 · 전문가 모드: 처음 고르기 · 위쪽 모드 단추 · 쉬움 모드 길잡이(칼리) ----------
 (function(){
  const B=document.body,KO=()=>window.MD_LANG==='ko',L=(k,e)=>KO()?k:(window.mdX||String)(e),isEasy=()=>B.classList.contains('easy');
@@ -4918,7 +4937,9 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
   e.stopImmediatePropagation()},true);
  document.addEventListener('pointerup',e=>{if(!pressT)return;const held=performance.now()-pressT;pressT=0;clearTimeout(pressTimer);
   if(held<1200&&after()){try{window.mdMelt&&window.mdMelt.reset()}catch(e2){}}},true);
- document.addEventListener('pointercancel',()=>{pressT=0;clearTimeout(pressTimer)},true);
+ document.addEventListener('pointercancel',()=>{const held=pressT?performance.now()-pressT:9e9;pressT=0;clearTimeout(pressTimer);if(held<1200&&after()){try{window.mdMelt&&window.mdMelt.reset()}catch(e2){}}},true);
+ // 혹시 pointerup을 못 받는 브라우저(iOS 앱 안 웹뷰 등)용 대비: 클릭으로도 재가동
+ document.addEventListener('click',e=>{if(open_||!after()||!e.target.closest||!e.target.closest('.mm-after'))return;if(window.mdMelt&&window.mdMelt.state==='after')window.mdMelt.reset()},true);
 
  // 입구 ③: 화면을 돌아다니던 칼리가 가끔 떠나지 않고 바닥 해치로 쏙 들어감 → 해치를 누르면 따라 내려감 (from=karly)
  const LURE_P=.3;let hatch=null;

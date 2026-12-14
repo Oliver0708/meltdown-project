@@ -838,3 +838,4 @@
 843|Semua pintu masuk ditemukan
 844|Halaman perkenalan
 845|Perkenalan satu halaman untuk ditunjukkan ke teman
+846|Tautan

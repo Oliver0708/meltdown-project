@@ -840,3 +840,4 @@
 843|Tüm girişler bulundu
 844|Tanıtım sayfası
 845|Arkadaşlarına göstermek için tek sayfalık tanıtım
+846|Bağlantı

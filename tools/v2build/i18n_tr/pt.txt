@@ -829,3 +829,4 @@
 843|Todas as entradas encontradas
 844|Página de apresentação
 845|Uma apresentação de uma página para mostrar aos amigos
+846|Link

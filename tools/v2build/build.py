@@ -252,6 +252,14 @@ _a="REC.blob=new Blob(e.data.done,{type:'audio/mpeg'})";assert s.count(_a)==1,'m
 s=s.replace(_a,"REC.blob=new Blob((window.mdID3?[mdID3((window.MD_LANG==='ko'?'멜트다운 리믹스':(window.mdX||String)('Meltdown remix'))+' '+new Date().toISOString().slice(0,10))]:[]).concat(e.data.done),{type:'audio/mpeg'})")
 _a="navigator.share({title:'멜트다운 리믹스',text:'수식으로 만든 멜트다운 리믹스 들어봐',url})";assert s.count(_a)==1,'share'
 s=s.replace(_a,"navigator.share({title:window.MD_LANG==='ko'?'멜트다운 리믹스':(window.mdX||String)('Meltdown remix'),text:window.MD_LANG==='ko'?'수식으로 만든 멜트다운 리믹스 들어봐':(window.mdX||String)('Listen to this meltdown remix made from math'),url})")
+# 내가 만든 곡: 저장한 리믹스마다 링크 공유 + 링크에 이름 담기
+def _r(a,b):
+  global s
+  assert s.count(a)==1,('song share',a[:50]);s=s.replace(a,b)
+_r("<button class=\"btn\" data-load=\"${i}\">불러오기</button><button class=\"btn\" data-del=\"${i}\">삭제</button>","<button class=\"btn\" data-load=\"${i}\">불러오기</button><button class=\"btn\" data-link=\"${i}\">링크</button><button class=\"btn\" data-del=\"${i}\">삭제</button>")
+_r("$('ls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=saved();","$('ls').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=saved();  if(b.dataset.link){const it=a[b.dataset.link],keep=S;let t='';try{S=clean(it.s)||keep;t=await packState()}catch(e2){}S=keep;if(t){shareLink(SITE+'#r='+t+'&n='+encodeURIComponent(it.n.slice(0,40)));if(window.mdAch)mdAch('share')}return}")
+_r("function shareLink(){const url=LINK;","function shareLink(u){const url=typeof u==='string'?u:LINK;")
+_r("const n=await unpackState(m[1]);if(n){S=n;sync();document.querySelectorAll('.pc.on').forEach(b=>b.classList.remove('on'));toast('공유받은 리믹스를 불러왔어요. ▶ 재생을 눌러 들어보세요.')}","const n=await unpackState(m[1]);if(n){S=n;sync();document.querySelectorAll('.pc.on').forEach(b=>b.classList.remove('on'));const nm=((location.hash||'').match(/[#&]n=([^&]+)/)||[])[1];let nn='';try{nn=nm?decodeURIComponent(nm).slice(0,40):''}catch(e3){}if(nn){try{$('nm').value=nn}catch(e3){}toast(window.MD_LANG==='ko'?`\"${nn}\" 리믹스를 불러왔어요. ▶ 재생을 눌러 들어보세요.`:`Loaded \"${nn}\". Press ▶ Play to listen.`)}else toast('공유받은 리믹스를 불러왔어요. ▶ 재생을 눌러 들어보세요.')}")
 # 작은 계기판 그림판들: 화면 배율 3(아이폰)에서도 2배까지만 → 메모리·그리기 부담 줄임
 _n=s.count(',dpr=devicePixelRatio||1;');assert _n>=4,_n
 s=s.replace(',dpr=devicePixelRatio||1;',',dpr=Math.min(2,devicePixelRatio||1);')

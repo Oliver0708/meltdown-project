@@ -6,7 +6,7 @@
  window.mdPlaying=playing;
  let was=false;
  setInterval(()=>{const p=playing();
-  if(p&&!was&&port()&&typeof introDone!=='undefined'&&introDone&&!document.body.classList.contains('vshow')&&!document.body.classList.contains('ed-on')){const pn=document.getElementById('vPanel');if(pn&&!pn.classList.contains('min')){pn.classList.add('min');pn.classList.add('autoMin')}}
+  if(p&&!was&&port()&&typeof introDone!=='undefined'&&introDone&&!document.body.classList.contains('vshow')&&!document.body.classList.contains('ed-on')&&!window.__mdNoAutoFold){const pn=document.getElementById('vPanel');if(pn&&!pn.classList.contains('min')){pn.classList.add('min');pn.classList.add('autoMin')}}
   if(!p&&was){const pn=document.getElementById('vPanel');if(pn)pn.classList.remove('autoMin')}
   was=p},250);
 })();

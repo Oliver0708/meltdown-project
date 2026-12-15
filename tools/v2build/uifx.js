@@ -2,7 +2,7 @@
 (function(){
  const B=document.body;let on=false;
  // 시작 화면 크레딧: 공방 이름을 맨 위에(칼리 · 엘리 도트 얼굴과 함께)
- {const cr=document.querySelector('#intro .ititle .cred');if(cr){cr.innerHTML='<div class="wsln"><canvas class="ck" width="16" height="18"></canvas><span>a <b>KARLY &amp; ELLI WORKSHOP</b> production</span><canvas class="ce" width="16" height="18"></canvas></div><div>made by <b>elio_pm</b> · Discord <b>elio_pm</b></div><div>inspired by @thelab.67 · "How a reactor melts down"</div>';
+ {const cr=document.querySelector('#intro .ititle .cred');if(cr){cr.innerHTML='<div class="wsln"><canvas class="ck" width="16" height="18"></canvas><span>a <b>KARLY &amp; ELLI WORKSHOP</b> production</span><canvas class="ce" width="16" height="18"></canvas></div><div>made by <b>elio_pm</b> · Discord <b>elio_pm</b></div>';
   const paint=()=>{try{karPaint(cr.querySelector('.ck'),'happy',false);karPaint(cr.querySelector('.ce'),'stand',false,undefined,ELLI)}catch(e){}};paint();setInterval(()=>{if(document.getElementById('intro'))paint()},1500)}}
  // 시작 화면 버튼: 단말기 명령처럼 조용하게
  {const g=document.getElementById('goB');if(g){g.innerHTML='<span class="gk">&gt;</span> SYSTEM START<i class="gcur">_</i>';g.setAttribute('aria-label',window.MD_LANG==='en'?'Start':'시작하기')}}

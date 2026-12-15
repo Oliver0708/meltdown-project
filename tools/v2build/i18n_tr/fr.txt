@@ -999,3 +999,6 @@
 1011|Swing
 1012|Pas assez de place après
 1013|Coupure
+1014|13 formules d’origine
+1015|Des formules de réacteur transformées en hauteurs de note.
+1016|Treize formules qui retracent les 64 dernières secondes de la fusion d’un réacteur, synthétisées en son directement dans votre navigateur. Ouvrez « Réglage fin » sur une carte de formule pour changer le volume, le poids, le côté électronique et la hauteur de chaque note. x est en temps (noires), y est la hauteur en demi-tons. Quand y monte, la note monte. « De 1 à 13 dans l'ordre » joue un cycle (16 temps) de chaque formule. À 150 BPM, chaque formule dure 6,4 s, environ 1 min 23 s au total.

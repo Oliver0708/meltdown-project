@@ -999,3 +999,6 @@
 1011|Con swing
 1012|No hay espacio suficiente detrás
 1013|Corte
+1014|13 fórmulas originales
+1015|Fórmulas del reactor convertidas en notas.
+1016|Trece fórmulas que trazan los últimos 64 segundos de la fusión de un reactor, sintetizadas como sonido en tu navegador. Abre «Ajuste fino» en una tarjeta de fórmula para cambiar volumen, peso, carácter electrónico y altura de cada nota. x va en pulsos (negras) e y es la altura en semitonos. Cuando y sube, la nota sube. «Del 1 al 13 en orden» toca un ciclo (16 pulsos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, unos 1 min 23 s en total.

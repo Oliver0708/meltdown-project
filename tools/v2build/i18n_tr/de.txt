@@ -1003,3 +1003,6 @@
 1011|Swingend
 1012|Dahinter ist nicht genug Platz
 1013|Aussetzer
+1014|13 Original-Formeln
+1015|Reaktorformeln, in Tonhöhen verwandelt.
+1016|Dreizehn Formeln, die die letzten 64 Sekunden einer Reaktorschmelze nachzeichnen, direkt im Browser als Klang erzeugt. Öffne „Feinabstimmung“ auf einer Formelkarte, um Lautstärke, Gewicht, elektronischen Charakter und Tonhöhe pro Note einzustellen. x ist in Schlägen (Viertelnoten), y ist die Tonhöhe in Halbtönen. Steigt y, steigt der Ton. „1 bis 13 der Reihe nach“ spielt jede Formel einen Durchlauf (16 Schläge) lang. Bei 150 BPM dauert jede Formel 6,4 s, insgesamt etwa 1 min 23 s.

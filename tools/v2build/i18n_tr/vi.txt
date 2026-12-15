@@ -1006,3 +1006,6 @@
 1011|Nhún nhảy
 1012|Phía sau không đủ chỗ
 1013|Ngắt lặng
+1014|13 công thức gốc
+1015|Âm thanh biến các công thức lò phản ứng thành cao độ.
+1016|Mười ba công thức mô tả 64 giây cuối cùng khi lò phản ứng nóng chảy, được tổng hợp thành âm thanh ngay trong trình duyệt. Mở "Tinh chỉnh" trên thẻ công thức để chỉnh riêng âm lượng, độ nặng, cảm giác điện tử và cao độ của từng nốt. x tính theo phách (nốt đen), y là cao độ theo nửa cung. Khi y tăng trên đồ thị, nốt cũng cao lên. "Từ 1 đến 13 theo thứ tự" phát mỗi công thức một vòng (16 phách). Ở 150 BPM mỗi công thức dài 6,4 giây, tổng cộng khoảng 1 phút 23 giây.

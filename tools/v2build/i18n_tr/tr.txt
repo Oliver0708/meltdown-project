@@ -1008,3 +1008,6 @@
 1011|Sallantılı
 1012|Arkasında yeterli yer yok
 1013|Boşluk
+1014|13 orijinal formül
+1015|Reaktör formüllerinin perdelere dönüştürülmüş sesi.
+1016|Bir reaktör erimesinin son 64 saniyesini çizen on üç formül, doğrudan tarayıcında sese dönüştürülür. Her notanın ses düzeyini, ağırlığını, elektronik hissini ve perdesini ayrı ayrı değiştirmek için formül kartında "İnce ayar"ı aç. x vuruş (dörtlük) birimindedir, y yarım ses biriminde perdedir. Grafikte y yükselince ses de yükselir. "1'den 13'e sırayla" her formülü bir tur (16 vuruş) çalar. 150 BPM'de formül başına 6,4 sn, toplam yaklaşık 1 dk 23 sn.

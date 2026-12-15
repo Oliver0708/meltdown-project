@@ -212,8 +212,8 @@ function v1Colors(){const b=VT.stops[0][1],r=document.documentElement.style,c='#
 code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'core3d.js').read()+"\n"+open(B+'crtfx.js').read()+"\n"+open(B+'gridfx.js').read()+"\n"+open(B+'ctrlamb.js').read()+"\n"+open(B+'uifx.js').read()+"\n"+open(B+'modes.js').read()+"\n"+open(B+'meltfx.js').read()+"\n"+open(B+'labgate.js').read()+"\n"+open(B+'mobui.js').read()+"\n"+open(B+'hints.js').read()+"\n"+open(B+'share.js').read()+"\n"+open(B+'news.js').read()+"\n"+open(B+'ach.js').read()+"\n"+open(B+'disp.js').read()+"\n"+open(B+'editor.js').read()+"\n"+open(B+'city.js').read()+"\n"+open(B+'city_people.js').read()+"\n"+'window.MD_RAIN="'+__import__('base64').b64encode(open(B+'rain_loop.mp3','rb').read()).decode()+'";'+"\n"+open(B+'city_sfx.js').read()+"\n"+open(B+'city3d.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'wpcity.js').read()+"\n"+open(B+'glue_tail.js').read()
 code=code.replace("if(LS.get('tut')!=='done')startTut()},900)","mdModeGate(()=>{if(LS.get('tut')!=='done')startTut()})},900)",1)
 assert 'mdModeGate(()=>' in code
-code=code.replace("$v('skipB').addEventListener('click',endIntro);","$v('skipB').addEventListener('click',()=>{if(window.mdJumpTitle&&powered)mdJumpTitle();else endIntro()});",1)
-assert 'mdJumpTitle&&powered' in code
+code=code.replace("$v('skipB').addEventListener('click',endIntro);","$v('skipB').addEventListener('click',()=>{if(window.mdJumpTitle){if(!powered){/*SKIPPRE*/}mdJumpTitle()}else endIntro()});",1)
+assert 'if(window.mdJumpTitle){if(!powered)' in code
 code=code.replace("if(e.key==='Escape')endIntro()},true);","if(e.key==='Escape'){if(window.mdJumpTitle&&!$v('intro').classList.contains('s4'))mdJumpTitle();else endIntro()}},true);",1)
 assert "mdJumpTitle();else endIntro()}},true)" in code
 # v1 스크립트 블록 끝(마지막 '}\n</script>' 앞)에 넣기
@@ -271,6 +271,7 @@ _r("if(x.ramp)for(const k in x.ramp)S[k]=lerp(x.ramp[k][0],x.ramp[k][1],pr);","i
 _r("if(!sg.loop&&bar>=sg.total){if(!PL.ending){","if(!sg.loop&&bar>=sg.total){if(!PL.ending&&!(window.edEnd&&edEnd())){")
 _r("if(document.body.classList.contains('vshow'))return [W/2,H*.5];","if(document.body.classList.contains('vshow'))return window.MD_WP&&window.__wpCX!=null?[W*window.__wpCX,H*window.__wpCY]:[W/2,H*.5];")
 _r("Math.min(W,H)*.2)*(1+.06*kick)","Math.min(W,H)*.2*(window.MD_WP?window.__wpCS||1:1))*(1+.06*kick)")
+_r("if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}","if(!powered){if(e.key==='Escape'){if(window.mdJumpTitle)mdJumpTitle();else endIntro()}else powerOn(true);return}")
 _r("function patAt(i){const bar=Math.floor(i/16);","function patAt(i){if(PL&&PL.sg&&PL.sg.ed&&window.edPat){const q=edPat(i);if(q)return q}const bar=Math.floor(i/16);")
 _r("Q.push([tt,st,PT.name,Math.floor(stepI/16)]);","if(PL&&PL.sg&&PL.sg.ed&&window.edLead)edLead(tt,stepI,sd);Q.push([tt,st,PT.name,Math.floor(stepI/16)]);")
 _r(":S[k]}return o}",":S[k]}if(S.ED)o.ED=S.ED;return o}")

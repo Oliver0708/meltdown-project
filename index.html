@@ -3696,8 +3696,8 @@ let powered=false;function powerOn(withSound){if(powered)return;powered=withSoun
 function runIntro(){document.body.classList.add('hide-ui');IGN=0;const h=$v('ih'),txt=h.textContent;h.innerHTML=txt.split(' ').map(wd=>`<span class="w">${[...wd].map(c=>`<i class="ch">${c}</i>`).join('')}</span>`).join(' ')}
 $v('pwrB').addEventListener('click',e=>{e.stopPropagation();powerOn(true)});$v('pwr').addEventListener('click',e=>{if(e.target.id!=='muteB')powerOn(true)});
 $v('muteB').addEventListener('click',e=>{e.stopPropagation();powerOn(false)});
-$v('goB').addEventListener('click',endIntro);$v('skipB').addEventListener('click',()=>{if(window.mdJumpTitle&&powered)mdJumpTitle();else endIntro()});
-addEventListener('keydown',e=>{if(introDone||window.__mdTitle)return;e.stopImmediatePropagation();if(apRes&&/^(y|Y|ㅛ|Enter| )$/.test(e.key)){e.preventDefault();approve('user');return}if(e.target&&e.target.id==='opIn'){if(e.key==='Enter'){e.preventDefault();opSubmit()}if(e.key!=='Escape')return}if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}if(e.key==='Enter'&&$v('intro').classList.contains('s4'))endIntro();if(e.key==='Escape'){if(window.mdJumpTitle&&!$v('intro').classList.contains('s4'))mdJumpTitle();else endIntro()}},true);
+$v('goB').addEventListener('click',endIntro);$v('skipB').addEventListener('click',()=>{if(window.mdJumpTitle){if(!powered){/*SKIPPRE*/}mdJumpTitle()}else endIntro()});
+addEventListener('keydown',e=>{if(introDone||window.__mdTitle)return;e.stopImmediatePropagation();if(apRes&&/^(y|Y|ㅛ|Enter| )$/.test(e.key)){e.preventDefault();approve('user');return}if(e.target&&e.target.id==='opIn'){if(e.key==='Enter'){e.preventDefault();opSubmit()}if(e.key!=='Escape')return}if(e.key===' ')e.preventDefault();if(!powered){if(e.key==='Escape'){if(window.mdJumpTitle)mdJumpTitle();else endIntro()}else powerOn(true);return}if(e.key==='Enter'&&$v('intro').classList.contains('s4'))endIntro();if(e.key==='Escape'){if(window.mdJumpTitle&&!$v('intro').classList.contains('s4'))mdJumpTitle();else endIntro()}},true);
 if(INTRO_ON)runIntro();else{introDone=true;$v('intro').remove();if(LS.get('tut')!=='done')setTimeout(startTut,600)}
 
 
@@ -5240,7 +5240,9 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
   setTimeout(()=>{w.appendChild(f);f.addEventListener('load',()=>{w.classList.add('ready');try{f.focus()}catch(e){}})},900);
   let nw=false;try{nw=window.mdFound?mdFound(from):false}catch(e){}open_={w,f,from,susp,stay:!!stay,nw};document.body.classList.add('lab-on')}
  function closeLab(){if(!open_)return;const {w,from,susp,stay,nw}=open_;open_=null;w.classList.remove('ready');w.classList.add('out');
-  setTimeout(()=>{w.remove();document.body.classList.remove('lab-on');susp.forEach(c=>{try{c.resume()}catch(e){}});
+  setTimeout(()=>{w.remove();document.body.classList.remove('lab-on');
+   try{if(typeof AM!=='undefined'&&AM&&typeof AC!=='undefined'&&AC){const t=AC.currentTime,v=AM.gain.value>0.001?AM.gain.value:.55*Math.min(1.5,VOL.intro);AM.gain.cancelScheduledValues(t);AM.gain.setValueAtTime(.0001,t);AM.gain.linearRampToValueAtTime(v,t+2.5)}}catch(e){}
+   susp.forEach(c=>{try{c.resume()}catch(e){}});
    if(nw&&window.mdFoundToast)setTimeout(()=>mdFoundToast(nw),900);if(from==='melt'){window.__mdLabClosing=1;try{window.mdMelt&&window.mdMelt.reset()}catch(e){}window.__mdLabClosing=0}
    else if(from==='sensor'&&!stay){try{window.mdJumpTitle&&window.mdJumpTitle()}catch(e){}}},700)}
  addEventListener('message',e=>{const d=e.data;if(d&&d.md==='lab-exit'&&open_&&e.source===open_.f.contentWindow)closeLab()});

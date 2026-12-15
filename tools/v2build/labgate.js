@@ -12,7 +12,9 @@
   setTimeout(()=>{w.appendChild(f);f.addEventListener('load',()=>{w.classList.add('ready');try{f.focus()}catch(e){}})},900);
   let nw=false;try{nw=window.mdFound?mdFound(from):false}catch(e){}open_={w,f,from,susp,stay:!!stay,nw};document.body.classList.add('lab-on')}
  function closeLab(){if(!open_)return;const {w,from,susp,stay,nw}=open_;open_=null;w.classList.remove('ready');w.classList.add('out');
-  setTimeout(()=>{w.remove();document.body.classList.remove('lab-on');susp.forEach(c=>{try{c.resume()}catch(e){}});
+  setTimeout(()=>{w.remove();document.body.classList.remove('lab-on');
+   try{if(typeof AM!=='undefined'&&AM&&typeof AC!=='undefined'&&AC){const t=AC.currentTime,v=AM.gain.value>0.001?AM.gain.value:.55*Math.min(1.5,VOL.intro);AM.gain.cancelScheduledValues(t);AM.gain.setValueAtTime(.0001,t);AM.gain.linearRampToValueAtTime(v,t+2.5)}}catch(e){}
+   susp.forEach(c=>{try{c.resume()}catch(e){}});
    if(nw&&window.mdFoundToast)setTimeout(()=>mdFoundToast(nw),900);if(from==='melt'){window.__mdLabClosing=1;try{window.mdMelt&&window.mdMelt.reset()}catch(e){}window.__mdLabClosing=0}
    else if(from==='sensor'&&!stay){try{window.mdJumpTitle&&window.mdJumpTitle()}catch(e){}}},700)}
  addEventListener('message',e=>{const d=e.data;if(d&&d.md==='lab-exit'&&open_&&e.source===open_.f.contentWindow)closeLab()});

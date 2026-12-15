@@ -270,7 +270,8 @@ _r("if(!sg.loop&&bar>=sg.total){if(!PL.ending){","if(!sg.loop&&bar>=sg.total){if
 _r("function patAt(i){const bar=Math.floor(i/16);","function patAt(i){if(PL&&PL.sg&&PL.sg.ed&&window.edPat){const q=edPat(i);if(q)return q}const bar=Math.floor(i/16);")
 _r("Q.push([tt,st,PT.name,Math.floor(stepI/16)]);","if(PL&&PL.sg&&PL.sg.ed&&window.edLead)edLead(tt,stepI,sd);Q.push([tt,st,PT.name,Math.floor(stepI/16)]);")
 _r(":S[k]}return o}",":S[k]}if(S.ED)o.ED=S.ED;return o}")
-_r("s.root=Math.round(s.root);return s}","s.root=Math.round(s.root);if(o.ED&&window.edClean){const e=edClean(o.ED);if(e)s.ED=e}return s}")
+_r("s.root=Math.round(s.root);return s}","s.root=Math.round(s.root);if(o.ED){if(window.edClean){const e=edClean(o.ED);if(e)s.ED=e}else if(typeof o.ED==='object')s.ED=o.ED}return s}")
+_r("if(PL){PL=null;songUI()}","if(PL){if(PL.sg&&PL.sg.ed&&window.edRestore)edRestore();PL=null;songUI()}")
 # 작은 계기판 그림판들: 화면 배율 3(아이폰)에서도 2배까지만 → 메모리·그리기 부담 줄임
 _n=s.count(',dpr=devicePixelRatio||1;');assert _n>=4,_n
 s=s.replace(',dpr=devicePixelRatio||1;',',dpr=Math.min(2,devicePixelRatio||1);')

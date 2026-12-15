@@ -17,7 +17,9 @@
  // ── 데이터
  function newSec(n,bars){return {n:n||'A',bars:bars||4,c:0,D:[S.D.map(r=>r.slice())],B:[S.B.slice()],L:[],auto:{},on:null}}
  function newSong(){return {bpm:S.bpm,boom:1,loop:0,lead:{vol:.5,wave:'sawtooth'},sec:[newSec(L('인트로','Intro'),4)]}}
- function ED(){if(!S.ED)S.ED=newSong();return S.ED}
+ // 프리셋·처음 상태로 등으로 소리 설정(S)이 통째로 바뀌어도 곡은 남겨 둠
+ let EDKEEP=null;
+ function ED(){if(!S.ED)S.ED=EDKEEP||newSong();EDKEEP=S.ED;return S.ED}
  window.edClean=function(o){if(!o||typeof o!=='object'||!isArr(o.sec))return undefined;
   const out={bpm:clamp(+o.bpm||150,60,220),boom:o.boom?1:0,loop:o.loop?1:0,lead:{vol:clamp(+(o.lead&&o.lead.vol)||.5,0,1),wave:['sawtooth','square','triangle','sine'].includes(o.lead&&o.lead.wave)?o.lead.wave:'sawtooth'},sec:[]};
   let tot=0;
@@ -30,6 +32,8 @@
    if(q.on&&typeof q.on==='object'){sec.on={};LAYERS.forEach(id=>{if(id in q.on)sec.on[id]=q.on[id]?1:0})}
    out.sec.push(sec)}
   if(!out.sec.length)return undefined;return out};
+ // 시작할 때 저장본에서 온 곡은 편집기가 뜬 뒤 한 번 더 검사
+ if(S.ED){const c=window.edClean(S.ED);if(c)S.ED=c;else delete S.ED}
  // ── 엔진 훅
  const total=ed=>ed.sec.reduce((a,x)=>a+x.bars,0);
  function secAt(bar){const sg=PL&&PL.sg;if(!sg||!sg.ed)return null;if(sg.loop)bar=((bar%sg.total)+sg.total)%sg.total;for(const x of sg.sec)if(bar>=x.b0&&bar<x.b0+x.bars)return x;return null}
@@ -61,11 +65,15 @@
   return {name:L('내 곡','My song'),bpm:ed.bpm,loop:!!ed.loop,ed:true,boom:!!ed.boom,sec,total:b}}
  function playing(){return !!(PL&&PL.sg&&PL.sg.ed&&ctx)}
  function play(fromBar){if(playing()){stop();paintAll();return}
-  const ed=ED();snap();if(ctx)stop();S.bpm=ed.bpm;S.mode='manual';S.chainOn=0;SOLO=null;window.__edBaseON=Object.assign({},S.ON);sync();refresh();
+  const ed=ED();snap();if(ctx)stop();window.__edKeep=JSON.stringify(Object.assign({},S,{ED:undefined}));S.bpm=ed.bpm;S.mode='manual';S.chainOn=0;SOLO=null;window.__edBaseON=Object.assign({},S.ON);sync();refresh();
   toggle();if(!ctx)return;const sg=buildSong();sbT=-1;PL={sg,k:'ed',cur:-1,fired:{},ending:false};
   const off=clamp(fromBar|0,0,sg.total-1);if(off){const bd=4*60/sg.bpm;t0-=off*bd;stepI=off*STEPS}
   songUI();paintAll()}
  window.edPlay=play;
+ // 곡 재생 중에 소리 설정을 통째로 바꾸는 단추를 누르면, 먼저 곡을 멈추고(설정 복원) 그 단추가 동작하게
+ document.addEventListener('click',e=>{if(!playing())return;const t=e.target.closest&&e.target.closest('[data-p],[data-mode],#rnd,#undo,#reset,#ls [data-load]');if(t&&!pane.contains(t))stop()},true);
+ // 곡 재생이 끝나면(어떻게 끝나든) 재생 전 소리 설정으로 되돌림 — 엔진 stop() 안에서 불림
+ window.edRestore=function(){const k=window.__edKeep;window.__edKeep=null;window.__edBaseON=null;REC=null;if(!k)return;const e=S.ED;try{S=Object.assign(JSON.parse(k),{ED:e})}catch(_){return}setTimeout(()=>{try{sync();refresh()}catch(_){}paintAll()},0)};
  // 곡 끝: 멜트다운으로 끝낼지, 그냥 멈출지 (엔진의 끝 처리 앞에서 불림)
  window.edEnd=function(){if(PL&&PL.sg&&PL.sg.ed&&!PL.sg.boom){PL.ending=true;setTimeout(()=>{try{stop();paintAll()}catch(e){}},30);return true}return false};
  // ── 되돌리기 (편집 전용)
@@ -205,7 +213,7 @@
   if(a==='rec'){if(REC){REC=null;render();remember();return}REC={lane,sec:null,last:null};if(!playing()){let b=0;for(let i=0;i<selI;i++)b+=e2.sec[i].bars;play(b)}render();toast(L('재생하면서 손잡이를 돌려 보세요. 다시 누르면 기록이 멈춰요.','Move the knob while it plays. Tap again to stop recording.'));return}});
  pane.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;if(!a)return;const e2=ED(),q=sec();if(a!=='lane'&&a!=='bars')hist();
   if(a==='loop'){e2.loop=t.checked?1:0}else if(a==='boom'){e2.boom=t.checked?1:0}
-  else if(a==='bpm'){e2.bpm=clamp(Math.round(+t.value||150),60,220);S.bpm=e2.bpm;try{ui('bpm')}catch(_){}}
+  else if(a==='bpm'){e2.bpm=clamp(Math.round(+t.value||150),60,220);if(playing()){S.bpm=e2.bpm;try{ui('bpm')}catch(_){}}}
   else if(a==='name'){q.n=t.value.slice(0,24)||'?'}
   else if(a==='bars'){const nb=clamp(Math.round(+t.value||4),1,MAXBARS);if(total(e2)-q.bars+nb>MAXTOTAL){t.value=q.bars;return}hist();q.bars=nb;q.L=q.L.filter(n=>n[0]<nb*STEPS).map(n=>[n[0],n[1],Math.min(n[2],nb*STEPS-n[0]),n[3]])}
   else if(a==='wave'){e2.lead.wave=t.value}else if(a==='lane'){lane=t.value;if(REC)REC.lane=lane}
@@ -224,7 +232,7 @@
  function paintAll(){if(!pane.hidden)render()}
  (function ph(){requestAnimationFrame(ph);if(pane.hidden)return;const p=pane.querySelector('.ed-ph'),tl=pane.querySelector('.ed-tl-in');if(!p||!tl)return;
   const pb=pane.querySelector('.ed-play');const on=playing();if(pb&&pb.dataset.on!==String(on)){pb.dataset.on=String(on);pb.textContent=on?'■ '+L('정지','Stop'):'▶ '+L('곡 재생','Play song')}
-  if(!on){p.style.display='none';if(window.__edBaseON&&!PL){S.ON=Object.assign({},window.__edBaseON);window.__edBaseON=null;try{refresh()}catch(e){}}if(REC){REC=null;render()}return}const sg=PL.sg,bd=4*60/sg.bpm;let bar=(ctx.currentTime-t0)/bd;if(sg.loop)bar=bar%sg.total;p.style.display='block';p.style.left=clamp(bar/sg.total,0,1)*100+'%';
+  if(!on){p.style.display='none';if(REC){REC=null;render()}return}const sg=PL.sg,bd=4*60/sg.bpm;let bar=(ctx.currentTime-t0)/bd;if(sg.loop)bar=bar%sg.total;p.style.display='block';p.style.left=clamp(bar/sg.total,0,1)*100+'%';
   if(REC&&REC.dirty&&view==='auto'){REC.dirty=false;drawCanvas()}
   if(follow&&!drag&&!rs&&PL.cur>=0){const x=sg.sec[PL.cur];const idx=x?ED().sec.indexOf(x.ed):-1;if(idx>=0&&idx!==selI&&!pane.contains(document.activeElement&&document.activeElement.tagName==='INPUT'?document.activeElement:null)){selI=idx;render()}}
   const cv=pane.querySelector('.ed-cv');if(cv&&cvState&&cvState.kind!=='auto'){const x=sg.sec[PL.cur];if(x&&x.ed===sec()){const local=(bar-x.b0)*STEPS;let m=cv.parentElement.querySelector('.ed-cph');if(!m){m=document.createElement('i');m.className='ed-cph';cv.parentElement.appendChild(m)}m.style.left=(cvState.ox+local*cvState.cw-cv.parentElement.scrollLeft)+'px';m.style.display='block'}else{const m=cv.parentElement.querySelector('.ed-cph');if(m)m.style.display='none'}}})();
@@ -238,6 +246,7 @@
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#undo')&&!pane.hidden)setTimeout(render,30)});
  window.edShow=function(){if(!window.edShow.did){window.edShow.did=1;let w='1';try{w=localStorage.getItem('mdv2-edWide')||'1'}catch(e){}if(innerWidth>760&&w!=='0')document.body.classList.add('ed-wide')}render();requestAnimationFrame(drawCanvas)};
  addEventListener('resize',()=>{if(!pane.hidden)drawCanvas()});
+ let lastED=null;setInterval(()=>{if(!S.ED&&EDKEEP){S.ED=EDKEEP;remember()}else if(S.ED)EDKEEP=S.ED;if(pane.hidden){lastED=S.ED;return}if(S.ED!==lastED){lastED=S.ED;if(!drag&&!rs)render()}},700);
  window.__md={S:()=>S,PL:()=>PL,ctx:()=>ctx,pack:()=>packState(),unpack:t=>unpackState(t)};
  window.edReset=function(){S.ED=newSong();selI=0;render();remember()};
 })();

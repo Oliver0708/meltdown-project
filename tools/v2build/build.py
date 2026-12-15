@@ -269,6 +269,8 @@ s=s[:_m.end()]+'<script>'+open(B+'disp_head.js',encoding='utf8').read()+'</scrip
 # 편집 탭: 엔진 훅
 _r("if(x.ramp)for(const k in x.ramp)S[k]=lerp(x.ramp[k][0],x.ramp[k][1],pr);","if(x.ramp)for(const k in x.ramp)S[k]=lerp(x.ramp[k][0],x.ramp[k][1],pr);if(x.ed&&window.edAuto)edAuto(x,pr);")
 _r("if(!sg.loop&&bar>=sg.total){if(!PL.ending){","if(!sg.loop&&bar>=sg.total){if(!PL.ending&&!(window.edEnd&&edEnd())){")
+_r("if(document.body.classList.contains('vshow'))return [W/2,H*.5];","if(document.body.classList.contains('vshow'))return window.MD_WP&&window.__wpCX!=null?[W*window.__wpCX,H*window.__wpCY]:[W/2,H*.5];")
+_r("Math.min(W,H)*.2)*(1+.06*kick)","Math.min(W,H)*.2*(window.MD_WP?window.__wpCS||1:1))*(1+.06*kick)")
 _r("function patAt(i){const bar=Math.floor(i/16);","function patAt(i){if(PL&&PL.sg&&PL.sg.ed&&window.edPat){const q=edPat(i);if(q)return q}const bar=Math.floor(i/16);")
 _r("Q.push([tt,st,PT.name,Math.floor(stepI/16)]);","if(PL&&PL.sg&&PL.sg.ed&&window.edLead)edLead(tt,stepI,sd);Q.push([tt,st,PT.name,Math.floor(stepI/16)]);")
 _r(":S[k]}return o}",":S[k]}if(S.ED)o.ED=S.ED;return o}")

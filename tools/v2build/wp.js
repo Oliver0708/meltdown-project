@@ -2,7 +2,7 @@
 // ---------- 배경화면 모드: Lively · Wallpaper Engine (PC 소리에 반응) + 아이폰 배경화면 영상 ----------
 const WP={sens:1,pulseG:1,ringG:1,snrG:1,hatG:1,heatMax:.74,smooth:.3,lockOn:true,syncMs:0,ibi:0,lockC:0,bad:0,nb:0,nbPrev:-9,miss:0,lastOn:0,qHist:[],qAvg:.7,lt:0,grow:0,on:!!window.MD_WP||/[?&]wallpaper\b/.test(location.search),live:false,t:-9,bands:new Float32Array(64),lo:0,lvl:0,demo:false,busy:false,src:'',peak:.05,loAvg:0,n:0,raw:0,react:1.3,bass:1.2,karly:true,lastHit:0,hitAvg:0,loPk:.02,loPrev:0,flux:0,fluxAvg:.02,hitQ:0,loN:0,loEnv:0,heatT:.1,midPk:.02,hist:[],pos:0,bp:new Float32Array(64),prevB:new Float32Array(64),hhAvg:.02,snAvg:.02,lastHH:0,lastSN:0,hat:0,hatN:0,snr:0,hatQ:0,snQ:0,beat:0,beatS:0,musT:0,quiet:0};
 const raw=new Float32Array(64);
-function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;for(let i=0;i<64;i++){let v;
+function wpFeed(a,kind){const n=a&&a.length||0;if(!n)return;WP.lastFeed=performance.now();for(let i=0;i<64;i++){let v;
   if(kind==='we')v=((+a[i]||0)+(+a[i+64]||0))*.5;            // Wallpaper Engine: 왼쪽 64 + 오른쪽 64
   else v=((+a[i*2]||0)+(+a[i*2+1]||0))*.5;                    // Lively: 128칸 → 64칸
   v=Math.max(0,+v||0);raw[i]=v}
@@ -159,9 +159,18 @@ if(WP.on){const b=document.createElement('div');b.id='wpAud';document.body.appen
   else if(performance.now()>6000)show(`AUDIO ○ 소리 데이터가 안 들어와요 · ${api==='Wallpaper Engine'?'배경화면 속성의 Audio recording을 켜 주세요':'설정의 오디오 장치를 확인해 주세요'}`,15000)}},1000)}
 
 // ── 배경화면 설정 메뉴: Wallpaper Engine(속성) · Lively(설정) 공통
-const WPO={mdcolor:['green','amber','cyan','white','violet'],mdpat:['grid','hex','stars','circuit','scan','none'],mdscene:['core','city'],mdperf:['auto','hi','mid','lo'],mdclock:['24','12','off'],mdclockpos:['br','bl','tr','tl'],mdkfreq:['normal','often','rare']};
+const WPO={mdcolor:['green','amber','cyan','white','violet','album','custom'],mdidle:['0','30','60','180','600'],mdhour:['off','alarm','boom'],mdpat:['grid','hex','stars','circuit','scan','none'],mdscene:['core','city'],mdperf:['auto','hi','mid','lo'],mdclock:['24','12','off'],mdclockpos:['br','bl','tr','tl'],mdkfreq:['normal','often','rare']};
 function wpApply(k,v){try{
- if(k==='mdcolor'){const id=typeof v==='number'?WPO.mdcolor[v]:v;const b=document.querySelector(`#vSwatches .vswatch[data-id="${id}"]`);b&&b.click()}
+ if(k==='mdcolor'){const id=typeof v==='number'?WPO.mdcolor[v]:v;const X=window.__wpX;if(X){X.colMode=id==='album'||id==='custom'?id:'preset';if(X.colMode==='preset')X.preset=id;X.colSync(true)}else{const b=document.querySelector(`#vSwatches .vswatch[data-id="${id}"]`);b&&b.click()}}
+ if(k==='mdcustom'&&window.__wpX){const X=window.__wpX;let c=null;if(typeof v==='string'&&v.trim().startsWith('#')){const n=parseInt(v.trim().slice(1,7),16);if(isFinite(n))c=[n>>16&255,n>>8&255,n&255]}else{const p=String(v).trim().split(/\s+/).map(Number);if(p.length>=3&&p.every(isFinite))c=p.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(1,x))*255))}if(c){X.custom=c;if(X.colMode==='custom')X.colSync(true)}}
+ if(k==='mdspec'&&window.__wpX)window.__wpX.spec=Math.max(0,Math.min(2,+v||0));
+ if(k==='mdidle'&&window.__wpX){const X=window.__wpX;X.idleSec=Math.max(0,+(typeof v==='number'&&WPO.mdidle?WPO.mdidle[v]:v)||0);X.lastLoud=performance.now();if(X.idleSec<=0)X.wake()}
+ if(k==='mdhour'&&window.__wpX){window.__wpX.hour=typeof v==='number'?WPO.mdhour[v]:v}
+ if(k==='mdmouse'&&window.__wpX)window.__wpX.mouse=!!v;
+ if(k==='mdcx')window.__wpCX=Math.max(.15,Math.min(.85,.5+(+v||0)/100));
+ if(k==='mdcy')window.__wpCY=Math.max(.2,Math.min(.8,.5+(+v||0)/100));
+ if(k==='mdcsize')window.__wpCS=Math.max(.4,Math.min(1.8,+v||1));
+ if(k==='mdcity')window.__wpCH=Math.max(.3,Math.min(1.8,+v||1));
  if(k==='mdpat'){const id=typeof v==='number'?WPO.mdpat[v]:v;const b=document.querySelector(`#vPatterns .vpat[data-id="${id}"]`);b&&b.click()}
  if(k==='mdnight'){const b=document.querySelector(`#vModes .vmode[data-m="${v?1:0}"]`);b&&b.click()}
  if(k==='mdreact')WP.react=Math.max(.3,+v||1);
@@ -253,3 +262,71 @@ $v('vInstall').addEventListener('click',async()=>{if(isSA())return;
  try{if(typeof DL!=='undefined'&&DL&&DL.save){await DL.save({filename:f[0],data:blob});done();return}}catch(e){if(e&&e.code==='declined')return}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f[0];document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);done()}catch(e){insUpd('사이트 주소(oliver0708.github.io/meltdown-project)에서 열어야 설치할 수 있어요')}});
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)&&!window.MD_WP&&top===self)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+// ── 배경화면 추가 기능: 앨범 색 · 내 색 · 원형 스펙트럼 · 대기 화면 · 정각 이벤트 · 노심 위치/크기 · 마우스
+if(WP.on){
+ const X={colMode:'preset',preset:null,custom:[255,120,60],album:null,cur:null,anim:0,
+  spec:1,idleSec:60,idle:false,lastLoud:performance.now(),fpsKeep:null,hour:'off',lastHr:-1,mouse:true,ripples:[],sm:new Float32Array(64),pk:.02};
+ window.__wpX=X;X.vt=()=>{try{return [VT.id,VT.stops[0][1].join(','),typeof applyLook,typeof heatCol,typeof ring,typeof burst,typeof explode,typeof FX]}catch(e){return 'ERR '+e.message}};
+ // 색 → 노심 테마 (기본색 · 밝은색 · 노랑 · 빨강 · 흰빛 순서의 온도 그라데이션)
+ const hx=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(h||'').trim());if(!m)return null;const n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255]};
+ const hsl=([r,g,b])=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return [h,s,l]};
+ const rgb=([h,s,l])=>{const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return [f(0),f(8),f(4)]};
+ // 어두운 앨범 색도 모니터처럼 또렷하게: 밝기·채도를 끌어올림
+ const lift=c=>{const [h,s,l]=hsl(c);return rgb([h,Math.max(.55,s),Math.min(.72,Math.max(.6,l))])};
+ const themeOf=c=>{const b=c.map(v=>v|0),lt=b.map(v=>Math.round(v+(255-v)*.35));return {id:'wpx',n:'custom',stops:[[0,b],[.5,lt],[.7,[255,205,70]],[.87,[255,70,40]],[1,[255,245,230]]]}};
+ function setCol(c,instant){if(!c)return;const from=X.cur||(VT&&VT.stops?VT.stops[0][1].slice():c);X.cur=c.slice();const id=++X.anim,t0=performance.now(),dur=instant?0:1400;
+  const step=()=>{if(id!==X.anim)return;const k=dur?Math.min(1,(performance.now()-t0)/dur):1,e=k*k*(3-2*k),m=from.map((v,i)=>Math.round(v+(c[i]-v)*e));try{VT=themeOf(m);applyLook()}catch(err){}if(k<1)setTimeout(step,90)};step()}
+ function colSync(instant){if(X.colMode==='custom')setCol(X.custom,instant);else if(X.colMode==='album'&&X.album)setCol(X.album,instant);
+  else{X.anim++;X.cur=null;const id=X.preset||'green',b=document.querySelector(`#vSwatches .vswatch[data-id="${id}"]`);if(b)b.click()}}
+ X.colSync=colSync;
+ // 앨범 아트 색: Wallpaper Engine은 색을 알려 주고, Lively는 표지 그림에서 평균 색을 뽑음
+ const albumSet=c=>{const ok=c&&(Math.max(...c)-Math.min(...c)>18||Math.max(...c)>40);X.album=ok?lift(c):null;if(X.colMode==='album')colSync()};
+ try{window.wallpaperRegisterMediaThumbnailListener&&window.wallpaperRegisterMediaThumbnailListener(e=>{const has=e&&e.thumbnail&&!/,$/.test(e.thumbnail);albumSet(has?hx(e.primaryColor):null)})}catch(e){}
+ X.fromImg=src=>{if(!src||/base64,$/.test(src)){albumSet(null);return}const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d');g.drawImage(im,0,0,24,24);const d=g.getImageData(0,0,24,24).data;let r=0,gg=0,b=0,n=0;
+   for(let i=0;i<d.length;i+=4){const [,s,l]=hsl([d[i],d[i+1],d[i+2]]);const w=.15+s*(1-Math.abs(l-.5)*2);r+=d[i]*w;gg+=d[i+1]*w;b+=d[i+2]*w;n+=w}albumSet(n?[r/n,gg/n,b/n]:null)}catch(e){albumSet(null)}};im.onerror=()=>albumSet(null);im.src=src};
+ // Lively 곡 정보: '재생 중' 패널 코드가 언제 자기 것을 달든, 그것을 부른 뒤 표지 색도 뽑음
+ {let inner=window.livelyCurrentTrack;const wrap=function(data){try{inner&&inner(data)}catch(e){}try{const o=data&&(typeof data==='string'?JSON.parse(data):data);X.fromImg(o&&o.Thumbnail?'data:image/png;base64,'+o.Thumbnail:'')}catch(e){}};
+  try{Object.defineProperty(window,'livelyCurrentTrack',{configurable:true,get:()=>wrap,set:v=>{if(v!==wrap)inner=v}})}catch(e){}}
+ // 원형 스펙트럼 · 클릭 물결 · 대기 화면을 그리는 겹 (노심 위, 정보 패널 아래)
+ const sc=document.createElement('canvas');sc.id='wpSpec';sc.setAttribute('aria-hidden','true');sc.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+ (document.getElementById('gridC')||document.getElementById('coreC')||document.body).after(sc);const sg=sc.getContext('2d');
+ const sb=document.createElement('div');sb.id='wpStandby';sb.innerHTML='<b>STANDBY</b><span>NO SIGNAL · CORE COOLING</span>';document.body.appendChild(sb);
+ const css=document.createElement('style');css.textContent='#wpStandby{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.35),rgba(0,0,0,.82));opacity:0;transition:opacity 2.6s ease;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:9vh;gap:6px;font:12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.3em;color:var(--acc,#7dff9a)}#wpStandby b{font-size:15px;letter-spacing:.5em;animation:wpSb 2.4s ease-in-out infinite}#wpStandby span{opacity:.55}#wpStandby.on{opacity:1}body.wpidle-out #wpStandby{transition:opacity .7s ease}@keyframes wpSb{50%{opacity:.35}}';document.head.appendChild(css);
+ let sw=0,shh=0,last=0;
+ function wake(){if(!X.idle)return;X.idle=false;document.body.classList.add('wpidle-out');sb.classList.remove('on');if(X.fpsKeep!=null){window.__mdFps=X.fpsKeep;X.fpsKeep=null}
+  try{ring(1);setTimeout(()=>ring(0),160)}catch(e){}setTimeout(()=>document.body.classList.remove('wpidle-out'),900)}
+ function sleep(){if(X.idle)return;X.idle=true;sb.classList.add('on');X.fpsKeep=window.__mdFps;window.__mdFps=20}
+ X.wake=wake;X.sleep=sleep;
+ function tick(t){requestAnimationFrame(tick);if(document.hidden)return;
+  const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);if(sw!==W||shh!==H){sw=W;shh=H;sc.width=W*dpr;sc.height=H*dpr;X.dirty=true}
+  const dt=Math.min(.1,(t-last)/1000||.016);last=t;
+  // 소리 세기 → 대기 판단 (가짜 박자로 도는 미리보기 중에는 안 함)
+  let lv=0;for(let i=0;i<64;i++)lv+=raw[i];lv/=64;const now=performance.now();
+  if((lv>.0035&&now-(WP.lastFeed||0)<1500)||WP.demo)X.lastLoud=now;
+  if(X.idleSec>0&&!X.idle&&now-X.lastLoud>X.idleSec*1000)sleep();else if(X.idle&&(now-X.lastLoud<400||X.idleSec<=0))wake();
+  const busy=(X.spec>0&&!window.__wpCity&&!X.idle)||X.ripples.length;if(!busy&&!X.dirty)return;X.dirty=!!busy;
+  sg.setTransform(dpr,0,0,dpr,0,0);sg.clearRect(0,0,W,H);
+  const G=window.mdCoreXY,col=(()=>{try{return heatCol(.25).join(',')}catch(e){return '125,255,154'}})();
+  // 원형 스펙트럼: 왼쪽 반원은 저음→고음, 오른쪽은 거울로
+  if(X.spec>0&&G&&G.R&&!window.__wpCity&&!X.idle){let mx=0;for(let i=0;i<64;i++){X.sm[i]+=(raw[i]-X.sm[i])*(raw[i]>X.sm[i]?.55:.18);if(X.sm[i]>mx)mx=X.sm[i]}X.pk=Math.max(mx,X.pk*.995,.015);
+   const n=56,r0=G.R*1.36,len=G.R*.62*X.spec;sg.save();sg.translate(G.x,G.y);sg.globalCompositeOperation='lighter';sg.lineCap='round';sg.lineWidth=Math.max(1.5,G.R*.018);
+   for(let s=-1;s<=1;s+=2)for(let i=0;i<n;i++){const v=Math.pow(Math.min(1,X.sm[Math.floor(i*60/n)]/X.pk),.8);if(v<.04)continue;const a=-Math.PI/2+s*(i+.5)/n*Math.PI,c=Math.cos(a),si=Math.sin(a),l=len*v;
+    sg.strokeStyle=`rgba(${col},${(.18+.55*v).toFixed(3)})`;sg.beginPath();sg.moveTo(c*r0,si*r0);sg.lineTo(c*(r0+l),si*(r0+l));sg.stroke()}
+   sg.restore()}
+  // 클릭 물결
+  X.ripples=X.ripples.filter(p=>now-p.t<1100);for(const p of X.ripples){const k=(now-p.t)/1100;sg.strokeStyle=`rgba(${col},${(1-k)*.7})`;sg.lineWidth=2;sg.beginPath();sg.arc(p.x,p.y,8+k*90,0,6.283);sg.stroke()}
+ }
+ requestAnimationFrame(tick);
+ // 정각 이벤트: 짧은 경보 또는 작은 폭발 뒤 다시 안정
+ setInterval(()=>{if(X.hour==='off'||X.idle)return;const d=new Date(),h=d.getHours();if(d.getMinutes()!==0||d.getSeconds()>3||X.lastHr===h)return;X.lastHr=h;X.fire()},1000);
+ X.fire=()=>{try{if(X.hour==='boom'){explode(.55);FX(1)}else FX(1);if(window.MDO&&MDO.redfx){document.body.classList.add('alarm');setTimeout(()=>document.body.classList.remove('alarm','alHi'),5200)}}catch(e){}};
+ // 마우스: 노심을 누르면 충격파, 도시를 누르면 그 자리부터 불이 번짐, 그 밖은 물결 (칼리는 원래대로 쓰다듬기)
+ addEventListener('pointerdown',e=>{if(!X.mouse||e.button>0)return;const tg=e.target;if(tg&&tg.closest&&tg.closest('#karPet,#wpHud,button,a,input,select,.vsheet,#vPanel'))return;
+  const x=e.clientX,y=e.clientY,G=window.mdCoreXY,now=performance.now();X.lastLoud=Math.max(X.lastLoud,now-(X.idleSec*1000)+4000);if(X.idle)wake();
+  if(G&&!window.__wpCity&&Math.hypot(x-G.x,y-G.y)<G.R*1.25){try{ring(1);burst(36,0)}catch(err){}return}
+  const gg=window.mdGridGeo;if(gg&&!window.__wpCity&&y>=gg.top-10&&y<=gg.base+6&&window.mdGridPing){window.mdGridPing(x);return}
+  X.ripples.push({x,y,t:now});if(X.ripples.length>6)X.ripples.shift()},true);
+ // 노심 위치 · 크기 (화면 비율 0~1 · 배율)
+ window.__wpCX=.5;window.__wpCY=.5;window.__wpCS=1;window.__wpCH=1;
+}

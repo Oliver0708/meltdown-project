@@ -982,3 +982,27 @@
 987|Ở thẻ Chỉnh sửa, thêm thẻ đoạn và chọn trống, bass, giai điệu, độ mạnh là xong bài. "Tạo cả bài hát" làm một lần là xong.
 988|Nghe · Chơi · chỉnh sửa dễ (ghép thẻ đoạn · chọn trống, bass, giai điệu và độ mạnh · tạo cả bài hát · xuất) · hướng dẫn của Karly
 989|Toàn bộ chế độ dễ + Tạo (nhịp · công thức · chỉnh âm · bộ lọc·EQ) · chỉnh sửa từng ô (piano roll · độ mạnh nốt · tự động hóa · sao chép/dán đoạn · thước ô nhịp · đồng hồ vị trí và mức) · công thức và giá trị chi tiết · cửa sổ nhật ký
+990|Hợp âm
+991|Đẩy mỗi nốt móc kép thứ hai lùi lại để có cảm giác swing
+992|Khi bật: kéo để chọn nhiều nốt và kéo nốt đã chọn để di chuyển (Shift+kéo cũng được)
+993|Chọn
+994|Đã chọn
+995|← → một ô · Shift một phách · ↑ ↓ cao độ · Esc bỏ chọn
+996|Âm lượng hợp âm
+997|Chuyển đoạn cuối
+998|Tối
+999|Sáng
+1000|Căng
+1001|Mơ màng
+1002|Hùng tráng
+1003|Ngân dài
+1004|Ngắt
+1005|Rải hợp âm
+1006|Dồn trống
+1007|Cảm giác hợp âm
+1008|Groove
+1009|Thẳng
+1010|Một chút
+1011|Nhún nhảy
+1012|Phía sau không đủ chỗ
+1013|Ngắt lặng

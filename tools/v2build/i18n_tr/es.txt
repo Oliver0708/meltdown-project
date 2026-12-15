@@ -975,3 +975,27 @@
 987|En la pestaña Editar, añade tarjetas de sección y elige batería, bajo, melodía y energía para terminar una canción. «Crear una canción completa» la hace de un toque.
 988|Escuchar · Tocar · edición fácil (montar tarjetas de sección · elegir batería, bajo, melodía y energía · crear una canción completa · exportar) · guía de Karly
 989|Todo el modo fácil + Crear (ritmo · fórmula · mezcla · filtro·EQ) · edición paso a paso (piano roll · volumen de notas · automatización · copiar/pegar secciones · regla de compases · medidores de posición y nivel) · fórmulas y valores detallados · ventana de registro
+990|Acordes
+991|Retrasa cada segunda semicorchea para dar swing
+992|Si está activado, arrastra para elegir varias notas y arrástralas para moverlas (también con Mayús+arrastrar)
+993|Seleccionar
+994|Elegidas
+995|← → un paso · Mayús para un tiempo · ↑ ↓ altura · Esc para soltar
+996|Volumen de acordes
+997|Transición final
+998|Oscuro
+999|Brillante
+1000|Tenso
+1001|Onírico
+1002|Épico
+1003|Colchón
+1004|Golpes
+1005|Arpegio
+1006|Redoble
+1007|Ambiente de acordes
+1008|Groove
+1009|Recto
+1010|Un poco
+1011|Con swing
+1012|No hay espacio suficiente detrás
+1013|Corte

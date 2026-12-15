@@ -979,3 +979,27 @@
 987|Im Tab Bearbeiten fügst du Teil-Karten hinzu und wählst Drums, Bass, Melodie und Energie – schon ist der Song fertig. „Ganzen Song erstellen“ baut ihn mit einem Tipp.
 988|Hören · Spielen · einfaches Bearbeiten (Teil-Karten zusammensetzen · Drums, Bass, Melodie und Energie wählen · ganzen Song erstellen · Export) · Karlys Anleitung
 989|Alles aus dem einfachen Modus + Erstellen (Beat · Formel · Sound-Mix · Filter·EQ) · Schritt-für-Schritt-Bearbeitung (Piano-Roll · Notenlautstärke · Automation · Teile kopieren/einfügen · Taktlineal · Positions- und Pegelanzeige) · Formeln und Detailwerte · Logfenster
+990|Akkorde
+991|Jede zweite Sechzehntel nach hinten schieben für ein Swing-Gefühl
+992|Wenn an: mehrere Noten per Ziehen auswählen und gewählte Noten ziehen zum Verschieben (Shift+Ziehen geht auch)
+993|Auswählen
+994|Ausgewählt
+995|← → ein Schritt · Shift für einen Schlag · ↑ ↓ Tonhöhe · Esc zum Aufheben
+996|Akkord-Lautstärke
+997|Übergang am Ende
+998|Dunkel
+999|Hell
+1000|Gespannt
+1001|Verträumt
+1002|Episch
+1003|Fläche
+1004|Stabs
+1005|Arpeggio
+1006|Drum-Fill
+1007|Akkord-Stimmung
+1008|Groove
+1009|Gerade
+1010|Etwas
+1011|Swingend
+1012|Dahinter ist nicht genug Platz
+1013|Aussetzer

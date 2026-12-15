@@ -975,3 +975,27 @@
 987|Dans l’onglet Éditer, ajoutez des cartes de section et choisissez batterie, basse, mélodie et énergie pour finir un morceau. « Créer un morceau entier » le fait d’un seul geste.
 988|Écouter · Jouer · édition facile (assembler des cartes de section · choisir batterie, basse, mélodie et énergie · créer un morceau entier · export) · guide de Karly
 989|Tout le mode facile + Créer (rythme · formule · mixage · filtre·EQ) · édition pas à pas (piano roll · volume des notes · automation · copier/coller de sections · règle des mesures · indicateurs de position et de niveau) · formules et valeurs détaillées · fenêtre de journal
+990|Accords
+991|Décale chaque deuxième double croche pour un effet swing
+992|Activé : glissez pour choisir plusieurs notes, puis glissez-les pour les déplacer (Maj+glisser marche aussi)
+993|Sélection
+994|Choisies
+995|← → un pas · Maj pour un temps · ↑ ↓ hauteur · Échap pour annuler
+996|Volume des accords
+997|Transition de fin
+998|Sombre
+999|Lumineux
+1000|Tendu
+1001|Rêveur
+1002|Épique
+1003|Nappe
+1004|Staccato
+1005|Arpège
+1006|Roulement
+1007|Ambiance d’accords
+1008|Groove
+1009|Droit
+1010|Un peu
+1011|Swing
+1012|Pas assez de place après
+1013|Coupure

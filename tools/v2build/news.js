@@ -9,6 +9,7 @@
    ['오토메이션: 손잡이 움직임을 곡선으로 그리거나 재생하며 기록','Automation: draw knob curves or record them while playing'],
    ['튜토리얼이 편집 탭도 안내 · 지하 연구소 새로 단장 (무너진 흔적, 그을음, 빗물, 먼 곳의 소리, 바닥마다 다른 발소리)','The tutorial now covers the Edit tab · the underground lab got an overhaul (debris, scorch marks, rainwater, distant sounds, footsteps that change with the floor)'],
    ['편집 탭이 모드별로 완전히 달라짐: 쉬움은 구간 카드를 넣고 드럼 · 베이스 · 멜로디 · 세기를 골라 끼우는 방식(곡 통째로 만들기 포함), 전문가는 음 세기 띠 · 구간 복사·붙여넣기(Ctrl+C/V) · 마디 눈금 · 위치·레벨 계측이 더해진 촘촘한 화면','The Edit tab now works differently in each mode: easy assembles section cards and lets you pick drums, bass, melody and energy (with Make a whole song); expert adds a note-loudness strip, section copy/paste (Ctrl+C/V), a bar ruler and position/level meters'],
+   ['코드 진행 고르기(어둡게 · 밝게 · 긴장 · 몽환 · 웅장, 전문가는 마디마다), 화음 트랙(길게 · 끊어서 · 아르페지오), 구간 끝 연출(차오르기 · 비워 두기 · 필인), 그루브·스윙, 전문가 피아노롤 여러 음 선택·이동·복제·삭제','Chord progressions (dark · bright · tense · dreamy · epic, per bar in expert), a chord track (pad · stabs · arpeggio), section endings (riser · drop-out · drum fill), groove/swing, and multi-note select, move, duplicate and delete in the expert piano roll'],
    ['이 구간만 반복 재생, 블록 안 음 미리보기, 구간 시작 효과음, 음 조옮김(▲▼)','Loop just one section, note previews in blocks, section-start effects, transpose (▲▼)'],
    ['완성곡 내보내기: 편집한 곡을 처음부터 끝까지 WAV(무손실) · MP3 파일로','Export the finished song from start to end as WAV (lossless) or MP3'],
    ['편집 되돌리기 · 다시 하기, 단축키, 재생 따라가기, 곡 틀, 첫 마디 채우기, 확대·축소','Editor undo/redo, shortcuts, follow playback, song template, fill from bar 1, zoom'],

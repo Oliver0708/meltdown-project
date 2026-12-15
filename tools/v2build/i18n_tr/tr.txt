@@ -984,3 +984,27 @@
 987|Düzenle sekmesinde bölüm kartları ekle, davul, bas, melodi ve enerjiyi seç; şarkı hazır. "Bütün bir şarkı yap" tek dokunuşla yapar.
 988|Dinle · Çal · kolay düzenleme (bölüm kartlarını birleştir · davul, bas, melodi ve enerji seç · bütün bir şarkı yap · dışa aktar) · Karly rehberi
 989|Kolay modun tamamı + Oluştur (ritim · formül · ses karışımı · filtre·EQ) · adım adım düzenleme (piyano rulo · nota gücü · otomasyon · bölüm kopyala/yapıştır · ölçü cetveli · konum ve seviye göstergeleri) · formüller ve ayrıntılı değerler · kayıt penceresi
+990|Akorlar
+991|Sallantı için her ikinci 16'lığı geriye it
+992|Açıkken sürükleyerek birden çok nota seç, seçilenleri sürükleyerek taşı (Shift+sürükle de olur)
+993|Seç
+994|Seçilen
+995|← → bir adım · Shift ile bir vuruş · ↑ ↓ perde · Esc ile bırak
+996|Akor sesi
+997|Bitiş geçişi
+998|Karanlık
+999|Parlak
+1000|Gergin
+1001|Rüya gibi
+1002|Destansı
+1003|Uzun
+1004|Kesik
+1005|Arpej
+1006|Davul dolgusu
+1007|Akor havası
+1008|Groove
+1009|Düz
+1010|Biraz
+1011|Sallantılı
+1012|Arkasında yeterli yer yok
+1013|Boşluk

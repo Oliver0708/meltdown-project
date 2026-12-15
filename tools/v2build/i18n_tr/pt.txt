@@ -973,3 +973,27 @@
 987|Na aba Editar, adicione cartões de seção e escolha bateria, baixo, melodia e energia para terminar uma música. “Criar uma música inteira” faz tudo de uma vez.
 988|Ouvir · Tocar · edição fácil (montar cartões de seção · escolher bateria, baixo, melodia e energia · criar uma música inteira · exportar) · guia da Karly
 989|Tudo do modo fácil + Criar (batida · fórmula · mixagem · filtro·EQ) · edição passo a passo (piano roll · volume das notas · automação · copiar/colar seções · régua de compassos · medidores de posição e nível) · fórmulas e valores detalhados · janela de registro
+990|Acordes
+991|Atrasa cada segunda semicolcheia para dar swing
+992|Ligado: arraste para escolher várias notas e arraste-as para mover (Shift+arrastar também funciona)
+993|Selecionar
+994|Escolhidas
+995|← → um passo · Shift para um tempo · ↑ ↓ altura · Esc para soltar
+996|Volume dos acordes
+997|Transição final
+998|Escuro
+999|Brilhante
+1000|Tenso
+1001|Sonhador
+1002|Épico
+1003|Pad
+1004|Picado
+1005|Arpejo
+1006|Virada
+1007|Clima dos acordes
+1008|Groove
+1009|Reto
+1010|Um pouco
+1011|Com swing
+1012|Não há espaço suficiente depois
+1013|Corte

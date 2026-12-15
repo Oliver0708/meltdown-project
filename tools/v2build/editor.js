@@ -131,19 +131,20 @@
   <div class="ed-top">
    <button class="vbtn ed-play" data-a="play">${playing()?'■ '+L('정지','Stop'):'▶ '+L('곡 재생','Play song')}</button>
    <button class="vbtn ed-lsel${loopSel?' on':''}" data-a="loopsel" title="${L('고른 구간만 계속 반복해서 들으며 편집','Loop only the selected section while you edit')}">⟳ ${L('이 구간만','This section')}</button>
-   <button class="vbtn" data-a="playsel" title="${L('고른 구간부터','From the selected section')}">▶ ${L('여기부터','From here')}</button>
+   <button class="vbtn md-pro" data-a="playsel" title="${L('고른 구간부터','From the selected section')}">▶ ${L('여기부터','From here')}</button>
    <label class="ed-chk"><input type="checkbox" data-a="loop" ${e.loop?'checked':''}> ${L('반복','Loop')}</label>
    <label class="ed-chk"><input type="checkbox" data-a="boom" ${e.boom?'checked':''}> ${L('끝에 멜트다운','Meltdown at the end')}</label>
    <label class="ed-num">BPM <input type="number" min="60" max="220" step="1" value="${e.bpm}" data-a="bpm"></label>
    <span class="ed-tot">${total(e)} ${L('마디','bars')} · ${fmtT(total(e)*4*60/e.bpm)}</span>
    <button class="vbtn" data-a="undo" title="${L('되돌리기','Undo')} (Ctrl+Z)" ${HIS.length?'':'disabled'}>↶</button><button class="vbtn" data-a="redo" title="${L('다시 하기','Redo')} (Ctrl+Shift+Z)" ${RED.length?'':'disabled'}>↷</button>
-   <label class="ed-chk" title="${L('재생 중인 구간을 자동으로 골라 보여 줘요','Auto-select the section that is playing')}"><input type="checkbox" data-a="follow" ${follow?'checked':''}> ${L('따라가기','Follow')}</label>
+   <label class="ed-chk md-pro" title="${L('재생 중인 구간을 자동으로 골라 보여 줘요','Auto-select the section that is playing')}"><input type="checkbox" data-a="follow" ${follow?'checked':''}> ${L('따라가기','Follow')}</label>
    <button class="vbtn" data-a="exp" title="${L('완성곡을 WAV · MP3 파일로','Export the song as WAV or MP3')}">⤓ ${L('파일로','Export')}</button>
    <button class="vbtn" data-a="tpl" title="${L('인트로·빌드업·드롭·멜트다운 틀로 새로 시작','Start over from an intro · build-up · drop · meltdown template')}">${L('곡 틀','Template')}</button>
-   <button class="vbtn ed-wide" data-a="wide" title="${L('넓게 보기','Wide view')}">⤢</button>
+   <button class="vbtn ed-wide md-pro" data-a="wide" title="${L('넓게 보기','Wide view')}">⤢</button>
   </div>
   ${expHTML()}
-  <div class="ed-keys">${L('단축키','Shortcuts')}: Space ${L('곡 재생','Play song')} · Ctrl+Z ${L('되돌리기','Undo')} · Ctrl+Shift+Z ${L('다시 하기','Redo')} · Ctrl+D ${L('복제','Duplicate')} · Alt+←→ ${L('구간 이동','Move between sections')}</div>
+  <div class="ed-keys md-pro">${L('단축키','Shortcuts')}: Space ${L('곡 재생','Play song')} · Ctrl+Z ${L('되돌리기','Undo')} · Ctrl+Shift+Z ${L('다시 하기','Redo')} · Ctrl+D ${L('복제','Duplicate')} · Alt+←→ ${L('구간 이동','Move between sections')}</div>
+  <div class="ed-easy md-easy"><b>● ${L('쉬운 편집','Easy editing')}</b><span>${L('① 곡 틀로 시작 → ② 블록을 고르고 노트·드럼 칸 누르기 → ③ ▶ 곡 재생 · ⤓ 파일로','① Start from Template → ② pick a block, tap notes and drums → ③ ▶ Play song · ⤓ Export')}</span><button class="vbtn" data-a="gopro" title="${L('오토메이션 · 음색 · 음 길이 · 확대 · 여기부터 재생 · 따라가기 · 넓게 보기','Automation · tone · note length · zoom · play from here · follow · wide view')}">◆ ${L('도구 더 보기','More tools')}</button></div>
   <div class="ed-tl" aria-label="${L('곡 구성','Arrangement')}"><div class="ed-tl-in">${e.sec.map((q,i)=>`<div class="ed-blk${i===selI?' on':''}" data-i="${i}" style="flex:${q.bars} 0 0;--c:${COLORS[q.c]};background-image:url(${thumb(q)})" draggable="true"><b>${q.fx>=0?'⚡ ':''}${esc(q.n)}</b><span>${q.bars}${window.MD_LANG==='ko'?'':' '}${L('마디','bars')}</span><i class="ed-rs" data-rs="${i}" title="${L('끌어서 길이 바꾸기','Drag to change length')}"></i></div>`).join('')}<div class="ed-ph"></div></div></div>
   <div class="ed-secbar">
    <button class="vbtn" data-a="add">+ ${L('구간','Section')}</button><button class="vbtn" data-a="dup">${L('복제','Duplicate')}</button><button class="vbtn" data-a="del">${L('삭제','Delete')}</button>
@@ -152,21 +153,21 @@
    <label class="ed-num">${L('길이','Length')} <input type="number" min="1" max="${MAXBARS}" value="${sec().bars}" data-a="bars"></label>
    <span class="ed-cols">${COLORS.map((c,i)=>`<button class="ed-col${sec().c===i?' on':''}" data-col="${i}" style="background:${c}" aria-label="${L('색','Color')} ${i+1}"></button>`).join('')}</span>
   </div>
-  <div class="ed-views">${[['notes',L('노트','Notes')],['drums',L('드럼','Drums')],['auto',L('오토메이션','Automation')],['layers',L('소리','Sound')]].map(([k,t])=>`<button class="${view===k?'on':''}" data-v="${k}">${t}</button>`).join('')}</div>
+  <div class="ed-views">${[['notes',L('노트','Notes')],['drums',L('드럼','Drums')],['auto',L('오토메이션','Automation')],['layers',L('소리','Sound')]].map(([k,t])=>`<button class="${view===k?'on':''}${k==='auto'?' md-pro':''}" data-v="${k}">${t}</button>`).join('')}</div>
   <div class="ed-view">${viewHTML()}</div>`;
   drawCanvas()}
  function viewHTML(){const q=sec(),e=ED();
   if(view==='notes')return `<div class="ed-tools"><span class="ed-seg">${[['lead',L('리드','Lead')],['bass',L('베이스','Bass')]].map(([k,t])=>`<button class="${inst===k?'on':''}" data-inst="${k}">${t}</button>`).join('')}</span>
-    ${inst==='lead'?`<label class="ed-num">${L('음색','Tone')} <select data-a="wave">${[['sawtooth',L('톱니','Saw')],['square',L('사각','Square')],['triangle',L('삼각','Triangle')],['sine',L('사인','Sine')]].map(([v,t])=>`<option value="${v}" ${e.lead.wave===v?'selected':''}>${t}</option>`).join('')}</select></label>
-    <label class="ed-num">${L('볼륨','Volume')} <input type="range" min="0" max="1" step=".01" value="${e.lead.vol}" data-a="lvol"></label>`:`<span class="ed-hint">${L('베이스는 마디마다 16칸 · 음이 이어지면 길게 울려요','Bass: 16 steps per bar · following empty steps hold the note')}</span>`}
-    ${inst==='lead'?`<span class="ed-seg" title="${L('새 음 길이','New note length')}">${[1,2,4,8].map(v=>`<button class="${nlen===v?'on':''}" data-nlen="${v}">${v===1?'♬':v===2?'♪':v===4?'♩':'𝅗𝅥'}</button>`).join('')}</span>`:''}
+    ${inst==='lead'?`<label class="ed-num md-pro">${L('음색','Tone')} <select data-a="wave">${[['sawtooth',L('톱니','Saw')],['square',L('사각','Square')],['triangle',L('삼각','Triangle')],['sine',L('사인','Sine')]].map(([v,t])=>`<option value="${v}" ${e.lead.wave===v?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label class="ed-num md-pro">${L('볼륨','Volume')} <input type="range" min="0" max="1" step=".01" value="${e.lead.vol}" data-a="lvol"></label>`:`<span class="ed-hint">${L('베이스는 마디마다 16칸 · 음이 이어지면 길게 울려요','Bass: 16 steps per bar · following empty steps hold the note')}</span>`}
+    ${inst==='lead'?`<span class="ed-seg md-pro" title="${L('새 음 길이','New note length')}">${[1,2,4,8].map(v=>`<button class="${nlen===v?'on':''}" data-nlen="${v}">${v===1?'♬':v===2?'♪':v===4?'♩':'𝅗𝅥'}</button>`).join('')}</span>`:''}
     <span class="ed-seg" title="${L('이 구간의 음을 한 칸씩 위아래로','Move this section\'s notes up or down one step')}"><button data-a="tdn" aria-label="${L('아래로','Down')}">▼</button><button data-a="tup" aria-label="${L('위로','Up')}">▲</button></span>
     <button class="vbtn" data-a="fill" title="${L('첫 마디를 이 구간 모든 마디에 복사','Copy bar 1 to every bar of this section')}">${L('첫 마디 채우기','Fill from bar 1')}</button>
-    <span class="ed-seg"><button data-a="zout" aria-label="${L('축소','Zoom out')}">−</button><button data-a="zin" aria-label="${L('확대','Zoom in')}">+</button></span>
+    <span class="ed-seg md-pro"><button data-a="zout" aria-label="${L('축소','Zoom out')}">−</button><button data-a="zin" aria-label="${L('확대','Zoom in')}">+</button></span>
     <button class="vbtn" data-a="clrnotes">${L('지우기','Clear')}</button></div>
     <div class="ed-hint">${inst==='lead'?L('칸을 눌러 음 찍기 · 오른쪽으로 끌면 길게 · 음을 다시 누르면 지워져요','Tap to add a note · drag right to lengthen · tap a note to remove'):L('칸을 눌러 음 찍기 · 다시 누르면 지워져요','Tap to add · tap again to remove')}</div>
     <div class="ed-cvw"><canvas class="ed-cv" data-cv="roll"></canvas></div>`;
-  if(view==='drums')return `<div class="ed-tools"><span class="ed-hint">${L('킥 · 클랩 · 하이햇 · 오픈햇 — 칸을 눌러 켜고 끄기','Kick · Clap · Hat · Open hat — tap to toggle')}</span><button class="vbtn" data-a="cpdrums">${L('지금 비트 가져오기','Use current beat')}</button><button class="vbtn" data-a="fill">${L('첫 마디 채우기','Fill from bar 1')}</button><span class="ed-seg"><button data-a="zout" aria-label="${L('축소','Zoom out')}">−</button><button data-a="zin" aria-label="${L('확대','Zoom in')}">+</button></span><button class="vbtn" data-a="clrdrums">${L('지우기','Clear')}</button></div>
+  if(view==='drums')return `<div class="ed-tools"><span class="ed-hint">${L('킥 · 클랩 · 하이햇 · 오픈햇 — 칸을 눌러 켜고 끄기','Kick · Clap · Hat · Open hat — tap to toggle')}</span><button class="vbtn" data-a="cpdrums">${L('지금 비트 가져오기','Use current beat')}</button><button class="vbtn" data-a="fill">${L('첫 마디 채우기','Fill from bar 1')}</button><span class="ed-seg md-pro"><button data-a="zout" aria-label="${L('축소','Zoom out')}">−</button><button data-a="zin" aria-label="${L('확대','Zoom in')}">+</button></span><button class="vbtn" data-a="clrdrums">${L('지우기','Clear')}</button></div>
     <div class="ed-cvw"><canvas class="ed-cv" data-cv="drums"></canvas></div>`;
   if(view==='auto')return `<div class="ed-tools"><select data-a="lane" aria-label="${L('움직일 손잡이','Knob to automate')}">${LANES().map(([k,t])=>`<option value="${k}" ${lane===k?'selected':''}>${t}${(q.auto[k]&&q.auto[k].length)?' ●':''}</option>`).join('')}</select>
     <button class="vbtn ed-rec${REC?' on':''}" data-a="rec">● ${REC?L('기록 중','Recording'):L('기록','Record')}</button><button class="vbtn" data-a="clrlane">${L('지우기','Clear')}</button></div>
@@ -234,6 +235,7 @@
  pane.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],[data-inst],[data-col],[data-lay],[data-nlen],.ed-blk');if(!t)return;const e2=ED(),q=sec(),a=t.dataset.a;
   if(t.classList.contains('ed-blk')&&!e.target.classList.contains('ed-rs')){selI=+t.dataset.i;try{snd('key')}catch(_){}if(loopSel&&playing()&&PL){PL.sg=buildSong();PL.cur=-1;PL.fired={}}render();return}
   if(t.dataset.v){view=t.dataset.v;render();return}
+  if(t.dataset.a==='gopro'){const c=document.getElementById('vModeChip');c&&c.click();return}
   if(t.dataset.inst){inst=t.dataset.inst;render();return}
   if(t.dataset.nlen){nlen=+t.dataset.nlen;render();return}
   if(t.dataset.col!=null){q.c=+t.dataset.col;render();remember();return}
@@ -296,7 +298,10 @@
  addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||!document.body.classList.contains('ed-on')||pane.hidden)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault();e.stopImmediatePropagation();play(0)},true);
  // 되돌리기(↶) 뒤 화면 갱신
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#undo')&&!pane.hidden)setTimeout(render,30)});
- window.edShow=function(){if(!window.edShow.did){window.edShow.did=1;let w='1';try{w=localStorage.getItem('mdv2-edWide')||'1'}catch(e){}if(innerWidth>760&&w!=='0')document.body.classList.add('ed-wide')}render();requestAnimationFrame(drawCanvas)};
+ // 쉬움 ↔ 전문가: 숨는 도구의 값은 기본으로 돌리고, 숨은 화면에 있었다면 노트로
+ function lvlSync(){if(!(window.mdEasy&&window.mdEasy()))return;if(view==='auto'){view='notes';if(REC)REC=null}zoom=1;nlen=1;follow=true}
+ document.addEventListener('md-lvl',()=>{lvlSync();if(!pane.hidden)render()});
+ window.edShow=function(){lvlSync();if(!window.edShow.did){window.edShow.did=1;let w='1';try{w=localStorage.getItem('mdv2-edWide')||'1'}catch(e){}if(innerWidth>760&&w!=='0')document.body.classList.add('ed-wide')}render();requestAnimationFrame(drawCanvas)};
  addEventListener('resize',()=>{if(!pane.hidden)drawCanvas()});
  let lastED=null;setInterval(()=>{if(!S.ED&&EDKEEP){S.ED=EDKEEP;remember()}else if(S.ED)EDKEEP=S.ED;if(pane.hidden){lastED=S.ED;return}if(S.ED!==lastED){lastED=S.ED;if(!drag&&!rs)render()}},700);
  window.__md={S:()=>S,PL:()=>PL,ctx:()=>ctx,pack:()=>packState(),unpack:t=>unpackState(t)};

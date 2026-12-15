@@ -925,3 +925,12 @@
 928|Yukarı
 929|Bölüm başında efekt
 930|Daha fazla taşınamaz
+931|Kolay düzenleme
+932|① Şablonla başla → ② bir blok seç, nota ve davul kutularına dokun → ③ ▶ Şarkıyı çal · ⤓ Dışa aktar
+933|Otomasyon · ton · nota uzunluğu · yakınlaştırma · buradan çal · takip et · geniş görünüm
+934|Daha fazla araç
+935|Modlar neyi gösterir
+936|Kolay mod yalnızca gerekenleri, uzman mod tüm araçları gösterir
+937|Dinle · Çal · kolay düzenleme (nota · davul · ses · şablon · dışa aktar) · Karly rehberi
+938|Kolay modun tamamı + Oluştur (ritim · formül · ses karışımı · filtre·EQ) · tüm düzenleme araçları (otomasyon · ton · nota uzunluğu · yakınlaştırma · buradan çal · takip et) · formüller ve ayrıntılı değerler · kayıt penceresi
+939|④ Düzenle sekmesinde kendi şarkını yap

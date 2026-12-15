@@ -1,6 +1,9 @@
 // ---------- 쉬움 · 전문가 모드: 처음 고르기 · 위쪽 모드 단추 · 쉬움 모드 길잡이(칼리) ----------
 (function(){
  const B=document.body,KO=()=>window.MD_LANG==='ko',L=(k,e)=>KO()?k:(window.mdX||String)(e),isEasy=()=>B.classList.contains('easy');
+ // ── 모드 구조: 어디서든 mdEasy()로 묻고, 바뀌면 'md-lvl' 이벤트. 화면 요소는 class md-pro(전문가만) / md-easy(쉬움만)
+ window.mdEasy=isEasy;
+ {let last=isEasy();new MutationObserver(()=>{const e=isEasy();if(e!==last){last=e;document.dispatchEvent(new CustomEvent('md-lvl',{detail:{easy:e}}))}}).observe(B,{attributes:true,attributeFilter:['class']})}
  const getLvl=()=>{try{return localStorage.getItem('meltdown-lvl')||'easy'}catch(e){return 'easy'}};
  // ── 위쪽 모드 단추: 지금 모드가 늘 보이고, 누르면 바로 바뀜
  const chip=document.createElement('button');chip.className='vbtn vmode-chip';chip.id='vModeChip';
@@ -34,7 +37,7 @@
   set(el,txt){if(this.cur&&this.cur!==el)this.cur.classList.remove('eg-hl');this.cur=el;if(!el){tip.classList.remove('on');return}el.classList.add('eg-hl');tip.querySelector('span').textContent=txt;tip.classList.add('on');
    const r=el.getBoundingClientRect(),tw=tip.offsetWidth||240,th=tip.offsetHeight||44;let x=r.left+r.width/2-tw/2,y=r.top-th-12;if(y<70)y=r.bottom+12;x=Math.max(10,Math.min(innerWidth-tw-10,x));y=Math.max(10,Math.min(innerHeight-th-10,y));tip.style.transform=`translate(${x|0}px,${y|0}px)`}};
  try{EG.done=localStorage.getItem('mdv2-eguide')==='done'}catch(e){}
- document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pre'))EG.picked=true},true);
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pre'))EG.picked=true;if(e.target.closest&&e.target.closest('[data-t=edit]'))EG.ed=true},true);
  document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#macros'))EG.knob=true},true);
  let lastStep=-1;
  setInterval(()=>{const on=isEasy()&&!EG.done&&B.classList.contains('ui-in')&&!tutOn&&!window.__mdSig&&pick.hidden&&!B.classList.contains('vshow');
@@ -44,6 +47,7 @@
   if(!EG.picked){st=0;el=document.getElementById('pre');txt=L('① 마음에 드는 분위기 카드를 하나 눌러 보세요','① Tap a mood card you like')}
   else if(!play&&EG.playT<1){st=1;el=document.getElementById('go');txt=L('② 이제 이 버튼으로 재생!','② Now press play!')}
   else if(!EG.knob){st=2;el=document.getElementById('macros');txt=L('③ 손잡이를 좌우로 밀어 보세요. 소리가 바뀌어요','③ Slide a knob left and right')}
+  else if(!EG.ed&&Date.now()-(EG.t3||(EG.t3=Date.now()))<9000&&(el=[...document.querySelectorAll('[data-t=edit]')].find(b=>b.offsetParent))){st=4;txt=L('④ 편집 탭에서 나만의 곡을 만들어 봐요','④ Build your own song in the Edit tab')}
   else{st=3;el=document.getElementById('vModeChip');txt=L('잘했어요! 더 섬세하게 만들고 싶으면 전문가 모드로 🐾','Nice! Try expert mode for finer control 🐾')}
   // 보이지 않는 곳(다른 탭)이면 듣기 탭으로 안내
   if(st<3&&el&&!el.offsetParent){el=document.querySelector('#vSeg1 [data-t=listen]')||document.querySelector('#vSeg2 [data-t=listen]');txt=L('듣기 칸으로 가 볼까요?','Go to the Listen tab')}

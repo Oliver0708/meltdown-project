@@ -923,3 +923,12 @@
 928|Lên
 929|Hiệu ứng khi bắt đầu đoạn
 930|Không thể dời thêm
+931|Chỉnh sửa dễ
+932|① Bắt đầu từ mẫu → ② chọn một khối, chạm ô nốt và trống → ③ ▶ Phát bài · ⤓ Xuất
+933|Tự động hóa · âm sắc · độ dài nốt · thu phóng · phát từ đây · theo dõi · xem rộng
+934|Thêm công cụ
+935|Mỗi chế độ hiển thị gì
+936|Chế độ dễ chỉ hiện những thứ cần thiết, chế độ chuyên gia hiện mọi công cụ
+937|Nghe · Chơi · chỉnh sửa dễ (nốt · trống · âm thanh · mẫu · xuất) · hướng dẫn của Karly
+938|Toàn bộ chế độ dễ + Tạo (nhịp · công thức · chỉnh âm · bộ lọc·EQ) · mọi công cụ chỉnh sửa (tự động hóa · âm sắc · độ dài nốt · thu phóng · phát từ đây · theo dõi) · công thức và giá trị chi tiết · cửa sổ nhật ký
+939|④ Tự làm bài hát của bạn ở thẻ Chỉnh sửa

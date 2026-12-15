@@ -920,3 +920,12 @@
 928|Hoch
 929|Effekt am Anfang des Teils
 930|Weiter geht es nicht
+931|Einfaches Bearbeiten
+932|① Mit Vorlage starten → ② Block wählen, Noten und Drums antippen → ③ ▶ Song abspielen · ⤓ Exportieren
+933|Automation · Klang · Notenlänge · Zoom · Ab hier abspielen · Folgen · Breite Ansicht
+934|Mehr Werkzeuge
+935|Was jeder Modus zeigt
+936|Der einfache Modus zeigt das Wesentliche, der Expertenmodus alle Werkzeuge
+937|Hören · Spielen · einfaches Bearbeiten (Noten · Drums · Sound · Vorlage · Export) · Karlys Anleitung
+938|Alles aus dem einfachen Modus + Erstellen (Beat · Formel · Sound-Mix · Filter·EQ) · alle Bearbeitungswerkzeuge (Automation · Klang · Notenlänge · Zoom · Ab hier abspielen · Folgen) · Formeln und Detailwerte · Logfenster
+939|④ Bau im Tab „Bearbeiten“ deinen eigenen Song

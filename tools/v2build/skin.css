@@ -1171,3 +1171,11 @@ body.ed-on .eg-hl{outline:none!important;animation:none!important}
 .ed-blk{background-size:100% 100%;background-repeat:no-repeat;background-blend-mode:screen}
 .ed-lsel.on{background:var(--acc);color:#000}
 .ed-fx{margin-bottom:6px}
+
+/* ── 모드 구조: md-pro = 전문가 모드에서만 · md-easy = 쉬움 모드에서만 (.adv는 예전 이름, 같은 뜻) */
+body.easy .md-pro{display:none!important}
+body:not(.easy) .md-easy{display:none!important}
+.ed-easy{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;padding:7px 10px;border:1px dashed var(--line,#2a5);border-radius:6px;font-size:12.5px;color:var(--dim,#9c9)}
+.ed-easy b{color:var(--acc,#7f7);font-weight:600}.ed-easy span{flex:1 1 260px}.ed-easy .vbtn{min-height:30px;font-size:12px;padding:0 10px}
+.vlvrow>div{min-width:0;flex:1}.vlv{margin-top:6px;display:grid;gap:6px;opacity:.75}.vlv>div{display:grid;grid-template-columns:auto 1fr;gap:10px;white-space:normal;line-height:1.5}.vlv b{color:var(--acc,#7f7);font-weight:600;white-space:nowrap}
+@media(max-width:600px){.ed-easy span{display:none}.ed-easy{padding:5px 8px;justify-content:space-between}}

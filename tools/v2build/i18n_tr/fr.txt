@@ -916,3 +916,12 @@
 928|Monter
 929|Effet au début de la section
 930|Impossible d'aller plus loin
+931|Édition facile
+932|① Partez d’un modèle → ② choisissez un bloc, touchez les notes et la batterie → ③ ▶ Lire le morceau · ⤓ Exporter
+933|Automation · timbre · durée de note · zoom · lire d’ici · suivre · vue large
+934|Plus d’outils
+935|Ce que montre chaque mode
+936|Le mode facile montre l’essentiel, le mode expert montre tous les outils
+937|Écouter · Jouer · édition facile (notes · batterie · son · modèle · export) · guide de Karly
+938|Tout le mode facile + Créer (rythme · formule · mixage · filtre·EQ) · tous les outils d’édition (automation · timbre · durée de note · zoom · lire d’ici · suivre) · formules et valeurs détaillées · fenêtre de journal
+939|④ Créez votre propre morceau dans l’onglet Éditer

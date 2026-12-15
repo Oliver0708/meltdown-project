@@ -923,3 +923,12 @@
 928|Naik
 929|Efek di awal bagian
 930|Tidak bisa digeser lagi
+931|Edit mudah
+932|① Mulai dari templat → ② pilih blok, ketuk not dan drum → ③ ▶ Putar lagu · ⤓ Ekspor
+933|Otomasi · nada · panjang not · zoom · putar dari sini · ikuti · tampilan lebar
+934|Alat lainnya
+935|Isi tiap mode
+936|Mode mudah hanya menampilkan yang penting, mode ahli menampilkan semua alat
+937|Dengar · Main · edit mudah (not · drum · suara · templat · ekspor) · panduan Karly
+938|Semua isi mode mudah + Buat (ketukan · rumus · campuran suara · filter·EQ) · semua alat edit (otomasi · nada · panjang not · zoom · putar dari sini · ikuti) · rumus dan nilai rinci · jendela log
+939|④ Buat lagumu sendiri di tab Edit

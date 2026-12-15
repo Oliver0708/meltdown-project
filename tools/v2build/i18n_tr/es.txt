@@ -916,3 +916,12 @@
 928|Subir
 929|Efecto al empezar la sección
 930|No se puede mover más
+931|Edición fácil
+932|① Empieza con una plantilla → ② elige un bloque y toca notas y batería → ③ ▶ Reproducir canción · ⤓ Exportar
+933|Automatización · timbre · duración de nota · zoom · reproducir desde aquí · seguir · vista amplia
+934|Más herramientas
+935|Qué muestra cada modo
+936|El modo fácil muestra lo esencial; el modo experto muestra todas las herramientas
+937|Escuchar · Tocar · edición fácil (notas · batería · sonido · plantilla · exportar) · guía de Karly
+938|Todo el modo fácil + Crear (ritmo · fórmula · mezcla de sonido · filtro·EQ) · todas las herramientas de edición (automatización · timbre · duración de nota · zoom · reproducir desde aquí · seguir) · fórmulas y valores detallados · ventana de registro
+939|④ Crea tu propia canción en la pestaña Editar

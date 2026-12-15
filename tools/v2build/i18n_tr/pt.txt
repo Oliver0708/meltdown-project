@@ -914,3 +914,12 @@
 928|Subir
 929|Efeito no início da seção
 930|Não dá para mover mais
+931|Edição fácil
+932|① Comece com um modelo → ② escolha um bloco e toque nas notas e na bateria → ③ ▶ Tocar música · ⤓ Exportar
+933|Automação · timbre · duração da nota · zoom · tocar daqui · seguir · visão ampla
+934|Mais ferramentas
+935|O que cada modo mostra
+936|O modo fácil mostra o essencial; o modo especialista mostra todas as ferramentas
+937|Ouvir · Tocar · edição fácil (notas · bateria · som · modelo · exportar) · guia da Karly
+938|Tudo do modo fácil + Criar (batida · fórmula · mixagem · filtro·EQ) · todas as ferramentas de edição (automação · timbre · duração da nota · zoom · tocar daqui · seguir) · fórmulas e valores detalhados · janela de registro
+939|④ Crie sua própria música na aba Editar

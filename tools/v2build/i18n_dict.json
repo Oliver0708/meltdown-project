@@ -862,7 +862,16 @@
   "아래로": "Down",
   "위로": "Up",
   "구간 시작 효과음": "Effect at section start",
-  "더 옮길 수 없어요": "Can not move further"
+  "더 옮길 수 없어요": "Can not move further",
+  "쉬움 모드": "Easy mode",
+  "쉬운 편집": "Easy editing",
+  "① 곡 틀로 시작 → ② 블록을 고르고 노트·드럼 칸 누르기 → ③ ▶ 곡 재생 · ⤓ 파일로": "① Start from Template → ② pick a block, tap notes and drums → ③ ▶ Play song · ⤓ Export",
+  "오토메이션 · 음색 · 음 길이 · 확대 · 여기부터 재생 · 따라가기 · 넓게 보기": "Automation · tone · note length · zoom · play from here · follow · wide view",
+  "도구 더 보기": "More tools",
+  "모드별 차이": "What each mode shows",
+  "쉬움 모드는 꼭 필요한 것만, 전문가 모드는 모든 도구를 보여 줘요": "Easy mode shows the essentials; expert mode shows every tool",
+  "듣기 · 연주하기 · 쉬운 편집(노트 · 드럼 · 소리 · 곡 틀 · 파일로) · 칼리 길잡이": "Listen · Play · easy editing (notes · drums · sound · template · export) · Karly guide",
+  "쉬움 모드 전부 + 만들기(비트 · 원곡 수식 · 소리 조절 · 필터·EQ) · 편집 도구 전부(오토메이션 · 음색 · 음 길이 · 확대 · 여기부터 재생 · 따라가기) · 수식과 세부 값 · 기록 창": "Everything in easy mode + Make (beat · formula · sound mix · filter·EQ) · every edit tool (automation · tone · note length · zoom · play from here · follow) · formulas and detailed values · log window"
  },
  "t": [
   [

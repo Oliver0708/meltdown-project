@@ -1016,3 +1016,5 @@
 1021|Klik ikon pasang aplikasi di kanan bilah alamat, atau menu (⋯) → Aplikasi → "Instal situs ini sebagai aplikasi"
 1022|Klik ikon pasang di kanan bilah alamat, atau item pasang aplikasi di menu Whale
 1023|Klik ikon pasang di kanan bilah alamat, atau menu (⋮) → Transmisi, simpan, dan bagikan → Instal
+1024|File pintasan sudah diunduh. Pindahkan ke desktop lalu klik dua kali untuk membuka game
+1025|Buka menu browser lalu ketuk "Tambahkan ke Layar utama"

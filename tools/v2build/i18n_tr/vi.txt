@@ -1016,3 +1016,5 @@
 1021|Nhấn biểu tượng cài ứng dụng ở bên phải thanh địa chỉ, hoặc menu (⋯) → Ứng dụng → "Cài đặt trang web này dưới dạng ứng dụng"
 1022|Nhấn biểu tượng cài đặt ở bên phải thanh địa chỉ, hoặc mục cài ứng dụng trong menu Whale
 1023|Nhấn biểu tượng cài đặt ở bên phải thanh địa chỉ, hoặc menu (⋮) → Truyền, lưu và chia sẻ → Cài đặt
+1024|Đã tải tệp lối tắt. Chuyển nó ra màn hình nền và nhấp đúp để mở trò chơi
+1025|Mở menu trình duyệt và chạm "Thêm vào màn hình chính"

@@ -241,13 +241,15 @@ insUpd();
 $v('vInstall').addEventListener('click',async()=>{if(isSA())return;
  const d=getDIP();if(d){clrDIP();try{await d.prompt();const r=await d.userChoice;if(r&&r.outcome==='accepted')insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')}catch(e){}return}
  const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const onSite=/github\.io$/.test(location.hostname)&&(top===self||insW()!==window);
- const again='이미 설치했다면 바탕화면이나 앱 목록에서 열어 주세요';
- if(!onSite)insUpd('사이트 주소(oliver0708.github.io/meltdown-project)에서 열어야 설치할 수 있어요');
- else if(ios)insUpd('Safari 아래쪽 공유 버튼 → "홈 화면에 추가"를 눌러 주세요');
- else if(/Firefox\//.test(ua))insUpd('Firefox는 사이트를 앱으로 설치하는 기능이 없어요. Chrome · Edge · 웨일에서 이 주소를 열어 설치해 주세요');
- else if(/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\/|Whale|OPR|SamsungBrowser/.test(ua))insUpd('Safari 메뉴 막대의 파일 → "Dock에 추가"를 눌러 주세요');
- else if(/Edg\//.test(ua))insUpd(['주소창 오른쪽의 앱 설치 아이콘, 또는 메뉴(⋯) → 앱 → "이 사이트를 앱으로 설치"를 눌러 주세요',again]);
- else if(/Whale\//.test(ua))insUpd(['주소창 오른쪽의 설치 아이콘, 또는 웨일 메뉴에서 앱 설치 항목을 눌러 주세요',again]);
- else insUpd(['주소창 오른쪽의 설치 아이콘, 또는 메뉴(⋮) → 전송, 저장, 공유 → 앱 설치를 눌러 주세요',again])});
+ if(ios){insUpd('Safari 아래쪽 공유 버튼 → "홈 화면에 추가"를 눌러 주세요');return}
+ if(/Android/.test(ua)){insUpd('브라우저 메뉴 → "홈 화면에 추가"를 눌러 주세요');return}
+ // 설치 창을 못 띄우는 브라우저: 바탕화면 바로가기 파일을 내려받게 함 (어느 브라우저든 됨)
+ const SITE='https://oliver0708.github.io/meltdown-project/',url=/github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):SITE;
+ const mac=/Mac OS X|Macintosh/.test(ua),lin=/Linux/.test(ua)&&!/Android/.test(ua),name='PROJECT MELTDOWN';
+ const f=mac?[name+'.webloc','<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>'+url+'</string></dict></plist>\n','application/octet-stream']
+  :lin?[name+'.desktop','[Desktop Entry]\nType=Link\nName='+name+'\nURL='+url+'\nIcon=web-browser\n','application/octet-stream']
+  :[name+'.url','[InternetShortcut]\r\nURL='+url+'\r\n','application/octet-stream'];
+ const blob=new Blob([f[1]],{type:f[2]}),done=()=>insUpd('바로가기 파일을 받았어요. 바탕화면으로 옮겨 두고 더블클릭하면 게임이 열려요');
+ try{if(typeof DL!=='undefined'&&DL&&DL.save){await DL.save({filename:f[0],data:blob});done();return}}catch(e){if(e&&e.code==='declined')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f[0];document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);done()}catch(e){insUpd('사이트 주소(oliver0708.github.io/meltdown-project)에서 열어야 설치할 수 있어요')}});
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)&&!window.MD_WP&&top===self)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

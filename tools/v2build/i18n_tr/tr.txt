@@ -1018,3 +1018,5 @@
 1021|Adres çubuğunun sağındaki uygulama yükleme simgesine ya da menü (⋯) → Uygulamalar → "Bu siteyi uygulama olarak yükle"ye tıkla
 1022|Adres çubuğunun sağındaki yükleme simgesine ya da Whale menüsündeki uygulama yükleme öğesine tıkla
 1023|Adres çubuğunun sağındaki yükleme simgesine ya da menü (⋮) → Yayınla, kaydet ve paylaş → Yükle'ye tıkla
+1024|Kısayol dosyası indirildi. Masaüstüne taşı ve oyunu açmak için çift tıkla
+1025|Tarayıcı menüsünü aç ve "Ana ekrana ekle"ye dokun

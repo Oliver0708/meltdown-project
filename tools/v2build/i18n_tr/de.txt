@@ -1013,3 +1013,5 @@
 1021|Klicke auf das App-Installationssymbol rechts in der Adressleiste oder Menü (⋯) → Apps → „Diese Website als App installieren“
 1022|Klicke auf das Installationssymbol rechts in der Adressleiste oder den App-Installieren-Eintrag im Whale-Menü
 1023|Klicke auf das Installationssymbol rechts in der Adressleiste oder Menü (⋮) → Streamen, speichern und teilen → Installieren
+1024|Verknüpfung heruntergeladen. Leg sie auf den Desktop und öffne das Spiel per Doppelklick
+1025|Öffne das Browsermenü und tippe auf „Zum Startbildschirm hinzufügen“

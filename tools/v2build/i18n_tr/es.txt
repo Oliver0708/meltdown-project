@@ -1009,3 +1009,5 @@
 1021|Pulsa el icono de instalar app a la derecha de la barra de direcciones, o menú (⋯) → Aplicaciones → «Instalar este sitio como una aplicación»
 1022|Pulsa el icono de instalar a la derecha de la barra de direcciones, o la opción de instalar app del menú de Whale
 1023|Pulsa el icono de instalar a la derecha de la barra de direcciones, o menú (⋮) → Enviar, guardar y compartir → Instalar
+1024|Acceso directo descargado. Muévelo al escritorio y haz doble clic para abrir el juego
+1025|Abre el menú del navegador y toca «Añadir a pantalla de inicio»

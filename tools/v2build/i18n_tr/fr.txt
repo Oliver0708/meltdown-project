@@ -1009,3 +1009,5 @@
 1021|Cliquez sur l’icône d’installation d’app à droite de la barre d’adresse, ou menu (⋯) → Applications → « Installer ce site en tant qu’application »
 1022|Cliquez sur l’icône d’installation à droite de la barre d’adresse, ou sur l’option d’installation d’app du menu Whale
 1023|Cliquez sur l’icône d’installation à droite de la barre d’adresse, ou menu (⋮) → Caster, enregistrer et partager → Installer
+1024|Raccourci téléchargé. Placez-le sur le bureau et double-cliquez pour ouvrir le jeu
+1025|Ouvrez le menu du navigateur et touchez « Ajouter à l’écran d’accueil »

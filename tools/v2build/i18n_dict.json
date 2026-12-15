@@ -954,7 +954,9 @@
   "Safari 메뉴 막대의 파일 → \"Dock에 추가\"를 눌러 주세요": "In the Safari menu bar, choose File → \"Add to Dock\"",
   "주소창 오른쪽의 앱 설치 아이콘, 또는 메뉴(⋯) → 앱 → \"이 사이트를 앱으로 설치\"를 눌러 주세요": "Click the app install icon at the right of the address bar, or menu (⋯) → Apps → \"Install this site as an app\"",
   "주소창 오른쪽의 설치 아이콘, 또는 웨일 메뉴에서 앱 설치 항목을 눌러 주세요": "Click the install icon at the right of the address bar, or the app install item in the Whale menu",
-  "주소창 오른쪽의 설치 아이콘, 또는 메뉴(⋮) → 전송, 저장, 공유 → 앱 설치를 눌러 주세요": "Click the install icon at the right of the address bar, or menu (⋮) → Cast, save, and share → Install"
+  "주소창 오른쪽의 설치 아이콘, 또는 메뉴(⋮) → 전송, 저장, 공유 → 앱 설치를 눌러 주세요": "Click the install icon at the right of the address bar, or menu (⋮) → Cast, save, and share → Install",
+  "바로가기 파일을 받았어요. 바탕화면으로 옮겨 두고 더블클릭하면 게임이 열려요": "Shortcut file downloaded. Move it to your desktop and double-click it to open the game",
+  "브라우저 메뉴 → \"홈 화면에 추가\"를 눌러 주세요": "Open the browser menu and tap \"Add to Home screen\""
  },
  "t": [
   [

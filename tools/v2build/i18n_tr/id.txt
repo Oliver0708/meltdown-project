@@ -848,3 +848,39 @@
 853|Tanpa bingkai mengikuti ukuran jendela · mode lain memperbesar/memperkecil resolusi yang dipilih
 854|Mengikuti ukuran jendela
 855|Mengubah ukuran jendela memperbesar/memperkecil seluruh gambar
+856|Kecerahan filter
+857|Intro
+858|Laguku
+859|Berhenti
+860|Putar lagu
+861|Dari bagian yang dipilih
+862|Dari sini
+863|Ulang
+864|Meltdown di akhir
+865|bar
+866|Tampilan lebar
+867|Susunan lagu
+868|Seret untuk ubah panjang
+869|Bagian
+870|Duplikat
+871|Nama bagian
+872|Panjang
+873|Warna
+874|Not
+875|Otomasi
+876|Lead
+877|Bass: 16 langkah per bar · langkah kosong sesudahnya menahan nada
+878|Ketuk untuk menaruh not · seret ke kanan untuk memanjangkan · ketuk not untuk menghapus
+879|Ketuk untuk menaruh · ketuk lagi untuk menghapus
+880|Kick · Clap · Hat · Open hat — ketuk untuk nyala/mati
+881|Pakai ketukan sekarang
+882|Kenop yang diotomasi
+883|Merekam
+884|Ketuk untuk menaruh titik · seret untuk memindah · ketuk dua kali untuk menghapus · nyalakan Rekam lalu putar kenop saat diputar
+885|Pilih suara yang berbunyi di bagian ini. Tidak dipilih = pengaturanmu sekarang.
+886|tetap
+887|Tanpa titik: kenop ini tetap pada nilainya sekarang
+888|Hat
+889|Tidak bisa menambah bagian lagi (maks. 32 · 256 bar)
+890|Putar kenop saat lagu diputar. Ketuk lagi untuk berhenti merekam.
+891|Edit

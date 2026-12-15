@@ -850,3 +850,39 @@
 853|Kenarlıksız pencere boyutunu izler · diğerleri seçilen çözünürlüğü ölçekler
 854|Pencere boyutunu izler
 855|Pencereyi yeniden boyutlandırınca tüm görüntü ölçeklenir
+856|Filtre parlaklığı
+857|Giriş
+858|Parçam
+859|Durdur
+860|Parçayı çal
+861|Seçili bölümden
+862|Buradan
+863|Döngü
+864|Sonunda erime
+865|ölçü
+866|Geniş görünüm
+867|Parça düzeni
+868|Uzunluğu değiştirmek için sürükle
+869|Bölüm
+870|Çoğalt
+871|Bölüm adı
+872|Uzunluk
+873|Renk
+874|Notalar
+875|Otomasyon
+876|Lead
+877|Bas: ölçü başına 16 adım · sonraki boş adımlar notayı uzatır
+878|Nota koymak için dokun · uzatmak için sağa sürükle · silmek için notaya dokun
+879|Koymak için dokun · silmek için tekrar dokun
+880|Kick · Clap · Hat · Açık hat — açıp kapatmak için dokun
+881|Şu anki ritmi kullan
+882|Otomasyon düğmesi
+883|Kaydediliyor
+884|Nokta eklemek için dokun · taşımak için sürükle · silmek için çift dokun · Kaydı açıp çalarken düğmeyi çevir
+885|Bu bölümde çalacak sesleri seç. Seçmezsen mevcut ayarların kalır.
+886|olduğu gibi
+887|Nokta yok: bu düğme mevcut değerinde kalır
+888|Hat
+889|Daha fazla bölüm eklenemez (en fazla 32 · 256 ölçü)
+890|Çalarken düğmeyi çevir. Kaydı durdurmak için tekrar dokun.
+891|Düzenle

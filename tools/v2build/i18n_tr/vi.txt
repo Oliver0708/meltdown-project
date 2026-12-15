@@ -848,3 +848,39 @@
 853|Không viền theo kích thước cửa sổ · các chế độ khác phóng to/thu nhỏ theo độ phân giải đã chọn
 854|Theo kích thước cửa sổ
 855|Đổi kích thước cửa sổ sẽ phóng to/thu nhỏ cả màn hình
+856|Độ sáng bộ lọc
+857|Mở đầu
+858|Bài của tôi
+859|Dừng
+860|Phát bài
+861|Từ đoạn đã chọn
+862|Từ đây
+863|Lặp lại
+864|Kết thúc bằng tan chảy
+865|ô nhịp
+866|Xem rộng
+867|Cấu trúc bài
+868|Kéo để đổi độ dài
+869|Đoạn
+870|Nhân bản
+871|Tên đoạn
+872|Độ dài
+873|Màu
+874|Nốt
+875|Tự động hóa
+876|Giai điệu
+877|Bass: 16 ô mỗi ô nhịp · ô trống phía sau giữ nốt
+878|Chạm để thêm nốt · kéo sang phải để kéo dài · chạm vào nốt để xóa
+879|Chạm để thêm · chạm lại để xóa
+880|Kick · Clap · Hat · Open hat — chạm để bật/tắt
+881|Dùng nhịp hiện tại
+882|Núm cần tự động hóa
+883|Đang ghi
+884|Chạm để thêm điểm · kéo để di chuyển · chạm hai lần để xóa · bật Ghi rồi xoay núm khi đang phát
+885|Chọn âm thanh phát trong đoạn này. Không chọn thì giữ thiết lập hiện tại.
+886|giữ nguyên
+887|Không có điểm: núm này giữ giá trị hiện tại
+888|Hat
+889|Không thể thêm đoạn (tối đa 32 · 256 ô nhịp)
+890|Xoay núm khi đang phát. Chạm lại để dừng ghi.
+891|Chỉnh sửa

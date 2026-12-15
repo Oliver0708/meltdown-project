@@ -839,3 +839,39 @@
 853|Sem bordas segue o tamanho da janela · os outros escalam a resolução escolhida
 854|Segue o tamanho da janela
 855|Redimensionar a janela escala a imagem inteira
+856|Brilho do filtro
+857|Intro
+858|Minha música
+859|Parar
+860|Tocar música
+861|A partir da seção escolhida
+862|Daqui
+863|Repetir
+864|Fusão no final
+865|compassos
+866|Visão ampla
+867|Estrutura
+868|Arraste para mudar a duração
+869|Seção
+870|Duplicar
+871|Nome da seção
+872|Duração
+873|Cor
+874|Notas
+875|Automação
+876|Melodia
+877|Baixo: 16 passos por compasso · passos vazios seguintes prolongam a nota
+878|Toque para pôr uma nota · arraste para a direita para alongar · toque na nota para remover
+879|Toque para pôr · toque de novo para remover
+880|Bumbo · Palmas · Chimbal · Chimbal aberto — toque para ligar
+881|Usar a batida atual
+882|Botão a automatizar
+883|Gravando
+884|Toque para adicionar pontos · arraste para mover · toque duas vezes para remover · ligue Gravar e gire o botão enquanto toca
+885|Escolha quais sons tocam nesta seção. Sem escolha = sua configuração atual.
+886|igual
+887|Sem pontos: este botão mantém o valor atual
+888|Chimbal
+889|Não cabem mais seções (máx. 32 · 256 compassos)
+890|Gire o botão enquanto toca. Toque de novo para parar de gravar.
+891|Editar

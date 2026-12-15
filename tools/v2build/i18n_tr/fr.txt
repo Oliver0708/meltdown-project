@@ -841,3 +841,39 @@
 853|Sans bordure suit la taille de la fenêtre · les autres mettent à l'échelle la résolution choisie
 854|Suit la taille de la fenêtre
 855|Redimensionner la fenêtre met toute l'image à l'échelle
+856|Luminosité du filtre
+857|Intro
+858|Mon morceau
+859|Arrêter
+860|Lire le morceau
+861|Depuis la section choisie
+862|D'ici
+863|Boucle
+864|Fusion à la fin
+865|mesures
+866|Vue large
+867|Structure
+868|Faites glisser pour changer la durée
+869|Section
+870|Dupliquer
+871|Nom de la section
+872|Durée
+873|Couleur
+874|Notes
+875|Automation
+876|Lead
+877|Basse : 16 pas par mesure · les pas vides suivants prolongent la note
+878|Touchez pour poser une note · glissez à droite pour l'allonger · touchez une note pour l'effacer
+879|Touchez pour poser · touchez encore pour effacer
+880|Grosse caisse · Clap · Charley · Charley ouvert — touchez pour activer
+881|Utiliser le rythme actuel
+882|Bouton à automatiser
+883|Enregistrement
+884|Touchez pour ajouter des points · glissez pour les déplacer · double-touchez pour effacer · activez Enregistrer et tournez le bouton pendant la lecture
+885|Choisissez les sons de cette section. Sans choix = vos réglages actuels.
+886|tel quel
+887|Sans points : ce bouton garde sa valeur actuelle
+888|Charley
+889|Impossible d'ajouter plus de sections (max. 32 · 256 mesures)
+890|Tournez le bouton pendant la lecture. Touchez encore pour arrêter l'enregistrement.
+891|Éditer

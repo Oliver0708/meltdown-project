@@ -1104,3 +1104,44 @@ body.lab-on{overflow:hidden}
 .vDispSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
 .vDispSeg .vbtn{min-height:38px;font-size:12px;padding:0 6px}.vDispSeg .vbtn.on{background:var(--acc);color:#000;text-shadow:none}
 #vDisp select:disabled{opacity:.4}
+/* ---------- 편집 탭 ---------- */
+#vSeg1,#vSeg2{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+#p-edit{display:flex;flex-direction:column;gap:8px;font-size:13px}
+#p-edit[hidden]{display:none}
+.ed-top,.ed-secbar,.ed-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#p-edit .vbtn{min-height:32px;font-size:12px;padding:0 10px}
+.ed-play{min-width:104px}.ed-play[data-on=true]{background:var(--acc);color:#000;text-shadow:none}
+.ed-chk{display:inline-flex;align-items:center;gap:4px;font-size:12px;opacity:.9;cursor:pointer}
+.ed-num{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.ed-num input[type=number],.ed-name{width:62px;min-height:30px;background:rgba(0,0,0,.4);border:1px solid var(--accD,rgba(125,255,154,.35));color:inherit;font:inherit;padding:0 6px;border-radius:2px}
+.ed-name{width:120px}
+.ed-num select,#p-edit .ed-tools>select{min-height:30px;background:rgba(0,0,0,.5);border:1px solid var(--accD,rgba(125,255,154,.35));color:inherit;font:inherit;border-radius:2px;padding:0 6px}
+.ed-tot{margin-left:auto;font:12px var(--mono,ui-monospace,monospace);opacity:.75}
+.ed-tl{overflow-x:auto;border:1px solid var(--accD,rgba(125,255,154,.3));border-radius:3px;background:rgba(0,0,0,.35);padding:6px}
+.ed-tl-in{position:relative;display:flex;gap:3px;min-width:100%;height:46px}
+.ed-blk{position:relative;min-width:44px;display:flex;flex-direction:column;justify-content:center;padding:0 8px;border-radius:3px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:var(--c);cursor:pointer;overflow:hidden;user-select:none}
+.ed-blk b{font:700 12px var(--mono,ui-monospace,monospace);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-blk span{font-size:10px;opacity:.75}
+.ed-blk.on{background:color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 0 0 2px var(--c) inset}
+.ed-rs{position:absolute;right:0;top:0;bottom:0;width:10px;cursor:ew-resize;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 50%,transparent))}
+.ed-ph{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 8px #fff;display:none;pointer-events:none}
+.ed-cols{display:inline-flex;gap:4px}.ed-col{width:20px;height:20px;min-height:0;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer}.ed-col.on{border-color:#fff}
+.ed-views{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.ed-views button,.ed-seg button{min-height:32px;font-size:12px;background:none;border:1px solid var(--accD,rgba(125,255,154,.3));color:inherit;cursor:pointer;border-radius:2px}
+.ed-views button.on,.ed-seg button.on{background:var(--acc);color:#000}
+.ed-seg{display:inline-flex;gap:2px}.ed-seg button{padding:0 12px}
+.ed-hint{font-size:11px;opacity:.65;line-height:1.45}
+.ed-cvw{position:relative;overflow:auto;max-height:44vh;border:1px solid var(--accD,rgba(125,255,154,.25));border-radius:3px;touch-action:none}
+.ed-cv{display:block;cursor:crosshair}
+.ed-cph{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.85);pointer-events:none;display:none}
+.ed-rec.on{background:#ff5a5a;color:#000;border-color:#ff5a5a;animation:edRec 1s steps(2) infinite}
+@keyframes edRec{50%{opacity:.6}}
+.ed-layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.ed-lay{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:6px 8px;background:rgba(0,0,0,.35);border:1px solid var(--accD,rgba(125,255,154,.3));color:inherit;font:inherit;font-size:12px;cursor:pointer;border-radius:3px;text-align:left}
+.ed-lay small{font:10px var(--mono,ui-monospace,monospace);opacity:.6}
+.ed-lay.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.ed-lay.on small{color:var(--acc);opacity:1}
+.ed-lay.off{opacity:.45;text-decoration:line-through}
+/* PC: 편집 탭은 넓은 작업 창 */
+@media (min-width:761px){
+ body.ed-on.ed-wide .vpanel{left:16px;right:16px;width:auto;top:auto;bottom:112px;height:min(62vh,640px)}
+}

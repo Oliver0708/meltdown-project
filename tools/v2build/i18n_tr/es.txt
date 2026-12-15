@@ -841,3 +841,39 @@
 853|Sin bordes sigue el tamaño de la ventana · los demás escalan la resolución elegida
 854|Sigue el tamaño de la ventana
 855|Al cambiar el tamaño de la ventana, toda la imagen se escala
+856|Brillo del filtro
+857|Intro
+858|Mi canción
+859|Detener
+860|Reproducir canción
+861|Desde la sección elegida
+862|Desde aquí
+863|Repetir
+864|Fusión al final
+865|compases
+866|Vista amplia
+867|Estructura
+868|Arrastra para cambiar la duración
+869|Sección
+870|Duplicar
+871|Nombre de la sección
+872|Duración
+873|Color
+874|Notas
+875|Automatización
+876|Melodía
+877|Bajo: 16 pasos por compás · los pasos vacíos siguientes alargan la nota
+878|Toca para poner una nota · arrastra a la derecha para alargarla · toca una nota para quitarla
+879|Toca para poner · toca otra vez para quitar
+880|Bombo · Palmas · Charles · Charles abierto — toca para activar
+881|Usar el ritmo actual
+882|Perilla a automatizar
+883|Grabando
+884|Toca para añadir puntos · arrastra para moverlos · doble toque para borrar · activa Grabar y mueve la perilla mientras suena
+885|Elige qué sonidos suenan en esta sección. Sin elegir = tu configuración actual.
+886|igual
+887|Sin puntos: esta perilla mantiene su valor actual
+888|Charles
+889|No caben más secciones (máx. 32 · 256 compases)
+890|Mueve la perilla mientras suena. Toca otra vez para dejar de grabar.
+891|Editar

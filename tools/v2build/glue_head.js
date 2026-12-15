@@ -51,17 +51,17 @@ function karVoice(t,soft){if(!SND||!introDone||(typeof WP!=='undefined'&&WP.on))
 document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('button,.cell');if(!b||b.id==='go'||b.closest('.vseg')||b.classList.contains('fx'))return;snd('up')},{passive:true});
 
 // ---------- 탭 ----------
-const TN={listen:['LISTEN.EXE','듣기'],make:['MAKE.EXE','만들기'],play:['PLAY.EXE','연주하기']};let vt='listen',vs='beat';
+const TN={listen:['LISTEN.EXE','듣기'],make:['MAKE.EXE','만들기'],play:['PLAY.EXE','연주하기'],edit:['EDIT.EXE','편집']};let vt='listen',vs='beat';
 function moveInd(seg){const on=seg.querySelector('button.on'),ind=seg.querySelector('.ind');if(!on||!on.offsetWidth)return;ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'}
 function vTab(t,quiet){if(t!==vt&&!quiet)snd('tab');vt=t;['vSeg1','vSeg2'].forEach(id=>{const sg=$v(id);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const ind=sg.querySelector('.ind');ind.classList.add('squish');setTimeout(()=>ind.classList.remove('squish'),260);moveInd(sg)});
  $v('vPt').textContent=TN[t][0];$v('vPt2').textContent=TN[t][1];$v('vGb').textContent=TN[t][0];$v('vGt').textContent=TN[t][1]+' ▾';$v('vSub').hidden=t!=='make';
- showTab(t==='listen'?'quick':t==='play'?'play':vs);$v('vPanel').classList.remove('min');vb.scrollTop=0}
+ showTab(t==='listen'?'quick':t==='play'?'play':t==='edit'?'edit':vs);document.body.classList.toggle('ed-on',t==='edit');if(t==='edit'&&window.edShow)setTimeout(edShow,0);setTimeout(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))},60);setTimeout(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))},520);$v('vPanel').classList.remove('min');vb.scrollTop=0}
 function vSubTab(s2){vs=s2;$v('vSub').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===s2));showTab(s2);vb.scrollTop=0;snd('tab')}
 ['vSeg1','vSeg2'].forEach(id=>$v(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)vTab(b.dataset.t)}));
 $v('vSub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vSubTab(b.dataset.s)});
 $v('vGrip').addEventListener('click',()=>$v('vPanel').classList.toggle('min'));
 addEventListener('resize',()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))});
-{let t0b='quick';try{t0b=localStorage.getItem('meltdown-tab')||'quick'}catch(e){}if(['beat','formula','sound','filter','meter'].includes(t0b)){vs=t0b;$v('vSub').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===vs));vTab('make',1)}else vTab(t0b==='play'?'play':'listen',1)}
+{let t0b='quick';try{t0b=localStorage.getItem('meltdown-tab')||'quick'}catch(e){}if(['beat','formula','sound','filter','meter'].includes(t0b)){vs=t0b;$v('vSub').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===vs));vTab('make',1)}else if(t0b==='edit')vTab('edit',1);else vTab(t0b==='play'?'play':'listen',1)}
 
 // ---------- 시트 (내보내기 · 화면 꾸미기) ----------
 const SHEETS=['vExpS','vSetS'];function vSheet(id){SHEETS.forEach(s2=>$v(s2).classList.toggle('on',s2===id));$v('vVeil').classList.toggle('on',!!id);if(id)snd('open');if(id==='vSetS')requestAnimationFrame(drawPatThumbs)}

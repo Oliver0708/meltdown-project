@@ -885,3 +885,19 @@
 890|Xoay núm khi đang phát. Chạm lại để dừng ghi.
 891|Chỉnh sửa
 892|Độ dài nốt mới
+893|Không còn gì để hoàn tác
+894|Làm lại
+895|Tự chọn đoạn đang phát
+896|Theo dõi
+897|Bắt đầu lại từ mẫu mở đầu · dâng trào · bùng nổ · tan chảy
+898|Mẫu
+899|Phím tắt
+900|Chuyển đoạn
+901|Sao chép ô nhịp 1 sang mọi ô nhịp của đoạn này
+902|Lấp từ ô nhịp 1
+903|Thu nhỏ
+904|Phóng to
+905|Đã lấp mọi ô nhịp từ ô nhịp 1
+906|Thay bài hiện tại bằng mẫu? (Có thể hoàn tác)
+907|Dâng trào
+908|Mẫu đã sẵn sàng. Hãy thêm nốt và trống cho từng đoạn.

@@ -7,6 +7,7 @@
    ['피아노롤: 새 리드 악기와 베이스 음을 마디 단위로 찍기','Piano roll: write notes for a new lead instrument and the bass, bar by bar'],
    ['구간별 드럼 패턴, 구간마다 켤 소리 고르기','Per-section drum patterns and per-section sound layers'],
    ['오토메이션: 손잡이 움직임을 곡선으로 그리거나 재생하며 기록','Automation: draw knob curves or record them while playing'],
+   ['편집 되돌리기 · 다시 하기, 단축키, 재생 따라가기, 곡 틀, 첫 마디 채우기, 확대·축소','Editor undo/redo, shortcuts, follow playback, song template, fill from bar 1, zoom'],
    ['만든 곡은 내 리믹스 저장 · 공유 링크에 그대로 담겨요','Songs are kept in saved remixes and share links']]],
   ['2.3','2026-12-14',[
    ['지하 연구소 이스터에그: 입구 3곳과 발견 기록','Underground lab easter egg: three entrances and a discovery log'],

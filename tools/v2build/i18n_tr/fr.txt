@@ -878,3 +878,19 @@
 890|Tournez le bouton pendant la lecture. Touchez encore pour arrêter l'enregistrement.
 891|Éditer
 892|Durée de la nouvelle note
+893|Plus rien à annuler
+894|Rétablir
+895|Sélectionne tout seul la section en cours
+896|Suivre
+897|Recommencer avec un modèle intro · montée · drop · fusion
+898|Modèle
+899|Raccourcis
+900|Passer d'une section à l'autre
+901|Copier la mesure 1 dans toutes les mesures de cette section
+902|Remplir depuis la mesure 1
+903|Dézoomer
+904|Zoomer
+905|Toutes les mesures remplies depuis la 1
+906|Remplacer ce morceau par un modèle ? (Annulable)
+907|Montée
+908|Modèle prêt. Remplissez chaque section de notes et de batterie.

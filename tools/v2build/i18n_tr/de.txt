@@ -882,3 +882,19 @@
 890|Dreh den Regler, während es spielt. Erneut tippen beendet die Aufnahme.
 891|Bearbeiten
 892|Länge neuer Noten
+893|Nichts mehr rückgängig zu machen
+894|Wiederholen
+895|Spielenden Teil automatisch auswählen
+896|Folgen
+897|Neu starten mit Vorlage Intro · Aufbau · Drop · Kernschmelze
+898|Vorlage
+899|Tastenkürzel
+900|Zwischen Teilen wechseln
+901|Takt 1 in alle Takte dieses Teils kopieren
+902|Aus Takt 1 füllen
+903|Verkleinern
+904|Vergrößern
+905|Alle Takte aus Takt 1 gefüllt
+906|Diesen Song durch eine Vorlage ersetzen? (Rückgängig möglich)
+907|Aufbau
+908|Vorlage bereit. Fülle jeden Teil mit Noten und Drums.

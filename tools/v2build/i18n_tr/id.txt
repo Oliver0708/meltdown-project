@@ -885,3 +885,19 @@
 890|Putar kenop saat lagu diputar. Ketuk lagi untuk berhenti merekam.
 891|Edit
 892|Panjang not baru
+893|Tidak ada lagi yang bisa dibatalkan
+894|Ulangi
+895|Pilih otomatis bagian yang sedang diputar
+896|Ikuti
+897|Mulai ulang dari templat intro · build-up · drop · meltdown
+898|Templat
+899|Pintasan
+900|Pindah antarbagian
+901|Salin bar 1 ke semua bar di bagian ini
+902|Isi dari bar 1
+903|Perkecil
+904|Perbesar
+905|Semua bar diisi dari bar 1
+906|Ganti lagu ini dengan templat? (Bisa dibatalkan)
+907|Build-up
+908|Templat siap. Isi tiap bagian dengan not dan drum.

@@ -876,3 +876,19 @@
 890|Gire o botão enquanto toca. Toque de novo para parar de gravar.
 891|Editar
 892|Duração da nota nova
+893|Não há nada para desfazer
+894|Refazer
+895|Seleciona sozinho a seção que está tocando
+896|Seguir
+897|Recomeçar com modelo intro · subida · drop · fusão
+898|Modelo
+899|Atalhos
+900|Mover entre seções
+901|Copiar o compasso 1 para todos os compassos desta seção
+902|Preencher a partir do compasso 1
+903|Afastar
+904|Aproximar
+905|Todos os compassos preenchidos a partir do 1
+906|Substituir esta música por um modelo? (Dá para desfazer)
+907|Subida
+908|Modelo pronto. Preencha cada seção com notas e bateria.

@@ -887,3 +887,19 @@
 890|Çalarken düğmeyi çevir. Kaydı durdurmak için tekrar dokun.
 891|Düzenle
 892|Yeni nota uzunluğu
+893|Geri alınacak bir şey yok
+894|Yinele
+895|Çalan bölümü otomatik seç
+896|Takip et
+897|Giriş · yükseliş · drop · erime şablonuyla yeniden başla
+898|Şablon
+899|Kısayollar
+900|Bölümler arası geçiş
+901|1. ölçüyü bu bölümün tüm ölçülerine kopyala
+902|1. ölçüden doldur
+903|Uzaklaştır
+904|Yakınlaştır
+905|Tüm ölçüler 1. ölçüden dolduruldu
+906|Bu parça şablonla değiştirilsin mi? (Geri alınabilir)
+907|Yükseliş
+908|Şablon hazır. Her bölümü notalar ve davullarla doldur.

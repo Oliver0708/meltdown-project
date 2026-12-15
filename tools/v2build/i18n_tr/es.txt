@@ -878,3 +878,19 @@
 890|Mueve la perilla mientras suena. Toca otra vez para dejar de grabar.
 891|Editar
 892|Duración de la nota nueva
+893|No hay nada que deshacer
+894|Rehacer
+895|Selecciona sola la sección que suena
+896|Seguir
+897|Empezar de nuevo con plantilla intro · subida · drop · fusión
+898|Plantilla
+899|Atajos
+900|Moverse entre secciones
+901|Copiar el compás 1 a todos los compases de esta sección
+902|Rellenar desde el compás 1
+903|Alejar
+904|Acercar
+905|Todos los compases rellenados desde el 1
+906|¿Reemplazar esta canción por una plantilla? (Puedes deshacer)
+907|Subida
+908|Plantilla lista. Rellena cada sección con notas y batería.

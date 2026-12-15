@@ -1146,3 +1146,18 @@ body.lab-on{overflow:hidden}
 @media (min-width:761px){
  body.ed-on.ed-wide .vpanel{left:16px;right:16px;width:auto;top:auto;bottom:112px;height:min(62vh,640px)}
 }
+/* 편집 탭 디테일 */
+.ed-lay{min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.ed-layers{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+body.ed-on #vEgTip{display:none!important}
+@media (max-width:760px) and (orientation:portrait){
+ body.ed-on .vpanel:not(.min){height:max(300px,calc(100vh - 290px - env(safe-area-inset-bottom) - env(safe-area-inset-top)))}
+ @supports (height:100dvh){body.ed-on .vpanel:not(.min){height:max(300px,calc(100dvh - 290px - env(safe-area-inset-bottom) - env(safe-area-inset-top)))}}
+ #p-edit .ed-tot{margin-left:0}
+ .ed-cvw{max-height:52vh}
+}
+.ed-keys{font:10px var(--mono,ui-monospace,monospace);opacity:.5;letter-spacing:.02em}
+@media (pointer:coarse){.ed-keys{display:none}}
+#p-edit .vbtn:disabled{opacity:.35}
+.ed-num{white-space:nowrap}
+body.ed-on .eg-hl{outline:none!important;animation:none!important}

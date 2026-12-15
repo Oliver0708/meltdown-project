@@ -891,5 +891,21 @@
 "No room for more sections (max 32 · 256 bars)",
 "Move the knob while it plays. Tap again to stop recording.",
 "Edit",
-"New note length"
+"New note length",
+"Nothing to undo",
+"Redo",
+"Auto-select the section that is playing",
+"Follow",
+"Start over from an intro · build-up · drop · meltdown template",
+"Template",
+"Shortcuts",
+"Move between sections",
+"Copy bar 1 to every bar of this section",
+"Fill from bar 1",
+"Zoom out",
+"Zoom in",
+"Filled every bar from bar 1",
+"Replace this song with a template? (You can undo)",
+"Build-up",
+"Template ready. Fill each section with notes and drums."
 ]

@@ -824,7 +824,23 @@
   "구간을 더 넣을 수 없어요 (최대 32개 · 256마디)": "No room for more sections (max 32 · 256 bars)",
   "재생하면서 손잡이를 돌려 보세요. 다시 누르면 기록이 멈춰요.": "Move the knob while it plays. Tap again to stop recording.",
   "편집": "Edit",
-  "새 음 길이": "New note length"
+  "새 음 길이": "New note length",
+  "더 되돌릴 게 없어요": "Nothing to undo",
+  "다시 하기": "Redo",
+  "재생 중인 구간을 자동으로 골라 보여 줘요": "Auto-select the section that is playing",
+  "따라가기": "Follow",
+  "인트로·빌드업·드롭·멜트다운 틀로 새로 시작": "Start over from an intro · build-up · drop · meltdown template",
+  "곡 틀": "Template",
+  "단축키": "Shortcuts",
+  "구간 이동": "Move between sections",
+  "첫 마디를 이 구간 모든 마디에 복사": "Copy bar 1 to every bar of this section",
+  "첫 마디 채우기": "Fill from bar 1",
+  "축소": "Zoom out",
+  "확대": "Zoom in",
+  "첫 마디를 모든 마디에 채웠어요": "Filled every bar from bar 1",
+  "지금 곡을 지우고 곡 틀로 새로 시작할까요? (되돌리기로 되돌릴 수 있어요)": "Replace this song with a template? (You can undo)",
+  "빌드업": "Build-up",
+  "곡 틀을 깔았어요. 구간마다 음과 드럼을 채워 보세요.": "Template ready. Fill each section with notes and drums."
  },
  "t": [
   [

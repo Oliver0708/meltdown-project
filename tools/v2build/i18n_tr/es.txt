@@ -1011,3 +1011,23 @@
 1023|Pulsa el icono de instalar a la derecha de la barra de direcciones, o menú (⋮) → Enviar, guardar y compartir → Instalar
 1024|Acceso directo descargado. Muévelo al escritorio y haz doble clic para abrir el juego
 1025|Abre el menú del navegador y toca «Añadir a pantalla de inicio»
+1026|Continuar
+1027|Tutorial
+1028|Controles
+1029|Volver al título
+1030|Salir del juego
+1031|Reproducir · parar
+1032|Abrir · cerrar menú
+1033|Teclas de fórmula (Tocar)
+1034|Bajar · subir octava
+1035|Copiar · pegar sección
+1036|Borrar notas elegidas
+1037|En pausa
+1038|Confirmar
+1039|¿Volver a la pantalla de título? Tu canción y tus ajustes se guardan.
+1040|Restablecer valores
+1041|Opción
+1042|Categoría
+1043|¿Restablecer los ajustes de gráficos, sonido y pantalla y reiniciar? (El idioma, las canciones y los remixes se mantienen)
+1044|Controles básicos
+1045|Volver

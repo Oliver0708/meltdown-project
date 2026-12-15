@@ -464,7 +464,7 @@
   if(!(window.mdEasy&&window.mdEasy())&&view==='notes'&&inst==='lead'){const SS=selOf();
    if(m&&k==='a'){e.preventDefault();e.stopImmediatePropagation();sec().L.forEach(n=>SS.add(n));render();return}
    if(SS.size){if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();e.stopImmediatePropagation();selDel();return}
-    if(e.key==='Escape'){SS.clear();render();return}
+    if(e.key==='Escape'){e.preventDefault();SS.clear();render();return}
     if(m&&k==='d'){e.preventDefault();e.stopImmediatePropagation();selDup();return}
     const ar={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(ar&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();selMove(ar[0]*(e.shiftKey&&ar[0]?4:1),ar[1]);return}}}
   if(m&&(k==='c'||k==='v')&&!(window.mdEasy&&window.mdEasy())&&!(getSelection&&String(getSelection()))){e.preventDefault();e.stopImmediatePropagation();if(k==='c'){const b=pane.querySelector('[data-a=copy]');b&&b.click()}else{const sl=pane.querySelector('[data-a=paste]');if(sl){sl.value='all';sl.dispatchEvent(new Event('change',{bubbles:true}))}}return}

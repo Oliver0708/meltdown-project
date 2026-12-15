@@ -1018,3 +1018,23 @@
 1023|Nhấn biểu tượng cài đặt ở bên phải thanh địa chỉ, hoặc menu (⋮) → Truyền, lưu và chia sẻ → Cài đặt
 1024|Đã tải tệp lối tắt. Chuyển nó ra màn hình nền và nhấp đúp để mở trò chơi
 1025|Mở menu trình duyệt và chạm "Thêm vào màn hình chính"
+1026|Tiếp tục
+1027|Hướng dẫn
+1028|Phím điều khiển
+1029|Về màn hình tiêu đề
+1030|Thoát trò chơi
+1031|Phát · dừng
+1032|Mở · đóng menu
+1033|Phím công thức (Chơi)
+1034|Hạ · nâng quãng tám
+1035|Sao chép · dán đoạn
+1036|Xóa nốt đã chọn
+1037|Tạm dừng
+1038|Xác nhận
+1039|Quay về màn hình tiêu đề? Bài hát và cài đặt vẫn được lưu.
+1040|Khôi phục mặc định
+1041|Mục
+1042|Danh mục
+1043|Khôi phục cài đặt đồ họa, âm thanh và màn hình về mặc định rồi khởi động lại? (Ngôn ngữ, bài hát và bản phối vẫn giữ)
+1044|Điều khiển cơ bản
+1045|Quay lại

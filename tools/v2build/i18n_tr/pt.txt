@@ -1009,3 +1009,23 @@
 1023|Clique no ícone de instalar à direita da barra de endereços, ou menu (⋮) → Transmitir, salvar e compartilhar → Instalar
 1024|Atalho baixado. Mova para a área de trabalho e clique duas vezes para abrir o jogo
 1025|Abra o menu do navegador e toque em “Adicionar à tela inicial”
+1026|Continuar
+1027|Tutorial
+1028|Controles
+1029|Voltar ao título
+1030|Sair do jogo
+1031|Tocar · parar
+1032|Abrir · fechar menu
+1033|Teclas de fórmula (Tocar)
+1034|Oitava abaixo · acima
+1035|Copiar · colar seção
+1036|Apagar notas escolhidas
+1037|Pausado
+1038|Confirmar
+1039|Voltar à tela de título? Sua música e suas configurações ficam salvas.
+1040|Restaurar padrões
+1041|Item
+1042|Categoria
+1043|Restaurar as configurações de gráficos, som e tela e reiniciar? (Idioma, músicas e remixes ficam)
+1044|Controles básicos
+1045|Voltar

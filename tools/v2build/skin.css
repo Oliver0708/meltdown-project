@@ -1235,3 +1235,56 @@ body:not(.easy) .md-easy{display:none!important}
 .ed-chords select.own{opacity:1;border-color:var(--acc,#7dff9a);color:var(--acc,#7dff9a)}
 .ed-selc{font-variant-numeric:tabular-nums;color:#fff}
 .ed-swv{display:inline-block;min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+/* ── ESC 일시정지 메뉴 */
+#mdPause{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(0,4,2,.62);backdrop-filter:blur(3px);opacity:0;transition:opacity .16s}
+#mdPause.on{opacity:1}
+#mdPause[hidden]{display:none}
+.mp-win{width:min(420px,calc(100% - 32px));background:rgba(1,10,5,.94);border:1px solid var(--vline,rgba(125,255,154,.4));box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 40px var(--accD,rgba(125,255,154,.15)),inset 0 0 24px var(--accD,rgba(125,255,154,.1));border-radius:4px;padding:0 0 12px;font-family:var(--mono)}
+.mp-hd{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--accD,rgba(125,255,154,.25));font-size:12px;color:var(--acc)}
+.mp-hd b{background:var(--acc);color:#000;padding:1px 6px;letter-spacing:.08em}
+.mp-logo{display:flex;flex-direction:column;align-items:center;gap:2px;padding:22px 0 14px;color:var(--acc)}
+.mp-logo span{letter-spacing:.6em;font-size:12px;opacity:.8;padding-left:.6em}
+.mp-logo b{font-size:30px;letter-spacing:.12em;text-shadow:0 0 18px var(--accA,rgba(125,255,154,.5))}
+.mp-menu nav{display:flex;flex-direction:column;gap:6px;padding:4px 28px 6px}
+.mp-i{position:relative;min-height:46px;font:700 15px var(--mono);letter-spacing:.14em;color:var(--acc);background:transparent;border:1px solid transparent;border-radius:3px;cursor:pointer;text-align:center}
+.mp-i.on,.mp-i:focus-visible{background:var(--acc);color:#000;outline:none;box-shadow:0 0 16px var(--accA,rgba(125,255,154,.45))}
+.mp-i.on::before{content:'▶';position:absolute;left:12px;font-size:11px;top:50%;transform:translateY(-50%)}
+.mp-i.warn{color:#ff8b7d}.mp-i.warn.on{background:#ff6a5c;color:#000}
+.mp-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px 0;font-size:11px;opacity:.75;color:var(--acc)}
+.mp-menu .mp-foot{justify-content:center}
+.mp-b{font:700 12px var(--mono);color:var(--acc);background:transparent;border:1px solid var(--vline,rgba(125,255,154,.4));border-radius:3px;padding:6px 12px;cursor:pointer}
+.mp-b:focus-visible,.mp-b:hover{background:var(--acc);color:#000;outline:none}
+.mp-keys{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;padding:16px 18px 6px;color:var(--acc)}
+.mp-keys h4{margin:0 0 8px;font-size:12px;letter-spacing:.2em;opacity:.7}
+.mp-keys div{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12.5px}
+.mp-keys kbd{min-width:84px;text-align:center;font:700 11px var(--mono);padding:3px 6px;border:1px solid var(--vline,rgba(125,255,154,.4));border-bottom-width:2px;border-radius:3px;background:rgba(0,0,0,.4)}
+.mp-keys span{font-family:var(--sans);opacity:.9}
+#mdPause:has(.mp-keys) .mp-win{width:min(720px,calc(100% - 32px))}
+@media(max-width:620px){.mp-keys{grid-template-columns:1fr}}
+.mp-off{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--acc);font-family:var(--mono);cursor:pointer}
+.mp-off i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc);animation:mpOff 1.6s ease-in-out infinite}
+.mp-off small{opacity:.6}
+#mdPause:has(.mp-off){background:#000}
+@keyframes mpOff{50%{opacity:.25}}
+/* ── 설정: PC에서는 게임 옵션처럼 큰 화면 · 왼쪽 분류 · 오른쪽 항목 · 아래 도움말 줄 */
+.vsfoot{display:none}
+@media (min-width:761px){
+ #vSetS.vsheet{left:50%;top:50%;bottom:auto;width:min(1100px,calc(100vw - 80px));height:min(760px,calc(100vh - 80px));max-height:none;padding:0;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr auto;transform:translate(-50%,-50%) scale(.97);transform-origin:50% 50%;visibility:hidden;transition:transform .18s ease,opacity .18s,visibility 0s .18s}
+ #vSetS.vsheet.on{transform:translate(-50%,-50%) scale(1);visibility:visible;transition:transform .18s ease,opacity .18s}
+ #vSetS .vtbar{grid-column:1/-1;padding:10px 14px;margin:0}
+ #vSetS .vstabs{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:6px;margin:0;padding:18px 14px;border-right:1px solid var(--accD,rgba(125,255,154,.25));background:rgba(0,0,0,.25)}
+ #vSetS .vstabs button{text-align:left;font-size:15px;letter-spacing:.14em;padding:14px 16px;position:relative}
+ #vSetS .vstabs button.on::after{content:'▶';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:10px}
+ #vSetS .vstabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+ #vSetS .vsb{grid-column:2;grid-row:2;padding:14px 30px 26px;font-size:14.5px}
+ #vSetS .vsec{margin-top:20px;font-size:12px;letter-spacing:.2em}
+ #vSetS .vrow{padding:13px 12px;margin:0 -12px;border-radius:3px;transition:background .12s}
+ #vSetS .vrow:hover,#vSetS .vrow:focus-within{background:rgba(125,255,154,.06);background:color-mix(in srgb,var(--acc) 7%,transparent)}
+ #vSetS .vrow b{font-size:15px}
+ #vSetS .vnote{font-size:12.5px}
+ #vSetS .vsb button:focus-visible,#vSetS .vsb input:focus-visible,#vSetS .vsb select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+ #vSetS .vsfoot{grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:14px;padding:10px 14px;border-top:1px solid var(--accD,rgba(125,255,154,.25));background:rgba(0,0,0,.3)}
+ #vSetS .vsfoot .vs-hint{flex:1;text-align:center;font:11px var(--mono);opacity:.7;letter-spacing:.06em}
+ #vSetS .vsfoot .vbtn{min-height:34px;padding:0 14px;font-size:12px}
+ body.vset-on #vVeil.on{background:rgba(0,4,2,.7);backdrop-filter:blur(2px)}
+}

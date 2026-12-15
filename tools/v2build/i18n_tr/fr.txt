@@ -1011,3 +1011,23 @@
 1023|Cliquez sur l’icône d’installation à droite de la barre d’adresse, ou menu (⋮) → Caster, enregistrer et partager → Installer
 1024|Raccourci téléchargé. Placez-le sur le bureau et double-cliquez pour ouvrir le jeu
 1025|Ouvrez le menu du navigateur et touchez « Ajouter à l’écran d’accueil »
+1026|Reprendre
+1027|Tutoriel
+1028|Commandes
+1029|Retour à l’écran titre
+1030|Quitter le jeu
+1031|Lecture · arrêt
+1032|Ouvrir · fermer le menu
+1033|Touches de formule (Jouer)
+1034|Octave plus bas · plus haut
+1035|Copier · coller une section
+1036|Supprimer les notes choisies
+1037|En pause
+1038|Valider
+1039|Revenir à l’écran titre ? Votre morceau et vos réglages sont conservés.
+1040|Rétablir les valeurs
+1041|Option
+1042|Catégorie
+1043|Rétablir les réglages graphiques, sonores et d’affichage par défaut et redémarrer ? (Langue, morceaux et remixes conservés)
+1044|Commandes de base
+1045|Retour

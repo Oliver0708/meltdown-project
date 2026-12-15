@@ -956,7 +956,27 @@
   "주소창 오른쪽의 설치 아이콘, 또는 웨일 메뉴에서 앱 설치 항목을 눌러 주세요": "Click the install icon at the right of the address bar, or the app install item in the Whale menu",
   "주소창 오른쪽의 설치 아이콘, 또는 메뉴(⋮) → 전송, 저장, 공유 → 앱 설치를 눌러 주세요": "Click the install icon at the right of the address bar, or menu (⋮) → Cast, save, and share → Install",
   "바로가기 파일을 받았어요. 바탕화면으로 옮겨 두고 더블클릭하면 게임이 열려요": "Shortcut file downloaded. Move it to your desktop and double-click it to open the game",
-  "브라우저 메뉴 → \"홈 화면에 추가\"를 눌러 주세요": "Open the browser menu and tap \"Add to Home screen\""
+  "브라우저 메뉴 → \"홈 화면에 추가\"를 눌러 주세요": "Open the browser menu and tap \"Add to Home screen\"",
+  "계속하기": "Resume",
+  "튜토리얼": "Tutorial",
+  "조작키 안내": "Controls",
+  "시작 화면으로": "Back to title",
+  "게임 종료": "Quit game",
+  "재생 · 정지": "Play · stop",
+  "메뉴 열기 · 닫기": "Open · close menu",
+  "수식 건반 (연주하기)": "Formula keys (Play tab)",
+  "옥타브 내리기 · 올리기": "Octave down · up",
+  "구간 복사 · 붙여넣기": "Copy · paste section",
+  "고른 음 지우기": "Delete selected notes",
+  "일시 정지": "Paused",
+  "확인": "Confirm",
+  "시작 화면으로 돌아갈까요? 지금 곡과 설정은 그대로 저장돼요.": "Return to the title screen? Your song and settings are saved.",
+  "기본값으로 되돌리기": "Restore defaults",
+  "항목": "Item",
+  "분류": "Category",
+  "그래픽 · 소리 · 화면 설정을 처음 값으로 되돌리고 다시 시작할까요? (언어 · 곡 · 리믹스는 그대로예요)": "Restore graphics, sound and display settings to their defaults and restart? (Language, songs and remixes stay)",
+  "기본 조작": "Basic controls",
+  "뒤로 가기": "Go back"
  },
  "t": [
   [

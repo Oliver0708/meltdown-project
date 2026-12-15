@@ -215,7 +215,7 @@
  const VW=2.2,VB=5.75+VW;   // VW: 자리에 앉은 뒤 전원을 켜기까지 쉬는 시간
  function pwrHide(){const pw=document.getElementById('pwr');if(pw&&!pw.classList.contains('gone'))pw.classList.add('void')}
  // ── 게임을 켜자마자(타이틀 전): 광과민성·공포 요소 주의와 헤드셋 권장. 눌러서 확인해야 넘어감
- function mdWarn(next,now){const prevT=window.__mdTitle;window.__mdTitle=1;const w=document.createElement('div');w.id='mdWarn';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+ function mdWarn(next,now){try{if(sessionStorage.getItem('md-ret')==='1'){sessionStorage.removeItem('md-ret');next();return}}catch(e){}const prevT=window.__mdTitle;window.__mdTitle=1;const w=document.createElement('div');w.id='mdWarn';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
   w.innerHTML=`<div class="mw-box"><div class="mw-hd"><span class="mw-tag">NOTICE.TXT</span><span class="mw-tt">시작하기 전에</span></div>
   <div class="mw-it"><div class="mw-ic">⚠</div><div><h3>광과민성 발작 주의</h3><p>이 게임에는 빠르게 깜빡이는 빛, 강한 섬광, 화면 흔들림이 나옵니다. 드물게 이런 빛 때문에 발작을 일으키는 분이 있습니다. 본인이나 가족 중 발작이나 뇌전증을 겪은 적이 있다면 시작하기 전에 의사와 상담하세요. 어지러움, 시야 이상, 눈이나 얼굴 떨림, 경련이 느껴지면 바로 멈추고 쉬세요.</p><p class="mw-sm">섬광과 화면 흔들림은 설정의 그래픽 탭에서 끌 수 있습니다.</p><button class="mw-calm" type="button" aria-pressed="false"><span>섬광·흔들림 줄이기</span><b>[ OFF ]</b></button><p class="mw-sm mw-auto" hidden>기기에서 '동작 줄이기'가 켜져 있어서 미리 줄여 두었어요.</p></div></div>
   <div class="mw-it"><div class="mw-ic">☢</div><div><h3>공포 요소</h3><p>일부 장면에 갑작스러운 큰 소리, 긴장감을 주는 연출, 공포 요소가 들어 있습니다.</p></div></div>

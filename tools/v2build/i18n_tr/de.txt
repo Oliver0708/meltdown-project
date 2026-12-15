@@ -1015,3 +1015,23 @@
 1023|Klicke auf das Installationssymbol rechts in der Adressleiste oder Menü (⋮) → Streamen, speichern und teilen → Installieren
 1024|Verknüpfung heruntergeladen. Leg sie auf den Desktop und öffne das Spiel per Doppelklick
 1025|Öffne das Browsermenü und tippe auf „Zum Startbildschirm hinzufügen“
+1026|Weiter
+1027|Tutorial
+1028|Steuerung
+1029|Zum Titelbildschirm
+1030|Spiel beenden
+1031|Abspielen · Stopp
+1032|Menü öffnen · schließen
+1033|Formeltasten (Spielen)
+1034|Oktave runter · hoch
+1035|Teil kopieren · einfügen
+1036|Ausgewählte Noten löschen
+1037|Pausiert
+1038|Bestätigen
+1039|Zum Titelbildschirm zurück? Song und Einstellungen bleiben gespeichert.
+1040|Standard wiederherstellen
+1041|Eintrag
+1042|Kategorie
+1043|Grafik-, Sound- und Anzeigeeinstellungen auf Standard zurücksetzen und neu starten? (Sprache, Songs und Remixe bleiben)
+1044|Grundsteuerung
+1045|Zurück

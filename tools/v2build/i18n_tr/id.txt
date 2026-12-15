@@ -1018,3 +1018,23 @@
 1023|Klik ikon pasang di kanan bilah alamat, atau menu (⋮) → Transmisi, simpan, dan bagikan → Instal
 1024|File pintasan sudah diunduh. Pindahkan ke desktop lalu klik dua kali untuk membuka game
 1025|Buka menu browser lalu ketuk "Tambahkan ke Layar utama"
+1026|Lanjutkan
+1027|Tutorial
+1028|Kontrol
+1029|Kembali ke judul
+1030|Keluar game
+1031|Putar · berhenti
+1032|Buka · tutup menu
+1033|Tombol rumus (Main)
+1034|Oktaf turun · naik
+1035|Salin · tempel bagian
+1036|Hapus not terpilih
+1037|Dijeda
+1038|Konfirmasi
+1039|Kembali ke layar judul? Lagu dan pengaturanmu tetap tersimpan.
+1040|Kembalikan bawaan
+1041|Item
+1042|Kategori
+1043|Kembalikan pengaturan grafis, suara, dan layar ke bawaan lalu mulai ulang? (Bahasa, lagu, dan remix tetap ada)
+1044|Kontrol dasar
+1045|Kembali

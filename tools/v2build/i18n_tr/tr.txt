@@ -1020,3 +1020,23 @@
 1023|Adres çubuğunun sağındaki yükleme simgesine ya da menü (⋮) → Yayınla, kaydet ve paylaş → Yükle'ye tıkla
 1024|Kısayol dosyası indirildi. Masaüstüne taşı ve oyunu açmak için çift tıkla
 1025|Tarayıcı menüsünü aç ve "Ana ekrana ekle"ye dokun
+1026|Devam et
+1027|Eğitim
+1028|Kontroller
+1029|Başlık ekranına dön
+1030|Oyundan çık
+1031|Çal · durdur
+1032|Menüyü aç · kapat
+1033|Formül tuşları (Çal)
+1034|Oktav aşağı · yukarı
+1035|Bölümü kopyala · yapıştır
+1036|Seçili notaları sil
+1037|Duraklatıldı
+1038|Onayla
+1039|Başlık ekranına dönülsün mü? Şarkın ve ayarların kayıtlı kalır.
+1040|Varsayılanları geri yükle
+1041|Öğe
+1042|Kategori
+1043|Grafik, ses ve ekran ayarları varsayılana döndürülüp yeniden başlatılsın mı? (Dil, şarkılar ve remiksler kalır)
+1044|Temel kontroller
+1045|Geri

@@ -55,8 +55,9 @@ setInterval(petMood,500);
 function petHide(){if(PET.el)PET.el.classList.remove('on');PET.mode='off';PET.next=performance.now()/1000+(WP.on?(20+Math.random()*25)*(PET.freq||1):60+Math.random()*60)}
 let petPrev=performance.now()/1000;
 function petTick(){requestAnimationFrame(petTick);const now=performance.now()/1000,dt=Math.min(.05,now-petPrev);petPrev=now;
- if(PET.mode==='off'){if(PET.on&&(!WP.on||WP.karly)&&introDone&&!tutOn&&!document.hidden&&now>PET.next)petSpawn();return}
- if(tutOn||!PET.on){petHide();return}
+ const labOn=document.body.classList.contains('lab-on');
+ if(PET.mode==='off'){if(PET.on&&(!WP.on||WP.karly)&&introDone&&!tutOn&&!labOn&&!document.hidden&&now>PET.next)petSpawn();return}
+ if(tutOn||!PET.on||labOn){petHide();return}
  PET.t+=dt;const G_=900;let fr=PET.fr;
  // 배경화면: 음악에 반응 (쿵에 깜짝 점프 · 한동안 음악이 나오면 박자에 맞춰 춤)
  const mus=WP.on&&WP.live&&WP.musT>0;

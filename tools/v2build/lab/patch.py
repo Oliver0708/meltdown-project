@@ -13,8 +13,8 @@ rep('<script src="mdgl.js"></script>','<script src="../mdgl.js"></script>')
 # 2) 시제품 안내문 숨김
 rep('<p id="note">','<p id="note" hidden>')
 # 3) 입구에 따라 시작 터미널 문구가 달라짐 (?from=sensor | melt)
-rep("const L=['CORE-13 AUTONOMOUS LOG','> LOG 09 재생 완료.','> 마지막 연구원이 남긴 명령: WAIT UNTIL SOMEONE COMES.','',`> 경과: ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?'];",
- "const FROM=new URLSearchParams(location.search).get('from');const L=FROM==='sensor'?['CORE-13 FIELD CHECK','> SENSOR #4 응답 없음 · 재시도 3/3 실패.','> 신호 위치: B동 지하.','> 정비 인원 호출… 응답 없음.','',`> 마지막 점검 이후 ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?']:FROM==='karly'?['B-WING MAINTENANCE HATCH','> 출입 감지: 소형 생체 신호 1 · 네 발.','> 정비 해치 잠금… 해제되어 있음.','',`> 마지막 출입 이후 ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?']:FROM==='melt'?['*** EMERGENCY POWER 1% ***','> 노심 용융 이후 전 구역 정전.','> 살아 있는 회선: B동 비상 채널 1개.','',`> 경과: ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?']:['CORE-13 AUTONOMOUS LOG','> LOG 09 재생 완료.','> 마지막 연구원이 남긴 명령: WAIT UNTIL SOMEONE COMES.','',`> 경과: ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?'];")
+rep("const L=['CORE-13 AUTONOMOUS LOG','> LOG 09 재생 완료.','> 마지막 명령: WAIT UNTIL SOMEONE COMES.','',`> 경과: ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?'];",
+ "const FROM=new URLSearchParams(location.search).get('from');const L=FROM==='sensor'?['CORE-13 FIELD CHECK','> SENSOR #4 응답 없음 · 재시도 3/3 실패.','> 신호 위치: B동 지하.','> 정비 인원 호출… 응답 없음.','',`> 마지막 점검 이후 ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?']:FROM==='karly'?['B-WING MAINTENANCE HATCH','> 출입 감지: 소형 생체 신호 1 · 네 발.','> 정비 해치 잠금… 해제되어 있음.','',`> 마지막 출입 이후 ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?']:FROM==='melt'?['*** EMERGENCY POWER 1% ***','> 노심 용융 이후 전 구역 정전.','> 살아 있는 회선: B동 비상 채널 1개.','',`> 경과: ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?']:['CORE-13 AUTONOMOUS LOG','> LOG 09 재생 완료.','> 마지막 명령: WAIT UNTIL SOMEONE COMES.','',`> 경과: ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?'];")
 # 4) 제어실(본편)로 돌아가기: 끝 화면 버튼 + 언제나 보이는 작은 나가기 단추
 rep('<div class="b"><button id="again">처음부터 다시</button><button id="stay">계속 둘러보기</button></div>',
     '<div class="b"><button id="again">처음부터 다시</button><button id="stay">계속 둘러보기</button><button id="back">제어실로 돌아가기</button></div>')

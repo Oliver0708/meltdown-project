@@ -935,3 +935,47 @@
 943|Im Tab Bearbeiten legst du eine Vorlage an, wählst einen Block und tippst Noten und Drums an – fertig ist dein eigener Song. Danach kannst du ihn als Datei speichern.
 944|Song bearbeiten
 945|Im Tab Bearbeiten baust du den ganzen Song: Teile-Blöcke anordnen, Noten, Drums und Automation zeichnen, dann als WAV oder MP3 exportieren. Leertaste spielt den Song, Strg+Z macht rückgängig.
+946|Ausgangspegel
+947|Diesen Teil kopieren
+948|Kopieren
+949|Einfügen
+950|Alles
+951|Nur Lead-Noten
+952|Nur Bass
+953|Nur Drums
+954|Nur Automation
+955|Feld antippen für eine Note · nach rechts ziehen zum Verlängern · Note antippen zum Löschen · Streifen unten hoch/runter ziehen für die Lautstärke
+956|Grundbeat
+957|Vollgas
+958|House
+959|Grundtöne
+960|Hüpfend
+961|Laufend
+962|Ruhig
+963|Schnell
+964|Strophe
+965|Refrain
+966|Break
+967|Outro
+968|Im Expertenmodus von Hand bearbeitet. Wähle eine Karte, um es zu ersetzen
+969|Wähle eine Karte und dann unten Drums, Bass, Melodie und Energie – fertig ist dein Song
+970|Langsam
+971|Ende
+972|Ausblenden
+973|Teil hinzufügen
+974|Ganzen Song erstellen
+975|Nach vorne
+976|Nach hinten
+977|Melodie
+978|Andere Melodie
+979|Energie
+980|Start-Effekt
+981|Jeden Schritt von Hand bearbeiten · Expertenmodus
+982|Diesen Song löschen und einen neuen komplett erstellen? (Rückgängig möglich)
+983|Ein neuer Song ist fertig. Drück ▶ Song abspielen
+984|Teil kopiert
+985|Drück zuerst „Kopieren“ beim gewünschten Teil
+986|Eingefügt
+987|Im Tab Bearbeiten fügst du Teil-Karten hinzu und wählst Drums, Bass, Melodie und Energie – schon ist der Song fertig. „Ganzen Song erstellen“ baut ihn mit einem Tipp.
+988|Hören · Spielen · einfaches Bearbeiten (Teil-Karten zusammensetzen · Drums, Bass, Melodie und Energie wählen · ganzen Song erstellen · Export) · Karlys Anleitung
+989|Alles aus dem einfachen Modus + Erstellen (Beat · Formel · Sound-Mix · Filter·EQ) · Schritt-für-Schritt-Bearbeitung (Piano-Roll · Notenlautstärke · Automation · Teile kopieren/einfügen · Taktlineal · Positions- und Pegelanzeige) · Formeln und Detailwerte · Logfenster

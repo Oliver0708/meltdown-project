@@ -929,3 +929,47 @@
 943|Na aba Editar, coloque um modelo, escolha um bloco e toque nas notas e na bateria para criar sua própria música. Quando terminar, salve como arquivo.
 944|Edição da música
 945|A aba Editar é onde você monta a música inteira: organize blocos de seções, desenhe notas, bateria e automação e exporte em WAV ou MP3. Espaço toca a música, Ctrl+Z desfaz.
+946|Nível de saída
+947|Copiar esta seção
+948|Copiar
+949|Colar
+950|Tudo
+951|Só notas principais
+952|Só baixo
+953|Só bateria
+954|Só automação
+955|Toque para pôr uma nota · arraste à direita para alongar · toque numa nota para apagar · arraste a faixa de baixo para cima ou para baixo para o volume
+956|Batida básica
+957|Acelerado
+958|House
+959|Notas fundamentais
+960|Saltitante
+961|Caminhante
+962|Calmo
+963|Rápido
+964|Verso
+965|Refrão
+966|Break
+967|Outro
+968|Editado à mão no modo especialista. Escolha um cartão para substituir
+969|Escolha um cartão e depois bateria, baixo, melodia e energia abaixo. Pronto, eis a sua música
+970|Lento
+971|Final
+972|Sumir aos poucos
+973|Adicionar seção
+974|Criar uma música inteira
+975|Mover antes
+976|Mover depois
+977|Melodia
+978|Outra melodia
+979|Energia
+980|Efeito inicial
+981|Editar cada passo à mão · Modo especialista
+982|Apagar esta música e criar uma nova inteira? (Dá para desfazer)
+983|Uma nova música está pronta. Toque ▶ Tocar música
+984|Seção copiada
+985|Primeiro toque Copiar na seção que você quer
+986|Colado
+987|Na aba Editar, adicione cartões de seção e escolha bateria, baixo, melodia e energia para terminar uma música. “Criar uma música inteira” faz tudo de uma vez.
+988|Ouvir · Tocar · edição fácil (montar cartões de seção · escolher bateria, baixo, melodia e energia · criar uma música inteira · exportar) · guia da Karly
+989|Tudo do modo fácil + Criar (batida · fórmula · mixagem · filtro·EQ) · edição passo a passo (piano roll · volume das notas · automação · copiar/colar seções · régua de compassos · medidores de posição e nível) · fórmulas e valores detalhados · janela de registro

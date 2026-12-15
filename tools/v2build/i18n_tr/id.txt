@@ -938,3 +938,47 @@
 943|Di tab Edit, pasang templat, pilih blok, lalu ketuk not dan drum untuk membuat lagumu sendiri. Setelah selesai, simpan sebagai file.
 944|Edit lagu
 945|Tab Edit tempat menyusun seluruh lagu: jajarkan blok bagian, gambar not, drum, dan otomasi, lalu ekspor sebagai WAV atau MP3. Spasi memutar lagu, Ctrl+Z membatalkan.
+946|Level keluaran
+947|Salin bagian ini
+948|Salin
+949|Tempel
+950|Semua
+951|Hanya not lead
+952|Hanya bass
+953|Hanya drum
+954|Hanya otomasi
+955|Ketuk kotak untuk menaruh not · seret ke kanan untuk memanjangkan · ketuk not untuk menghapus · seret jalur di bawah naik-turun untuk kekuatan
+956|Ketukan dasar
+957|Ngebut
+958|House
+959|Not dasar
+960|Melompat
+961|Berjalan
+962|Tenang
+963|Cepat
+964|Bait
+965|Reff
+966|Jeda
+967|Penutup
+968|Sudah diubah manual di mode ahli. Pilih kartu untuk menggantinya
+969|Pilih kartu, lalu pilih drum, bass, melodi, dan energi di bawah. Jadilah lagumu
+970|Lambat
+971|Akhir
+972|Memudar
+973|Tambah bagian
+974|Buat satu lagu utuh
+975|Ke depan
+976|Ke belakang
+977|Melodi
+978|Melodi lain
+979|Energi
+980|Efek awal
+981|Edit tiap langkah manual · Mode ahli
+982|Hapus lagu ini dan buat satu lagu baru utuh? (Bisa dibatalkan)
+983|Lagu baru siap. Tekan ▶ Putar lagu
+984|Bagian disalin
+985|Tekan Salin dulu di bagian yang kamu mau
+986|Ditempel
+987|Di tab Edit, tambahkan kartu bagian lalu pilih drum, bass, melodi, dan energi untuk menyelesaikan lagu. "Buat satu lagu utuh" membuatnya sekali ketuk.
+988|Dengar · Main · edit mudah (susun kartu bagian · pilih drum, bass, melodi, dan energi · buat satu lagu utuh · ekspor) · panduan Karly
+989|Semua isi mode mudah + Buat (ketukan · rumus · campuran suara · filter·EQ) · edit per langkah (piano roll · kekuatan not · otomasi · salin/tempel bagian · penggaris birama · meter posisi dan level) · rumus dan nilai rinci · jendela log

@@ -940,3 +940,47 @@
 943|Düzenle sekmesinde bir şablon koy, bir blok seç, nota ve davul kutularına dokunarak kendi şarkını yap. Bitince dosya olarak kaydedebilirsin.
 944|Şarkı düzenleme
 945|Düzenle sekmesi şarkının tamamını kurduğun yer: bölüm bloklarını diz, nota, davul ve otomasyon çiz, sonra WAV veya MP3 olarak dışa aktar. Boşluk şarkıyı çalar, Ctrl+Z geri alır.
+946|Çıkış seviyesi
+947|Bu bölümü kopyala
+948|Kopyala
+949|Yapıştır
+950|Hepsi
+951|Yalnızca lead notaları
+952|Yalnızca bas
+953|Yalnızca davul
+954|Yalnızca otomasyon
+955|Nota koymak için kutuya dokun · uzatmak için sağa sürükle · silmek için notaya dokun · ses gücü için alttaki şeridi yukarı aşağı sürükle
+956|Temel ritim
+957|Hızlı koşu
+958|House
+959|Kök notalar
+960|Zıplayan
+961|Yürüyen
+962|Sakin
+963|Hızlı
+964|Kıta
+965|Nakarat
+966|Ara
+967|Kapanış
+968|Uzman modda elle düzenlendi. Değiştirmek için bir kart seç
+969|Bir kart seç, sonra aşağıdan davul, bas, melodi ve enerjiyi seç. İşte şarkın
+970|Yavaş
+971|Bitiş
+972|Sessizce bitir
+973|Bölüm ekle
+974|Bütün bir şarkı yap
+975|Öne al
+976|Geriye al
+977|Melodi
+978|Başka melodi
+979|Enerji
+980|Başlangıç efekti
+981|Her adımı elle düzenle · Uzman mod
+982|Bu şarkıyı silip baştan yeni bir şarkı yapılsın mı? (Geri alınabilir)
+983|Yeni şarkın hazır. ▶ Şarkıyı çal'a bas
+984|Bölüm kopyalandı
+985|Önce istediğin bölümde Kopyala'ya bas
+986|Yapıştırıldı
+987|Düzenle sekmesinde bölüm kartları ekle, davul, bas, melodi ve enerjiyi seç; şarkı hazır. "Bütün bir şarkı yap" tek dokunuşla yapar.
+988|Dinle · Çal · kolay düzenleme (bölüm kartlarını birleştir · davul, bas, melodi ve enerji seç · bütün bir şarkı yap · dışa aktar) · Karly rehberi
+989|Kolay modun tamamı + Oluştur (ritim · formül · ses karışımı · filtre·EQ) · adım adım düzenleme (piyano rulo · nota gücü · otomasyon · bölüm kopyala/yapıştır · ölçü cetveli · konum ve seviye göstergeleri) · formüller ve ayrıntılı değerler · kayıt penceresi

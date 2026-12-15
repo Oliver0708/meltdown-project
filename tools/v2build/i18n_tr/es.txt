@@ -931,3 +931,47 @@
 943|En la pestaña Editar, pon una plantilla, elige un bloque y toca notas y batería para crear tu propia canción. Cuando termines, guárdala como archivo.
 944|Edición de canción
 945|La pestaña Editar sirve para armar toda la canción: ordena bloques de secciones, dibuja notas, batería y automatización y exporta en WAV o MP3. Espacio reproduce la canción y Ctrl+Z deshace.
+946|Nivel de salida
+947|Copiar esta sección
+948|Copiar
+949|Pegar
+950|Todo
+951|Solo notas principales
+952|Solo bajo
+953|Solo batería
+954|Solo automatización
+955|Toca para poner una nota · arrastra a la derecha para alargar · toca una nota para borrarla · arrastra la franja de abajo arriba o abajo para el volumen
+956|Ritmo básico
+957|Acelerado
+958|House
+959|Notas raíz
+960|Saltarín
+961|Caminante
+962|Tranquilo
+963|Rápido
+964|Estrofa
+965|Estribillo
+966|Break
+967|Outro
+968|Editado a mano en el modo experto. Elige una tarjeta para reemplazarlo
+969|Elige una tarjeta y luego batería, bajo, melodía y energía abajo. Ya tienes tu canción
+970|Lento
+971|Final
+972|Desvanecer
+973|Añadir sección
+974|Crear una canción completa
+975|Mover antes
+976|Mover después
+977|Melodía
+978|Otra melodía
+979|Energía
+980|Efecto inicial
+981|Editar cada paso a mano · Modo experto
+982|¿Borrar esta canción y crear una nueva completa? (Se puede deshacer)
+983|Tu nueva canción está lista. Pulsa ▶ Reproducir canción
+984|Sección copiada
+985|Primero pulsa Copiar en la sección que quieras
+986|Pegado
+987|En la pestaña Editar, añade tarjetas de sección y elige batería, bajo, melodía y energía para terminar una canción. «Crear una canción completa» la hace de un toque.
+988|Escuchar · Tocar · edición fácil (montar tarjetas de sección · elegir batería, bajo, melodía y energía · crear una canción completa · exportar) · guía de Karly
+989|Todo el modo fácil + Crear (ritmo · fórmula · mezcla · filtro·EQ) · edición paso a paso (piano roll · volumen de notas · automatización · copiar/pegar secciones · regla de compases · medidores de posición y nivel) · fórmulas y valores detallados · ventana de registro

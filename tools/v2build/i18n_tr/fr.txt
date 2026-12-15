@@ -931,3 +931,47 @@
 943|Dans l’onglet Éditer, posez un modèle, choisissez un bloc et touchez les notes et la batterie pour créer votre propre morceau. Une fois fini, enregistrez-le en fichier.
 944|Édition du morceau
 945|L’onglet Éditer sert à construire tout le morceau : alignez les blocs de sections, dessinez notes, batterie et automation, puis exportez en WAV ou MP3. Espace lance le morceau, Ctrl+Z annule.
+946|Niveau de sortie
+947|Copier cette section
+948|Copier
+949|Coller
+950|Tout
+951|Notes lead seulement
+952|Basse seulement
+953|Batterie seulement
+954|Automation seulement
+955|Touchez pour poser une note · glissez à droite pour l’allonger · touchez une note pour l’effacer · glissez la bande du bas vers le haut ou le bas pour le volume
+956|Rythme de base
+957|Galop
+958|House
+959|Fondamentales
+960|Rebondi
+961|Marche
+962|Calme
+963|Rapide
+964|Couplet
+965|Refrain
+966|Break
+967|Outro
+968|Modifié à la main en mode expert. Choisissez une carte pour le remplacer
+969|Choisissez une carte, puis la batterie, la basse, la mélodie et l’énergie en dessous. Voilà votre morceau
+970|Lent
+971|Fin
+972|Fondu
+973|Ajouter une section
+974|Créer un morceau entier
+975|Avancer
+976|Reculer
+977|Mélodie
+978|Autre mélodie
+979|Énergie
+980|Effet de départ
+981|Tout modifier à la main · Mode expert
+982|Effacer ce morceau et en créer un nouveau en entier ? (Annulable)
+983|Un nouveau morceau est prêt. Appuyez sur ▶ Lire le morceau
+984|Section copiée
+985|Appuyez d’abord sur Copier dans la section voulue
+986|Collé
+987|Dans l’onglet Éditer, ajoutez des cartes de section et choisissez batterie, basse, mélodie et énergie pour finir un morceau. « Créer un morceau entier » le fait d’un seul geste.
+988|Écouter · Jouer · édition facile (assembler des cartes de section · choisir batterie, basse, mélodie et énergie · créer un morceau entier · export) · guide de Karly
+989|Tout le mode facile + Créer (rythme · formule · mixage · filtre·EQ) · édition pas à pas (piano roll · volume des notes · automation · copier/coller de sections · règle des mesures · indicateurs de position et de niveau) · formules et valeurs détaillées · fenêtre de journal

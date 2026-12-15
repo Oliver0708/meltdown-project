@@ -938,3 +938,47 @@
 943|Ở thẻ Chỉnh sửa, đặt một mẫu, chọn khối rồi chạm ô nốt và trống để làm bài hát của riêng bạn. Xong rồi có thể lưu thành tệp.
 944|Chỉnh sửa bài hát
 945|Thẻ Chỉnh sửa là nơi dựng cả bài: xếp các khối đoạn, vẽ nốt, trống và tự động hóa rồi xuất WAV hoặc MP3. Phím cách để phát bài, Ctrl+Z để hoàn tác.
+946|Mức đầu ra
+947|Sao chép đoạn này
+948|Sao chép
+949|Dán
+950|Tất cả
+951|Chỉ nốt lead
+952|Chỉ bass
+953|Chỉ trống
+954|Chỉ tự động hóa
+955|Chạm ô để đặt nốt · kéo sang phải để kéo dài · chạm nốt để xóa · kéo dải bên dưới lên xuống để chỉnh độ mạnh
+956|Nhịp cơ bản
+957|Phi nước đại
+958|House
+959|Nốt gốc
+960|Nhún nhảy
+961|Đi bộ
+962|Êm đềm
+963|Nhanh
+964|Phiên khúc
+965|Điệp khúc
+966|Đoạn nghỉ
+967|Kết
+968|Đã được sửa tay ở chế độ chuyên gia. Chọn một thẻ để thay mới
+969|Chọn một thẻ, rồi chọn trống, bass, giai điệu và độ mạnh bên dưới. Thế là có bài hát
+970|Chậm
+971|Kết thúc
+972|Nhỏ dần
+973|Thêm đoạn
+974|Tạo cả bài hát
+975|Lên trước
+976|Ra sau
+977|Giai điệu
+978|Giai điệu khác
+979|Độ mạnh
+980|Hiệu ứng mở đầu
+981|Sửa tay từng ô · Chế độ chuyên gia
+982|Xóa bài hiện tại và tạo cả một bài mới? (Có thể hoàn tác)
+983|Bài hát mới đã xong. Nhấn ▶ Phát bài để nghe
+984|Đã sao chép đoạn
+985|Trước hết hãy nhấn Sao chép ở đoạn bạn muốn
+986|Đã dán
+987|Ở thẻ Chỉnh sửa, thêm thẻ đoạn và chọn trống, bass, giai điệu, độ mạnh là xong bài. "Tạo cả bài hát" làm một lần là xong.
+988|Nghe · Chơi · chỉnh sửa dễ (ghép thẻ đoạn · chọn trống, bass, giai điệu và độ mạnh · tạo cả bài hát · xuất) · hướng dẫn của Karly
+989|Toàn bộ chế độ dễ + Tạo (nhịp · công thức · chỉnh âm · bộ lọc·EQ) · chỉnh sửa từng ô (piano roll · độ mạnh nốt · tự động hóa · sao chép/dán đoạn · thước ô nhịp · đồng hồ vị trí và mức) · công thức và giá trị chi tiết · cửa sổ nhật ký

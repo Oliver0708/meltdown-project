@@ -1015,5 +1015,6 @@
 "Drop-out",
 "13 original formulas",
 "Reactor formulas turned into pitches.",
-"Thirteen formulas that trace the last 64 seconds of a reactor meltdown, synthesized as sound right in your browser. Open \"Fine-tune\" on a formula card to change volume, weight, electronic feel and pitch per note. x is in beats (quarter notes), y is pitch in semitones. When y goes up, the pitch goes up. \"1 through 13 in order\" plays one cycle (16 beats) of each formula. At 150 BPM each formula is 6.4 s, about 1 min 23 s in total."
+"Thirteen formulas that trace the last 64 seconds of a reactor meltdown, synthesized as sound right in your browser. Open \"Fine-tune\" on a formula card to change volume, weight, electronic feel and pitch per note. x is in beats (quarter notes), y is pitch in semitones. When y goes up, the pitch goes up. \"1 through 13 in order\" plays one cycle (16 beats) of each formula. At 150 BPM each formula is 6.4 s, about 1 min 23 s in total.",
+"The reactor makes sound by following formulas. Thirteen things happening inside it, like neutron flux, half-life, the turbine and the control rods, each rise and fall along their own formula, and those values become notes. Open \"Fine-tune\" on a formula card to change volume, weight, electronic feel and pitch per note. x is in beats (quarter notes), y is pitch in semitones. When y goes up, the pitch goes up. \"1 through 13 in order\" plays one cycle (16 beats) of each formula. At 150 BPM each formula is 6.4 s, about 1 min 23 s in total."
 ]

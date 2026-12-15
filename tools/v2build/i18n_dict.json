@@ -840,7 +840,22 @@
   "첫 마디를 모든 마디에 채웠어요": "Filled every bar from bar 1",
   "지금 곡을 지우고 곡 틀로 새로 시작할까요? (되돌리기로 되돌릴 수 있어요)": "Replace this song with a template? (You can undo)",
   "빌드업": "Build-up",
-  "곡 틀을 깔았어요. 구간마다 음과 드럼을 채워 보세요.": "Template ready. Fill each section with notes and drums."
+  "곡 틀을 깔았어요. 구간마다 음과 드럼을 채워 보세요.": "Template ready. Fill each section with notes and drums.",
+  "녹음이 너무 짧아요": "The recording is too short",
+  "이 브라우저에서는 MP3를 만들 수 없어요": "MP3 is not available in this browser",
+  "MP3를 만드는 중에 문제가 생겼어요": "Something went wrong while making the MP3",
+  "완성곡을 파일로": "Export the whole song",
+  "곡을 처음부터 끝까지 재생하면서 녹음해요. 곡 길이만큼 걸려요": "The song plays from start to end while it records, so it takes as long as the song",
+  "무손실": "lossless",
+  "끝나면 자동으로 파일을 만들어요. 정지를 누르면 거기까지만 저장해요": "A file is made automatically at the end. Press Stop to keep what you have so far",
+  "만드는 중": "encoding",
+  "완성": "Done",
+  "파일 저장": "Save file",
+  "완성곡을 WAV · MP3 파일로": "Export the song as WAV or MP3",
+  "저장했어요": "Saved",
+  "저장을 취소했어요": "Save cancelled",
+  "여기서는 저장이 막혀 있어요. 플레이어 메뉴(⋮)의 다운로드를 눌러 보세요": "Saving is blocked here. Try Download in the player menu (⋮)",
+  "다운로드 폴더를 확인해 보세요": "Check your downloads folder"
  },
  "t": [
   [

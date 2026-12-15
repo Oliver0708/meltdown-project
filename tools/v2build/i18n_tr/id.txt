@@ -901,3 +901,18 @@
 906|Ganti lagu ini dengan templat? (Bisa dibatalkan)
 907|Build-up
 908|Templat siap. Isi tiap bagian dengan not dan drum.
+909|Rekaman terlalu pendek
+910|Peramban ini tidak bisa membuat MP3
+911|Ada masalah saat membuat MP3
+912|Ekspor seluruh lagu jadi file
+913|Lagu diputar dari awal sampai akhir sambil direkam, jadi butuh waktu sepanjang lagu
+914|lossless
+915|File dibuat otomatis di akhir. Tekan Berhenti untuk menyimpan yang sudah terekam
+916|membuat
+917|Selesai
+918|Simpan file
+919|Ekspor lagu jadi WAV atau MP3
+920|Tersimpan
+921|Penyimpanan dibatalkan
+922|Penyimpanan diblokir di sini. Coba Unduh di menu pemutar (⋮)
+923|Periksa folder unduhan

@@ -894,3 +894,18 @@
 906|¿Reemplazar esta canción por una plantilla? (Puedes deshacer)
 907|Subida
 908|Plantilla lista. Rellena cada sección con notas y batería.
+909|La grabación es demasiado corta
+910|Este navegador no puede crear MP3
+911|Algo falló al crear el MP3
+912|Exportar la canción completa
+913|La canción suena de principio a fin mientras se graba, así que tarda lo mismo que dura
+914|sin pérdida
+915|El archivo se crea solo al final. Pulsa Detener para guardar lo grabado hasta ahora
+916|creando
+917|Listo
+918|Guardar archivo
+919|Exportar la canción como WAV o MP3
+920|Guardado
+921|Guardado cancelado
+922|Aquí no se puede guardar. Prueba Descargar en el menú del reproductor (⋮)
+923|Revisa la carpeta de descargas

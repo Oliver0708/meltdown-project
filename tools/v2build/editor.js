@@ -70,12 +70,44 @@
   const off=clamp(fromBar|0,0,sg.total-1);if(off){const bd=4*60/sg.bpm;t0-=off*bd;stepI=off*STEPS}
   songUI();paintAll()}
  window.edPlay=play;
+ // ── 완성곡 파일로 내보내기 (곡을 처음부터 끝까지 재생하며 녹음 → WAV 또는 MP3)
+ let EX=null,expOpen=false;
+ const fmtName=ext=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return `${L('내 곡','My song')} ${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`};
+ function expStart(fmt){if(EX&&EX.phase==='rec')return;if(playing())stop();EX={fmt,L:[],R:[],n:0,phase:'rec'};play(0);if(!ctx||!N){EX=null;render();return}
+  const sp=ctx.createScriptProcessor(4096,2,2),z=ctx.createGain();z.gain.value=0;N.clamp.connect(sp);sp.connect(z).connect(ctx.destination);EX.node=sp;EX.sr=ctx.sampleRate;
+  EX.total=PL.sg.total*4*60/PL.sg.bpm+(PL.sg.boom?9:2);
+  sp.onaudioprocess=ev=>{if(!EX||EX.phase!=='rec')return;const b=ev.inputBuffer;EX.L.push(new Float32Array(b.getChannelData(0)));EX.R.push(new Float32Array(b.numberOfChannels>1?b.getChannelData(1):b.getChannelData(0)));EX.n+=b.length;if(EX.n>EX.sr*900)stop()};
+  render()}
+ function expFinish(){if(!EX||EX.phase!=='rec')return;EX.phase='enc';try{EX.node&&EX.node.disconnect()}catch(_){}
+  const n=EX.n,sr=EX.sr;if(n<sr*.5){EX={phase:'err',msg:L('녹음이 너무 짧아요','The recording is too short')};render();return}
+  const Lc=new Float32Array(n),Rc=new Float32Array(n);let o=0;EX.L.forEach((c,i)=>{Lc.set(c,o);Rc.set(EX.R[i],o);o+=c.length});EX.L=EX.R=null;EX.sec=n/sr;EX.p=0;render();
+  if(EX.fmt==='wav'){setTimeout(()=>{let pk=0;for(let i=0;i<n;i++){const a=Math.abs(Lc[i]),b=Math.abs(Rc[i]);if(a>pk)pk=a;if(b>pk)pk=b}const g=pk>.98?.98/pk:1;
+    const buf=new ArrayBuffer(44+n*4),dv=new DataView(buf),w=(p,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(p+i,s.charCodeAt(i))};
+    w(0,'RIFF');dv.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,2,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*4,true);dv.setUint16(32,4,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*4,true);
+    const pcm=new Int16Array(buf,44);for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,Lc[i]*g)),y=Math.max(-1,Math.min(1,Rc[i]*g));pcm[i*2]=x<0?x*32768:x*32767;pcm[i*2+1]=y<0?y*32768:y*32767}
+    expDone(new Blob([buf],{type:'audio/wav'}),'wav')},30);return}
+  const ls=document.getElementById('lamesrc');if(!ls){EX={phase:'err',msg:L('이 브라우저에서는 MP3를 만들 수 없어요','MP3 is not available in this browser')};render();return}
+  const src=ls.textContent+`;onmessage=function(e){var d=e.data,lj=(typeof lamejs=='function'&&!lamejs.Mp3Encoder)?new lamejs():lamejs,enc=new lj.Mp3Encoder(2,d.sr,192),n=d.L.length,B=1152,out=[],l=new Int16Array(B),r=new Int16Array(B),peak=0;for(var i=0;i<n;i++){var a=Math.abs(d.L[i]),b=Math.abs(d.R[i]);if(a>peak)peak=a;if(b>peak)peak=b}var g=peak>.98?.98/peak:1;for(var s=0;s<n;s+=B){var m=Math.min(B,n-s);for(var k=0;k<m;k++){var x=d.L[s+k]*g,y=d.R[s+k]*g;l[k]=x<0?x*32768:x*32767;r[k]=y<0?y*32768:y*32767}var buf=enc.encodeBuffer(m<B?l.subarray(0,m):l,m<B?r.subarray(0,m):r);if(buf.length)out.push(new Uint8Array(buf));if((s/B)%200==0)postMessage({p:s/n})}out.push(new Uint8Array(enc.flush()));postMessage({done:out})}`;
+  let wk;try{wk=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){EX={phase:'err',msg:L('이 브라우저에서는 MP3를 만들 수 없어요','MP3 is not available in this browser')};render();return}
+  wk.onmessage=e=>{if(e.data.p!=null&&EX){EX.p=e.data.p;const b=pane.querySelector('.ed-expbar i');if(b)b.style.width=(EX.p*100)+'%';const t=pane.querySelector('.ed-expp');if(t)t.textContent=Math.round(EX.p*100)+'%'}
+   if(e.data.done){wk.terminate();const head=window.mdID3?[mdID3(L('내 곡','My song')+' '+new Date().toISOString().slice(0,10))]:[];expDone(new Blob(head.concat(e.data.done),{type:'audio/mpeg'}),'mp3')}};
+  wk.onerror=()=>{EX={phase:'err',msg:L('MP3를 만드는 중에 문제가 생겼어요','Something went wrong while making the MP3')};render()};
+  wk.postMessage({L:Lc,R:Rc,sr},[Lc.buffer,Rc.buffer])}
+ function expDone(blob,ext){if(!EX)return;if(EX.url)URL.revokeObjectURL(EX.url);EX.blob=blob;EX.url=URL.createObjectURL(blob);EX.name=fmtName(ext);EX.phase='done';render();try{window.mdAch&&mdAch('mp3')}catch(_){}}
+ function expHTML(){if(!expOpen&&!EX)return '';const e=ED(),len=total(e)*4*60/e.bpm+(e.boom?9:2);
+  if(!EX)return `<div class="ed-exp"><b>${L('완성곡을 파일로','Export the whole song')}</b><small>${L('곡을 처음부터 끝까지 재생하면서 녹음해요. 곡 길이만큼 걸려요','The song plays from start to end while it records, so it takes as long as the song')} (≈ ${fmtT(len)})</small>
+   <div class="ed-expb"><button class="vbtn" data-a="exp-mp3">MP3 · 192kbps</button><button class="vbtn" data-a="exp-wav">WAV · ${L('무손실','lossless')}</button><button class="vbtn" data-a="exp-x">${L('닫기','Close')}</button></div></div>`;
+  if(EX.phase==='rec')return `<div class="ed-exp on"><b>● ${L('녹음 중','Recording')} <span class="ed-expt">0:00</span> / ${fmtT(EX.total||len)}</b><div class="ed-expbar"><i></i></div><small>${L('끝나면 자동으로 파일을 만들어요. 정지를 누르면 거기까지만 저장해요','A file is made automatically at the end. Press Stop to keep what you have so far')}</small></div>`;
+  if(EX.phase==='enc')return `<div class="ed-exp"><b>${EX.fmt==='wav'?'WAV':'MP3'} ${L('만드는 중','encoding')}… <span class="ed-expp">0%</span></b><div class="ed-expbar"><i></i></div><small>${(EX.sec||0).toFixed(1)}${L('초','s')}</small></div>`;
+  if(EX.phase==='err')return `<div class="ed-exp"><b>${esc(EX.msg)}</b><div class="ed-expb"><button class="vbtn" data-a="exp-x">${L('닫기','Close')}</button></div></div>`;
+  return `<div class="ed-exp"><b>${L('완성','Done')}: ${esc(EX.name)} · ${(EX.blob.size/1048576).toFixed(1)}MB</b><audio controls src="${EX.url}"></audio><div class="ed-expb"><button class="vbtn hot" data-a="exp-save">${L('파일 저장','Save file')}</button><button class="vbtn" data-a="exp-x">${L('닫기','Close')}</button></div></div>`}
+ setInterval(()=>{if(!EX||EX.phase!=='rec'||pane.hidden)return;const t=pane.querySelector('.ed-expt'),b=pane.querySelector('.ed-expbar i'),sec=EX.n/(EX.sr||48000);if(t)t.textContent=fmtT(sec);if(b)b.style.width=Math.min(100,sec/(EX.total||1)*100)+'%'},250);
  // 곡 재생 중에 소리 설정을 통째로 바꾸는 단추를 누르면, 먼저 곡을 멈추고(설정 복원) 그 단추가 동작하게
  document.addEventListener('click',e=>{if(!playing())return;const t=e.target.closest&&e.target.closest('[data-p],[data-mode],#rnd,#undo,#reset,#ls [data-load]');if(t&&!pane.contains(t))stop()},true);
  // 곡 재생이 끝나면(어떻게 끝나든) 재생 전 소리 설정으로 되돌림 — 엔진 stop() 안에서 불림
- window.edRestore=function(){const k=window.__edKeep;window.__edKeep=null;window.__edBaseON=null;REC=null;if(!k)return;const e=S.ED;try{S=Object.assign(JSON.parse(k),{ED:e})}catch(_){return}setTimeout(()=>{try{sync();refresh()}catch(_){}paintAll()},0)};
+ window.edRestore=function(){if(EX&&EX.phase==='rec')setTimeout(expFinish,0);const k=window.__edKeep;window.__edKeep=null;window.__edBaseON=null;REC=null;if(!k)return;const e=S.ED;try{S=Object.assign(JSON.parse(k),{ED:e})}catch(_){return}setTimeout(()=>{try{sync();refresh()}catch(_){}paintAll()},0)};
  // 곡 끝: 멜트다운으로 끝낼지, 그냥 멈출지 (엔진의 끝 처리 앞에서 불림)
- window.edEnd=function(){if(PL&&PL.sg&&PL.sg.ed&&!PL.sg.boom){PL.ending=true;setTimeout(()=>{try{stop();paintAll()}catch(e){}},30);return true}return false};
+ window.edEnd=function(){if(PL&&PL.sg&&PL.sg.ed&&!PL.sg.boom){PL.ending=true;for(const k in S.ON)S.ON[k]=0;S.ON.lead=0;setTimeout(()=>{try{if(PL&&PL.sg&&PL.sg.ed)stop();paintAll()}catch(e){}},1800);return true}return false};
  // ── 되돌리기 (편집 전용)
  const HIS=[],RED=[];
  function hist(){HIS.push(JSON.stringify(ED()));if(HIS.length>80)HIS.shift();RED.length=0}
@@ -97,9 +129,11 @@
    <span class="ed-tot">${total(e)} ${L('마디','bars')} · ${fmtT(total(e)*4*60/e.bpm)}</span>
    <button class="vbtn" data-a="undo" title="${L('되돌리기','Undo')} (Ctrl+Z)" ${HIS.length?'':'disabled'}>↶</button><button class="vbtn" data-a="redo" title="${L('다시 하기','Redo')} (Ctrl+Shift+Z)" ${RED.length?'':'disabled'}>↷</button>
    <label class="ed-chk" title="${L('재생 중인 구간을 자동으로 골라 보여 줘요','Auto-select the section that is playing')}"><input type="checkbox" data-a="follow" ${follow?'checked':''}> ${L('따라가기','Follow')}</label>
+   <button class="vbtn" data-a="exp" title="${L('완성곡을 WAV · MP3 파일로','Export the song as WAV or MP3')}">⤓ ${L('파일로','Export')}</button>
    <button class="vbtn" data-a="tpl" title="${L('인트로·빌드업·드롭·멜트다운 틀로 새로 시작','Start over from an intro · build-up · drop · meltdown template')}">${L('곡 틀','Template')}</button>
    <button class="vbtn ed-wide" data-a="wide" title="${L('넓게 보기','Wide view')}">⤢</button>
   </div>
+  ${expHTML()}
   <div class="ed-keys">${L('단축키','Shortcuts')}: Space ${L('곡 재생','Play song')} · Ctrl+Z ${L('되돌리기','Undo')} · Ctrl+Shift+Z ${L('다시 하기','Redo')} · Ctrl+D ${L('복제','Duplicate')} · Alt+←→ ${L('구간 이동','Move between sections')}</div>
   <div class="ed-tl" aria-label="${L('곡 구성','Arrangement')}"><div class="ed-tl-in">${e.sec.map((q,i)=>`<div class="ed-blk${i===selI?' on':''}" data-i="${i}" style="flex:${q.bars} 0 0;--c:${COLORS[q.c]}" draggable="true"><b>${esc(q.n)}</b><span>${q.bars}${window.MD_LANG==='ko'?'':' '}${L('마디','bars')}</span><i class="ed-rs" data-rs="${i}" title="${L('끌어서 길이 바꾸기','Drag to change length')}"></i></div>`).join('')}<div class="ed-ph"></div></div></div>
   <div class="ed-secbar">
@@ -194,6 +228,10 @@
   if(t.dataset.col!=null){q.c=+t.dataset.col;render();remember();return}
   if(t.dataset.lay){const id=t.dataset.lay;q.on=q.on||{};const cur=id in q.on?q.on[id]:null;if(cur==null)q.on[id]=1;else if(cur===1)q.on[id]=0;else delete q.on[id];if(!Object.keys(q.on).length)q.on=null;render();remember();return}
   if(a==='play'){play(0);return}
+  if(a==='exp'){expOpen=!expOpen||!!EX;if(EX&&EX.phase!=='rec'&&EX.phase!=='enc'){EX=null;expOpen=true}render();return}
+  if(a==='exp-mp3'||a==='exp-wav'){expStart(a==='exp-wav'?'wav':'mp3');return}
+  if(a==='exp-x'){if(EX&&EX.url)URL.revokeObjectURL(EX.url);EX=null;expOpen=false;render();return}
+  if(a==='exp-save'){if(!EX||!EX.blob)return;(async()=>{if(typeof DL!=='undefined'&&DL){try{await DL.save({filename:EX.name,data:EX.blob});toast(L('저장했어요','Saved'))}catch(err){toast(err&&err.code==='declined'?L('저장을 취소했어요','Save cancelled'):L('여기서는 저장이 막혀 있어요. 플레이어 메뉴(⋮)의 다운로드를 눌러 보세요','Saving is blocked here. Try Download in the player menu (⋮)'))}return}const x=document.createElement('a');x.href=EX.url;x.download=EX.name;document.body.appendChild(x);x.click();x.remove();toast(L('다운로드 폴더를 확인해 보세요','Check your downloads folder'))})();return}
   if(a==='undo'){undo();return}if(a==='redo'){redo();return}
   if(a==='follow'){follow=t.checked;return}
   if(a==='zin'||a==='zout'){zoom=clamp(zoom*(a==='zin'?1.4:1/1.4),.5,4);drawCanvas();return}

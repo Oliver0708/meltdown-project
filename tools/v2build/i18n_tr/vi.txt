@@ -901,3 +901,18 @@
 906|Thay bài hiện tại bằng mẫu? (Có thể hoàn tác)
 907|Dâng trào
 908|Mẫu đã sẵn sàng. Hãy thêm nốt và trống cho từng đoạn.
+909|Bản ghi quá ngắn
+910|Trình duyệt này không tạo được MP3
+911|Có lỗi khi tạo MP3
+912|Xuất cả bài thành tệp
+913|Bài sẽ phát từ đầu đến cuối trong lúc ghi, nên mất thời gian bằng độ dài bài
+914|không nén mất dữ liệu
+915|Kết thúc sẽ tự tạo tệp. Bấm Dừng để lưu phần đã ghi
+916|đang tạo
+917|Xong
+918|Lưu tệp
+919|Xuất bài thành WAV hoặc MP3
+920|Đã lưu
+921|Đã hủy lưu
+922|Ở đây không lưu được. Thử Tải xuống trong menu trình phát (⋮)
+923|Hãy kiểm tra thư mục tải xuống

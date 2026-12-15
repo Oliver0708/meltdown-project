@@ -898,3 +898,18 @@
 906|Diesen Song durch eine Vorlage ersetzen? (Rückgängig möglich)
 907|Aufbau
 908|Vorlage bereit. Fülle jeden Teil mit Noten und Drums.
+909|Die Aufnahme ist zu kurz
+910|Dieser Browser kann kein MP3 erstellen
+911|Beim Erstellen der MP3 ist etwas schiefgelaufen
+912|Ganzen Song exportieren
+913|Der Song läuft während der Aufnahme von Anfang bis Ende, das dauert also so lange wie der Song
+914|verlustfrei
+915|Am Ende wird die Datei automatisch erstellt. Mit Stopp wird das bisher Aufgenommene gespeichert
+916|wird erstellt
+917|Fertig
+918|Datei speichern
+919|Song als WAV oder MP3 exportieren
+920|Gespeichert
+921|Speichern abgebrochen
+922|Speichern ist hier gesperrt. Versuche Herunterladen im Player-Menü (⋮)
+923|Sieh im Download-Ordner nach

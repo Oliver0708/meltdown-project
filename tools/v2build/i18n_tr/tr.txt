@@ -903,3 +903,18 @@
 906|Bu parça şablonla değiştirilsin mi? (Geri alınabilir)
 907|Yükseliş
 908|Şablon hazır. Her bölümü notalar ve davullarla doldur.
+909|Kayıt çok kısa
+910|Bu tarayıcı MP3 oluşturamıyor
+911|MP3 oluşturulurken bir sorun çıktı
+912|Tüm parçayı dosya olarak dışa aktar
+913|Parça kayıt sırasında baştan sona çalar, bu yüzden parça süresi kadar sürer
+914|kayıpsız
+915|Sonunda dosya otomatik oluşur. Şimdiye kadarkini saklamak için Durdur'a bas
+916|oluşturuluyor
+917|Bitti
+918|Dosyayı kaydet
+919|Parçayı WAV veya MP3 olarak dışa aktar
+920|Kaydedildi
+921|Kaydetme iptal edildi
+922|Burada kaydetme engelli. Oynatıcı menüsündeki (⋮) İndir'i dene
+923|İndirilenler klasörüne bak

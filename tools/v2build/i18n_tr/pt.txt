@@ -892,3 +892,18 @@
 906|Substituir esta música por um modelo? (Dá para desfazer)
 907|Subida
 908|Modelo pronto. Preencha cada seção com notas e bateria.
+909|A gravação está curta demais
+910|Este navegador não consegue criar MP3
+911|Algo deu errado ao criar o MP3
+912|Exportar a música inteira
+913|A música toca do início ao fim enquanto grava, então leva o tempo da música
+914|sem perdas
+915|O arquivo é criado sozinho no final. Toque em Parar para guardar o que já foi gravado
+916|criando
+917|Pronto
+918|Salvar arquivo
+919|Exportar a música como WAV ou MP3
+920|Salvo
+921|Salvamento cancelado
+922|Aqui não dá para salvar. Tente Baixar no menu do player (⋮)
+923|Confira a pasta de downloads

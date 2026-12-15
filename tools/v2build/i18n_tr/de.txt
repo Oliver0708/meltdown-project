@@ -913,3 +913,10 @@
 921|Speichern abgebrochen
 922|Speichern ist hier gesperrt. Versuche Herunterladen im Player-Menü (⋮)
 923|Sieh im Download-Ordner nach
+924|Nur den gewählten Teil beim Bearbeiten wiederholen
+925|Nur dieser Teil
+926|Noten dieses Teils eine Stufe nach oben oder unten verschieben
+927|Runter
+928|Hoch
+929|Effekt am Anfang des Teils
+930|Weiter geht es nicht

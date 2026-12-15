@@ -907,3 +907,10 @@
 921|Salvamento cancelado
 922|Aqui não dá para salvar. Tente Baixar no menu do player (⋮)
 923|Confira a pasta de downloads
+924|Repetir só a seção escolhida enquanto edita
+925|Só esta seção
+926|Mover as notas desta seção um passo para cima ou para baixo
+927|Descer
+928|Subir
+929|Efeito no início da seção
+930|Não dá para mover mais

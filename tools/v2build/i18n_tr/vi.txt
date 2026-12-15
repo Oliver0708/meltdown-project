@@ -916,3 +916,10 @@
 921|Đã hủy lưu
 922|Ở đây không lưu được. Thử Tải xuống trong menu trình phát (⋮)
 923|Hãy kiểm tra thư mục tải xuống
+924|Chỉ lặp đoạn đã chọn trong lúc chỉnh
+925|Chỉ đoạn này
+926|Dời các nốt của đoạn này lên hoặc xuống một bậc
+927|Xuống
+928|Lên
+929|Hiệu ứng khi bắt đầu đoạn
+930|Không thể dời thêm

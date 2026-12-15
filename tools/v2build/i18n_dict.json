@@ -855,7 +855,14 @@
   "저장했어요": "Saved",
   "저장을 취소했어요": "Save cancelled",
   "여기서는 저장이 막혀 있어요. 플레이어 메뉴(⋮)의 다운로드를 눌러 보세요": "Saving is blocked here. Try Download in the player menu (⋮)",
-  "다운로드 폴더를 확인해 보세요": "Check your downloads folder"
+  "다운로드 폴더를 확인해 보세요": "Check your downloads folder",
+  "고른 구간만 계속 반복해서 들으며 편집": "Loop only the selected section while you edit",
+  "이 구간만": "This section",
+  "이 구간의 음을 한 칸씩 위아래로": "Move this section's notes up or down one step",
+  "아래로": "Down",
+  "위로": "Up",
+  "구간 시작 효과음": "Effect at section start",
+  "더 옮길 수 없어요": "Can not move further"
  },
  "t": [
   [

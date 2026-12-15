@@ -918,3 +918,10 @@
 921|Kaydetme iptal edildi
 922|Burada kaydetme engelli. Oynatıcı menüsündeki (⋮) İndir'i dene
 923|İndirilenler klasörüne bak
+924|Düzenlerken yalnızca seçili bölümü döngüye al
+925|Sadece bu bölüm
+926|Bu bölümün notalarını bir basamak yukarı ya da aşağı taşı
+927|Aşağı
+928|Yukarı
+929|Bölüm başında efekt
+930|Daha fazla taşınamaz

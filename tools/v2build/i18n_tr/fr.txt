@@ -909,3 +909,10 @@
 921|Enregistrement annulé
 922|L'enregistrement est bloqué ici. Essayez Télécharger dans le menu du lecteur (⋮)
 923|Vérifiez votre dossier de téléchargements
+924|Boucler seulement la section choisie pendant l'édition
+925|Cette section seule
+926|Déplacer les notes de cette section d'un degré vers le haut ou le bas
+927|Descendre
+928|Monter
+929|Effet au début de la section
+930|Impossible d'aller plus loin

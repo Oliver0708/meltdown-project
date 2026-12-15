@@ -15,7 +15,7 @@
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const isArr=Array.isArray;
  // ── 데이터
- function newSec(n,bars){return {n:n||'A',bars:bars||4,c:0,D:[S.D.map(r=>r.slice())],B:[S.B.slice()],L:[],auto:{},on:null}}
+ function newSec(n,bars){return {n:n||'A',bars:bars||4,c:0,D:[S.D.map(r=>r.slice())],B:[S.B.slice()],L:[],auto:{},on:null,fx:-1}}
  function newSong(){return {bpm:S.bpm,boom:1,loop:0,lead:{vol:.5,wave:'sawtooth'},sec:[newSec(L('인트로','Intro'),4)]}}
  // 프리셋·처음 상태로 등으로 소리 설정(S)이 통째로 바뀌어도 곡은 남겨 둠
  let EDKEEP=null;
@@ -24,7 +24,7 @@
   const out={bpm:clamp(+o.bpm||150,60,220),boom:o.boom?1:0,loop:o.loop?1:0,lead:{vol:clamp(+(o.lead&&o.lead.vol)||.5,0,1),wave:['sawtooth','square','triangle','sine'].includes(o.lead&&o.lead.wave)?o.lead.wave:'sawtooth'},sec:[]};
   let tot=0;
   for(const q of o.sec.slice(0,MAXSEC)){if(!q||typeof q!=='object')continue;const bars=clamp(Math.round(+q.bars||4),1,MAXBARS);if(tot+bars>MAXTOTAL)break;tot+=bars;
-   const sec={n:String(q.n||'').slice(0,24)||'?',bars,c:clamp(Math.round(+q.c||0),0,COLORS.length-1),D:[],B:[],L:[],auto:{},on:null};
+   const sec={n:String(q.n||'').slice(0,24)||'?',bars,c:clamp(Math.round(+q.c||0),0,COLORS.length-1),D:[],B:[],L:[],auto:{},on:null,fx:Number.isInteger(q.fx)&&q.fx>=0&&q.fx<(typeof FXL!=='undefined'?FXL.length:9)?q.fx:-1};
    if(isArr(q.D))sec.D=q.D.slice(0,MAXBARS).filter(d=>isArr(d)&&d.length===4&&d.every(r=>isArr(r)&&r.length===STEPS)).map(d=>d.map(r=>r.map(v=>v?1:0)));
    if(isArr(q.B))sec.B=q.B.slice(0,MAXBARS).filter(b=>isArr(b)&&b.length===STEPS).map(b=>b.map(v=>Number.isInteger(v)&&v>=0&&v<BASSROWS?v:-1));
    if(isArr(q.L))sec.L=q.L.slice(0,1024).filter(n=>isArr(n)&&n.length>=3).map(n=>[clamp(Math.round(+n[0]||0),0,bars*STEPS-1),clamp(Math.round(+n[1]||0),0,LEADROWS-1),clamp(Math.round(+n[2]||1),1,64),clamp(+(n[3]==null?1:n[3]),.1,1)]);
@@ -55,14 +55,14 @@
  function applyLane(k,v){if(k==='lever')S.lever=v;else if(k==='hi')S.hi=Math.max(S.lo+3,v*100);else if(k.startsWith('M.')){const m=k.slice(2);if(!MAC[m])return;S.M[m]=Math.round(v*100);const ch=MAC[m][3](v);for(const q in ch)S[q]=ch[q]}}
  function laneVal(k){if(k==='lever')return S.lever;if(k==='hi')return S.hi/100;if(k.startsWith('M.'))return (S.M[k.slice(2)]||0)/100;return 0}
  let REC=null; // {lane, sec, last}
- window.edAuto=function(x,pr){const q=x.ed;if(!q)return;
+ window.edAuto=function(x,pr){const q=x.ed;if(!q)return;if(x._lp!=null&&pr<x._lp-.5&&PL)PL.fired={};x._lp=pr;
   for(const k in q.auto){if(REC&&REC.lane===k)continue;const v=curve(q.auto[k],pr);if(v!=null)applyLane(k,v)}
   if(REC){const k=REC.lane;if(REC.sec!==q){REC.sec=q;q.auto[k]=(q.auto[k]||[]).filter(p=>p[0]<pr-.001);REC.last=null}
    const v=laneVal(k),a=q.auto[k]||(q.auto[k]=[]);if(!REC.last||Math.abs(v-REC.last[1])>.008||pr-REC.last[0]>.06){
     while(a.length&&a[a.length-1][0]>=pr)a.pop();const p=[+pr.toFixed(4),+v.toFixed(3)];a.push(p);REC.last=p;REC.dirty=true}}};
  // ── 재생
- function buildSong(){const ed=ED();let b=0;const sec=ed.sec.map(q=>{const x={n:q.n,bars:q.bars,b0:b,ed:q,set:{ON:Object.assign({},window.__edBaseON||S.ON,q.on||{})}};b+=q.bars;return x});
-  return {name:L('내 곡','My song'),bpm:ed.bpm,loop:!!ed.loop,ed:true,boom:!!ed.boom,sec,total:b}}
+ function buildSong(){const ed=ED();let b=0;const list=loopSel?[ed.sec[clamp(selI,0,ed.sec.length-1)]]:ed.sec;const sec=list.map(q=>{const x={n:q.n,bars:q.bars,b0:b,ed:q,set:{ON:Object.assign({},window.__edBaseON||S.ON,q.on||{})},fx:q.fx>=0?[[0,q.fx]]:null};b+=q.bars;return x});
+  return {name:L('내 곡','My song'),bpm:ed.bpm,loop:loopSel||!!ed.loop,ed:true,boom:!loopSel&&!!ed.boom,sec,total:b}}
  function playing(){return !!(PL&&PL.sg&&PL.sg.ed&&ctx)}
  function play(fromBar){if(playing()){stop();paintAll();return}
   const ed=ED();snap();if(ctx)stop();window.__edKeep=JSON.stringify(Object.assign({},S,{ED:undefined}));S.bpm=ed.bpm;S.mode='manual';S.chainOn=0;SOLO=null;window.__edBaseON=Object.assign({},S.ON);sync();refresh();
@@ -114,14 +114,23 @@
  function undo(){if(!HIS.length){toast(L('더 되돌릴 게 없어요','Nothing to undo'));return}RED.push(JSON.stringify(ED()));S.ED=JSON.parse(HIS.pop());render();remember();if(playing()&&PL)PL.sg=buildSong()}
  function redo(){if(!RED.length)return;HIS.push(JSON.stringify(ED()));S.ED=JSON.parse(RED.pop());render();remember();if(playing()&&PL)PL.sg=buildSong()}
  // ── 화면
- let selI=0,view='notes',inst='lead',lane='lever',zoom=1,nlen=1,follow=true;
+ let selI=0,view='notes',inst='lead',lane='lever',zoom=1,nlen=1,follow=true,loopSel=false;
  const pane=document.createElement('section');pane.className='pane';pane.id='p-edit';pane.hidden=true;pane.setAttribute('role','tabpanel');
  const vb=document.getElementById('vBody');if(vb)vb.appendChild(pane);
  function sec(){const e=ED();selI=clamp(selI,0,e.sec.length-1);return e.sec[selI]}
+ // 블록 안 작은 미리보기 (리드 음 · 베이스 · 킥)
+ const TH=new Map();
+ function thumb(q){const key=q.bars+'|'+q.c+'|'+JSON.stringify(q.L)+'|'+JSON.stringify(q.B)+'|'+JSON.stringify(q.D.map(d=>d[0]));if(TH.has(key))return TH.get(key);
+  const W=Math.max(40,q.bars*24),H=40,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),col=COLORS[q.c],steps=q.bars*STEPS;
+  g.fillStyle=col;g.globalAlpha=.55;for(const n of q.L){g.fillRect(n[0]/steps*W,H-6-(n[1]/(LEADROWS-1))*(H-12),Math.max(1.5,n[2]/steps*W),2)}
+  g.globalAlpha=.35;const B=q.B.length?q.B:[S.B];for(let c=0;c<steps;c++){const v=B[Math.floor(c/STEPS)%B.length][c%STEPS];if(v>=0)g.fillRect(c/steps*W,H-4-v,Math.max(1,W/steps),1.5)}
+  g.globalAlpha=.3;const D=q.D.length?q.D:[S.D];for(let c=0;c<steps;c++){if(D[Math.floor(c/STEPS)%D.length][0][c%STEPS])g.fillRect(c/steps*W,H-2,1,2)}
+  const url=cv.toDataURL();if(TH.size>200)TH.clear();TH.set(key,url);return url}
  function render(){const e=ED();
   pane.innerHTML=`
   <div class="ed-top">
    <button class="vbtn ed-play" data-a="play">${playing()?'■ '+L('정지','Stop'):'▶ '+L('곡 재생','Play song')}</button>
+   <button class="vbtn ed-lsel${loopSel?' on':''}" data-a="loopsel" title="${L('고른 구간만 계속 반복해서 들으며 편집','Loop only the selected section while you edit')}">⟳ ${L('이 구간만','This section')}</button>
    <button class="vbtn" data-a="playsel" title="${L('고른 구간부터','From the selected section')}">▶ ${L('여기부터','From here')}</button>
    <label class="ed-chk"><input type="checkbox" data-a="loop" ${e.loop?'checked':''}> ${L('반복','Loop')}</label>
    <label class="ed-chk"><input type="checkbox" data-a="boom" ${e.boom?'checked':''}> ${L('끝에 멜트다운','Meltdown at the end')}</label>
@@ -135,7 +144,7 @@
   </div>
   ${expHTML()}
   <div class="ed-keys">${L('단축키','Shortcuts')}: Space ${L('곡 재생','Play song')} · Ctrl+Z ${L('되돌리기','Undo')} · Ctrl+Shift+Z ${L('다시 하기','Redo')} · Ctrl+D ${L('복제','Duplicate')} · Alt+←→ ${L('구간 이동','Move between sections')}</div>
-  <div class="ed-tl" aria-label="${L('곡 구성','Arrangement')}"><div class="ed-tl-in">${e.sec.map((q,i)=>`<div class="ed-blk${i===selI?' on':''}" data-i="${i}" style="flex:${q.bars} 0 0;--c:${COLORS[q.c]}" draggable="true"><b>${esc(q.n)}</b><span>${q.bars}${window.MD_LANG==='ko'?'':' '}${L('마디','bars')}</span><i class="ed-rs" data-rs="${i}" title="${L('끌어서 길이 바꾸기','Drag to change length')}"></i></div>`).join('')}<div class="ed-ph"></div></div></div>
+  <div class="ed-tl" aria-label="${L('곡 구성','Arrangement')}"><div class="ed-tl-in">${e.sec.map((q,i)=>`<div class="ed-blk${i===selI?' on':''}" data-i="${i}" style="flex:${q.bars} 0 0;--c:${COLORS[q.c]};background-image:url(${thumb(q)})" draggable="true"><b>${q.fx>=0?'⚡ ':''}${esc(q.n)}</b><span>${q.bars}${window.MD_LANG==='ko'?'':' '}${L('마디','bars')}</span><i class="ed-rs" data-rs="${i}" title="${L('끌어서 길이 바꾸기','Drag to change length')}"></i></div>`).join('')}<div class="ed-ph"></div></div></div>
   <div class="ed-secbar">
    <button class="vbtn" data-a="add">+ ${L('구간','Section')}</button><button class="vbtn" data-a="dup">${L('복제','Duplicate')}</button><button class="vbtn" data-a="del">${L('삭제','Delete')}</button>
    <button class="vbtn" data-a="left">◀</button><button class="vbtn" data-a="right">▶</button>
@@ -151,6 +160,7 @@
     ${inst==='lead'?`<label class="ed-num">${L('음색','Tone')} <select data-a="wave">${[['sawtooth',L('톱니','Saw')],['square',L('사각','Square')],['triangle',L('삼각','Triangle')],['sine',L('사인','Sine')]].map(([v,t])=>`<option value="${v}" ${e.lead.wave===v?'selected':''}>${t}</option>`).join('')}</select></label>
     <label class="ed-num">${L('볼륨','Volume')} <input type="range" min="0" max="1" step=".01" value="${e.lead.vol}" data-a="lvol"></label>`:`<span class="ed-hint">${L('베이스는 마디마다 16칸 · 음이 이어지면 길게 울려요','Bass: 16 steps per bar · following empty steps hold the note')}</span>`}
     ${inst==='lead'?`<span class="ed-seg" title="${L('새 음 길이','New note length')}">${[1,2,4,8].map(v=>`<button class="${nlen===v?'on':''}" data-nlen="${v}">${v===1?'♬':v===2?'♪':v===4?'♩':'𝅗𝅥'}</button>`).join('')}</span>`:''}
+    <span class="ed-seg" title="${L('이 구간의 음을 한 칸씩 위아래로','Move this section\'s notes up or down one step')}"><button data-a="tdn" aria-label="${L('아래로','Down')}">▼</button><button data-a="tup" aria-label="${L('위로','Up')}">▲</button></span>
     <button class="vbtn" data-a="fill" title="${L('첫 마디를 이 구간 모든 마디에 복사','Copy bar 1 to every bar of this section')}">${L('첫 마디 채우기','Fill from bar 1')}</button>
     <span class="ed-seg"><button data-a="zout" aria-label="${L('축소','Zoom out')}">−</button><button data-a="zin" aria-label="${L('확대','Zoom in')}">+</button></span>
     <button class="vbtn" data-a="clrnotes">${L('지우기','Clear')}</button></div>
@@ -162,7 +172,8 @@
     <button class="vbtn ed-rec${REC?' on':''}" data-a="rec">● ${REC?L('기록 중','Recording'):L('기록','Record')}</button><button class="vbtn" data-a="clrlane">${L('지우기','Clear')}</button></div>
     <div class="ed-hint">${L('눌러서 점 찍기 · 끌어서 옮기기 · 점을 두 번 누르면 지워져요 · 기록을 켜고 재생하며 손잡이를 돌리면 그대로 담겨요','Tap to add points · drag to move · double-tap to remove · turn on Record and move the knob while playing')}</div>
     <div class="ed-cvw"><canvas class="ed-cv" data-cv="auto"></canvas></div>`;
-  return `<div class="ed-hint">${L('이 구간에서 켤 소리를 골라요. 안 고르면 지금 설정 그대로예요.','Choose which sounds play in this section. Untouched = your current setup.')}</div>
+  const fxSel=`<label class="ed-num ed-fx">${L('구간 시작 효과음','Effect at section start')} <select data-a="fx"><option value="-1">${L('없음','None')}</option>${(typeof FXL!=='undefined'?FXL:[]).map((f,i)=>`<option value="${i}" ${q.fx===i?'selected':''}>${f[0]}</option>`).join('')}</select></label>`;
+  return `${fxSel}<div class="ed-hint">${L('이 구간에서 켤 소리를 골라요. 안 고르면 지금 설정 그대로예요.','Choose which sounds play in this section. Untouched = your current setup.')}</div>
    <div class="ed-layers">${LAYERS.concat(['lead']).map(id=>{const on=q.on&&id in q.on?!!q.on[id]:null;return `<button class="ed-lay ${on===true?'on':on===false?'off':''}" data-lay="${id}">${id==='lead'?L('리드','Lead'):(window.MD_LANG==='ko'?NAME[id]:(window.mdX||String)(NAME[id]))}<small>${on===true?'ON':on===false?'OFF':L('그대로','as is')}</small></button>`}).join('')}</div>`}
  // 캔버스
  let cvState=null;
@@ -221,7 +232,7 @@
  function changed(quick){drawCanvas();if(!quick){remember();if(playing()&&PL)PL.sg=Object.assign(buildSong(),{})}}
  // 버튼·입력
  pane.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],[data-inst],[data-col],[data-lay],[data-nlen],.ed-blk');if(!t)return;const e2=ED(),q=sec(),a=t.dataset.a;
-  if(t.classList.contains('ed-blk')&&!e.target.classList.contains('ed-rs')){selI=+t.dataset.i;try{snd('key')}catch(_){}render();return}
+  if(t.classList.contains('ed-blk')&&!e.target.classList.contains('ed-rs')){selI=+t.dataset.i;try{snd('key')}catch(_){}if(loopSel&&playing()&&PL){PL.sg=buildSong();PL.cur=-1;PL.fired={}}render();return}
   if(t.dataset.v){view=t.dataset.v;render();return}
   if(t.dataset.inst){inst=t.dataset.inst;render();return}
   if(t.dataset.nlen){nlen=+t.dataset.nlen;render();return}
@@ -232,6 +243,8 @@
   if(a==='exp-mp3'||a==='exp-wav'){expStart(a==='exp-wav'?'wav':'mp3');return}
   if(a==='exp-x'){if(EX&&EX.url)URL.revokeObjectURL(EX.url);EX=null;expOpen=false;render();return}
   if(a==='exp-save'){if(!EX||!EX.blob)return;(async()=>{if(typeof DL!=='undefined'&&DL){try{await DL.save({filename:EX.name,data:EX.blob});toast(L('저장했어요','Saved'))}catch(err){toast(err&&err.code==='declined'?L('저장을 취소했어요','Save cancelled'):L('여기서는 저장이 막혀 있어요. 플레이어 메뉴(⋮)의 다운로드를 눌러 보세요','Saving is blocked here. Try Download in the player menu (⋮)'))}return}const x=document.createElement('a');x.href=EX.url;x.download=EX.name;document.body.appendChild(x);x.click();x.remove();toast(L('다운로드 폴더를 확인해 보세요','Check your downloads folder'))})();return}
+  if(a==='loopsel'){loopSel=!loopSel;if(playing()){stop();play(0)}else render();return}
+  if(a==='tup'||a==='tdn'){hist();const d=a==='tup'?1:-1;if(inst==='lead'){if(q.L.some(n=>n[1]+d<0||n[1]+d>=LEADROWS)){toast(L('더 옮길 수 없어요','Can not move further'));HIS.pop();return}q.L.forEach(n=>n[1]+=d)}else{const B=q.B.length?q.B:[S.B.slice()];if(B.some(b=>b.some(v=>v>=0&&(v+d<0||v+d>=BASSROWS)))){toast(L('더 옮길 수 없어요','Can not move further'));HIS.pop();return}q.B=B.map(b=>b.map(v=>v<0?v:v+d))}changed();return}
   if(a==='undo'){undo();return}if(a==='redo'){redo();return}
   if(a==='follow'){follow=t.checked;return}
   if(a==='zin'||a==='zout'){zoom=clamp(zoom*(a==='zin'?1.4:1/1.4),.5,4);drawCanvas();return}
@@ -250,6 +263,7 @@
   if(a==='clrlane'){hist();delete q.auto[lane];render();remember();return}
   if(a==='rec'){if(REC){REC=null;render();remember();return}REC={lane,sec:null,last:null};if(!playing()){let b=0;for(let i=0;i<selI;i++)b+=e2.sec[i].bars;play(b)}render();toast(L('재생하면서 손잡이를 돌려 보세요. 다시 누르면 기록이 멈춰요.','Move the knob while it plays. Tap again to stop recording.'));return}});
  pane.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;if(!a)return;const e2=ED(),q=sec();if(a!=='lane'&&a!=='bars')hist();
+  if(a==='fx'){q.fx=+t.value;render();remember();if(playing()&&PL)PL.sg=buildSong();if(q.fx>=0&&ctx&&N){try{FXL[q.fx][2](ctx.currentTime+.02)}catch(_){}}return}
   if(a==='loop'){e2.loop=t.checked?1:0}else if(a==='boom'){e2.boom=t.checked?1:0}
   else if(a==='bpm'){e2.bpm=clamp(Math.round(+t.value||150),60,220);if(playing()){S.bpm=e2.bpm;try{ui('bpm')}catch(_){}}}
   else if(a==='name'){q.n=t.value.slice(0,24)||'?'}
@@ -272,7 +286,7 @@
   const pb=pane.querySelector('.ed-play');const on=playing();if(pb&&pb.dataset.on!==String(on)){pb.dataset.on=String(on);pb.textContent=on?'■ '+L('정지','Stop'):'▶ '+L('곡 재생','Play song')}
   if(!on){p.style.display='none';if(REC){REC=null;render()}return}const sg=PL.sg,bd=4*60/sg.bpm;let bar=(ctx.currentTime-t0)/bd;if(sg.loop)bar=bar%sg.total;p.style.display='block';p.style.left=clamp(bar/sg.total,0,1)*100+'%';
   if(REC&&REC.dirty&&view==='auto'){REC.dirty=false;drawCanvas()}
-  if(follow&&!drag&&!rs&&PL.cur>=0){const x=sg.sec[PL.cur];const idx=x?ED().sec.indexOf(x.ed):-1;if(idx>=0&&idx!==selI&&!pane.contains(document.activeElement&&document.activeElement.tagName==='INPUT'?document.activeElement:null)){selI=idx;render()}}
+  if(follow&&!loopSel&&!drag&&!rs&&PL.cur>=0){const x=sg.sec[PL.cur];const idx=x?ED().sec.indexOf(x.ed):-1;if(idx>=0&&idx!==selI&&!pane.contains(document.activeElement&&document.activeElement.tagName==='INPUT'?document.activeElement:null)){selI=idx;render()}}
   const cv=pane.querySelector('.ed-cv');if(cv&&cvState&&cvState.kind!=='auto'){const x=sg.sec[PL.cur];if(x&&x.ed===sec()){const local=(bar-x.b0)*STEPS;let m=cv.parentElement.querySelector('.ed-cph');if(!m){m=document.createElement('i');m.className='ed-cph';cv.parentElement.appendChild(m)}m.style.left=(cvState.ox+local*cvState.cw-cv.parentElement.scrollLeft)+'px';m.style.display='block'}else{const m=cv.parentElement.querySelector('.ed-cph');if(m)m.style.display='none'}}})();
  // 탭 연결
  addEventListener('keydown',e=>{if(!document.body.classList.contains('ed-on')||pane.hidden)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();

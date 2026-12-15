@@ -909,3 +909,10 @@
 921|Guardado cancelado
 922|Aquí no se puede guardar. Prueba Descargar en el menú del reproductor (⋮)
 923|Revisa la carpeta de descargas
+924|Repetir solo la sección elegida mientras editas
+925|Solo esta sección
+926|Mover las notas de esta sección un paso arriba o abajo
+927|Bajar
+928|Subir
+929|Efecto al empezar la sección
+930|No se puede mover más

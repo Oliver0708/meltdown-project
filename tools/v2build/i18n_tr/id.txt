@@ -916,3 +916,10 @@
 921|Penyimpanan dibatalkan
 922|Penyimpanan diblokir di sini. Coba Unduh di menu pemutar (⋮)
 923|Periksa folder unduhan
+924|Ulangi hanya bagian yang dipilih sambil mengedit
+925|Bagian ini saja
+926|Geser not bagian ini naik atau turun satu langkah
+927|Turun
+928|Naik
+929|Efek di awal bagian
+930|Tidak bisa digeser lagi

@@ -7,6 +7,7 @@
    ['피아노롤: 새 리드 악기와 베이스 음을 마디 단위로 찍기','Piano roll: write notes for a new lead instrument and the bass, bar by bar'],
    ['구간별 드럼 패턴, 구간마다 켤 소리 고르기','Per-section drum patterns and per-section sound layers'],
    ['오토메이션: 손잡이 움직임을 곡선으로 그리거나 재생하며 기록','Automation: draw knob curves or record them while playing'],
+   ['이 구간만 반복 재생, 블록 안 음 미리보기, 구간 시작 효과음, 음 조옮김(▲▼)','Loop just one section, note previews in blocks, section-start effects, transpose (▲▼)'],
    ['완성곡 내보내기: 편집한 곡을 처음부터 끝까지 WAV(무손실) · MP3 파일로','Export the finished song from start to end as WAV (lossless) or MP3'],
    ['편집 되돌리기 · 다시 하기, 단축키, 재생 따라가기, 곡 틀, 첫 마디 채우기, 확대·축소','Editor undo/redo, shortcuts, follow playback, song template, fill from bar 1, zoom'],
    ['만든 곡은 내 리믹스 저장 · 공유 링크에 그대로 담겨요','Songs are kept in saved remixes and share links']]],

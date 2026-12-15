@@ -1168,3 +1168,6 @@ body.ed-on .eg-hl{outline:none!important;animation:none!important}
 .ed-expbar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}.ed-expbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
 .ed-exp audio{width:100%;height:34px}
 #p-edit .vbtn.hot{background:var(--acc);color:#000}
+.ed-blk{background-size:100% 100%;background-repeat:no-repeat;background-blend-mode:screen}
+.ed-lsel.on{background:var(--acc);color:#000}
+.ed-fx{margin-bottom:6px}

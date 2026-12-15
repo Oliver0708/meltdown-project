@@ -2,6 +2,8 @@
 // 창모드 / 전체화면: 이 페이지를 "고정 해상도 게임 틀"로 바꾸고, 진짜 게임은 그 해상도 크기의 iframe(?mdf=1) 안에서 돌림.
 //   창 크기를 바꾸면 그림만 통째로 확대·축소(남는 곳은 검은 띠) → 배치가 흐트러지지 않음
 // 창모드 전체화면: 지금처럼 창을 꽉 채움(창 크기를 따라감)
+// 앱 설치 신호(beforeinstallprompt)는 페이지가 다 읽히기 전에 올 수 있어서 맨 처음에 받아 둠
+try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mdDIP=e});addEventListener('appinstalled',function(){window.__mdDIP=null})}catch(e){}
 (function(){
  var LSg=function(k){try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}};
  var q=location.search,inFrame=/[?&]mdf=1/.test(q);

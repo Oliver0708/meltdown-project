@@ -1010,3 +1010,9 @@
 1015|Rumus reaktor yang diubah menjadi tinggi nada.
 1016|Tiga belas rumus yang menggambarkan 64 detik terakhir sebuah reaktor meleleh, disintesis menjadi suara langsung di browsermu. Buka "Atur rinci" di kartu rumus untuk mengubah volume, bobot, nuansa elektronik, dan tinggi nada tiap not. x dalam ketukan (not seperempat), y adalah tinggi nada dalam semiton. Saat y naik, nadanya ikut naik. "1 sampai 13 berurutan" memutar satu putaran (16 ketukan) tiap rumus. Pada 150 BPM tiap rumus 6,4 detik, total sekitar 1 menit 23 detik.
 1017|Reaktor bersuara mengikuti rumus. Tiga belas hal yang terjadi di dalamnya, seperti fluks neutron, waktu paruh, turbin, dan batang kendali, naik turun mengikuti rumusnya sendiri, dan nilai-nilai itu langsung menjadi not. Buka "Atur rinci" di kartu rumus untuk mengubah volume, bobot, nuansa elektronik, dan tinggi nada tiap not. x dalam ketukan (not seperempat), y adalah tinggi nada dalam semiton. Saat y naik, nadanya ikut naik. "1 sampai 13 berurutan" memutar satu putaran (16 ketukan) tiap rumus. Pada 150 BPM tiap rumus 6,4 detik, total sekitar 1 menit 23 detik.
+1018|Kalau sudah terpasang, buka dari desktop atau daftar aplikasi
+1019|Firefox tidak bisa memasang situs sebagai aplikasi. Buka alamat ini di Chrome, Edge, atau Whale untuk memasangnya
+1020|Di bilah menu Safari, pilih File → "Tambahkan ke Dock"
+1021|Klik ikon pasang aplikasi di kanan bilah alamat, atau menu (⋯) → Aplikasi → "Instal situs ini sebagai aplikasi"
+1022|Klik ikon pasang di kanan bilah alamat, atau item pasang aplikasi di menu Whale
+1023|Klik ikon pasang di kanan bilah alamat, atau menu (⋮) → Transmisi, simpan, dan bagikan → Instal

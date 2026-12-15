@@ -229,15 +229,25 @@ if(WP.on)setTimeout(()=>{if(!WP.noBoot)wpBoot();setTimeout(()=>document.document
 $v('vTutAgain').addEventListener('click',()=>{vSheet(null);setTimeout(startTut,250)});
 
 // ── 앱으로 설치 (PWA)
-let DIP=null;const isSA=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-function insUpd(t){const b=$v('vInstall'),n=$v('vInstallNote');if(!b)return;const tr_=window.mdTr||(x=>x);if(isSA()){b.textContent=tr_('설치됨');b.disabled=true}if(t)n.textContent=tr_(t)}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
-addEventListener('appinstalled',()=>{DIP=null;insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')});
+// 창모드 · 전체화면에서는 게임이 틀(iframe) 안에서 돌아서, 설치 신호는 바깥 틀이 받음 → 바깥 것을 씀
+const insW=()=>{try{if(window.__mdFrame&&parent!==window&&parent.location.host===location.host)return parent}catch(e){}return window};
+const isSA=()=>{const w=insW();return w.matchMedia('(display-mode: standalone)').matches||w.navigator.standalone===true};
+const getDIP=()=>insW().__mdDIP||window.__mdDIP||null;
+const clrDIP=()=>{try{insW().__mdDIP=null}catch(e){}window.__mdDIP=null};
+function insUpd(t){const b=$v('vInstall'),n=$v('vInstallNote');if(!b)return;const tr_=window.mdTr||(x=>x);if(isSA()){b.textContent=tr_('설치됨');b.disabled=true}if(t)n.textContent=[].concat(t).map(x=>tr_(x)).join(' ')}
+const onInst=()=>{clrDIP();insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')};
+addEventListener('appinstalled',onInst);try{if(insW()!==window)insW().addEventListener('appinstalled',onInst)}catch(e){}
 insUpd();
 $v('vInstall').addEventListener('click',async()=>{if(isSA())return;
- if(DIP){DIP.prompt();try{const r=await DIP.userChoice;if(r.outcome==='accepted')insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')}catch(e){}DIP=null;return}
- const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(top!==self||!/github\.io$/.test(location.hostname))insUpd('사이트 주소(oliver0708.github.io/meltdown-project)에서 열어야 설치할 수 있어요');
+ const d=getDIP();if(d){clrDIP();try{await d.prompt();const r=await d.userChoice;if(r&&r.outcome==='accepted')insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')}catch(e){}return}
+ const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const onSite=/github\.io$/.test(location.hostname)&&(top===self||insW()!==window);
+ const again='이미 설치했다면 바탕화면이나 앱 목록에서 열어 주세요';
+ if(!onSite)insUpd('사이트 주소(oliver0708.github.io/meltdown-project)에서 열어야 설치할 수 있어요');
  else if(ios)insUpd('Safari 아래쪽 공유 버튼 → "홈 화면에 추가"를 눌러 주세요');
- else insUpd('주소창 오른쪽의 설치 아이콘, 또는 브라우저 메뉴 → "앱 설치"를 눌러 주세요')});
+ else if(/Firefox\//.test(ua))insUpd('Firefox는 사이트를 앱으로 설치하는 기능이 없어요. Chrome · Edge · 웨일에서 이 주소를 열어 설치해 주세요');
+ else if(/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\/|Whale|OPR|SamsungBrowser/.test(ua))insUpd('Safari 메뉴 막대의 파일 → "Dock에 추가"를 눌러 주세요');
+ else if(/Edg\//.test(ua))insUpd(['주소창 오른쪽의 앱 설치 아이콘, 또는 메뉴(⋯) → 앱 → "이 사이트를 앱으로 설치"를 눌러 주세요',again]);
+ else if(/Whale\//.test(ua))insUpd(['주소창 오른쪽의 설치 아이콘, 또는 웨일 메뉴에서 앱 설치 항목을 눌러 주세요',again]);
+ else insUpd(['주소창 오른쪽의 설치 아이콘, 또는 메뉴(⋮) → 전송, 저장, 공유 → 앱 설치를 눌러 주세요',again])});
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)&&!window.MD_WP&&top===self)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

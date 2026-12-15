@@ -1003,3 +1003,9 @@
 1015|Des formules de réacteur transformées en hauteurs de note.
 1016|Treize formules qui retracent les 64 dernières secondes de la fusion d’un réacteur, synthétisées en son directement dans votre navigateur. Ouvrez « Réglage fin » sur une carte de formule pour changer le volume, le poids, le côté électronique et la hauteur de chaque note. x est en temps (noires), y est la hauteur en demi-tons. Quand y monte, la note monte. « De 1 à 13 dans l'ordre » joue un cycle (16 temps) de chaque formule. À 150 BPM, chaque formule dure 6,4 s, environ 1 min 23 s au total.
 1017|Le réacteur produit des sons en suivant des formules. Treize phénomènes à l’intérieur, comme le flux de neutrons, la demi-vie, la turbine et les barres de contrôle, montent et descendent selon leur propre formule, et ces valeurs deviennent des notes. Ouvrez « Réglage fin » sur une carte de formule pour changer le volume, le poids, le côté électronique et la hauteur de chaque note. x est en temps (noires), y est la hauteur en demi-tons. Quand y monte, la note monte. « De 1 à 13 dans l'ordre » joue un cycle (16 temps) de chaque formule. À 150 BPM, chaque formule dure 6,4 s, environ 1 min 23 s au total.
+1018|Si elle est déjà installée, ouvrez-la depuis le bureau ou la liste des apps
+1019|Firefox ne peut pas installer de sites comme apps. Ouvrez cette adresse dans Chrome, Edge ou Whale pour l’installer
+1020|Dans la barre des menus de Safari, choisissez Fichier → « Ajouter au Dock »
+1021|Cliquez sur l’icône d’installation d’app à droite de la barre d’adresse, ou menu (⋯) → Applications → « Installer ce site en tant qu’application »
+1022|Cliquez sur l’icône d’installation à droite de la barre d’adresse, ou sur l’option d’installation d’app du menu Whale
+1023|Cliquez sur l’icône d’installation à droite de la barre d’adresse, ou menu (⋮) → Caster, enregistrer et partager → Installer

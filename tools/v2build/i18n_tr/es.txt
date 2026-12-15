@@ -1003,3 +1003,9 @@
 1015|Fórmulas del reactor convertidas en notas.
 1016|Trece fórmulas que trazan los últimos 64 segundos de la fusión de un reactor, sintetizadas como sonido en tu navegador. Abre «Ajuste fino» en una tarjeta de fórmula para cambiar volumen, peso, carácter electrónico y altura de cada nota. x va en pulsos (negras) e y es la altura en semitonos. Cuando y sube, la nota sube. «Del 1 al 13 en orden» toca un ciclo (16 pulsos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, unos 1 min 23 s en total.
 1017|El reactor suena siguiendo fórmulas. Trece cosas que ocurren en su interior, como el flujo de neutrones, la vida media, la turbina y las barras de control, suben y bajan según su propia fórmula, y esos valores se convierten en notas. Abre «Ajuste fino» en una tarjeta de fórmula para cambiar volumen, peso, carácter electrónico y altura de cada nota. x va en pulsos (negras) e y es la altura en semitonos. Cuando y sube, la nota sube. «Del 1 al 13 en orden» toca un ciclo (16 pulsos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, unos 1 min 23 s en total.
+1018|Si ya la instalaste, ábrela desde el escritorio o la lista de apps
+1019|Firefox no puede instalar sitios como apps. Abre esta dirección en Chrome, Edge o Whale para instalarla
+1020|En la barra de menús de Safari, elige Archivo → «Añadir al Dock»
+1021|Pulsa el icono de instalar app a la derecha de la barra de direcciones, o menú (⋯) → Aplicaciones → «Instalar este sitio como una aplicación»
+1022|Pulsa el icono de instalar a la derecha de la barra de direcciones, o la opción de instalar app del menú de Whale
+1023|Pulsa el icono de instalar a la derecha de la barra de direcciones, o menú (⋮) → Enviar, guardar y compartir → Instalar

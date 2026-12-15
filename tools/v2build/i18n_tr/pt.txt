@@ -1001,3 +1001,9 @@
 1015|Fórmulas do reator transformadas em notas.
 1016|Treze fórmulas que traçam os últimos 64 segundos do derretimento de um reator, sintetizadas como som no seu navegador. Abra “Ajuste fino” num cartão de fórmula para mudar volume, peso, caráter eletrônico e altura de cada nota. x é em tempos (semínimas), y é a altura em semitons. Quando y sobe, a nota sobe. “Do 1 ao 13 em ordem” toca um ciclo (16 tempos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, cerca de 1 min 23 s no total.
 1017|O reator faz sons seguindo fórmulas. Treze coisas que acontecem dentro dele, como fluxo de nêutrons, meia-vida, turbina e barras de controle, sobem e descem pela própria fórmula, e esses valores viram notas. Abra “Ajuste fino” num cartão de fórmula para mudar volume, peso, caráter eletrônico e altura de cada nota. x é em tempos (semínimas), y é a altura em semitons. Quando y sobe, a nota sobe. “Do 1 ao 13 em ordem” toca um ciclo (16 tempos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, cerca de 1 min 23 s no total.
+1018|Se já instalou, abra pela área de trabalho ou pela lista de apps
+1019|O Firefox não instala sites como apps. Abra este endereço no Chrome, Edge ou Whale para instalar
+1020|Na barra de menus do Safari, escolha Arquivo → “Adicionar ao Dock”
+1021|Clique no ícone de instalar app à direita da barra de endereços, ou menu (⋯) → Aplicativos → “Instalar este site como um aplicativo”
+1022|Clique no ícone de instalar à direita da barra de endereços, ou no item de instalar app do menu do Whale
+1023|Clique no ícone de instalar à direita da barra de endereços, ou menu (⋮) → Transmitir, salvar e compartilhar → Instalar

@@ -1007,3 +1007,9 @@
 1015|Reaktorformeln, in Tonhöhen verwandelt.
 1016|Dreizehn Formeln, die die letzten 64 Sekunden einer Reaktorschmelze nachzeichnen, direkt im Browser als Klang erzeugt. Öffne „Feinabstimmung“ auf einer Formelkarte, um Lautstärke, Gewicht, elektronischen Charakter und Tonhöhe pro Note einzustellen. x ist in Schlägen (Viertelnoten), y ist die Tonhöhe in Halbtönen. Steigt y, steigt der Ton. „1 bis 13 der Reihe nach“ spielt jede Formel einen Durchlauf (16 Schläge) lang. Bei 150 BPM dauert jede Formel 6,4 s, insgesamt etwa 1 min 23 s.
 1017|Der Reaktor klingt nach Formeln. Dreizehn Vorgänge in seinem Inneren, etwa Neutronenfluss, Halbwertszeit, Turbine und Steuerstäbe, steigen und fallen nach ihrer eigenen Formel, und diese Werte werden zu Tönen. Öffne „Feinabstimmung“ auf einer Formelkarte, um Lautstärke, Gewicht, elektronischen Charakter und Tonhöhe pro Note einzustellen. x ist in Schlägen (Viertelnoten), y ist die Tonhöhe in Halbtönen. Steigt y, steigt der Ton. „1 bis 13 der Reihe nach“ spielt jede Formel einen Durchlauf (16 Schläge) lang. Bei 150 BPM dauert jede Formel 6,4 s, insgesamt etwa 1 min 23 s.
+1018|Wenn du es schon installiert hast, öffne es vom Desktop oder aus der App-Liste
+1019|Firefox kann Seiten nicht als App installieren. Öffne diese Adresse in Chrome, Edge oder Whale, um sie zu installieren
+1020|Wähle in der Safari-Menüleiste Ablage → „Zum Dock hinzufügen“
+1021|Klicke auf das App-Installationssymbol rechts in der Adressleiste oder Menü (⋯) → Apps → „Diese Website als App installieren“
+1022|Klicke auf das Installationssymbol rechts in der Adressleiste oder den App-Installieren-Eintrag im Whale-Menü
+1023|Klicke auf das Installationssymbol rechts in der Adressleiste oder Menü (⋮) → Streamen, speichern und teilen → Installieren

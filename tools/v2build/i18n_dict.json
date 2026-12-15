@@ -948,7 +948,13 @@
   "뒤에 빈 자리가 모자라요": "Not enough room after it",
   "비워 두기": "Drop-out",
   "원곡 수식 13개": "13 original formulas",
-  "원자로 수식들을 음높이로 바꾼 소리예요.": "Reactor formulas turned into pitches."
+  "원자로 수식들을 음높이로 바꾼 소리예요.": "Reactor formulas turned into pitches.",
+  "이미 설치했다면 바탕화면이나 앱 목록에서 열어 주세요": "If you already installed it, open it from your desktop or app list",
+  "Firefox는 사이트를 앱으로 설치하는 기능이 없어요. Chrome · Edge · 웨일에서 이 주소를 열어 설치해 주세요": "Firefox cannot install sites as apps. Open this address in Chrome, Edge or Whale to install it",
+  "Safari 메뉴 막대의 파일 → \"Dock에 추가\"를 눌러 주세요": "In the Safari menu bar, choose File → \"Add to Dock\"",
+  "주소창 오른쪽의 앱 설치 아이콘, 또는 메뉴(⋯) → 앱 → \"이 사이트를 앱으로 설치\"를 눌러 주세요": "Click the app install icon at the right of the address bar, or menu (⋯) → Apps → \"Install this site as an app\"",
+  "주소창 오른쪽의 설치 아이콘, 또는 웨일 메뉴에서 앱 설치 항목을 눌러 주세요": "Click the install icon at the right of the address bar, or the app install item in the Whale menu",
+  "주소창 오른쪽의 설치 아이콘, 또는 메뉴(⋮) → 전송, 저장, 공유 → 앱 설치를 눌러 주세요": "Click the install icon at the right of the address bar, or menu (⋮) → Cast, save, and share → Install"
  },
  "t": [
   [

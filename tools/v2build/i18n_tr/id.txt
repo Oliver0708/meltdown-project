@@ -932,3 +932,9 @@
 937|Dengar · Main · edit mudah (not · drum · suara · templat · ekspor) · panduan Karly
 938|Semua isi mode mudah + Buat (ketukan · rumus · campuran suara · filter·EQ) · semua alat edit (otomasi · nada · panjang not · zoom · putar dari sini · ikuti) · rumus dan nilai rinci · jendela log
 939|④ Buat lagumu sendiri di tab Edit
+940|Empat tab
+941|Dengar · Buat · Main · Edit — empat tab. Ketukan, rumus, campuran suara, dan filter ada di Buat; susunan seluruh lagu ada di Edit.
+942|Buat lagumu
+943|Di tab Edit, pasang templat, pilih blok, lalu ketuk not dan drum untuk membuat lagumu sendiri. Setelah selesai, simpan sebagai file.
+944|Edit lagu
+945|Tab Edit tempat menyusun seluruh lagu: jajarkan blok bagian, gambar not, drum, dan otomasi, lalu ekspor sebagai WAV atau MP3. Spasi memutar lagu, Ctrl+Z membatalkan.

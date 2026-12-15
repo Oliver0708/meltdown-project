@@ -923,3 +923,9 @@
 937|Ouvir · Tocar · edição fácil (notas · bateria · som · modelo · exportar) · guia da Karly
 938|Tudo do modo fácil + Criar (batida · fórmula · mixagem · filtro·EQ) · todas as ferramentas de edição (automação · timbre · duração da nota · zoom · tocar daqui · seguir) · fórmulas e valores detalhados · janela de registro
 939|④ Crie sua própria música na aba Editar
+940|Quatro abas
+941|Ouvir · Criar · Tocar · Editar: quatro abas. Batidas, fórmulas, mixagem e filtros ficam em Criar; a estrutura da música inteira fica em Editar.
+942|Faça sua música
+943|Na aba Editar, coloque um modelo, escolha um bloco e toque nas notas e na bateria para criar sua própria música. Quando terminar, salve como arquivo.
+944|Edição da música
+945|A aba Editar é onde você monta a música inteira: organize blocos de seções, desenhe notas, bateria e automação e exporte em WAV ou MP3. Espaço toca a música, Ctrl+Z desfaz.

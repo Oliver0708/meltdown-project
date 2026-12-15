@@ -938,5 +938,11 @@
 "Easy mode shows the essentials; expert mode shows every tool",
 "Listen · Play · easy editing (notes · drums · sound · template · export) · Karly guide",
 "Everything in easy mode + Make (beat · formula · sound mix · filter·EQ) · every edit tool (automation · tone · note length · zoom · play from here · follow) · formulas and detailed values · log window",
-"④ Build your own song in the Edit tab"
+"④ Build your own song in the Edit tab",
+"Four tabs",
+"Listen · Make · Play · Edit — four tabs. Beats, formulas, sound mix and filters live in Make; arranging the whole song lives in Edit.",
+"Make your own song",
+"In the Edit tab, lay down a template, pick a block and tap notes and drums to make your own song. When it's done, save it as a file.",
+"Song editing",
+"The Edit tab is where you arrange the whole song: line up section blocks, draw notes, drums and automation, then export as WAV or MP3. Space plays the song, Ctrl+Z undoes."
 ]

@@ -925,3 +925,9 @@
 937|Écouter · Jouer · édition facile (notes · batterie · son · modèle · export) · guide de Karly
 938|Tout le mode facile + Créer (rythme · formule · mixage · filtre·EQ) · tous les outils d’édition (automation · timbre · durée de note · zoom · lire d’ici · suivre) · formules et valeurs détaillées · fenêtre de journal
 939|④ Créez votre propre morceau dans l’onglet Éditer
+940|Quatre onglets
+941|Écouter · Créer · Jouer · Éditer : quatre onglets. Rythmes, formules, mixage et filtres sont dans Créer ; la structure du morceau entier est dans Éditer.
+942|Créer votre morceau
+943|Dans l’onglet Éditer, posez un modèle, choisissez un bloc et touchez les notes et la batterie pour créer votre propre morceau. Une fois fini, enregistrez-le en fichier.
+944|Édition du morceau
+945|L’onglet Éditer sert à construire tout le morceau : alignez les blocs de sections, dessinez notes, batterie et automation, puis exportez en WAV ou MP3. Espace lance le morceau, Ctrl+Z annule.

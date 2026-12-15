@@ -925,3 +925,9 @@
 937|Escuchar · Tocar · edición fácil (notas · batería · sonido · plantilla · exportar) · guía de Karly
 938|Todo el modo fácil + Crear (ritmo · fórmula · mezcla de sonido · filtro·EQ) · todas las herramientas de edición (automatización · timbre · duración de nota · zoom · reproducir desde aquí · seguir) · fórmulas y valores detallados · ventana de registro
 939|④ Crea tu propia canción en la pestaña Editar
+940|Cuatro pestañas
+941|Escuchar · Crear · Tocar · Editar: cuatro pestañas. Ritmos, fórmulas, mezcla y filtros están en Crear; la estructura de toda la canción está en Editar.
+942|Haz tu propia canción
+943|En la pestaña Editar, pon una plantilla, elige un bloque y toca notas y batería para crear tu propia canción. Cuando termines, guárdala como archivo.
+944|Edición de canción
+945|La pestaña Editar sirve para armar toda la canción: ordena bloques de secciones, dibuja notas, batería y automatización y exporta en WAV o MP3. Espacio reproduce la canción y Ctrl+Z deshace.

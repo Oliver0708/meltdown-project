@@ -934,3 +934,9 @@
 937|Dinle · Çal · kolay düzenleme (nota · davul · ses · şablon · dışa aktar) · Karly rehberi
 938|Kolay modun tamamı + Oluştur (ritim · formül · ses karışımı · filtre·EQ) · tüm düzenleme araçları (otomasyon · ton · nota uzunluğu · yakınlaştırma · buradan çal · takip et) · formüller ve ayrıntılı değerler · kayıt penceresi
 939|④ Düzenle sekmesinde kendi şarkını yap
+940|Dört sekme
+941|Dinle · Oluştur · Çal · Düzenle: dört sekme var. Ritim, formüller, ses karışımı ve filtreler Oluştur'da; şarkının bütün yapısı Düzenle'de.
+942|Kendi şarkını yap
+943|Düzenle sekmesinde bir şablon koy, bir blok seç, nota ve davul kutularına dokunarak kendi şarkını yap. Bitince dosya olarak kaydedebilirsin.
+944|Şarkı düzenleme
+945|Düzenle sekmesi şarkının tamamını kurduğun yer: bölüm bloklarını diz, nota, davul ve otomasyon çiz, sonra WAV veya MP3 olarak dışa aktar. Boşluk şarkıyı çalar, Ctrl+Z geri alır.

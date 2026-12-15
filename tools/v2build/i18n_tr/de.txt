@@ -929,3 +929,9 @@
 937|Hören · Spielen · einfaches Bearbeiten (Noten · Drums · Sound · Vorlage · Export) · Karlys Anleitung
 938|Alles aus dem einfachen Modus + Erstellen (Beat · Formel · Sound-Mix · Filter·EQ) · alle Bearbeitungswerkzeuge (Automation · Klang · Notenlänge · Zoom · Ab hier abspielen · Folgen) · Formeln und Detailwerte · Logfenster
 939|④ Bau im Tab „Bearbeiten“ deinen eigenen Song
+940|Vier Tabs
+941|Hören · Erstellen · Spielen · Bearbeiten – vier Tabs. Beats, Formeln, Sound-Mix und Filter findest du unter Erstellen, den Aufbau des ganzen Songs unter Bearbeiten.
+942|Eigenen Song bauen
+943|Im Tab Bearbeiten legst du eine Vorlage an, wählst einen Block und tippst Noten und Drums an – fertig ist dein eigener Song. Danach kannst du ihn als Datei speichern.
+944|Song bearbeiten
+945|Im Tab Bearbeiten baust du den ganzen Song: Teile-Blöcke anordnen, Noten, Drums und Automation zeichnen, dann als WAV oder MP3 exportieren. Leertaste spielt den Song, Strg+Z macht rückgängig.

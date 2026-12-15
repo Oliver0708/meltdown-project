@@ -871,7 +871,13 @@
   "모드별 차이": "What each mode shows",
   "쉬움 모드는 꼭 필요한 것만, 전문가 모드는 모든 도구를 보여 줘요": "Easy mode shows the essentials; expert mode shows every tool",
   "듣기 · 연주하기 · 쉬운 편집(노트 · 드럼 · 소리 · 곡 틀 · 파일로) · 칼리 길잡이": "Listen · Play · easy editing (notes · drums · sound · template · export) · Karly guide",
-  "쉬움 모드 전부 + 만들기(비트 · 원곡 수식 · 소리 조절 · 필터·EQ) · 편집 도구 전부(오토메이션 · 음색 · 음 길이 · 확대 · 여기부터 재생 · 따라가기) · 수식과 세부 값 · 기록 창": "Everything in easy mode + Make (beat · formula · sound mix · filter·EQ) · every edit tool (automation · tone · note length · zoom · play from here · follow) · formulas and detailed values · log window"
+  "쉬움 모드 전부 + 만들기(비트 · 원곡 수식 · 소리 조절 · 필터·EQ) · 편집 도구 전부(오토메이션 · 음색 · 음 길이 · 확대 · 여기부터 재생 · 따라가기) · 수식과 세부 값 · 기록 창": "Everything in easy mode + Make (beat · formula · sound mix · filter·EQ) · every edit tool (automation · tone · note length · zoom · play from here · follow) · formulas and detailed values · log window",
+  "네 개의 탭": "Four tabs",
+  "듣기 · 만들기 · 연주하기 · 편집, 네 칸이 있어요. 비트랑 원곡 수식, 소리 조절, 필터는 만들기 안에, 곡 전체를 짜는 건 편집 안에 있어요.": "Listen · Make · Play · Edit — four tabs. Beats, formulas, sound mix and filters live in Make; arranging the whole song lives in Edit.",
+  "내 곡 만들기": "Make your own song",
+  "편집 칸에서는 곡 틀을 깔고, 블록을 골라 노트와 드럼 칸을 눌러 나만의 곡을 만들어요. 다 되면 파일로 저장할 수 있어요.": "In the Edit tab, lay down a template, pick a block and tap notes and drums to make your own song. When it's done, save it as a file.",
+  "곡 편집": "Song editing",
+  "편집 칸은 곡 전체를 짜는 곳이에요. 구간 블록을 늘어놓고 노트 · 드럼 · 오토메이션을 찍은 뒤 WAV · MP3로 내보내요. 스페이스바로 곡 재생, Ctrl+Z로 되돌리기.": "The Edit tab is where you arrange the whole song: line up section blocks, draw notes, drums and automation, then export as WAV or MP3. Space plays the song, Ctrl+Z undoes."
  },
  "t": [
   [

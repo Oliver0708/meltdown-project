@@ -884,3 +884,4 @@
 889|Không thể thêm đoạn (tối đa 32 · 256 ô nhịp)
 890|Xoay núm khi đang phát. Chạm lại để dừng ghi.
 891|Chỉnh sửa
+892|Độ dài nốt mới

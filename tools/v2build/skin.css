@@ -1131,7 +1131,8 @@ body.lab-on{overflow:hidden}
 .ed-views button.on,.ed-seg button.on{background:var(--acc);color:#000}
 .ed-seg{display:inline-flex;gap:2px}.ed-seg button{padding:0 12px}
 .ed-hint{font-size:11px;opacity:.65;line-height:1.45}
-.ed-cvw{position:relative;overflow:auto;max-height:44vh;border:1px solid var(--accD,rgba(125,255,154,.25));border-radius:3px;touch-action:none}
+.ed-cvw{position:relative;overflow:auto;max-height:44vh;border:1px solid var(--accD,rgba(125,255,154,.25));border-radius:3px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.ed-cvw:has(canvas[data-cv=auto]){touch-action:none}
 .ed-cv{display:block;cursor:crosshair}
 .ed-cph{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.85);pointer-events:none;display:none}
 .ed-rec.on{background:#ff5a5a;color:#000;border-color:#ff5a5a;animation:edRec 1s steps(2) infinite}

@@ -886,3 +886,4 @@
 889|Daha fazla bölüm eklenemez (en fazla 32 · 256 ölçü)
 890|Çalarken düğmeyi çevir. Kaydı durdurmak için tekrar dokun.
 891|Düzenle
+892|Yeni nota uzunluğu

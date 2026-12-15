@@ -875,3 +875,4 @@
 889|Não cabem mais seções (máx. 32 · 256 compassos)
 890|Gire o botão enquanto toca. Toque de novo para parar de gravar.
 891|Editar
+892|Duração da nota nova

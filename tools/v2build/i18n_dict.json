@@ -823,7 +823,8 @@
   "햇": "Hat",
   "구간을 더 넣을 수 없어요 (최대 32개 · 256마디)": "No room for more sections (max 32 · 256 bars)",
   "재생하면서 손잡이를 돌려 보세요. 다시 누르면 기록이 멈춰요.": "Move the knob while it plays. Tap again to stop recording.",
-  "편집": "Edit"
+  "편집": "Edit",
+  "새 음 길이": "New note length"
  },
  "t": [
   [

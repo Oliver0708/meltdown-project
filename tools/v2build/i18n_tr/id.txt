@@ -884,3 +884,4 @@
 889|Tidak bisa menambah bagian lagi (maks. 32 · 256 bar)
 890|Putar kenop saat lagu diputar. Ketuk lagi untuk berhenti merekam.
 891|Edit
+892|Panjang not baru

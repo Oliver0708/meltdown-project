@@ -69,7 +69,7 @@
  // 곡 끝: 멜트다운으로 끝낼지, 그냥 멈출지 (엔진의 끝 처리 앞에서 불림)
  window.edEnd=function(){if(PL&&PL.sg&&PL.sg.ed&&!PL.sg.boom){PL.ending=true;setTimeout(()=>{try{stop();paintAll()}catch(e){}},30);return true}return false};
  // ── 화면
- let selI=0,view='notes',inst='lead',lane='lever',zoom=1;
+ let selI=0,view='notes',inst='lead',lane='lever',zoom=1,nlen=1;
  const pane=document.createElement('section');pane.className='pane';pane.id='p-edit';pane.hidden=true;pane.setAttribute('role','tabpanel');
  const vb=document.getElementById('vBody');if(vb)vb.appendChild(pane);
  function sec(){const e=ED();selI=clamp(selI,0,e.sec.length-1);return e.sec[selI]}
@@ -88,7 +88,7 @@
   <div class="ed-secbar">
    <button class="vbtn" data-a="add">+ ${L('구간','Section')}</button><button class="vbtn" data-a="dup">${L('복제','Duplicate')}</button><button class="vbtn" data-a="del">${L('삭제','Delete')}</button>
    <button class="vbtn" data-a="left">◀</button><button class="vbtn" data-a="right">▶</button>
-   <input class="ed-name" data-a="name" maxlength="24" value="${esc(sec().n)}" aria-label="${L('구간 이름','Section name')}">
+   <input type="text" class="ed-name" data-a="name" maxlength="24" value="${esc(sec().n)}" aria-label="${L('구간 이름','Section name')}">
    <label class="ed-num">${L('길이','Length')} <input type="number" min="1" max="${MAXBARS}" value="${sec().bars}" data-a="bars"></label>
    <span class="ed-cols">${COLORS.map((c,i)=>`<button class="ed-col${sec().c===i?' on':''}" data-col="${i}" style="background:${c}" aria-label="${L('색','Color')} ${i+1}"></button>`).join('')}</span>
   </div>
@@ -99,6 +99,7 @@
   if(view==='notes')return `<div class="ed-tools"><span class="ed-seg">${[['lead',L('리드','Lead')],['bass',L('베이스','Bass')]].map(([k,t])=>`<button class="${inst===k?'on':''}" data-inst="${k}">${t}</button>`).join('')}</span>
     ${inst==='lead'?`<label class="ed-num">${L('음색','Tone')} <select data-a="wave">${[['sawtooth',L('톱니','Saw')],['square',L('사각','Square')],['triangle',L('삼각','Triangle')],['sine',L('사인','Sine')]].map(([v,t])=>`<option value="${v}" ${e.lead.wave===v?'selected':''}>${t}</option>`).join('')}</select></label>
     <label class="ed-num">${L('볼륨','Volume')} <input type="range" min="0" max="1" step=".01" value="${e.lead.vol}" data-a="lvol"></label>`:`<span class="ed-hint">${L('베이스는 마디마다 16칸 · 음이 이어지면 길게 울려요','Bass: 16 steps per bar · following empty steps hold the note')}</span>`}
+    ${inst==='lead'?`<span class="ed-seg" title="${L('새 음 길이','New note length')}">${[1,2,4,8].map(v=>`<button class="${nlen===v?'on':''}" data-nlen="${v}">${v===1?'♬':v===2?'♪':v===4?'♩':'𝅗𝅥'}</button>`).join('')}</span>`:''}
     <button class="vbtn" data-a="clrnotes">${L('지우기','Clear')}</button></div>
     <div class="ed-hint">${inst==='lead'?L('칸을 눌러 음 찍기 · 오른쪽으로 끌면 길게 · 음을 다시 누르면 지워져요','Tap to add a note · drag right to lengthen · tap a note to remove'):L('칸을 눌러 음 찍기 · 다시 누르면 지워져요','Tap to add · tap again to remove')}</div>
     <div class="ed-cvw"><canvas class="ed-cv" data-cv="roll"></canvas></div>`;
@@ -140,7 +141,11 @@
  function noteName(d,which){const midi=(which==='lead'?57:33)+S.root+(which==='lead'?deg2semi(d):SCALE[d]);return CN[((midi%12)+12)%12]+(Math.floor(midi/12)-1)}
  // 캔버스 조작
  let drag=null;
- pane.addEventListener('pointerdown',e=>{const cv=e.target.closest('.ed-cv');if(!cv||!cvState)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,st=cvState,q=sec();snap();
+ let tap=null;
+ pane.addEventListener('pointerdown',e=>{const cv=e.target.closest('.ed-cv');if(!cv||!cvState)return;if(e.pointerType==='touch'&&cvState.kind!=='auto'){tap={x:e.clientX,y:e.clientY,id:e.pointerId};return}down(e,cv)});
+ pane.addEventListener('pointerup',e=>{if(!tap||e.pointerId!==tap.id)return;const t=tap;tap=null;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)return;const cv=pane.querySelector('.ed-cv');if(cv){down(e,cv);drag=null;changed()}});
+ pane.addEventListener('pointercancel',()=>{tap=null});
+ function down(e,cv){if(e.pointerType!=='touch'||cvState.kind==='auto'){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}}const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,st=cvState,q=sec();snap();
   if(st.kind==='auto'){const H=st.H,W=st.W,pts=q.auto[lane]||(q.auto[lane]=[]);const px=clamp(x/W,0,1),py=clamp(1-(y-4)/(H-8),0,1);
    let hit=pts.findIndex(p=>Math.hypot(p[0]*W-x,(1-p[1])*(H-8)+4-y)<9);
    const now=performance.now();if(hit>=0&&drag&&drag.lastHit===hit&&now-drag.t<350){pts.splice(hit,1);drag=null;changed();return}
@@ -151,7 +156,7 @@
   if(inst==='bass'){if(!q.B.length)q.B=[S.B.slice()];while(q.B.length<q.bars)q.B.push(q.B[q.B.length-1].slice());const b=q.B[Math.floor(c/STEPS)],deg=BASSROWS-1-rr;b[c%STEPS]=b[c%STEPS]===deg?-1:deg;if(b[c%STEPS]>=0)preview(deg,'bass');changed(true);return}
   const deg=LEADROWS-1-rr,hit=q.L.findIndex(n=>n[1]===deg&&c>=n[0]&&c<n[0]+n[2]);
   if(hit>=0){q.L.splice(hit,1);changed(true);return}
-  const n=[c,deg,1,1];q.L.push(n);q.L.sort((a,b)=>a[0]-b[0]);drag={kind:'lead',n,c0:c};preview(deg,'lead');changed(true)});
+  const n=[c,deg,Math.min(nlen,st.cols-c),1];q.L.push(n);q.L.sort((a,b)=>a[0]-b[0]);drag={kind:'lead',n,c0:c};preview(deg,'lead');changed(true)}
  pane.addEventListener('pointermove',e=>{if(!drag||!cvState)return;const cv=pane.querySelector('.ed-cv');if(!cv)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,st=cvState,q=sec();
   if(drag.kind==='auto'){const pts=q.auto[lane];if(!pts||!pts[drag.i])return;pts[drag.i]=[+clamp(x/st.W,0,1).toFixed(4),+clamp(1-(y-4)/(st.H-8),0,1).toFixed(3)];const p=pts[drag.i];pts.sort((a,b)=>a[0]-b[0]);drag.i=pts.indexOf(p);drag.lastHit=drag.i;drawCanvas();return}
   const c=clamp(Math.floor((x-st.ox)/st.cw),0,st.cols-1);
@@ -162,10 +167,11 @@
  function preview(deg,which){if(!ctx||!N)return;try{if(which==='lead')leadNote(ctx.currentTime+.01,deg,.22,.8);else bassNote(ctx.currentTime+.01,deg,.2)}catch(e){}}
  function changed(quick){drawCanvas();if(!quick){remember();if(playing()&&PL)PL.sg=Object.assign(buildSong(),{})}}
  // 버튼·입력
- pane.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],[data-inst],[data-col],[data-lay],.ed-blk');if(!t)return;const e2=ED(),q=sec(),a=t.dataset.a;
+ pane.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],[data-inst],[data-col],[data-lay],[data-nlen],.ed-blk');if(!t)return;const e2=ED(),q=sec(),a=t.dataset.a;
   if(t.classList.contains('ed-blk')&&!e.target.classList.contains('ed-rs')){selI=+t.dataset.i;try{snd('key')}catch(_){}render();return}
   if(t.dataset.v){view=t.dataset.v;render();return}
   if(t.dataset.inst){inst=t.dataset.inst;render();return}
+  if(t.dataset.nlen){nlen=+t.dataset.nlen;render();return}
   if(t.dataset.col!=null){q.c=+t.dataset.col;render();remember();return}
   if(t.dataset.lay){const id=t.dataset.lay;q.on=q.on||{};const cur=id in q.on?q.on[id]:null;if(cur==null)q.on[id]=1;else if(cur===1)q.on[id]=0;else delete q.on[id];if(!Object.keys(q.on).length)q.on=null;render();remember();return}
   if(a==='play'){play(0);return}
@@ -205,6 +211,9 @@
   if(REC&&REC.dirty&&view==='auto'){REC.dirty=false;drawCanvas()}
   const cv=pane.querySelector('.ed-cv');if(cv&&cvState&&cvState.kind!=='auto'){const x=sg.sec[PL.cur];if(x&&x.ed===sec()){const local=(bar-x.b0)*STEPS;let m=cv.parentElement.querySelector('.ed-cph');if(!m){m=document.createElement('i');m.className='ed-cph';cv.parentElement.appendChild(m)}m.style.left=(cvState.ox+local*cvState.cw-cv.parentElement.scrollLeft)+'px';m.style.display='block'}else{const m=cv.parentElement.querySelector('.ed-cph');if(m)m.style.display='none'}}})();
  // 탭 연결
+ addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||!document.body.classList.contains('ed-on')||pane.hidden)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault();e.stopImmediatePropagation();play(0)},true);
+ // 되돌리기(↶) 뒤 화면 갱신
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#undo')&&!pane.hidden)setTimeout(render,30)});
  window.edShow=function(){if(!window.edShow.did){window.edShow.did=1;let w='1';try{w=localStorage.getItem('mdv2-edWide')||'1'}catch(e){}if(innerWidth>760&&w!=='0')document.body.classList.add('ed-wide')}render();requestAnimationFrame(drawCanvas)};
  addEventListener('resize',()=>{if(!pane.hidden)drawCanvas()});
  window.__md={S:()=>S,PL:()=>PL,ctx:()=>ctx,pack:()=>packState(),unpack:t=>unpackState(t)};

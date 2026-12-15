@@ -877,3 +877,4 @@
 889|No caben más secciones (máx. 32 · 256 compases)
 890|Mueve la perilla mientras suena. Toca otra vez para dejar de grabar.
 891|Editar
+892|Duración de la nota nueva

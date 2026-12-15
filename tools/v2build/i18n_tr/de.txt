@@ -881,3 +881,4 @@
 889|Keine weiteren Teile möglich (max. 32 · 256 Takte)
 890|Dreh den Regler, während es spielt. Erneut tippen beendet die Aufnahme.
 891|Bearbeiten
+892|Länge neuer Noten

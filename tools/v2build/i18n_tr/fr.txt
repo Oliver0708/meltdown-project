@@ -877,3 +877,4 @@
 889|Impossible d'ajouter plus de sections (max. 32 · 256 mesures)
 890|Tournez le bouton pendant la lecture. Touchez encore pour arrêter l'enregistrement.
 891|Éditer
+892|Durée de la nouvelle note

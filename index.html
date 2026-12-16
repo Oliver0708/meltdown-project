@@ -3808,6 +3808,7 @@ function titleDecode(h){const chs=[...h.querySelectorAll('.ch')],G='ｱｲｳｴ
 function fitTitle(){const tt=document.querySelector('#intro .ititle');if(!tt)return;tt.style.transform='';const W_=innerWidth,H_=innerHeight,mob=W_<=760,cb=H_*(mob?.3:.34)+Math.min(W_,H_)*.2*1.26+(mob?8:16),r=tt.getBoundingClientRect();if(r.top>=cb||!r.height)return;const s=Math.max(.68,(r.bottom-cb)/r.height);tt.style.transformOrigin='50% 100%';tt.style.transform='scale('+s.toFixed(3)+')'}
 // ---------- 건너뛰기: 본편으로 바로 가지 않고, 노심과 SYSTEM START가 있는 마지막 화면으로 ----------
 window.mdJumpTitle=function(){const it=$v('intro');if(!it||introDone||it.classList.contains('s4'))return;
+ try{window.__mdWalkStop&&window.__mdWalkStop()}catch(e){}
  booting=false;try{T.forEach(clearTimeout)}catch(e){}try{idleIntroEnd()}catch(e){}
  if(!powered)powered='mute';const pw=$v('pwr');pw&&pw.classList.add('gone');
  ['arcSub','opBox'].forEach(id=>{const e=$(id);e&&e.classList.remove('on')});
@@ -7449,6 +7450,8 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  {const mo=new MutationObserver(()=>{const B=document.body;if(B.classList.contains('ui-in')&&!done){done=true;T.forEach(x=>{clearTimeout(x);clearInterval(x)});try{SX&&SX.close(600)}catch(e){}sp.classList.add('out');setTimeout(()=>{sp.remove();try{const d_=sp.querySelector('.wd-dust');if(d_){d_.width=0;d_.height=0}}catch(e){}glStop()},450);setTimeout(off,60)}
   if(B.classList.contains('ui-in')&&(B.classList.contains('sig-on')||window.__mdSig)){B.classList.remove('sig-on');window.__mdSig=0;const p_=document.getElementById('pwr');p_&&p_.classList.remove('void')}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
  function walkSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.55*Math.min(1.5,VOL.intro);o.connect(A.destination);
+  // 건너뛰기 · 바로 시작하면 이미 예약해 둔 발소리 · 의자 · 전원 · 팬 소리를 0.12초 만에 줄이고 끊음
+  window.__mdWalkStop=()=>{window.__mdWalkStop=null;try{const n=A.currentTime;o.gain.cancelScheduledValues(n);o.gain.setValueAtTime(o.gain.value,n);o.gain.linearRampToValueAtTime(0,n+.12);setTimeout(()=>{try{o.disconnect()}catch(e){}},250)}catch(e){}};
   const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const pan=p=>{if(A.createStereoPanner){const n=A.createStereoPanner();n.pan.value=p;n.connect(o);return n}return o};
   const nz=(st,type,f,q,v,a,r,dest,f2)=>{const n=A.createBufferSource();n.buffer=nb;n.loop=true;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,st);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,st+a+r);fl.Q.value=q;const g=A.createGain();g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+a);g.gain.exponentialRampToValueAtTime(.0001,st+a+r);n.connect(fl);fl.connect(g);g.connect(dest||o);n.start(st,Math.random());n.stop(st+a+r+.05)};

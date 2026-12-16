@@ -1031,3 +1031,13 @@
 1043|Rétablir les réglages graphiques, sonores et d’affichage par défaut et redémarrer ? (Langue, morceaux et remixes conservés)
 1044|Commandes de base
 1045|Retour
+1046|Mon morceau seul
+1047|Fond léger
+1048|Réacteur complet
+1049|Choisir les sons
+1050|Sons du réacteur
+1051|Seuls ta batterie, ta basse, ta mélodie et tes accords jouent
+1052|Seuls un drone, la vapeur et le compteur Geiger sous ton morceau
+1053|Tous les sons du réacteur jouent (ton réglage actuel du cœur)
+1054|Choisis les sons du réacteur sous ton morceau
+1055|Active ou coupe des sons pour cette section seulement. Sans choix = réglage Sons du réacteur ci-dessus.

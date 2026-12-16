@@ -1044,5 +1044,15 @@
 "Category",
 "Restore graphics, sound and display settings to their defaults and restart? (Language, songs and remixes stay)",
 "Basic controls",
-"Go back"
+"Go back",
+"My song only",
+"Light bed",
+"Full reactor",
+"Pick sounds",
+"Reactor sounds",
+"Only your drums, bass, melody and chords play",
+"Only a drone, steam and the Geiger counter sit under your song",
+"Every reactor sound plays along (your current core setup)",
+"Choose the reactor sounds to play under your song",
+"Switch sounds on or off for this section only. Untouched = the Reactor sounds setting above."
 ]

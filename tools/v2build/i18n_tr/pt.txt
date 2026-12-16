@@ -1029,3 +1029,13 @@
 1043|Restaurar as configurações de gráficos, som e tela e reiniciar? (Idioma, músicas e remixes ficam)
 1044|Controles básicos
 1045|Voltar
+1046|Só minha música
+1047|Fundo leve
+1048|Reator completo
+1049|Escolher sons
+1050|Sons do reator
+1051|Só tocam sua bateria, baixo, melodia e acordes
+1052|Só um drone, vapor e o contador Geiger sob sua música
+1053|Todos os sons do reator tocam juntos (seu ajuste atual do núcleo)
+1054|Escolha os sons do reator sob sua música
+1055|Ligue ou desligue sons só nesta seção. Sem mexer = ajuste Sons do reator acima.

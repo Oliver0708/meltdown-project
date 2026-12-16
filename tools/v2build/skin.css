@@ -1322,3 +1322,10 @@ body.crt-lite .mon-glass::before{display:none}
 .mon-dot.go{animation:monDot 1.6s ease-out .55s both}
 @keyframes monDot{0%{opacity:1;transform:scale(1.4)}20%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(.3)}}
 #intro.igc>.mon-bez,#intro.igc>.mon-glass{visibility:visible!important}
+/* 편집: 원자로 소리(내 곡 밑에 깔 원자로 고유 소리) */
+.ed-bg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 4px;padding:8px 10px;border:1px solid var(--vline);background:rgba(0,0,0,.25)}
+.ed-bgk{font:700 11px var(--mono);letter-spacing:.14em;color:var(--acc);opacity:.85}
+.ed-bgs{display:flex;flex-wrap:wrap;gap:4px}.ed-bgs .vbtn{min-height:30px;padding:0 10px;font-size:12px}
+.ed-bgs .vbtn.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.ed-bgh{flex:1 1 220px;font-size:11px;opacity:.7;line-height:1.5}
+.ed-bgl{flex-basis:100%;margin-top:2px}

@@ -1035,3 +1035,13 @@
 1043|Grafik-, Sound- und Anzeigeeinstellungen auf Standard zurücksetzen und neu starten? (Sprache, Songs und Remixe bleiben)
 1044|Grundsteuerung
 1045|Zurück
+1046|Nur mein Song
+1047|Leichter Teppich
+1048|Ganzer Reaktor
+1049|Selbst wählen
+1050|Reaktor-Sounds
+1051|Nur deine Drums, Bass, Melodie und Akkorde spielen
+1052|Nur Drone, Dampf und Geigerzähler liegen leise unter deinem Song
+1053|Alle Reaktor-Sounds spielen mit (deine aktuelle Kern-Einstellung)
+1054|Wähle die Reaktor-Sounds unter deinem Song
+1055|Sounds nur für diesen Abschnitt an- oder ausschalten. Unberührt = Einstellung Reaktor-Sounds oben.

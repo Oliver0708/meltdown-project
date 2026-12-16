@@ -1038,3 +1038,13 @@
 1043|Kembalikan pengaturan grafis, suara, dan layar ke bawaan lalu mulai ulang? (Bahasa, lagu, dan remix tetap ada)
 1044|Kontrol dasar
 1045|Kembali
+1046|Hanya laguku
+1047|Latar tipis
+1048|Reaktor penuh
+1049|Pilih suara
+1050|Suara reaktor
+1051|Hanya drum, bass, melodi, dan akordmu yang berbunyi
+1052|Hanya drone, uap, dan penghitung Geiger di bawah lagumu
+1053|Semua suara reaktor ikut berbunyi (pengaturan inti saat ini)
+1054|Pilih suara reaktor di bawah lagumu
+1055|Nyalakan atau matikan suara hanya di bagian ini. Tidak dipilih = ikut pengaturan Suara reaktor di atas.

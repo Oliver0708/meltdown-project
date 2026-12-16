@@ -976,7 +976,17 @@
   "분류": "Category",
   "그래픽 · 소리 · 화면 설정을 처음 값으로 되돌리고 다시 시작할까요? (언어 · 곡 · 리믹스는 그대로예요)": "Restore graphics, sound and display settings to their defaults and restart? (Language, songs and remixes stay)",
   "기본 조작": "Basic controls",
-  "뒤로 가기": "Go back"
+  "뒤로 가기": "Go back",
+  "내 곡만": "My song only",
+  "살짝 깔기": "Light bed",
+  "원자로 전부": "Full reactor",
+  "직접 고르기": "Pick sounds",
+  "원자로 소리": "Reactor sounds",
+  "내가 만든 드럼 · 베이스 · 멜로디 · 화음만 나와요": "Only your drums, bass, melody and chords play",
+  "내 곡 밑에 드론 · 증기 · 가이거 소리만 은은하게 깔아요": "Only a drone, steam and the Geiger counter sit under your song",
+  "원자로의 모든 소리가 함께 나와요(지금 노심 설정 그대로)": "Every reactor sound plays along (your current core setup)",
+  "곡 밑에 깔 원자로 소리를 골라요": "Choose the reactor sounds to play under your song",
+  "이 구간에서만 켜거나 끌 소리를 골라요. 안 고르면 위 원자로 소리 설정을 따라요.": "Switch sounds on or off for this section only. Untouched = the Reactor sounds setting above."
  },
  "t": [
   [

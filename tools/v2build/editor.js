@@ -25,6 +25,7 @@
  window.edClean=function(o){if(!o||typeof o!=='object'||!isArr(o.sec))return undefined;
   const out={bpm:clamp(+o.bpm||150,60,220),boom:o.boom?1:0,loop:o.loop?1:0,lead:{vol:clamp(+(o.lead&&o.lead.vol)||.5,0,1),wave:['sawtooth','square','triangle','sine'].includes(o.lead&&o.lead.wave)?o.lead.wave:'sawtooth'},prog:PROGS[o.prog]?o.prog:'dark',pad:{vol:clamp(+(o.pad&&o.pad.vol!=null?o.pad.vol:.45),0,1)},sec:[]};
   if(o.swing!=null&&isFinite(+o.swing))out.swing=clamp(+o.swing,0,.75);
+  if(['mine','light','full','custom'].includes(o.bg))out.bg=o.bg;if(o.bgOn&&typeof o.bgOn==='object'){out.bgOn={};LAYERS.forEach(id=>{if(id!=='bass'&&id!=='drums'&&o.bgOn[id])out.bgOn[id]=1})}
   let tot=0;
   for(const q of o.sec.slice(0,MAXSEC)){if(!q||typeof q!=='object')continue;const bars=clamp(Math.round(+q.bars||4),1,MAXBARS);if(tot+bars>MAXTOTAL)break;tot+=bars;
    const sec={n:String(q.n||'').slice(0,24)||'?',bars,c:clamp(Math.round(+q.c||0),0,COLORS.length-1),D:[],B:[],L:[],auto:{},on:null,fx:Number.isInteger(q.fx)&&q.fx>=0&&q.fx<(typeof FXL!=='undefined'?FXL.length:9)?q.fx:-1};
@@ -88,8 +89,21 @@
   if(REC){const k=REC.lane;if(REC.sec!==q){REC.sec=q;q.auto[k]=(q.auto[k]||[]).filter(p=>p[0]<pr-.001);REC.last=null}
    const v=laneVal(k),a=q.auto[k]||(q.auto[k]=[]);if(!REC.last||Math.abs(v-REC.last[1])>.008||pr-REC.last[0]>.06){
     while(a.length&&a[a.length-1][0]>=pr)a.pop();const p=[+pr.toFixed(4),+v.toFixed(3)];a.push(p);REC.last=p;REC.dirty=true}}};
+ // ── 원자로 소리: 내 곡 밑에 원자로 고유 소리(드론 · 가이거 · 사이렌 · 증기 · 원곡 수식 비트 …)를 얼마나 깔지
+ //   mine 내 곡만(기본) · light 살짝 깔기 · full 원자로 전부(예전 방식: 지금 노심 설정 그대로) · custom 직접 고르기(전문가)
+ //   드럼 · 베이스 층은 내 곡의 드럼 · 베이스가 지나가는 길이라 항상 켬
+ const REACT=LAYERS.filter(id=>id!=='bass'&&id!=='drums'),BGK=['mine','light','full','custom'];
+ function bgON(ed){const bg=BGK.includes(ed.bg)?ed.bg:'mine';if(bg==='full')return Object.assign({},window.__edBaseON||S.ON);
+  const o={drums:1,bass:1};REACT.forEach(id=>o[id]=0);if(bg==='light'){o.drone=1;o.steam=1;o.geiger=1}else if(bg==='custom'&&ed.bgOn)REACT.forEach(id=>{if(ed.bgOn[id])o[id]=1});return o}
+ const ez0=()=>!!(window.mdEasy&&window.mdEasy());
+ function bgHTML(e,pro){const bg=BGK.includes(e.bg)?e.bg:'mine';const opts=[['mine',L('내 곡만','My song only')],['light',L('살짝 깔기','Light bed')],['full',L('원자로 전부','Full reactor')]].concat(pro?[['custom',L('직접 고르기','Pick sounds')]]:[]);
+  const hint={mine:L('내가 만든 드럼 · 베이스 · 멜로디 · 화음만 나와요','Only your drums, bass, melody and chords play'),light:L('내 곡 밑에 드론 · 증기 · 가이거 소리만 은은하게 깔아요','Only a drone, steam and the Geiger counter sit under your song'),full:L('원자로의 모든 소리가 함께 나와요(지금 노심 설정 그대로)','Every reactor sound plays along (your current core setup)'),custom:L('곡 밑에 깔 원자로 소리를 골라요','Choose the reactor sounds to play under your song')}[bg];
+  let h=`<div class="ed-bg"><span class="ed-bgk">${L('원자로 소리','Reactor sounds')}</span><div class="ed-bgs" role="group">${opts.map(([k,t])=>`<button class="vbtn${bg===k?' on':''}" data-bg="${k}" aria-pressed="${bg===k}">${t}</button>`).join('')}</div><span class="ed-bgh">${hint}</span>`;
+  if(pro&&bg==='custom')h+=`<div class="ed-layers ed-bgl">${REACT.map(id=>{const on=!!(e.bgOn&&e.bgOn[id]);return `<button class="ed-lay ${on?'on':'off'}" data-bgl="${id}">${window.MD_LANG==='ko'?NAME[id]:(window.mdX||String)(NAME[id])}<small>${on?'ON':'OFF'}</small></button>`}).join('')}</div>`;
+  return h+'</div>'}
+ function bgLive(){if(playing()&&PL){PL.sg=buildSong();PL.cur=-1;PL.fired={}}}
  // ── 재생
- function buildSong(){const ed=ED();let b=0;const list=loopSel?[ed.sec[clamp(selI,0,ed.sec.length-1)]]:ed.sec;const sec=list.map(q=>{const x={n:q.n,bars:q.bars,b0:b,ed:q,set:{ON:Object.assign({},window.__edBaseON||S.ON,q.on||{})},fx:q.fx>=0?[[0,q.fx]]:null};b+=q.bars;return x});
+ function buildSong(){const ed=ED();let b=0;const list=loopSel?[ed.sec[clamp(selI,0,ed.sec.length-1)]]:ed.sec;const sec=list.map(q=>{const x={n:q.n,bars:q.bars,b0:b,ed:q,set:{ON:Object.assign({},bgON(ed),q.on||{})},fx:q.fx>=0?[[0,q.fx]]:null};b+=q.bars;return x});
   return {name:L('내 곡','My song'),bpm:ed.bpm,loop:loopSel||!!ed.loop,ed:true,boom:!loopSel&&!!ed.boom,sec,total:b}}
  function playing(){return !!(PL&&PL.sg&&PL.sg.ed&&ctx)}
  function play(fromBar){if(playing()){stop();paintAll();return}
@@ -175,6 +189,7 @@
    <button class="vbtn" data-a="tpl" title="${L('인트로·빌드업·드롭·멜트다운 틀로 새로 시작','Start over from an intro · build-up · drop · meltdown template')}">${L('곡 틀','Template')}</button>
    <button class="vbtn ed-wide md-pro" data-a="wide" title="${L('넓게 보기','Wide view')}">⤢</button>
   </div>
+  ${bgHTML(e,!ez0())}
   ${expHTML()}
   <div class="ed-meter"><span class="ed-pos">■ —</span><span class="ed-secinfo"></span><span class="ed-lvl" title="${L('출력 레벨','Output level')}"><i></i></span><span class="ed-db">−∞ dB</span></div>
   <div class="ed-keys md-pro">${L('단축키','Shortcuts')}: Space ${L('곡 재생','Play song')} · Ctrl+Z ${L('되돌리기','Undo')} · Ctrl+Shift+Z ${L('다시 하기','Redo')} · Ctrl+D ${L('복제','Duplicate')} · Alt+←→ ${L('구간 이동','Move between sections')}</div>
@@ -211,7 +226,7 @@
     <div class="ed-cvw"><canvas class="ed-cv" data-cv="auto"></canvas></div>`;
   const fxSel=`<label class="ed-num ed-fx">${L('구간 시작 효과음','Effect at section start')} <select data-a="fx"><option value="-1">${L('없음','None')}</option>${(typeof FXL!=='undefined'?FXL:[]).map((f,i)=>`<option value="${i}" ${q.fx===i?'selected':''}>${f[0]}</option>`).join('')}</select></label>`;
   const pdSel=`<label class="ed-num">${L('화음','Chords')} <select data-a="pd">${pdL().map(([k,t])=>`<option value="${k}" ${(q.pd||'none')===k?'selected':''}>${t}</option>`).join('')}</select></label><label class="ed-num">${L('화음 볼륨','Chord volume')} <input type="range" min="0" max="1" step=".01" value="${e.pad?e.pad.vol:.45}" data-a="pvol"></label><label class="ed-num">${L('끝 연출','Ending move')} <select data-a="tr">${trL().map(([k,t])=>`<option value="${k}" ${(q.tr||'none')===k?'selected':''}>${t}</option>`).join('')}</select></label>`;
-  return `<div class="ed-tools">${fxSel}${pdSel}</div><div class="ed-hint">${L('이 구간에서 켤 소리를 골라요. 안 고르면 지금 설정 그대로예요.','Choose which sounds play in this section. Untouched = your current setup.')}</div>
+  return `<div class="ed-tools">${fxSel}${pdSel}</div><div class="ed-hint">${L('이 구간에서만 켜거나 끌 소리를 골라요. 안 고르면 위 원자로 소리 설정을 따라요.','Switch sounds on or off for this section only. Untouched = the Reactor sounds setting above.')}</div>
    <div class="ed-layers">${LAYERS.concat(['lead']).map(id=>{const on=q.on&&id in q.on?!!q.on[id]:null;return `<button class="ed-lay ${on===true?'on':on===false?'off':''}" data-lay="${id}">${id==='lead'?L('리드','Lead'):(window.MD_LANG==='ko'?NAME[id]:(window.mdX||String)(NAME[id]))}<small>${on===true?'ON':on===false?'OFF':L('그대로','as is')}</small></button>`}).join('')}</div>`}
  // ── 타임라인 (두 모드 공용) · 전문가는 마디 눈금도
  function tlHTML(e){const T=total(e),pro=!(window.mdEasy&&window.mdEasy());
@@ -267,6 +282,7 @@
    <button class="vbtn" data-a="undo" title="${L('되돌리기','Undo')}" ${HIS.length?'':'disabled'}>↶</button><button class="vbtn" data-a="redo" title="${L('다시 하기','Redo')}" ${RED.length?'':'disabled'}>↷</button>
    <span class="ez-len">${fmtT(T*4*60/e.bpm)}</span>
   </div>
+  ${bgHTML(e,!ez0())}
   ${expHTML()}
   <div class="ez-say"><span class="ez-k" aria-hidden="true">🐾</span><span>${L('카드를 하나 고르고, 아래에서 드럼 · 베이스 · 멜로디 · 세기를 골라 끼우면 곡이 돼요','Pick a card, then choose drums, bass, melody and energy below. That is your song')}</span></div>
   <div class="ez-row"><b>${L('빠르기','Tempo')}</b><span class="ez-seg">${[[110,L('느리게','Slow')],[140,L('보통','Medium')],[170,L('빠르게','Fast')]].map(([v,t])=>`<button class="${e.bpm===v?'on':''}" data-tempo="${v}">${t}</button>`).join('')}</span>
@@ -387,7 +403,9 @@
  function preview(deg,which){if(!ctx||!N)return;try{if(which==='lead')leadNote(ctx.currentTime+.01,deg,.22,.8);else bassNote(ctx.currentTime+.01,deg,.2)}catch(e){}}
  function changed(quick){drawCanvas();if(!quick){remember();if(playing()&&PL)PL.sg=Object.assign(buildSong(),{})}}
  // 버튼·입력
- pane.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],[data-inst],[data-col],[data-lay],[data-nlen],.ed-blk');if(!t)return;const e2=ED(),q=sec(),a=t.dataset.a;
+ pane.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],[data-inst],[data-col],[data-lay],[data-nlen],[data-bg],[data-bgl],.ed-blk');if(!t)return;const e2=ED(),q=sec(),a=t.dataset.a;
+  if(t.dataset.bg){if((e2.bg||'mine')!==t.dataset.bg){hist();e2.bg=t.dataset.bg;if(e2.bg==='custom'&&!e2.bgOn)e2.bgOn={drone:1};try{snd('key')}catch(_){}render();remember();bgLive()}return}
+  if(t.dataset.bgl){hist();const id=t.dataset.bgl;e2.bgOn=e2.bgOn||{};if(e2.bgOn[id])delete e2.bgOn[id];else e2.bgOn[id]=1;render();remember();bgLive();return}
   if(t.classList.contains('ed-blk')&&!e.target.classList.contains('ed-rs')){selI=+t.dataset.i;try{snd('key')}catch(_){}if(loopSel&&playing()&&PL){PL.sg=buildSong();PL.cur=-1;PL.fired={}}render();return}
   if(t.dataset.v){view=t.dataset.v;render();return}
   if(t.dataset.a==='gopro'){const c=document.getElementById('vModeChip');c&&c.click();return}

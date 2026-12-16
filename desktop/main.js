@@ -1,12 +1,21 @@
-// PROJECT MELTDOWN desktop shell (Steam test build)
+// PROJECT MELTDOWN desktop shell (Windows game build, Steam ready)
 // Wraps the web game unchanged. Serves the site files over app:// so fetch, workers and relative links behave like the website.
-const { app, BrowserWindow, protocol, net, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, protocol, net, ipcMain, shell, session, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 
 const WEB_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..');
+const FONTS = app.isPackaged ? path.join(process.resourcesPath, 'fonts') : path.join(__dirname, 'fonts');
 const SMOKE = process.env.MELTDOWN_SMOKE; // path for a screenshot; used for automated launch checks
+
+// Only one copy of the game at a time: a second launch brings the open window to the front.
+if (!SMOKE && !app.requestSingleInstanceLock()) app.exit(0);
+
+// Small settings file next to the save data (fullscreen on or off).
+const SETTINGS = path.join(app.getPath('userData'), 'settings.json');
+function loadSettings() { try { return JSON.parse(fs.readFileSync(SETTINGS, 'utf8')); } catch (e) { return {}; } }
+function saveSettings(o) { try { fs.writeFileSync(SETTINGS, JSON.stringify(Object.assign(loadSettings(), o))); } catch (e) {} }
 
 protocol.registerSchemesAsPrivileged([{
   scheme: 'app',
@@ -46,6 +55,12 @@ ipcMain.handle('md-info', () => ({ steam: !!steam, version: app.getVersion() }))
 function serve(req) {
   const u = new URL(req.url);
   let p = decodeURIComponent(u.pathname);
+  if (p.startsWith('/__fonts/')) {
+    // Bundled copies of the Google Fonts the pages use (see fetch-fonts.js), so text looks right offline.
+    const f = path.normalize(path.join(FONTS, p.slice(9)));
+    if (!f.startsWith(FONTS) || !fs.existsSync(f)) return new Response('not found', { status: 404 });
+    return net.fetch(pathToFileURL(f).toString());
+  }
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(WEB_ROOT, p));
   if (!file.startsWith(WEB_ROOT)) return new Response('forbidden', { status: 403 });
@@ -54,9 +69,12 @@ function serve(req) {
   return net.fetch(pathToFileURL(file).toString());
 }
 
+let mainWin = null;
 function createWindow() {
-  const win = new BrowserWindow({
-    width: 1280, height: 800, minWidth: 800, minHeight: 500,
+  const full = !SMOKE && loadSettings().fullscreen !== false; // a game starts fullscreen unless the player turned it off
+  const win = mainWin = new BrowserWindow({
+    width: 1280, height: 800, minWidth: 800, minHeight: 500, fullscreen: full,
+    icon: path.join(__dirname, 'build', 'icon.png'),
     backgroundColor: '#000000', title: 'PROJECT MELTDOWN', autoHideMenuBar: true, show: !SMOKE,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -76,7 +94,10 @@ function createWindow() {
     if (!url.startsWith('app://')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); }
   });
   win.webContents.on('before-input-event', (e, input) => {
-    if (input.type === 'keyDown' && input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    // F11 or Alt+Enter switches fullscreen and window, and the choice is remembered for next time.
+    if (input.type === 'keyDown' && (input.key === 'F11' || (input.alt && input.key === 'Enter'))) {
+      const f = !win.isFullScreen(); win.setFullScreen(f); saveSettings({ fullscreen: f }); e.preventDefault();
+    }
   });
 
   if (SMOKE) {
@@ -93,7 +114,7 @@ function createWindow() {
         const img = await win.webContents.capturePage();
         fs.writeFileSync(SMOKE, img.toPNG());
         const info = await win.webContents.executeJavaScript(
-          `({title:document.title, canvases:document.querySelectorAll('canvas').length, w:innerWidth, h:innerHeight})`);
+          `({title:document.title, canvases:document.querySelectorAll('canvas').length, w:innerWidth, h:innerHeight, fonts:[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))], localFonts:performance.getEntriesByType('resource').filter(r=>r.name.includes('/__fonts/')).length})`);
         console.log('[smoke] ok', JSON.stringify(info));
         app.quit();
       }, Number(process.env.MELTDOWN_SMOKE_WAIT || 8000));
@@ -103,8 +124,20 @@ function createWindow() {
   win.loadURL('app://meltdown/' + (SMOKE && process.env.MELTDOWN_SMOKE_PAGE || 'index.html'));
 }
 
+app.on('second-instance', () => {
+  if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); }
+});
+
 app.whenReady().then(() => {
+  // The installed game has no menu (no reload or developer tools shortcuts).
+  if (app.isPackaged) Menu.setApplicationMenu(null);
   protocol.handle('app', serve);
+  let fontMap = {};
+  try { fontMap = JSON.parse(fs.readFileSync(path.join(FONTS, 'map.json'), 'utf8')); } catch (e) {}
+  session.defaultSession.webRequest.onBeforeRequest({ urls: ['https://fonts.googleapis.com/*'] }, (d, cb) => {
+    const css = fontMap[d.url];
+    cb(css ? { redirectURL: 'app://meltdown/__fonts/' + css } : {});
+  });
   initSteam();
   createWindow();
 });

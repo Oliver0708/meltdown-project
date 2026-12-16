@@ -1,15 +1,20 @@
 {
   "name": "project-meltdown-desktop",
   "productName": "PROJECT MELTDOWN",
-  "version": "0.1.0",
-  "description": "Desktop (Steam test) build of PROJECT MELTDOWN",
+  "version": "0.2.0",
+  "description": "Desktop build of PROJECT MELTDOWN (Windows game, Steam ready)",
+  "author": {
+    "name": "PROJECT MELTDOWN"
+  },
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
+    "fonts": "node fetch-fonts.js",
     "smoke": "MELTDOWN_SMOKE=smoke.png electron . --no-sandbox",
-    "dist:win": "electron-builder --win zip --x64",
-    "dist:linux": "electron-builder --linux dir --x64"
+    "dist:win": "node fetch-fonts.js && node build-win.js",
+    "dist:zip": "node fetch-fonts.js && electron-builder --win zip --x64",
+    "dist:linux": "node fetch-fonts.js && electron-builder --linux dir --x64"
   },
   "build": {
     "appId": "io.github.oliver0708.meltdown",
@@ -21,6 +26,7 @@
       "main.js",
       "preload.js",
       "package.json",
+      "build/icon.png",
       "node_modules/**/*"
     ],
     "asarUnpack": [
@@ -40,19 +46,51 @@
           "signature/**",
           "about/**"
         ]
+      },
+      {
+        "from": "fonts",
+        "to": "fonts"
       }
     ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
-          "target": "zip",
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
           "arch": [
             "x64"
           ]
         }
       ],
-      "signAndEditExecutable": false
-    }
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "PROJECT MELTDOWN",
+      "language": "1042",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "PROJECT-MELTDOWN-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PROJECT-MELTDOWN-${version}-portable.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Game"
+    },
+    "publish": null
   },
   "dependencies": {
     "steamworks.js": "^0.4.0"

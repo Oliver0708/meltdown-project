@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.oliver0708.meltdown",
+  "appName": "PROJECT MELTDOWN",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#000000"
+  }
+}

@@ -6575,7 +6575,8 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
    // 왼팔: 늘어뜨림 ↔ 앞으로 들기 ↔ 머리 위
    const hang={sl:T_.sl*.6,el:.15,slx:0};T_.sl=hang.sl*(1-wF-wO)+.95*wF+.55*wO;T_.el=hang.el*(1-wF-wO)+.75*wF+1.45*wO;T_.slx=-.35*wF-.25*wO}
   else if(P.case&&!run){T_.sl=-sw*.12;T_.el=.06}
-  if(P.cover===1||P.cover===2||P.cover===4){T_.sl=2.55;T_.el=1.95;T_.slx=-.55;if(P.cover!==1){T_.sr=2.55;T_.er=1.95;T_.srx=.55}}
+  // 머리 가리기: 손이 정수리(신문지면 신문지 양 끝)에 닿도록 계산한 각도. 팔을 어깨 위로 들면 옆으로 모으는 방향이 반대가 됨(안쪽 = 왼팔 +, 오른팔 -)
+  if(P.cover===1||P.cover===2||P.cover===4){const K=P.cover===1?[2.245,1.418,.379]:P.cover===2?[2.186,1.479,.415]:[2.134,1.599,.139];T_.sl=K[0];T_.el=K[1];T_.slx=K[2];if(P.cover!==1){T_.sr=K[0];T_.er=K[1];T_.srx=-K[2]}}
   if(md==='stretch'){T_.sl=T_.sr=2.9*P.lift;T_.el=T_.er=.2}
   // 폰(오른손): 구부정하면 허리춤, 꼿꼿하면 가슴 높이
   let usePh=P.hasPhone&&!run&&P.cover!==2&&P.cover!==4&&md!=='stretch'&&!(P.pocket&&!(P.A==='puffer'&&u>.6))||dark&&P.hasPhone;
@@ -6664,6 +6665,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   gaze(px,pz){const c=people.filter(p=>p.mode==='walk'&&!p.goal&&p.lane!==2&&!p.pal&&!p.crossing&&p.u<.6).sort(()=>R_()-.5).slice(0,1+(R_()<.4?1:0));c.forEach((p,i)=>setTimeout(()=>{if(!p.on||p.mode!=='walk'||p.goal)return;p.mode='gaze';p.mt=0;p.gzT=2.6+R_()*2;p.gzR=Math.atan2(-(pz-p.z),px-p.x)},250+i*500+R_()*400));return c.length},
   stats(){return people.map(p=>({go:p.goal?[+p.goal.x.toFixed(1),+p.goal.z.toFixed(1)]:0,cr:p.crossing?1:0,ry:+p.g.rotation.y.toFixed(2),zo:+p.zOff.toFixed(2),zT:+p.zT.toFixed(2),st:+(p.stuck||0).toFixed(1),dir:p.dir,gx:+p.g.position.x.toFixed(2),gz:+p.g.position.z.toFixed(2),pl:p.pal&&p.pal.on?people.indexOf(p.pal):-1,cr:p.crossing?1:0,mt:+(p.mt||0).toFixed(2),md:p.mode,h:p.hasUmb?1:0,uo:+(p.uo||0).toFixed(2),a:p.A,x:+p.x.toFixed(1),z:+p.z.toFixed(1),sp:+p.sp.toFixed(2),m:p.mode,l:p.lane,u:+p.u.toFixed(2)}))},
   force(i,mode){const p=people[i];if(p){p.mode=mode;p.mt=0}},
+  cover(c,hold){const P=people.find(p=>p.lane!==2&&!p.pal&&!p.hasUmb&&p.A!=='child'&&p.A!=='elder');if(!P)return null;P.mode='run';P.cover=c;P.hold=hold?1:0;P.goal=null;return {x:P.x,z:P.z+P.zOff,a:P.A,dir:P.dir}},
   demo(mode){for(let i=people.length-1;i>=0;i--){const p=people[i];p.on=false;S.remove(p.g);p.pal=null;p.kid=null;p.parent=null}people.length=0;window.__cityNoSpawn=1;const P=get('worker')||get('longhair')||get('student');if(!P)return -1;P.hasUmb=true;P.shared=false;P.big=false;P.can.sc=1;P.sheltered=false;P.parent=null;place(P,0,1,0,ZN);P.hasUmb=true;P.umbG.visible=true;if(P.case)P.case.visible=false;
    P.uo=mode==='close'?1:0;P.uAng=mode==='close'?UO:UH;P.can.set(P.uo);P.mode=mode;P.mt=0;P.sp=0;P.hold=1;P.u=mode==='close'?1:0;return people.indexOf(P)},
   calls(){return people.length}}};
@@ -7155,7 +7157,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   stop(){run=false;SFX&&SFX.stop()},
   dispose(){run=false;SFX&&SFX.stop();try{S.traverse(o=>{[].concat(o.material||[]).forEach(m=>{for(const k in m){const v=m[k];if(v&&v.isTexture&&v.image&&v.image.getContext){try{v.image.width=0;v.image.height=0}catch(e){}}}})})}catch(e){}try{R.dispose()}catch(e){}try{R.forceContextLoss()}catch(e){}cv.remove()},
   lower(){if(PR<=.76)return false;PR=PR>1?1:.75;W=0;size();return true},
-  dbg(v){dbgC=v;if(!v){W=0}},plus:()=>PLUS,_s:()=>S,_c:()=>cam,stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles,cars:cars.map(c=>[c.dir,+c.x.toFixed(1),+c.v.toFixed(1)]),sig:PEO.sig()}},get value(){return mood},canvas:cv}};
+  dbg(v){dbgC=v;if(!v){W=0}},plus:()=>PLUS,_s:()=>S,_c:()=>cam,stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},coverT(c,h){return PEO.cover(c,h==null?1:h)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles,cars:cars.map(c=>[c.dir,+c.x.toFixed(1),+c.v.toFixed(1)]),sig:PEO.sig()}},get value(){return mood},canvas:cv}};
 
 // ---------- 시작 로고: 칼리 & 엘리 공방 → 시스템 불러오기 → 전원 화면 ----------
 (function(){

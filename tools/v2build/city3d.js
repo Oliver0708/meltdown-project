@@ -8,50 +8,82 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const now=()=>performance.now()/1000;let target=0,prevT=0,tChg=0,mood=0,burst=0,burstAt=-9,run=false,last=now(),col=new T.Color('#7dff9a'),colT=0;
  const tgt=d=>(now()-tChg>d?target:prevT);
- const fogU={uFogD:{value:.012},uFogC:{value:new T.Color(0,0,0)}};
+ const fogU={uFogD:{value:.012},uFogC:{value:new T.Color(0,0,0)}};const LTU={value:0},CARU={value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]};
  // ── 건물 셰이더: 창문 격자를 셰이더로. 창마다 문턱값이 있어 전력(uPw)이 오르면 하나씩 켜짐
  const bVS=`attribute float aPw;attribute float aSeed;varying vec3 vW;varying vec3 vN;flat varying float vPw;flat varying float vSeed;varying float vFog;varying vec2 vUv;
   void main(){vec4 w=modelMatrix*${'instanceMatrix'}*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix*instanceMatrix)*normal);vPw=aPw;vSeed=aSeed;vUv=uv;vec4 mv=viewMatrix*w;vFog=-mv.z;gl_Position=projectionMatrix*mv;}`;
- const bFS=`uniform float uT;uniform float uFogD;uniform vec3 uFogC;uniform float uWin;varying vec3 vW;varying vec3 vN;flat varying float vPw;flat varying float vSeed;varying float vFog;
+ const bFS=`uniform float uT;uniform float uFogD;uniform vec3 uFogC;uniform float uWin;uniform float uRow;uniform float uL;uniform vec3 uCar[3];varying vec3 vW;varying vec3 vN;flat varying float vPw;flat varying float vSeed;varying float vFog;
   // sin 없는 해시: 큰 수에서도 화면 점마다 값이 흔들리지 않음(창문 안 점무늬 방지)
   float h(vec2 p){vec3 p3=fract(vec3(p.xyx+vSeed*17.13)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
   float h1(float x){return h(vec2(x,x*1.7+3.1));}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   // 계단 없이 부드러운 경계(화면 픽셀 크기만큼 흐림)
   float bx(float x,float a,float b,float w){return smoothstep(a-w,a+w,x)-smoothstep(b-w,b+w,x);}
-  void main(){float up=step(.6,vN.y);float pw=clamp(vPw,0.,1.),off=clamp(-vPw,0.,1.);
+  void main(){float up=step(.6,vN.y);float pw=clamp(vPw,0.,1.),off=clamp(-vPw,0.,1.);float gy=vW.y;
    vec2 q=abs(vN.x)>.5?vec2(vW.z,vW.y):vec2(vW.x,vW.y);q.y-=1.2;
-   // 벽 질감: 건물마다 다른 톤 + 빗물 얼룩(세로로 흘러내린 자국) + 층 경계
-   float tone=.75+.5*h1(1.);float stain=vn(vec2(q.x*2.2,q.y*.18))*.55+vn(vec2(q.x*7.,q.y*.6))*.25;
+   // 1층 가게(길 건너 앞줄 정면만): 큰 유리창 안의 불빛 · 내려진 셔터
+   float shop=step(uRow,.5)*step(.5,vN.z)*(1.-step(3.15,gy));
+   // 벽 질감: 건물마다 재료(벽돌 · 타일 · 콘크리트 패널) + 빗물 얼룩 + 아래쪽 때 + 바닥 불빛 반사
+   float tone=.75+.5*h1(1.),mt=h1(2.);float stain=vn(vec2(q.x*2.2,q.y*.18))*.55+vn(vec2(q.x*7.,q.y*.6))*.25;
    vec3 wall=vec3(.022,.024,.027)*tone*(.75+.5*stain);
+   vec2 ts=mt<.34?vec2(4.,8.):mt<.67?vec2(1.4,1.1):vec2(6.,6.);vec2 tq=q*ts;tq.x+=step(mt,.34)*step(1.,mod(floor(tq.y),2.))*.5;
+   vec2 tf=fract(tq),tw=fwidth(tq);float tfade=1.-smoothstep(.15,.45,max(tw.x,tw.y));
+   float mort=1.-smoothstep(0.,tw.x*1.2+.05,min(tf.x,1.-tf.x))*smoothstep(0.,tw.y*1.2+.05,min(tf.y,1.-tf.y));
+   wall*=(1.-.32*mort*tfade)*(1.+(h(floor(tq)+31.)-.5)*.35*tfade);
+   wall*=.62+.38*smoothstep(0.,1.6,gy);wall+=vec3(.016,.015,.013)*(1.-smoothstep(0.,2.2,gy))*(1.-up)*(.5+.5*pw);
    vec2 g=q/vec2(2.1,3.3)*uWin;vec2 cell=floor(g),f=fract(g);vec2 fw=fwidth(g);float lod=smoothstep(.1,.3,max(fw.x,fw.y));
-   float ax=min(.25,fw.x*1.2),ay=min(.25,fw.y*1.2);
-   float win=bx(f.x,.16,.84,ax)*bx(f.y,.2,.82,ay)*step(0.,q.y)*(1.-up);
-   float th=h(cell),litP=mix(.07,.66,pw)*(1.-off),lit=step(th,litP);
-   // 몇몇 창만 아주 천천히 숨 쉬듯 어두워짐(지지직 대신)
+   float ax=min(.25,fw.x*1.2),ay=min(.25,fw.y*1.2);float wy=step(0.,q.y)*(1.-up)*(1.-shop);
+   float win=bx(f.x,.16,.84,ax)*bx(f.y,.2,.82,ay)*wy;
+   float winO=bx(f.x,.12,.88,ax)*bx(f.y,.16,.86,ay)*wy,sill=bx(f.x,.09,.91,ax)*bx(f.y,.115,.165,ay)*wy;
+   float th=h(cell);
+   // 몇몇 집은 수십 초마다 불을 켜고 끔(살아 있는 건물)
+   float tog=step(.9,h(cell+33.)),per=floor(uT/(18.+40.*h(cell+34.))+h(cell+35.)*7.);th=mix(th,h(cell+per*1.37),tog);
+   float litP=mix(.07,.66,pw)*(1.-off),lit=step(th,litP);
    float fl=step(.975,h(cell+7.))*step(vPw,.45)*(.5+.5*sin(uT*(.9+th*1.2)+th*40.));lit*=1.-fl*.6;
    float kind=h(cell+3.);vec3 lc=kind<.55?vec3(1.,.8,.55):kind<.85?vec3(1.,.93,.82):vec3(.75,.88,1.);
    float warm=.45+.75*h(cell+11.),blind=.75+.25*step(.5,h(cell+5.))*smoothstep(.3,.7,f.y);
-   float room=.75+.35*smoothstep(.2,.82,f.y);   // 천장 쪽이 밝은 방 안
-   float mull=1.-.55*bx(f.x,.47,.53,ax)*step(.6,h(cell+13.))*(1.-smoothstep(.04,.1,fw.x));   // 창살
+   float room=.75+.35*smoothstep(.2,.82,f.y);
+   float mull=1.-.55*bx(f.x,.47,.53,ax)*step(.6,h(cell+13.))*(1.-smoothstep(.04,.1,fw.x));
+   // 커튼(양옆으로 젖힌 천 주름) · TV 불빛 · 창가 사람 · 화분 실루엣
+   float ck=h(cell+17.),cl=.16+.24*h(cell+18.),cr=.84-.24*h(cell+19.);float cur=step(ck,.42)*(1.-bx(f.x,cl,cr,ax*1.5));
+   float fold=.55+.45*sin(f.x*70.+th*9.);
+   float tv=step(.93,h(cell+21.)),tvf=.55+.45*vn(vec2(uT*4.,cell.x*3.+cell.y));
+   float sx=.3+.4*h(cell+24.),sil=step(.955,h(cell+23.))*max(1.-smoothstep(.055,.075,length((f-vec2(sx,.6))*vec2(1.,.8))),bx(f.x,sx-.11,sx+.11,ax)*(1.-smoothstep(.48,.52,f.y)));
+   float pot=step(.9,h(cell+25.))*(1.-smoothstep(.06,.09,length((f-vec2(.26,.27))*vec2(1.,1.4))));
    vec3 glass=vec3(.018,.022,.028)+vec3(.045)*smoothstep(.2,.9,f.y)*(.3+.7*h(cell+9.));
-   vec3 cD=mix(wall,glass,win)+win*lit*lc*warm*blind*room*mull*(.30+.28*pw);
-   float fb=bx(fract(g.y),-.06,.06,ay)*step(0.,q.y),pil=bx(fract(q.x/6.3),-.05,.05,min(.25,fwidth(q.x/6.3)*1.2));cD+=(vec3(.03)*fb+vec3(.02)*pil)*(1.-up);
-   // 멀리서 창이 픽셀보다 작아지면: 깜빡이는 대신 평균 밝기로
+   vec3 L=lit*lc*warm*blind*room*mull*(.30+.28*pw)*mix(1.,.38*fold,cur)*(1.-.88*sil)*(1.-.8*pot);
+   L=mix(L,lit*vec3(.55,.72,1.)*(.18+.3*tvf)*room,tv*(1.-cur));
+   vec3 cD=mix(wall,glass,win)+win*L;
+   cD*=1.-.45*(winO-win);cD+=sill*vec3(.02)*(1.+pw);
+   float fb=bx(fract(g.y),-.06,.06,ay)*step(0.,q.y),pil=bx(fract(q.x/6.3),-.05,.05,min(.25,fwidth(q.x/6.3)*1.2));cD+=(vec3(.03)*fb+vec3(.02)*pil)*(1.-up)*(1.-shop);
    vec3 cA=mix(wall,glass,.42)+.42*litP*vec3(1.,.86,.66)*.85*(.30+.28*pw)*(1.-up);
    vec3 c=mix(cD,cA,lod*(1.-up));
+   // 가게: 칸마다 유리 · 진열장 선반 · 셔터
+   if(shop>.5){float bq=q.x/4.2,bay=floor(bq),bf=fract(bq),bw=fwidth(bq);float sh=h(vec2(bay,7.)),open=step(.3+(1.-pw)*.45,sh)*(1.-off);
+    float gl=bx(bf,.07,.93,bw*1.2)*bx(gy,.3,2.55,.02);float door=bx(bf,.42,.58,bw)*step(gy,2.2);
+    vec3 inn=vec3(1.,.9,.74)*(.22+.42*pw)*(.55+.45*smoothstep(.3,2.5,gy))*(.8+.2*step(.5,fract(gy*2.4)))*(1.-.5*door*step(.6,sh));
+    vec3 shut=vec3(.036,.037,.04)*(.55+.45*smoothstep(.3,.5,fract(gy*10.)))*(.8+.4*stain);
+    vec3 fr=wall*.7;c=mix(fr,mix(shut,inn,open),gl);c+=vec3(.05)*bx(gy,2.7,3.05,.02)*bx(bf,.04,.96,bw)*(.3+.7*pw)*(1.-off);}
    c+=vec3(.012)*smoothstep(0.,40.,vW.y)*(1.-up);c+=up*vec3(.01)*tone;
+   // 지나가는 차 전조등이 정면을 쓸고 감
+   for(int i=0;i<3;i++){vec3 k=uCar[i];if(k.z>0.){float dx=vW.x-(k.x+k.y*7.);c+=vec3(.9,.95,1.)*k.z*.05*exp(-dx*dx/30.)*(1.-smoothstep(.5,4.5,gy))*step(.5,vN.z)*step(uRow,.5);}}
+   // 번개: 위에서 쏟아지는 빛
+   c+=vec3(.05)*uL*(.25+.75*smoothstep(0.,80.,vW.y))*(1.-up*.3);
    float fg=1.-exp(-uFogD*uFogD*vFog*vFog);gl_FragColor=vec4(mix(c,uFogC,fg),1.);}`;
- function towers(list){const geo=new T.BoxGeometry(1,1,1);geo.translate(0,.5,0);const n=list.length,m=new T.ShaderMaterial({uniforms:{uT:{value:0},uWin:{value:1},...fogU},vertexShader:bVS,fragmentShader:bFS});m.extensions={derivatives:true};
+ function towers(list,row){const geo=new T.BoxGeometry(1,1,1);geo.translate(0,.5,0);const n=list.length,m=new T.ShaderMaterial({uniforms:{uT:{value:0},uWin:{value:1},uRow:{value:row},uL:LTU,uCar:CARU,...fogU},vertexShader:bVS,fragmentShader:bFS});m.extensions={derivatives:true};
   const im=new T.InstancedMesh(geo,m,n),pw=new Float32Array(n),sd=new Float32Array(n),O=new T.Object3D();
   list.forEach((b,i)=>{O.position.set(b.x,0,b.z);O.scale.set(b.w,b.h,b.d);O.updateMatrix();im.setMatrixAt(i,O.matrix);sd[i]=rnd()*10});
   geo.setAttribute('aPw',new T.InstancedBufferAttribute(pw,1));geo.setAttribute('aSeed',new T.InstancedBufferAttribute(sd,1));S.add(im);return {im,pw,list,m}}
  // 길 건너 건물 줄 + 뒤쪽 도시 세 겹
  const rows=[];const row=(z,xs,wmin,wmax,hmin,hmax,dmin,dmax)=>{const L=[];let x=-xs;while(x<xs){const w=wmin+rnd()*(wmax-wmin);L.push({x:x+w/2,z:z-(dmin+rnd()*(dmax-dmin))/2,w:w*.96,h:hmin+rnd()*(hmax-hmin),d:dmin+rnd()*(dmax-dmin)});x+=w}return L};
- const front=row(-6,70,7,15,10,32,8,12),mid=row(-34,140,9,20,20,60,10,16),back=row(-80,260,12,26,35,110,14,20),far=row(-150,420,16,34,50,170,18,24);
+ let front=row(-6,70,7,15,10,32,8,12),mid=row(-34,140,9,20,20,60,10,16);const back=row(-80,260,12,26,35,110,14,20),far=row(-150,420,16,34,50,170,18,24);
+ // 발전소가 보이는 틈: 카메라에서 오른쪽 먼 발전소까지 이어지는 시선 위의 건물은 비우거나 낮춤(대각선 큰길)
+ const AV={px:160,pz:-330},xL=z=>AV.px*(20.5-z)/(20.5-AV.pz);AV.xL=xL;
+ front=front.filter(b=>Math.abs(b.x-xL(b.z))>b.w/2+6);mid=mid.filter(b=>Math.abs(b.x-xL(b.z))>b.w/2+12);
+ back.forEach(b=>{if(Math.abs(b.x-xL(b.z))<b.w/2+26)b.h=Math.min(b.h,7+rnd()*6)});far.forEach(b=>{if(Math.abs(b.x-xL(b.z))<b.w/2+44)b.h=Math.min(b.h,6+rnd()*5)});
  const WAVE=x=>Math.min(2.4,Math.abs(x)/14);
  [front,mid,back,far].forEach(L=>L.forEach(b=>b.dly=WAVE(b.x)+(b.z<-60?.3:0)));
- const TW=[towers(front),towers(mid),towers(back),towers(far)];
+ const TW=[towers(front,0),towers(mid,1),towers(back,2),towers(far,3)];
  // 바닥: 젖은 도로 · 인도. 진짜 거울 반사를 빗물 물결로 일렁이게 (가벼움이면 반사 없이)
  const RQ=opt.refl==null?(lite?0:.5):opt.refl;let refl=null,roadM=null;
  const groundGeo=new T.PlaneGeometry(400,60);
@@ -94,9 +126,9 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   const pl=i%3===0&&!lite?new T.PointLight(0xffe7c4,0,22,1.6):null;if(pl){pl.position.set(x,5.7,z+dir*1.5);S.add(pl)}
   S.add(gp);lamps.push({bulbM,halo,coneM,pool,st,pl,th:rnd(),fl:rnd()<.45,dly:WAVE(x),pw:0,hx:x,hz:z+dir*1.5,k:0})});
  // ── 네온 간판 (길 건너 건물 1층 · 세로 간판)
- const neons=[];const NT=['HOTEL','24H','BAR','CAFE','OPEN','NOODLES','ARCADE','PHARMACY','KARAOKE','DINER'];
+ const neons=[];const NT=['호텔','24시','편의점','노래방','약국','PC방','국밥','분식','당구장','HOTEL','CAFE','BAR','OPEN','24H'],KF='"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","NanumGothic",sans-serif';
  front.forEach(b=>{if(rnd()<.6&&Math.abs(b.x)<60){const txt=NT[rnd()*NT.length|0],vert=rnd()<.4,c=document.createElement('canvas');c.width=vert?96:512;c.height=vert?512:128;const g=c.getContext('2d');
-  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=7;g.shadowColor='#fff';g.shadowBlur=14;g.strokeRect(10,10,c.width-20,c.height-20);g.font=`700 ${vert?64:78}px "Courier New",monospace`;g.textAlign='center';g.textBaseline='middle';
+  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=7;g.shadowColor='#fff';g.shadowBlur=14;g.strokeRect(10,10,c.width-20,c.height-20);const ko=/[가-힣]/.test(txt);g.font=ko?`900 ${vert?66:84}px ${KF}`:`700 ${vert?64:78}px "Courier New",monospace`;g.textAlign='center';g.textBaseline='middle';
   if(vert){[...txt].slice(0,6).forEach((ch,k,a)=>g.fillText(ch,48,256+(k-(a.length-1)/2)*74))}else g.fillText(txt,256,68);
   const tex=new T.CanvasTexture(c),w=vert?1.1:Math.min(b.w*.7,5.5),h=vert?5:w/4,m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
   m.position.set(b.x+(vert?(rnd()-.5)*b.w*.6:0),vert?7+rnd()*5:4.2+rnd()*1.5,b.z+b.d/2+.15);S.add(m);
@@ -156,6 +188,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // ── 사람들 (city_people.js)
  let ltn=0;const SFX=!opt.wall&&window.mdCitySfx?window.mdCitySfx({cam,lightning:v=>{ltn=Math.max(ltn,v)}}):null;if(SFX){const un=()=>SFX.unlock();['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,un,{capture:true,passive:true}))}
  const PEO=window.mdCityPeople({port:()=>PORT,T,G,S,cam,glowT,lite,lamps,neons,cars,WAVE,halfW,fogU,splash,now,sfx:(...a)=>SFX&&SFX.ev(...a),target:()=>target,burstAt:()=>burstAt,rainK:()=>rainK});
+ const PLUS=window.mdCityPlus?window.mdCityPlus({T,G,S,cam,glowT,lite,HI,rnd,addM,streak,front,mid,back,far,TW,lamps,neons,AV,PEO,fogU,wall:!!opt.wall,zn:10.6,now}):null;let ltnP=0;
  function spawnCar(m){const nice=m>.55?1:0,dir=rnd()<.5?1:-1,sx=dir>0?-(halfW(cam.position.z-4)+6):halfW(cam.position.z-4)+6;if(cars.some(O=>O.dir===dir&&Math.abs(O.x-sx)<9))return;const C=mkCar(nice);C.dir=dir;C.hw=halfW(cam.position.z-4)+6;C.x=dir>0?-C.hw:C.hw;C.z=dir>0?5.6:1.8;C.v=nice?15+rnd()*6:5+rnd()*2;C.v0=C.v;C.g.position.set(C.x,0,C.z);C.g.rotation.y=dir>0?0:Math.PI;S.add(C.g);cars.push(C)}
  function moveCar(C,dt,t){const sd=PEO.stopFor(C);
   // 앞차 따라가기: 같은 차선의 바로 앞차와 간격을 두고 줄 서기(겹치지 않게)
@@ -166,10 +199,10 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // ── 비: 화면 앞 공간에 떨어지는 빗줄기 (셰이더로 순환)
  const NR=lite?700:1600,rp=new Float32Array(NR*6);for(let i=0;i<NR;i++){const x=(rnd()-.5)*70,y=rnd()*22,z=-6+rnd()*22;rp.set([x,y,z,x-.05,y-.55,z],i*6)}
  const rG=new T.BufferGeometry();rG.setAttribute('position',new T.BufferAttribute(rp,3));
- const rainM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uA:{value:.0}},vertexShader:'uniform float uT;varying float vA;void main(){vec3 p=position;p.y=mod(p.y-uT*14.,22.);vA=smoothstep(0.,2.,p.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'uniform float uA;varying float vA;void main(){gl_FragColor=vec4(vec3(.5,.55,.6)*uA*vA*.45,1.);}'});
+ const NL=lamps.length,rainM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uA:{value:.0},uLp:{value:lamps.map(l=>new T.Vector3(l.hx,l.hz,0))}},vertexShader:'#define NL '+NL+'\nuniform float uT;uniform vec3 uLp[NL];varying float vA;void main(){vec3 p=position;p.y=mod(p.y-uT*14.,22.);vA=smoothstep(0.,2.,p.y);float gl=0.;for(int i=0;i<NL;i++){vec3 L=uLp[i];if(L.z>0.){float dy=5.9-p.y;if(dy>0.){vec2 d=p.xz-L.xy;float r=dy*.45+.25;gl+=L.z*(1.-smoothstep(0.,r*r,dot(d,d)))*(1.-dy/7.);}}}vA*=1.+gl*5.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'uniform float uA;varying float vA;void main(){gl_FragColor=vec4(vec3(.5,.55,.6)*uA*vA*.45,1.);}'});
  S.add(new T.LineSegments(rG,rainM));
  // ── 하늘: 도시 불빛이 낮은 구름에 번짐
- const skyM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{uP:{value:0}},vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uP;varying vec3 vP;void main(){float y=normalize(vP).y;float k=exp(-max(y,0.)*7.);gl_FragColor=vec4(vec3(.55,.5,.45)*k*(.02+.09*uP),1.);}'});
+ const skyM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{uP:{value:0},uL:LTU},vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uP;uniform float uL;varying vec3 vP;void main(){vec3 n=normalize(vP);float y=n.y;float k=exp(-max(y,0.)*7.);float lk=exp(-max(y,0.)*2.5)*(.6+.4*smoothstep(-.2,.6,n.x));gl_FragColor=vec4(vec3(.55,.5,.45)*k*(.02+.09*uP)+vec3(.8,.85,1.)*uL*lk*.55,1.);}'});
  const sky=new T.Mesh(new T.SphereGeometry(500,24,12),skyM);S.add(sky);
  S.add(new T.HemisphereLight(0x8090a0,0x000000,.06));const moon=new T.DirectionalLight(0x9fb0c8,.12);moon.position.set(-20,40,30);S.add(moon);
  // ── 후처리: 블룸 → 형광 단색 + 비네트 + 잡음 + 번쩍
@@ -202,6 +235,9 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   // 차
   const cr=mood<-.2?0:.1+.32*P;if(Math.random()<cr*dt&&cars.length<3)spawnCar(P);for(let i=cars.length-1;i>=0;i--)if(!moveCar(cars[i],dt,t))cars.splice(i,1);
   if(HID)HID.update(t,P,D,rainK);
+  for(let i=0;i<3;i++){const c=cars[i],v=CARU.value[i];if(c)v.set(c.x,c.dir,c.nice?1:.45);else v.z=0}
+  {const u=rainM.uniforms.uLp.value;lamps.forEach((l,i)=>u[i].z=l.k)}
+  if(PLUS){if(ltn>ltnP+.2)PLUS.flash(ltn);PLUS.update(t,dt,P,D,rainK,ltn,ltnF=>{ltn=Math.max(ltn,ltnF)})}ltnP=ltn;LTU.value=ltn*ltn;
   rips.forEach(r=>{if(r.t>1)return;r.t+=dt*1.6;const s=(.05+r.t*.4)*(r.k||1);r.m.scale.set(s,s,1);r.m.material.opacity=(1-r.t)*.35*rainK;if(r.t>1)r.m.visible=false});
   // 날씨 · 하늘 · 안개
   rainK=Math.max(0,1-P*1.6)*(1-D*.3);rainM.uniforms.uT.value=t;rainM.uniforms.uA.value=Math.max(0,.55-P*.9)*(1-D*.3);skyM.uniforms.uP.value=P;
@@ -210,9 +246,10 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   comp.render()}
  return {mood(v){if(v===target)return;SFX&&SFX.ev('mood',v,target);prevT=target;target=v;tChg=now()},
   pulse(s){kick=Math.max(kick,s||.6)},
+  zap(v){ltn=Math.max(ltn,v||1)},
   burst(){SFX&&SFX.ev('burst');prevT=target;target=1;tChg=now()-.15;burst=1;burstAt=now()},
   start(){SFX&&SFX.start();if(run)return;run=true;last=now();size();if(!PEO.people.length)PEO.seed(lite?3:5);requestAnimationFrame(frame)},
   stop(){run=false;SFX&&SFX.stop()},
   dispose(){run=false;SFX&&SFX.stop();try{S.traverse(o=>{[].concat(o.material||[]).forEach(m=>{for(const k in m){const v=m[k];if(v&&v.isTexture&&v.image&&v.image.getContext){try{v.image.width=0;v.image.height=0}catch(e){}}}})})}catch(e){}try{R.dispose()}catch(e){}try{R.forceContextLoss()}catch(e){}cv.remove()},
   lower(){if(PR<=.76)return false;PR=PR>1?1:.75;W=0;size();return true},
-  dbg(v){dbgC=v;if(!v){W=0}},_s:()=>S,_c:()=>cam,stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles,cars:cars.map(c=>[c.dir,+c.x.toFixed(1),+c.v.toFixed(1)]),sig:PEO.sig()}},get value(){return mood},canvas:cv}};
+  dbg(v){dbgC=v;if(!v){W=0}},plus:()=>PLUS,_s:()=>S,_c:()=>cam,stats(){return PEO.stats()},force(i,m){PEO.force(i,m)},demo(m){return PEO.demo(m)},info(){return {calls:R.info.render.calls,tris:R.info.render.triangles,cars:cars.map(c=>[c.dir,+c.x.toFixed(1),+c.v.toFixed(1)]),sig:PEO.sig()}},get value(){return mood},canvas:cv}};

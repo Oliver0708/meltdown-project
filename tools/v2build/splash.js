@@ -316,7 +316,7 @@
   <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
    <div class="tt-load"><div class="tl-hd"><b>BOOT.SYS</b><span class="tl-sp"><i></i></span><span class="tl-pc">000</span><small>%</small></div><div class="tt-lbar"></div><div class="tl-log"></div><span class="tt-ltx">SYSTEM LOADING</span></div>
    <nav class="tt-menu"><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
-  <div class="tt-foot"><span>v2.3 · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
+  <div class="tt-foot"><span>v2.4 · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
   <div class="tt-opt" hidden><div class="tt-win"><div class="tt-bar"><b>OPTIONS.SYS</b><span>옵션</span><button class="tt-x" data-a="back" aria-label="뒤로">×</button></div>
    <div class="tt-tabs"><button data-tab="gen">일반</button><button data-tab="gfx">그래픽</button><button data-tab="snd">소리</button><button data-tab="info">정보</button></div><div class="tt-body"></div>
    <div class="tt-wfoot"><button class="tt-back" data-a="back">‹ 뒤로</button><span class="tt-hint">Esc 뒤로 · ←→ 탭</span></div></div></div>

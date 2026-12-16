@@ -56,6 +56,8 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   // 학생 · 아이: 등에 늘어진 후드 + 큰 백팩
   if(hoodie){B.sphere(-.13,1.52,0,.07,.07,.13,10,W(TOR),SH.jacket);B.box(-.25*w,1.25,0,.17,.4,.32*w,W(TOR),SH.bag)}
   if(A==='worker'&&w<=1)B.box(-.19*w,1.28,0,.06,.3,.3*w,W(TOR),SH.bag);
+  // 목도리: 긴 머리 · 일부 직장인(목에 감고 앞으로 한 자락)
+  if(A==='longhair'||(A==='worker'&&w<1.02)||A==='elder'){B.lathe([[.001,1.47],[.088,1.475],[.104,1.51],[.1,1.57],[.074,1.615],[.001,1.62]],12,0,0,1,1,(x,y)=>[[TOR,1-sst(1.52,1.6,y)],[NECK,sst(1.52,1.6,y)]],.11);B.box(.105,1.36,.04,.03,.26,.1,W(TOR),.11)}
   // 팔 · 손(장갑 모양 덩어리 + 엄지)
   const sl=coat||puff?(puff?.025:.01):0;
   [[-1,SHL,ELL,HAL],[1,SHR,ELR,HAR]].forEach(([sd,s_,e_,h_])=>{const z=sd*sw;
@@ -63,10 +65,10 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
    B.lathe([[.001,.8],[.032,.81],[.042,.86],[.038,.91],[.001,.935]],8,.005,z,.8,1,W(h_),SH.skin,1);B.sphere(.035,.885,z,.017,.024,.017,6,W(h_),SH.skin,1)});
   return B.geo()}
  // ── 사람 전용 재질: 장면의 빛 값(가로등 · 네온 · 전조등 · 폰)을 사람마다 받아서 계산. 점광원은 쓰지 않음
- const VS=`attribute float aSh;attribute float aSk;varying float vSh;varying float vSk;varying vec3 vN;varying vec3 vW;varying float vFog;
+ const VS=`attribute float aSh;attribute float aSk;varying float vSh;varying float vSk;varying vec3 vN;varying vec3 vW;varying float vFog;varying vec3 vO;
   #include <common>
   #include <skinning_pars_vertex>
-  void main(){vSh=aSh;vSk=aSk;
+  void main(){vSh=aSh;vSk=aSk;vO=position;
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
@@ -75,23 +77,35 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   #include <project_vertex>
   vW=(modelMatrix*vec4(transformed,1.)).xyz;vN=normalize(mat3(modelMatrix)*objectNormal);vFog=-mvPosition.z;}`;
  const FS=`uniform float uRim;uniform vec3 uRimD;uniform float uHL;uniform vec3 uHLD;uniform float uFill;uniform vec3 uFillD;uniform float uPh;uniform vec3 uPhP;uniform float uAmb;uniform float uWet;uniform float uFl;uniform vec3 uFlP;uniform vec3 uFlD;uniform float uFogD;uniform vec3 uFogC;uniform float uScr;
-  varying float vSh;varying float vSk;varying vec3 vN;varying vec3 vW;varying float vFog;
+  varying float vSh;varying float vSk;varying vec3 vN;varying vec3 vW;varying float vFog;varying vec3 vO;
+  float hh(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+  // 옷감 질감: 코트(잔 사선 결 + 앞 여밈 · 단추 · 허리띠) · 패딩(가로 누빔) · 바지(능직) · 목도리(골) — 멀어지면 평균으로
+  float cloth(float s,vec3 o,out float btn){btn=0.;float fz=fwidth(o.y*60.),fade=1.-smoothstep(.35,.9,fz),k=1.;
+   if(abs(s-.075)<.004){k=.88+.12*step(.5,fract(o.y*55.+abs(o.z)*55.));float fr=step(0.,o.x)*step(.55,o.y)*step(o.y,1.5);k*=1.-.4*fr*(1.-smoothstep(.004,.011,abs(o.z)));
+    btn=fr*step(o.y,1.42)*step(.72,o.y)*(1.-smoothstep(.006,.016,length(vec2(o.z,(fract(o.y*8.)-.5)/8.))));k*=1.-.35*(1.-smoothstep(.008,.02,abs(o.y-1.0)))*step(.85,o.y);}
+   else if(abs(s-.085)<.004){k=.68+.32*smoothstep(0.,.45,abs(fract(o.y*13.)-.5)*2.);fade=max(fade,.6);}
+   else if(abs(s-.05)<.004)k=.86+.14*step(.5,fract((o.y+o.z*1.3)*80.));
+   else if(abs(s-.11)<.004)k=.75+.25*smoothstep(0.,.5,abs(fract(o.y*70.)-.5)*2.);
+   else if(abs(s-.06)<.004)k=.9+.1*hh(floor(o*140.));
+   return mix(1.,k,fade);}
   void main(){vec3 N=normalize(vN)*(gl_FrontFacing?1.:-1.);vec3 V=normalize(cameraPosition-vW);float nv=max(0.,dot(N,V));float fres=pow(1.-nv,2.4);
    float rim=fres*max(0.,dot(N,uRimD)*.8+.2)*uRim;float hl=pow(1.-nv,1.6)*max(0.,dot(N,uHLD))*uHL;
    float spec=pow(max(0.,dot(reflect(-V,N),uRimD)),18.)*uRim*uWet*.6;
    vec3 Lp=uPhP-vW;float dp=length(Lp);float ph=max(0.,dot(N,Lp/dp))*uPh/(1.+dp*dp*22.)*(.25+.75*vSk);
    float fill=max(0.,dot(N,uFillD)*.6+.4)*uFill;
-   float base=vSh+uScr;
-   vec3 c=vec3(base)*(uAmb+fill)+vec3(1.,.95,.86)*(rim+hl+spec)+vec3(.85,.93,1.)*ph+vec3(uScr*2.2);
+   float btn;float cl=cloth(vSh,vO,btn);float base=(vSh+uScr)*cl;
+   // 젖은 어깨 · 머리 위 물기, 옷에 맺힌 빗방울 반짝임
+   float wet=pow(max(0.,N.y),3.)*uWet*uRim*.18;float drop=step(.988,hh(floor(vO*95.)))*fres*uWet*uRim*2.5*(1.-vSk);
+   vec3 c=vec3(base)*(uAmb+fill)+vec3(1.,.95,.86)*(rim*(.85+.3*cl)+hl+spec+wet+drop+btn*(rim+hl)*1.5)+vec3(.85,.93,1.)*ph+vec3(uScr*2.2);
    float fg=1.-exp(-uFogD*uFogD*vFog*vFog);gl_FragColor=vec4(mix(c,uFogC,fg),1.);}`;
- function mkMat(){return new T.ShaderMaterial({uniforms:{uRim:{value:0},uRimD:{value:new T.Vector3(0,1,0)},uHL:{value:0},uHLD:{value:new T.Vector3(1,0,0)},uFill:{value:0},uFillD:{value:new T.Vector3(0,0,-1)},uPh:{value:0},uPhP:{value:new T.Vector3()},uAmb:{value:.03},uWet:{value:0},uFl:{value:0},uFlP:{value:new T.Vector3()},uFlD:{value:new T.Vector3()},uScr:{value:0},...C.fogU},vertexShader:VS,fragmentShader:FS,side:T.DoubleSide})}
+ function mkMat(){return new T.ShaderMaterial({extensions:{derivatives:true},uniforms:{uRim:{value:0},uRimD:{value:new T.Vector3(0,1,0)},uHL:{value:0},uHLD:{value:new T.Vector3(1,0,0)},uFill:{value:0},uFillD:{value:new T.Vector3(0,0,-1)},uPh:{value:0},uPhP:{value:new T.Vector3()},uAmb:{value:.03},uWet:{value:0},uFl:{value:0},uFlP:{value:new T.Vector3()},uFlD:{value:new T.Vector3()},uScr:{value:0},...C.fogU},vertexShader:VS,fragmentShader:FS,side:T.DoubleSide})}
  // 소품용: 같은 재질을 쓰려면 밝기 속성(aSh)이 있어야 함
  const accGeo=(g,sh,scr)=>{const n=g.attributes.position.count;g.setAttribute('aSh',new T.Float32BufferAttribute(new Array(n).fill(sh),1));g.setAttribute('aSk',new T.Float32BufferAttribute(new Array(n).fill(0),1));return g};
  const merge=(list)=>{const P=[],I=[];let off=0;list.forEach(g=>{g=g.index?g:g;const p=g.attributes.position.array;for(let i=0;i<p.length;i++)P.push(p[i]);const ix=g.index?g.index.array:[...Array(p.length/3).keys()];ix.forEach(v=>I.push(v+off));off+=p.length/3});const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setIndex(I);o.computeVertexNormals();return o};
  // ── 우산: 캐노피는 꼭짓점을 직접 움직여 접힘 ↔ 펼침 (살대 사이 천이 접혀 들어감)
  const CSEG=16,CPR=[[.0,.16],[.05,.155],[.22,.12],[.4,.05],[.55,-.04],[.64,-.13]];
  function mkCanopy(sc){const n=CPR.length*CSEG,pos=new Float32Array(n*3),I=[];for(let i=0;i<CPR.length-1;i++)for(let j=0;j<CSEG;j++){const a=i*CSEG+j,b=i*CSEG+(j+1)%CSEG,c=a+CSEG,d=b+CSEG;I.push(a,b,c,b,d,c)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(I);accGeo(g,.06);const cp={g,sc,set(o){const p=g.attributes.position.array;
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(I);accGeo(g,.06);{const a=g.attributes.aSh.array;for(let i=0;i<CPR.length;i++)for(let j=0;j<CSEG;j++)a[i*CSEG+j]=i===CPR.length-1?.095:j%2===0?.082:.05}const cp={g,sc,set(o){const p=g.attributes.position.array;
    for(let i=0;i<CPR.length;i++){const [ro,yo]=CPR[i],k=i/(CPR.length-1),rc=.012+.03*k,yc=.16-k*.62;for(let j=0;j<CSEG;j++){const a=j/CSEG*6.2832,rib=j%2===0,r=(rc+(ro-rc)*o)*(rib?1:1-.1*o-(1-o)*.45),y=(yc+(yo-yc)*o)+(rib?0:.012*o);p.set([Math.cos(a)*r*sc,(y+.9)*(sc>1?1.05:1),Math.sin(a)*r*sc],(i*CSEG+j)*3)}}
    g.attributes.position.needsUpdate=true;g.computeVertexNormals()}};cp.set(0);return cp}
  const umbStickG=accGeo(merge([(()=>{const g=new T.CylinderGeometry(.011,.011,.9,6);g.translate(0,.45,0);return g})(),(()=>{const g=new T.ConeGeometry(.014,.09,6);g.translate(0,1.1,0);return g})(),(()=>{const g=new T.TorusGeometry(.045,.012,6,12,Math.PI);g.rotateZ(Math.PI);g.translate(.045,0,0);return g})()]),.03);
@@ -191,7 +205,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
  const sm=(o,k,v,a)=>{o[k]+=(v-o[k])*a},E=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)),ez=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
  // 우산 각도(풀어 쓴 값): 아래로 늘어뜨림 π → 앞으로 비스듬히 2π-.75 → 머리 위 2π+.3
  const UH=Math.PI,UF=6.2832-.75,UO=6.2832+.3;
- const STOPM={xwait:1,open:1,close:1,look:1,lookup:1,stretch:1,wait:1,photo:1,wave:1,talk:1,point:1,palm:1,freeze:1,linger:1,shake:1,hoodoff:1};
+ const STOPM={xwait:1,open:1,close:1,look:1,lookup:1,stretch:1,wait:1,photo:1,wave:1,talk:1,point:1,palm:1,freeze:1,linger:1,shake:1,hoodoff:1,gaze:1};
  // ── 한 사람 움직이기
  function pose(P,dt,rainK){P.mt+=dt;const b=P.b,now=C.now();
   // 빛의 물결: 빛이 내 자리에 닿는 순간 반응
@@ -222,6 +236,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   else if(m==='palm'){if(P.mt>1.0){if(P.hasUmb){P.mode='open';P.mt=0}else if(P.rainType==='run'&&!P.sheltered){P.mode='run';P.cover=P.paper?4:2}else{P.mode='walk';if(P.rainType==='hood')P.cover=P.hood?3:1}}}
   else if(m==='look'){if(P.mt>P.lookT){if(P.back){P.dir*=-1;P.rot=P.dir>0?0:Math.PI}P.mode='walk'}}
   else if(m==='lookup'){if(P.mt>2.2+P.jit)P.mode='walk'}
+  else if(m==='gaze'){P.rot=P.gzR;if(P.mt>P.gzT){P.mode='walk';P.rot=P.dir>0?0:Math.PI}}
   else if(m==='stretch'){if(P.mt>1.7)P.mode='walk'}
   else if(m==='wait'){if(P.mt>P.waitT||(P.atAwn&&rainP<.15&&P.mt>1+P.jit*3)||D>.3){P.mode='walk';P.atStop=0;P.atAwn=0;P.z0=P.z;P.rot=R_()<.5?0:Math.PI;P.dir=P.rot?-1:1}}
   else if(m==='photo'||m==='wave'||m==='point'||m==='hoodoff'){const L_={photo:2.6,wave:1.9,point:2.1,hoodoff:1.2}[m];if(m==='hoodoff'&&P.mt>.5)P.cover=0;if(P.mt>L_)P.mode='walk'}
@@ -259,7 +274,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   const hy=hipH+(run?Math.abs(Math.sin(phs))*.05:0)*mv;b[HIP].position.y+=(hy-b[HIP].position.y)*Math.min(1,dt*20);
   b[HIP].position.z=.025*(-Math.cos(phs))*mv+ws*.03;b[HIP].rotation.x=.06*(-Math.cos(phs))*mv+ws*.04;b[HIP].rotation.y=Math.sin(phs)*(run?.16:.1)*mv;
   // ── 상체: 층마다 목표를 정하고 부드럽게 섞음
-  const a8=Math.min(1,dt*8),t=P.mt;const up=md==='lookup'?Math.min(1,t*2)*Math.min(1,(2.6-t)*2):md==='stretch'?Math.sin(Math.min(1,t/1.6)*Math.PI):(md==='photo'||md==='point')?Math.min(1,t*2.5):0;P.lift+=(Math.max(0,up)-P.lift)*Math.min(1,dt*6);
+  const a8=Math.min(1,dt*8),t=P.mt;const up=md==='gaze'?Math.min(1,t*1.4)*.75:md==='lookup'?Math.min(1,t*2)*Math.min(1,(2.6-t)*2):md==='stretch'?Math.sin(Math.min(1,t/1.6)*Math.PI):(md==='photo'||md==='point')?Math.min(1,t*2.5):0;P.lift+=(Math.max(0,up)-P.lift)*Math.min(1,dt*6);
   const slump=Math.max(P.minSlump,(1-u))*P.slump*(dark?.6:1);
   sm(b[TOR].rotation,'z',run?-(P.cover?.42:.3):-(.36*slump+.04)+P.lift*(md==='stretch'?.25:.12)-acc*.035+(idle?Math.sin(now*1.7+P.jit*5)*.012:0)+(md==='freeze'?.06:0),a8);b[TOR].rotation.y=-Math.sin(phs)*(run?.22:.16)*P.swing*mv;b[TOR].rotation.x=-b[HIP].rotation.x*.8;
   // 머리: 시선 수평 + 두리번 · 대화 · 폰 힐끗 · 빛이 닿을 때 고개 들기 · 정전엔 손전등으로 훑기
@@ -333,6 +348,17 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
  const _tv=new T.Vector3();
  function mkTorch(){const g=new T.Group();const bm=beamM();const cone=new T.Mesh(new T.ConeGeometry(.6,2.4,20,1,true).translate(0,-1.2,0),bm);Object.defineProperty(bm,'opacity',{get(){return bm.uniforms.opacity.value},set(v){bm.uniforms&&(bm.uniforms.opacity.value=v)},configurable:true});cone.rotation.z=Math.PI/2-.5;cone.position.set(.4,1.2,0);g.userData.cone=cone;cone.userData.k=.35;g.add(cone);
   const pool=new T.Mesh(new T.CircleGeometry(.75,20),new T.MeshBasicMaterial({color:0xffffff,map:glowT,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(2.2,.02,0);pool.userData.k=.5;g.add(pool);g.userData.pool=pool;return g}
+ // ── 낙숫물: 펼친 우산 가장자리 · 차양 · 정류장 지붕 끝에서 떨어지는 물방울
+ const ND=lite?120:320,dG=new T.BufferGeometry(),dP=new Float32Array(ND*3).fill(-99),dV=new Float32Array(ND),dA=new Float32Array(ND);let dI=0;
+ dG.setAttribute('position',new T.BufferAttribute(dP,3));dG.setAttribute('aA',new T.BufferAttribute(dA,1));
+ const dM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uA:{value:0}},vertexShader:'attribute float aA;varying float vA;void main(){vA=aA;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(42./-mv.z,1.,3.);gl_Position=projectionMatrix*mv;}',fragmentShader:'uniform float uA;varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.85,.9,1.)*smoothstep(.5,.1,d)*vA*uA,1.);}'});
+ const dO=new T.Points(dG,dM);dO.frustumCulled=false;S.add(dO);const _dv=new T.Vector3();
+ const drop=(x,y,z,a)=>{const i=dI++%ND;dP[i*3]=x;dP[i*3+1]=y;dP[i*3+2]=z;dV[i]=-(.5+R_()*.6);dA[i]=a||1};
+ function drips(dt,rainK){dM.uniforms.uA.value=Math.min(1,rainK*1.3)*.75;if(rainK>.2){
+   if(R_()<dt*rainK*9)drop(XA+(R_()-.5)*3.2,2.92,-4.6,.8);if(R_()<dt*rainK*8)drop(XB+(R_()-.5)*3,2.4,-4.06,.8);
+   for(const P of people)if(P.hasUmb&&P.uo>.8&&R_()<dt*rainK*(P.lane===2?3:7)){const a=P.can.g.attributes.position.array,j=(CPR.length-1)*CSEG+(R_()*CSEG|0);_dv.set(a[j*3],a[j*3+1],a[j*3+2]);P.canM.localToWorld(_dv);drop(_dv.x,_dv.y,_dv.z,1)}}
+  for(let i=0;i<ND;i++){if(dP[i*3+1]<-50)continue;dV[i]-=9.8*dt;dP[i*3+1]+=dV[i]*dt;if(dP[i*3+1]<=0){if(R_()<.12)C.splash(dP[i*3],dP[i*3+2],.45);dP[i*3+1]=-99}}
+  dG.attributes.position.needsUpdate=true;dG.attributes.aA.needsUpdate=true}
  // ── 연출 감독: 8~15초마다 작은 장면 하나를 화면 좌우 1/3에. 동시에 둘은 열지 않음
  let vigT=5+R_()*5,vig=null,fgT=10+R_()*12;
  function director(dt,D){if(vig){if(!vig.on||vig.mode==='walk'||vig.mode==='run'){vig=null;vigT=8+R_()*7}return}vigT-=dt;if(vigT>0)return;vigT=2;
@@ -351,7 +377,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
    for(let i=people.length-1;i>=0;i--)if(!pose(people[i],dt,rainK))people.splice(i,1);
    // 정전 마지막 한 명: 꺼진 가로등 밑에 잠시 섰다가 떠남
    if(D>.6&&people.length===1){const p=people[0];if(p.mode==='leave'&&!p.lingered){p.lingered=1;let best=null,bd=99;for(const l of C.lamps){const d=Math.abs(l.hx-p.x)+Math.abs(l.hz-p.z)*.5;if(d<bd&&Math.abs(l.hz-p.z)<4){bd=d;best=l}}if(best){goGoal(p,best.hx,p.z,()=>{p.mode='linger';p.mt=0});p.mode='walk'}}}
-   director(dt,D);sigTick(dt,D);
+   director(dt,D);sigTick(dt,D);drips(dt,rainK);
    const lit=Math.max(0,P);stopLit[0].material.opacity=.06+.22*lit;stopLit[1].material.opacity=.15+.5*lit;doorLit.forEach(d=>d.material.opacity=.03+.12*lit)},
   // 차: 건너는 사람이 있으면 횡단보도 앞에서 멈춤
  stopFor(c){const line=(XC-c.x)*c.dir-4.2;if(line<-.8||line>45)return -1;
@@ -362,6 +388,8 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
   sig(){return {ph:SIG.ph,t:+SIG.t.toFixed(1),on:SIG.on}},
   yieldFor(c){const ahead=(XC-c.x)*c.dir;if(ahead<1.5||ahead>11)return false;return !!window.__cityBlock||people.some(p=>p.crossing&&Math.abs(p.x-XC)<2&&p.z<9&&p.z>-2.6)},
   seed(n){for(let i=0;i<n;i++)spawn(true)},
+  // 번개가 치면 한두 사람이 멈춰 서서 멀리 발전소 쪽을 올려다봄
+  gaze(px,pz){const c=people.filter(p=>p.mode==='walk'&&!p.goal&&p.lane!==2&&!p.pal&&!p.crossing&&p.u<.6).sort(()=>R_()-.5).slice(0,1+(R_()<.4?1:0));c.forEach((p,i)=>setTimeout(()=>{if(!p.on||p.mode!=='walk'||p.goal)return;p.mode='gaze';p.mt=0;p.gzT=2.6+R_()*2;p.gzR=Math.atan2(-(pz-p.z),px-p.x)},250+i*500+R_()*400));return c.length},
   stats(){return people.map(p=>({cr:p.crossing?1:0,mt:+(p.mt||0).toFixed(2),md:p.mode,h:p.hasUmb?1:0,uo:+(p.uo||0).toFixed(2),a:p.A,x:+p.x.toFixed(1),z:+p.z.toFixed(1),sp:+p.sp.toFixed(2),m:p.mode,l:p.lane,u:+p.u.toFixed(2)}))},
   force(i,mode){const p=people[i];if(p){p.mode=mode;p.mt=0}},
   demo(mode){for(let i=people.length-1;i>=0;i--){const p=people[i];p.on=false;S.remove(p.g);p.pal=null;p.kid=null;p.parent=null}people.length=0;window.__cityNoSpawn=1;const P=get('worker')||get('longhair')||get('student');if(!P)return -1;P.hasUmb=true;P.shared=false;P.big=false;P.can.sc=1;P.sheltered=false;P.parent=null;place(P,0,1,0,ZN);P.hasUmb=true;P.umbG.visible=true;if(P.case)P.case.visible=false;

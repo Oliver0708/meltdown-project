@@ -1,10 +1,13 @@
 // Bridges the web game's own achievement list (localStorage 'mdv2-ach') to Steam without touching game code.
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('meltdownDesktop', {
+const api = {
   info: () => ipcRenderer.invoke('md-info'),
   quit: () => ipcRenderer.send('md-quit')
-});
+};
+contextBridge.exposeInMainWorld('meltdownDesktop', api);
+// The game checks window.mdDesktop to show "Quit" in the ESC menu of the installed app.
+contextBridge.exposeInMainWorld('mdDesktop', api);
 
 let sent = new Set();
 function syncAch() {

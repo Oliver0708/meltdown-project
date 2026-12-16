@@ -265,7 +265,7 @@ _r("const n=await unpackState(m[1]);if(n){S=n;sync();document.querySelectorAll('
 # 해상도·화면 모드: 다른 어떤 스크립트보다 먼저 (<head> 맨 앞)
 import re as _re
 _m=_re.search(r'<meta charset="?utf-8"?>',s,_re.I);assert _m,'charset'
-s=s[:_m.end()]+'<script>'+open(B+'disp_head.js',encoding='utf8').read()+'</script>'+s[_m.end():]
+s=s[:_m.end()]+'<script>'+open(B+'audio_route.js',encoding='utf8').read()+'</script><script>'+open(B+'disp_head.js',encoding='utf8').read()+'</script>'+s[_m.end():]
 # 편집 탭: 엔진 훅
 _r("if(x.ramp)for(const k in x.ramp)S[k]=lerp(x.ramp[k][0],x.ramp[k][1],pr);","if(x.ramp)for(const k in x.ramp)S[k]=lerp(x.ramp[k][0],x.ramp[k][1],pr);if(x.ed&&window.edAuto)edAuto(x,pr);")
 _r("if(!sg.loop&&bar>=sg.total){if(!PL.ending){","if(!sg.loop&&bar>=sg.total){if(!PL.ending&&!(window.edEnd&&edEnd())){")

@@ -22,6 +22,8 @@ rep('</style></head>','#labx{position:fixed;right:12px;top:10px;z-index:40;min-h
 rep('<div id="hud" class="glow">','<button id="labx" type="button" title="Esc로 마우스를 풀고 누르세요">↩ 제어실로</button>\n<div id="hud" class="glow">')
 rep("$('again').onclick=()=>location.reload();",
  "$('again').onclick=()=>location.reload();\nfunction labExit(){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}try{AC&&AC.suspend&&AC.suspend()}catch(e){}if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-exit'},'*');else location.href='../'}\n$('back').onclick=labExit;$('labx').onclick=e=>{e.stopPropagation();labExit()};")
+# 소리 출력 장치가 바뀌면(스피커 ↔ 이어폰) 다시 연결 — 본편과 같은 스크립트를 맨 앞에
+rep('<meta charset="utf-8">','<meta charset="utf-8"><script>'+open(os.path.join(B,'..','audio_route.js'),encoding='utf8').read()+'</script>')
 os.makedirs(B+'/../../../lab',exist_ok=True)
 open(B+'/../../../lab/index.html','w',encoding='utf8').write(s)
 print('lab patched',len(s))

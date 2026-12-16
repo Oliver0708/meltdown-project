@@ -1329,3 +1329,5 @@ body.crt-lite .mon-glass::before{display:none}
 .ed-bgs .vbtn.on{background:var(--acc);color:#000;border-color:var(--acc)}
 .ed-bgh{flex:1 1 220px;font-size:11px;opacity:.7;line-height:1.5}
 .ed-bgl{flex-basis:100%;margin-top:2px}
+/* 조작줄: '출력 (자동)'이 '출력 (자 / 동)'으로 끊기지 않게 */
+#vLvL{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

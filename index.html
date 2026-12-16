@@ -1529,6 +1529,8 @@ body.crt-lite .mon-glass::before{display:none}
 .ed-bgs .vbtn.on{background:var(--acc);color:#000;border-color:var(--acc)}
 .ed-bgh{flex:1 1 220px;font-size:11px;opacity:.7;line-height:1.5}
 .ed-bgl{flex-basis:100%;margin-top:2px}
+/* 조작줄: '출력 (자동)'이 '출력 (자 / 동)'으로 끊기지 않게 */
+#vLvL{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -5287,6 +5289,13 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
 // ④ 여파(어둠 속 노심 잔상 + 붉은 사고 보고서) → 화면을 누르거나 잠시 뒤 재가동
 // 겹들은 <html> 바로 아래에 둠: 꺼짐 연출에서 body 전체를 접어도 함께 접히지 않게
 window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMedia('(prefers-reduced-motion: reduce)');
+ // 사파리 엔진(아이폰 · 아이패드 · 맥 사파리 · 앱 안 화면): body 전체에 밝기 필터를 애니메이션하면 끝난 뒤 글자 층을 다시 안 그려
+ // 글자가 비거나 검은 막대로 남는 버그가 있음 → 필터 없이 접고 펴기만 하고, 끝나면 화면 전체를 한 번 새로 그림
+ const SAF=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(navigator.userAgent);
+ const kf=a=>SAF?a.map(k=>{const o=Object.assign({},k);delete o.filter;return o}):a;
+ const repaint=()=>{try{B.getAnimations().forEach(a=>{try{a.cancel()}catch(e){}})}catch(e){}B.style.transform='';B.style.filter='';B.style.transformOrigin='';B.style.willChange='';
+  if(SAF){const d=B.style.display;B.style.display='none';void B.offsetHeight;B.style.display=d;requestAnimationFrame(()=>{B.style.transform='translateZ(0)';requestAnimationFrame(()=>{B.style.transform=''})})}};
+ window.__mdRepaint=repaint;
  const el=(c,html)=>{const e=document.createElement('div');e.className=c;e.setAttribute('aria-hidden','true');if(html)e.innerHTML=html;H.appendChild(e);return e};
  const pre=el('mm-pre');
  const fl=el('mm-flash'),tear=el('mm-tear'),dot=el('mm-dot');
@@ -5355,7 +5364,7 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
  function collapse(){sfx('collapse');B.classList.remove('mm-warp');tear.classList.remove('on');nz.classList.remove('on');
   if(RM.matches){B.style.transition='opacity .4s';B.style.opacity='0';collapsed=true;return}
   B.style.transformOrigin='50% 50%';collapsed=true;
-  try{B.animate([{transform:'scale(1,1)',filter:'brightness(1)'},{transform:'scale(1,.004)',filter:'brightness(2.4)',offset:.55},{transform:'scale(.0,.004)',filter:'brightness(3)'}],{duration:420,easing:'cubic-bezier(.6,0,.4,1)',fill:'forwards'})}catch(e){B.style.transform='scale(0,.004)'}
+  try{B.animate(kf([{transform:'scale(1,1)',filter:'brightness(1)'},{transform:'scale(1,.004)',filter:'brightness(2.4)',offset:.55},{transform:'scale(.0,.004)',filter:'brightness(3)'}]),{duration:420,easing:'cubic-bezier(.6,0,.4,1)',fill:'forwards'})}catch(e){B.style.transform='scale(0,.004)'}
   dot.classList.remove('on');void dot.offsetWidth;dot.classList.add('on')}
 
  function after(RF){state='after';sfx('hum');af.classList.toggle('green',!RF);Object.entries(BASE).forEach(([k,v])=>v&&af.style.setProperty(k,v));const c=xy();
@@ -5381,7 +5390,7 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
   B.classList.remove('mm-boom','mm-warp','mm-over','mm-pre-on');
   if(collapsed){collapsed=false;B.getAnimations().forEach(a=>{try{a.cancel()}catch(e){}});B.style.transform='';B.style.filter='';
    if(RM.matches){B.style.opacity='';setTimeout(()=>B.style.transition='',450)}
-   else try{B.animate([{transform:'scale(.6,.004)',filter:'brightness(3)'},{transform:'scale(1,.004)',filter:'brightness(2.4)',offset:.35},{transform:'scale(1,1)',filter:'brightness(1)'}],{duration:480,easing:'cubic-bezier(.2,.8,.3,1)'})}catch(e){}}}
+   else try{const an=B.animate(kf([{transform:'scale(.6,.004)',filter:'brightness(3)'},{transform:'scale(1,.004)',filter:'brightness(2.4)',offset:.35},{transform:'scale(1,1)',filter:'brightness(1)'}]),{duration:480,easing:'cubic-bezier(.2,.8,.3,1)'});const fin=()=>{try{repaint()}catch(e){}};an.finished.then(fin,fin);setTimeout(fin,900)}catch(e){repaint()}}}
 
  return {pre:preF,go,reset:reboot,get state(){return state}}})();
 

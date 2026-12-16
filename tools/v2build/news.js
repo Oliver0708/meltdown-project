@@ -2,6 +2,18 @@
 // 새 버전을 낼 때: NEWS 맨 앞에 한 줄 추가하고 MD_VER를 같은 값으로
 (function(){
  const NEWS=[
+  ['2.4','2026-12-15',[
+   ['새 편집 탭: 구간 블록으로 곡 구성 짜기(길이 끌기 · 순서 바꾸기 · 복제)','New Edit tab: arrange a song from section blocks (drag length, reorder, duplicate)'],
+   ['피아노롤: 새 리드 악기와 베이스 음을 마디 단위로 찍기','Piano roll: write notes for a new lead instrument and the bass, bar by bar'],
+   ['구간별 드럼 패턴, 구간마다 켤 소리 고르기','Per-section drum patterns and per-section sound layers'],
+   ['오토메이션: 손잡이 움직임을 곡선으로 그리거나 재생하며 기록','Automation: draw knob curves or record them while playing'],
+   ['튜토리얼이 편집 탭도 안내 · 지하 연구소 새로 단장 (무너진 흔적, 그을음, 빗물, 먼 곳의 소리, 바닥마다 다른 발소리)','The tutorial now covers the Edit tab · the underground lab got an overhaul (debris, scorch marks, rainwater, distant sounds, footsteps that change with the floor)'],
+   ['편집 탭이 모드별로 완전히 달라짐: 쉬움은 구간 카드를 넣고 드럼 · 베이스 · 멜로디 · 세기를 골라 끼우는 방식(곡 통째로 만들기 포함), 전문가는 음 세기 띠 · 구간 복사·붙여넣기(Ctrl+C/V) · 마디 눈금 · 위치·레벨 계측이 더해진 촘촘한 화면','The Edit tab now works differently in each mode: easy assembles section cards and lets you pick drums, bass, melody and energy (with Make a whole song); expert adds a note-loudness strip, section copy/paste (Ctrl+C/V), a bar ruler and position/level meters'],
+   ['코드 진행 고르기(어둡게 · 밝게 · 긴장 · 몽환 · 웅장, 전문가는 마디마다), 화음 트랙(길게 · 끊어서 · 아르페지오), 구간 끝 연출(차오르기 · 비워 두기 · 필인), 그루브·스윙, 전문가 피아노롤 여러 음 선택·이동·복제·삭제','Chord progressions (dark · bright · tense · dreamy · epic, per bar in expert), a chord track (pad · stabs · arpeggio), section endings (riser · drop-out · drum fill), groove/swing, and multi-note select, move, duplicate and delete in the expert piano roll'],
+   ['이 구간만 반복 재생, 블록 안 음 미리보기, 구간 시작 효과음, 음 조옮김(▲▼)','Loop just one section, note previews in blocks, section-start effects, transpose (▲▼)'],
+   ['완성곡 내보내기: 편집한 곡을 처음부터 끝까지 WAV(무손실) · MP3 파일로','Export the finished song from start to end as WAV (lossless) or MP3'],
+   ['편집 되돌리기 · 다시 하기, 단축키, 재생 따라가기, 곡 틀, 첫 마디 채우기, 확대·축소','Editor undo/redo, shortcuts, follow playback, song template, fill from bar 1, zoom'],
+   ['만든 곡은 내 리믹스 저장 · 공유 링크에 그대로 담겨요','Songs are kept in saved remixes and share links']]],
   ['2.3','2026-12-14',[
    ['지하 연구소 이스터에그: 입구 3곳과 발견 기록','Underground lab easter egg: three entrances and a discovery log'],
    ['16개 언어 지원','16 languages'],
@@ -9,6 +21,7 @@
    ['폰: 재생하면 제어창 자동 접기, 노심·도시가 화면을 채움','Phone: control panel folds when you play; core and city fill the screen'],
    ['소개 페이지, MP3 곡 정보, 저사양 자동 조절','About page, MP3 tags, automatic low-end tuning'],
    ['도전 과제 12개, 저장한 리믹스마다 이름 붙은 공유 링크','12 achievements, named share links for each saved remix'],
+   ['PC: 해상도 고르기와 전체화면 · 창모드 · 창모드 전체화면','PC: pick a resolution; fullscreen, windowed or borderless'],
    ['고침: 작은 3D 노심이 사라지던 문제, 화면 회전, 재가동 터치','Fixed: small 3D core vanishing, screen rotation, tap to restart']]],
   ['2.2','2026-12-13',[
    ['3D 비 오는 밤의 도시 타이틀(우산 쓴 사람들, 차, 신호등)과 도시 소리','3D rainy night city title (people with umbrellas, cars, traffic lights) with city sounds'],

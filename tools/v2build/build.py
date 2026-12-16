@@ -164,6 +164,7 @@ const STEPS_EASY=[
  {t:'② 재생',b:'이 버튼을 누르면 소리가 나요. 한 번 더 누르면 멈춰요. 키보드 스페이스바도 돼요!',k:'happy',el:'#go'},
  {t:'③ 손잡이',b:'손잡이를 좌우로 밀어 보세요. 긴장감, 밝기, 거칠기… 하나만 움직여도 소리가 확 바뀌어요. 망쳐도 괜찮아요, 처음 상태로 버튼이 있어요.',k:'happy',el:'#macros',tab:'listen'},
  {t:'터뜨려 보기',b:'더 놀고 싶으면 연주하기 칸에서 폭발 버튼을 눌러 보세요. 노심이 같이 번쩍여요!',k:'wow',el:'#fxp',tab:'play'},
+ {t:'내 곡 만들기',b:'편집 칸에서는 구간 카드를 넣고, 드럼 · 베이스 · 멜로디 · 세기를 골라 끼우면 곡이 완성돼요. 🎲 곡 통째로 만들기를 누르면 한 번에 만들어 줘요.',k:'happy',el:'#p-edit .ed-tl',tab:'edit'},
  {t:'전문가 모드',b:'더 섬세하게 만들고 싶어지면 여기를 눌러 전문가 모드로 바꿔요. 비트, 수식, 필터까지 다 열려요. 언제든 다시 돌아올 수 있어요. 🐾',k:'wave',el:'#vModeChip',round:'4px'}];
 const STEPS_PRO=[
  {t:'원자로 노심',b:'안녕하세요, 칼리예요! 🐾 오늘 원자로 안내를 맡았어요. 이게 노심 뚜껑인데요, 킥이 치면 물결이 퍼지고 스네어·하이햇에도 들썩여요. 출력이 72%를 넘으면 경광등이 돌아가니까 조심하세요!',k:'wave',el:()=>{const[cx,cy]=center(),r=Math.min(W,H)*(mob()?.2:.2)*1.25;return {left:cx-r,top:cy-r,width:r*2,height:r*2,round:'50%'}}},
@@ -172,9 +173,10 @@ const STEPS_PRO=[
  {t:'RUN',b:'이 버튼으로 재생하고 멈춰요. 키보드 스페이스바를 눌러도 돼요!',k:'happy',el:'#go'},
  {t:'출력 레버',b:'루프 잼에서는 이 레버를 끌어서 출력을 올리고 내려요. 오른쪽 숫자는 멜트다운까지 남은 시간이에요.',el:'.vlever'},
  {t:'큰 손잡이',b:'손잡이 하나로 여러 소리가 한꺼번에 바뀌어요. 재생하면서 돌려 보세요, 꽤 재밌어요!',k:'happy',el:'#macros',tab:'listen'},
- {t:'세 개의 탭',b:'듣기 · 만들기 · 연주하기, 세 칸이 있어요. 비트랑 원곡 수식, 소리 조절, 필터는 전부 만들기 안에 있어요.',el:()=>mob()?'.vtab':'#vSeg1'},
+ {t:'네 개의 탭',b:'듣기 · 만들기 · 연주하기 · 편집, 네 칸이 있어요. 비트랑 원곡 수식, 소리 조절, 필터는 만들기 안에, 곡 전체를 짜는 건 편집 안에 있어요.',el:()=>mob()?'.vtab':'#vSeg1'},
  {t:'만들기 안의 다섯 칸',b:'비트는 16칸 드럼 시퀀서, 원곡 수식은 13가지 공식을 켜고 끄는 곳, 소리 조절은 소리마다 수식과 세부 값, 필터·EQ는 음색, 계기판은 출력 곡선을 손으로 그리는 곳이에요.',el:'#vSub',tab:'make'},
  {t:'세부 값',b:'전문가 모드에서는 숫자 칸에 값을 직접 넣을 수 있어요. 솔로로 한 소리만 듣고 다듬으면 편해요. 되돌리기는 언제든 돼요.',k:'happy',el:'#vSub',tab:'make'},
+ {t:'곡 편집',b:'편집 칸은 곡 전체를 짜는 곳이에요. 구간 블록을 늘어놓고 노트 · 드럼 · 오토메이션을 찍은 뒤 WAV · MP3로 내보내요. 스페이스바로 곡 재생, Ctrl+Z로 되돌리기.',el:'#p-edit .ed-tl',tab:'edit'},
  {t:'단축키',b:'스페이스바 재생, 1~9 효과음, 연주하기의 건반은 키보드로 치고 Z·X로 옥타브를 바꿔요.',el:'#go'},
  {t:'효과음 패드',b:'폭발, 경보, 정전… 누르는 순간 노심 연출도 같이 터져요! 숫자 키 1~9로도 칠 수 있어요.',k:'wow',el:'#fxp',tab:'play'},
  {t:'내보내기',b:'MP3 녹음, 쇼츠용 세로 영상, 링크 공유, 설정 저장까지 여기 다 모여 있어요.',el:'#vExp'},
@@ -207,11 +209,11 @@ function v1Colors(){const b=VT.stops[0][1],r=document.documentElement.style,c='#
  r.setProperty('--glow',c);r.setProperty('--ink',c);r.setProperty('--dim',a(.6));r.setProperty('--line',a(.4));r.setProperty('--pan','rgba(0,8,4,.9)');r.setProperty('--bg','#000');r.setProperty('--yel','#ffd166');r.setProperty('--red','#ff5a3c');r.setProperty('--accD',a(.18));r.setProperty('--vline',a(DM?.32:.55));
  try{applyTheme('crt')}catch(e){}}
 """
-code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'core3d.js').read()+"\n"+open(B+'crtfx.js').read()+"\n"+open(B+'gridfx.js').read()+"\n"+open(B+'ctrlamb.js').read()+"\n"+open(B+'uifx.js').read()+"\n"+open(B+'modes.js').read()+"\n"+open(B+'meltfx.js').read()+"\n"+open(B+'labgate.js').read()+"\n"+open(B+'mobui.js').read()+"\n"+open(B+'hints.js').read()+"\n"+open(B+'share.js').read()+"\n"+open(B+'news.js').read()+"\n"+open(B+'ach.js').read()+"\n"+open(B+'city.js').read()+"\n"+open(B+'city_people.js').read()+"\n"+'window.MD_RAIN="'+__import__('base64').b64encode(open(B+'rain_loop.mp3','rb').read()).decode()+'";'+"\n"+open(B+'city_sfx.js').read()+"\n"+open(B+'city3d.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'wpcity.js').read()+"\n"+open(B+'glue_tail.js').read()
+code=glue+"\n"+core+"\nrequestAnimationFrame(frame);\ndocument.addEventListener('click',e=>{if(SV2.mAt!=null&&!isPlaying()&&e.target.closest&&e.target.closest('.pc,#mode,#go,#rnd,#reset')){SV2.mAt=null;SV2.blown=0}},true);\n"+intro+"\n"+tut+"\n"+open(B+'idle.js').read()+"\n"+open(B+'egg.js').read()+"\n"+open(B+'wp.js').read()+"\n"+open(B+'karly_data.js').read()+"\n"+open(B+'elli_data.js').read()+"\n"+open(B+'karly.js').read()+"\n"+open(B+'gl_sig.js').read()+"\n"+open(B+'core3d.js').read()+"\n"+open(B+'crtfx.js').read()+"\n"+open(B+'crtmon.js').read()+"\n"+open(B+'gridfx.js').read()+"\n"+open(B+'ctrlamb.js').read()+"\n"+open(B+'uifx.js').read()+"\n"+open(B+'modes.js').read()+"\n"+open(B+'meltfx.js').read()+"\n"+open(B+'labgate.js').read()+"\n"+open(B+'pause.js').read()+"\n"+open(B+'mobui.js').read()+"\n"+open(B+'hints.js').read()+"\n"+open(B+'share.js').read()+"\n"+open(B+'news.js').read()+"\n"+open(B+'ach.js').read()+"\n"+open(B+'disp.js').read()+"\n"+open(B+'editor.js').read()+"\n"+open(B+'city.js').read()+"\n"+open(B+'city_people.js').read()+"\n"+'window.MD_RAIN="'+__import__('base64').b64encode(open(B+'rain_loop.mp3','rb').read()).decode()+'";'+"\n"+open(B+'city_sfx.js').read()+"\n"+open(B+'city_plus.js').read()+"\n"+open(B+'city3d.js').read()+"\n"+open(B+'splash.js').read()+"\n"+open(B+'wpcity.js').read()+"\n"+open(B+'glue_tail.js').read()
 code=code.replace("if(LS.get('tut')!=='done')startTut()},900)","mdModeGate(()=>{if(LS.get('tut')!=='done')startTut()})},900)",1)
 assert 'mdModeGate(()=>' in code
-code=code.replace("$v('skipB').addEventListener('click',endIntro);","$v('skipB').addEventListener('click',()=>{if(window.mdJumpTitle&&powered)mdJumpTitle();else endIntro()});",1)
-assert 'mdJumpTitle&&powered' in code
+code=code.replace("$v('skipB').addEventListener('click',endIntro);","$v('skipB').addEventListener('click',()=>{if(window.mdJumpTitle){if(!powered){/*SKIPPRE*/}mdJumpTitle()}else endIntro()});",1)
+assert 'if(window.mdJumpTitle){if(!powered)' in code
 code=code.replace("if(e.key==='Escape')endIntro()},true);","if(e.key==='Escape'){if(window.mdJumpTitle&&!$v('intro').classList.contains('s4'))mdJumpTitle();else endIntro()}},true);",1)
 assert "mdJumpTitle();else endIntro()}},true)" in code
 # v1 스크립트 블록 끝(마지막 '}\n</script>' 앞)에 넣기
@@ -260,6 +262,21 @@ _r("<button class=\"btn\" data-load=\"${i}\">불러오기</button><button class=
 _r("$('ls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=saved();","$('ls').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=saved();  if(b.dataset.link){const it=a[b.dataset.link],keep=S;let t='';try{S=clean(it.s)||keep;t=await packState()}catch(e2){}S=keep;if(t){shareLink(SITE+'#r='+t+'&n='+encodeURIComponent(it.n.slice(0,40)));if(window.mdAch)mdAch('share')}return}")
 _r("function shareLink(){const url=LINK;","function shareLink(u){const url=typeof u==='string'?u:LINK;")
 _r("const n=await unpackState(m[1]);if(n){S=n;sync();document.querySelectorAll('.pc.on').forEach(b=>b.classList.remove('on'));toast('공유받은 리믹스를 불러왔어요. ▶ 재생을 눌러 들어보세요.')}","const n=await unpackState(m[1]);if(n){S=n;sync();document.querySelectorAll('.pc.on').forEach(b=>b.classList.remove('on'));const nm=((location.hash||'').match(/[#&]n=([^&]+)/)||[])[1];let nn='';try{nn=nm?decodeURIComponent(nm).slice(0,40):''}catch(e3){}if(nn){try{$('nm').value=nn}catch(e3){}toast(window.MD_LANG==='ko'?`\"${nn}\" 리믹스를 불러왔어요. ▶ 재생을 눌러 들어보세요.`:`Loaded \"${nn}\". Press ▶ Play to listen.`)}else toast('공유받은 리믹스를 불러왔어요. ▶ 재생을 눌러 들어보세요.')}")
+# 해상도·화면 모드: 다른 어떤 스크립트보다 먼저 (<head> 맨 앞)
+import re as _re
+_m=_re.search(r'<meta charset="?utf-8"?>',s,_re.I);assert _m,'charset'
+s=s[:_m.end()]+'<script>'+open(B+'audio_route.js',encoding='utf8').read()+'</script><script>'+open(B+'disp_head.js',encoding='utf8').read()+'</script>'+s[_m.end():]
+# 편집 탭: 엔진 훅
+_r("if(x.ramp)for(const k in x.ramp)S[k]=lerp(x.ramp[k][0],x.ramp[k][1],pr);","if(x.ramp)for(const k in x.ramp)S[k]=lerp(x.ramp[k][0],x.ramp[k][1],pr);if(x.ed&&window.edAuto)edAuto(x,pr);")
+_r("if(!sg.loop&&bar>=sg.total){if(!PL.ending){","if(!sg.loop&&bar>=sg.total){if(!PL.ending&&!(window.edEnd&&edEnd())){")
+_r("if(document.body.classList.contains('vshow'))return [W/2,H*.5];","if(document.body.classList.contains('vshow'))return window.MD_WP&&window.__wpCX!=null?[W*window.__wpCX,H*window.__wpCY]:[W/2,H*.5];")
+_r("Math.min(W,H)*.2)*(1+.06*kick)","Math.min(W,H)*.2*(window.MD_WP?window.__wpCS||1:1))*(1+.06*kick)")
+_r("if(!powered){if(e.key==='Escape')endIntro();else powerOn(true);return}","if(!powered){if(e.key==='Escape'){if(window.mdJumpTitle)mdJumpTitle();else endIntro()}else powerOn(true);return}")
+_r("function patAt(i){const bar=Math.floor(i/16);","function patAt(i){if(PL&&PL.sg&&PL.sg.ed&&window.edPat){const q=edPat(i);if(q)return q}const bar=Math.floor(i/16);")
+_r("Q.push([tt,st,PT.name,Math.floor(stepI/16)]);","if(PL&&PL.sg&&PL.sg.ed&&window.edLead)edLead(tt,stepI,sd);Q.push([tt,st,PT.name,Math.floor(stepI/16)]);")
+_r(":S[k]}return o}",":S[k]}if(S.ED)o.ED=S.ED;return o}")
+_r("s.root=Math.round(s.root);return s}","s.root=Math.round(s.root);if(o.ED){if(window.edClean){const e=edClean(o.ED);if(e)s.ED=e}else if(typeof o.ED==='object')s.ED=o.ED}return s}")
+_r("if(PL){PL=null;songUI()}","if(PL){if(PL.sg&&PL.sg.ed&&window.edRestore)edRestore();PL=null;songUI()}")
 # 작은 계기판 그림판들: 화면 배율 3(아이폰)에서도 2배까지만 → 메모리·그리기 부담 줄임
 _n=s.count(',dpr=devicePixelRatio||1;');assert _n>=4,_n
 s=s.replace(',dpr=devicePixelRatio||1;',',dpr=Math.min(2,devicePixelRatio||1);')

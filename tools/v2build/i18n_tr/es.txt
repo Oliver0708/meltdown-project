@@ -832,3 +832,212 @@
 844|Página de presentación
 845|Una presentación de una página para enseñar a tus amigos
 846|Enlace
+847|Modo de pantalla
+848|Resolución
+849|Pantalla completa
+850|Ventana
+851|Ventana sin bordes
+852|Tamaño de pantalla para ventana y pantalla completa
+853|Sin bordes sigue el tamaño de la ventana · los demás escalan la resolución elegida
+854|Sigue el tamaño de la ventana
+855|Al cambiar el tamaño de la ventana, toda la imagen se escala
+856|Brillo del filtro
+857|Intro
+858|Mi canción
+859|Detener
+860|Reproducir canción
+861|Desde la sección elegida
+862|Desde aquí
+863|Repetir
+864|Fusión al final
+865|compases
+866|Vista amplia
+867|Estructura
+868|Arrastra para cambiar la duración
+869|Sección
+870|Duplicar
+871|Nombre de la sección
+872|Duración
+873|Color
+874|Notas
+875|Automatización
+876|Melodía
+877|Bajo: 16 pasos por compás · los pasos vacíos siguientes alargan la nota
+878|Toca para poner una nota · arrastra a la derecha para alargarla · toca una nota para quitarla
+879|Toca para poner · toca otra vez para quitar
+880|Bombo · Palmas · Charles · Charles abierto — toca para activar
+881|Usar el ritmo actual
+882|Perilla a automatizar
+883|Grabando
+884|Toca para añadir puntos · arrastra para moverlos · doble toque para borrar · activa Grabar y mueve la perilla mientras suena
+885|Elige qué sonidos suenan en esta sección. Sin elegir = tu configuración actual.
+886|igual
+887|Sin puntos: esta perilla mantiene su valor actual
+888|Charles
+889|No caben más secciones (máx. 32 · 256 compases)
+890|Mueve la perilla mientras suena. Toca otra vez para dejar de grabar.
+891|Editar
+892|Duración de la nota nueva
+893|No hay nada que deshacer
+894|Rehacer
+895|Selecciona sola la sección que suena
+896|Seguir
+897|Empezar de nuevo con plantilla intro · subida · drop · fusión
+898|Plantilla
+899|Atajos
+900|Moverse entre secciones
+901|Copiar el compás 1 a todos los compases de esta sección
+902|Rellenar desde el compás 1
+903|Alejar
+904|Acercar
+905|Todos los compases rellenados desde el 1
+906|¿Reemplazar esta canción por una plantilla? (Puedes deshacer)
+907|Subida
+908|Plantilla lista. Rellena cada sección con notas y batería.
+909|La grabación es demasiado corta
+910|Este navegador no puede crear MP3
+911|Algo falló al crear el MP3
+912|Exportar la canción completa
+913|La canción suena de principio a fin mientras se graba, así que tarda lo mismo que dura
+914|sin pérdida
+915|El archivo se crea solo al final. Pulsa Detener para guardar lo grabado hasta ahora
+916|creando
+917|Listo
+918|Guardar archivo
+919|Exportar la canción como WAV o MP3
+920|Guardado
+921|Guardado cancelado
+922|Aquí no se puede guardar. Prueba Descargar en el menú del reproductor (⋮)
+923|Revisa la carpeta de descargas
+924|Repetir solo la sección elegida mientras editas
+925|Solo esta sección
+926|Mover las notas de esta sección un paso arriba o abajo
+927|Bajar
+928|Subir
+929|Efecto al empezar la sección
+930|No se puede mover más
+931|Edición fácil
+932|① Empieza con una plantilla → ② elige un bloque y toca notas y batería → ③ ▶ Reproducir canción · ⤓ Exportar
+933|Automatización · timbre · duración de nota · zoom · reproducir desde aquí · seguir · vista amplia
+934|Más herramientas
+935|Qué muestra cada modo
+936|El modo fácil muestra lo esencial; el modo experto muestra todas las herramientas
+937|Escuchar · Tocar · edición fácil (notas · batería · sonido · plantilla · exportar) · guía de Karly
+938|Todo el modo fácil + Crear (ritmo · fórmula · mezcla de sonido · filtro·EQ) · todas las herramientas de edición (automatización · timbre · duración de nota · zoom · reproducir desde aquí · seguir) · fórmulas y valores detallados · ventana de registro
+939|④ Crea tu propia canción en la pestaña Editar
+940|Cuatro pestañas
+941|Escuchar · Crear · Tocar · Editar: cuatro pestañas. Ritmos, fórmulas, mezcla y filtros están en Crear; la estructura de toda la canción está en Editar.
+942|Haz tu propia canción
+943|En la pestaña Editar, pon una plantilla, elige un bloque y toca notas y batería para crear tu propia canción. Cuando termines, guárdala como archivo.
+944|Edición de canción
+945|La pestaña Editar sirve para armar toda la canción: ordena bloques de secciones, dibuja notas, batería y automatización y exporta en WAV o MP3. Espacio reproduce la canción y Ctrl+Z deshace.
+946|Nivel de salida
+947|Copiar esta sección
+948|Copiar
+949|Pegar
+950|Todo
+951|Solo notas principales
+952|Solo bajo
+953|Solo batería
+954|Solo automatización
+955|Toca para poner una nota · arrastra a la derecha para alargar · toca una nota para borrarla · arrastra la franja de abajo arriba o abajo para el volumen
+956|Ritmo básico
+957|Acelerado
+958|House
+959|Notas raíz
+960|Saltarín
+961|Caminante
+962|Tranquilo
+963|Rápido
+964|Estrofa
+965|Estribillo
+966|Break
+967|Outro
+968|Editado a mano en el modo experto. Elige una tarjeta para reemplazarlo
+969|Elige una tarjeta y luego batería, bajo, melodía y energía abajo. Ya tienes tu canción
+970|Lento
+971|Final
+972|Desvanecer
+973|Añadir sección
+974|Crear una canción completa
+975|Mover antes
+976|Mover después
+977|Melodía
+978|Otra melodía
+979|Energía
+980|Efecto inicial
+981|Editar cada paso a mano · Modo experto
+982|¿Borrar esta canción y crear una nueva completa? (Se puede deshacer)
+983|Tu nueva canción está lista. Pulsa ▶ Reproducir canción
+984|Sección copiada
+985|Primero pulsa Copiar en la sección que quieras
+986|Pegado
+987|En la pestaña Editar, añade tarjetas de sección y elige batería, bajo, melodía y energía para terminar una canción. «Crear una canción completa» la hace de un toque.
+988|Escuchar · Tocar · edición fácil (montar tarjetas de sección · elegir batería, bajo, melodía y energía · crear una canción completa · exportar) · guía de Karly
+989|Todo el modo fácil + Crear (ritmo · fórmula · mezcla · filtro·EQ) · edición paso a paso (piano roll · volumen de notas · automatización · copiar/pegar secciones · regla de compases · medidores de posición y nivel) · fórmulas y valores detallados · ventana de registro
+990|Acordes
+991|Retrasa cada segunda semicorchea para dar swing
+992|Si está activado, arrastra para elegir varias notas y arrástralas para moverlas (también con Mayús+arrastrar)
+993|Seleccionar
+994|Elegidas
+995|← → un paso · Mayús para un tiempo · ↑ ↓ altura · Esc para soltar
+996|Volumen de acordes
+997|Transición final
+998|Oscuro
+999|Brillante
+1000|Tenso
+1001|Onírico
+1002|Épico
+1003|Colchón
+1004|Golpes
+1005|Arpegio
+1006|Redoble
+1007|Ambiente de acordes
+1008|Groove
+1009|Recto
+1010|Un poco
+1011|Con swing
+1012|No hay espacio suficiente detrás
+1013|Corte
+1014|13 fórmulas originales
+1015|Fórmulas del reactor convertidas en notas.
+1016|Trece fórmulas que trazan los últimos 64 segundos de la fusión de un reactor, sintetizadas como sonido en tu navegador. Abre «Ajuste fino» en una tarjeta de fórmula para cambiar volumen, peso, carácter electrónico y altura de cada nota. x va en pulsos (negras) e y es la altura en semitonos. Cuando y sube, la nota sube. «Del 1 al 13 en orden» toca un ciclo (16 pulsos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, unos 1 min 23 s en total.
+1017|El reactor suena siguiendo fórmulas. Trece cosas que ocurren en su interior, como el flujo de neutrones, la vida media, la turbina y las barras de control, suben y bajan según su propia fórmula, y esos valores se convierten en notas. Abre «Ajuste fino» en una tarjeta de fórmula para cambiar volumen, peso, carácter electrónico y altura de cada nota. x va en pulsos (negras) e y es la altura en semitonos. Cuando y sube, la nota sube. «Del 1 al 13 en orden» toca un ciclo (16 pulsos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, unos 1 min 23 s en total.
+1018|Si ya la instalaste, ábrela desde el escritorio o la lista de apps
+1019|Firefox no puede instalar sitios como apps. Abre esta dirección en Chrome, Edge o Whale para instalarla
+1020|En la barra de menús de Safari, elige Archivo → «Añadir al Dock»
+1021|Pulsa el icono de instalar app a la derecha de la barra de direcciones, o menú (⋯) → Aplicaciones → «Instalar este sitio como una aplicación»
+1022|Pulsa el icono de instalar a la derecha de la barra de direcciones, o la opción de instalar app del menú de Whale
+1023|Pulsa el icono de instalar a la derecha de la barra de direcciones, o menú (⋮) → Enviar, guardar y compartir → Instalar
+1024|Acceso directo descargado. Muévelo al escritorio y haz doble clic para abrir el juego
+1025|Abre el menú del navegador y toca «Añadir a pantalla de inicio»
+1026|Continuar
+1027|Tutorial
+1028|Controles
+1029|Volver al título
+1030|Salir del juego
+1031|Reproducir · parar
+1032|Abrir · cerrar menú
+1033|Teclas de fórmula (Tocar)
+1034|Bajar · subir octava
+1035|Copiar · pegar sección
+1036|Borrar notas elegidas
+1037|En pausa
+1038|Confirmar
+1039|¿Volver a la pantalla de título? Tu canción y tus ajustes se guardan.
+1040|Restablecer valores
+1041|Opción
+1042|Categoría
+1043|¿Restablecer los ajustes de gráficos, sonido y pantalla y reiniciar? (El idioma, las canciones y los remixes se mantienen)
+1044|Controles básicos
+1045|Volver
+1046|Solo mi canción
+1047|Fondo suave
+1048|Reactor completo
+1049|Elegir sonidos
+1050|Sonidos del reactor
+1051|Solo suenan tu batería, bajo, melodía y acordes
+1052|Solo un drone, vapor y el contador Geiger bajo tu canción
+1053|Suenan todos los sonidos del reactor (tu ajuste actual del núcleo)
+1054|Elige los sonidos del reactor bajo tu canción
+1055|Activa o desactiva sonidos solo en esta sección. Sin tocar = ajuste de Sonidos del reactor de arriba.

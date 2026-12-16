@@ -832,3 +832,212 @@
 844|Page de présentation
 845|Une présentation d'une page à montrer à tes amis
 846|Lien
+847|Mode d'affichage
+848|Résolution
+849|Plein écran
+850|Fenêtré
+851|Fenêtré sans bordure
+852|Taille d'écran pour le mode fenêtré et le plein écran
+853|Sans bordure suit la taille de la fenêtre · les autres mettent à l'échelle la résolution choisie
+854|Suit la taille de la fenêtre
+855|Redimensionner la fenêtre met toute l'image à l'échelle
+856|Luminosité du filtre
+857|Intro
+858|Mon morceau
+859|Arrêter
+860|Lire le morceau
+861|Depuis la section choisie
+862|D'ici
+863|Boucle
+864|Fusion à la fin
+865|mesures
+866|Vue large
+867|Structure
+868|Faites glisser pour changer la durée
+869|Section
+870|Dupliquer
+871|Nom de la section
+872|Durée
+873|Couleur
+874|Notes
+875|Automation
+876|Lead
+877|Basse : 16 pas par mesure · les pas vides suivants prolongent la note
+878|Touchez pour poser une note · glissez à droite pour l'allonger · touchez une note pour l'effacer
+879|Touchez pour poser · touchez encore pour effacer
+880|Grosse caisse · Clap · Charley · Charley ouvert — touchez pour activer
+881|Utiliser le rythme actuel
+882|Bouton à automatiser
+883|Enregistrement
+884|Touchez pour ajouter des points · glissez pour les déplacer · double-touchez pour effacer · activez Enregistrer et tournez le bouton pendant la lecture
+885|Choisissez les sons de cette section. Sans choix = vos réglages actuels.
+886|tel quel
+887|Sans points : ce bouton garde sa valeur actuelle
+888|Charley
+889|Impossible d'ajouter plus de sections (max. 32 · 256 mesures)
+890|Tournez le bouton pendant la lecture. Touchez encore pour arrêter l'enregistrement.
+891|Éditer
+892|Durée de la nouvelle note
+893|Plus rien à annuler
+894|Rétablir
+895|Sélectionne tout seul la section en cours
+896|Suivre
+897|Recommencer avec un modèle intro · montée · drop · fusion
+898|Modèle
+899|Raccourcis
+900|Passer d'une section à l'autre
+901|Copier la mesure 1 dans toutes les mesures de cette section
+902|Remplir depuis la mesure 1
+903|Dézoomer
+904|Zoomer
+905|Toutes les mesures remplies depuis la 1
+906|Remplacer ce morceau par un modèle ? (Annulable)
+907|Montée
+908|Modèle prêt. Remplissez chaque section de notes et de batterie.
+909|L'enregistrement est trop court
+910|Ce navigateur ne peut pas créer de MP3
+911|Un problème est survenu pendant la création du MP3
+912|Exporter le morceau entier
+913|Le morceau est joué du début à la fin pendant l'enregistrement, cela prend donc sa durée
+914|sans perte
+915|Le fichier est créé automatiquement à la fin. Appuyez sur Arrêter pour garder ce qui est déjà enregistré
+916|création
+917|Terminé
+918|Enregistrer le fichier
+919|Exporter le morceau en WAV ou MP3
+920|Enregistré
+921|Enregistrement annulé
+922|L'enregistrement est bloqué ici. Essayez Télécharger dans le menu du lecteur (⋮)
+923|Vérifiez votre dossier de téléchargements
+924|Boucler seulement la section choisie pendant l'édition
+925|Cette section seule
+926|Déplacer les notes de cette section d'un degré vers le haut ou le bas
+927|Descendre
+928|Monter
+929|Effet au début de la section
+930|Impossible d'aller plus loin
+931|Édition facile
+932|① Partez d’un modèle → ② choisissez un bloc, touchez les notes et la batterie → ③ ▶ Lire le morceau · ⤓ Exporter
+933|Automation · timbre · durée de note · zoom · lire d’ici · suivre · vue large
+934|Plus d’outils
+935|Ce que montre chaque mode
+936|Le mode facile montre l’essentiel, le mode expert montre tous les outils
+937|Écouter · Jouer · édition facile (notes · batterie · son · modèle · export) · guide de Karly
+938|Tout le mode facile + Créer (rythme · formule · mixage · filtre·EQ) · tous les outils d’édition (automation · timbre · durée de note · zoom · lire d’ici · suivre) · formules et valeurs détaillées · fenêtre de journal
+939|④ Créez votre propre morceau dans l’onglet Éditer
+940|Quatre onglets
+941|Écouter · Créer · Jouer · Éditer : quatre onglets. Rythmes, formules, mixage et filtres sont dans Créer ; la structure du morceau entier est dans Éditer.
+942|Créer votre morceau
+943|Dans l’onglet Éditer, posez un modèle, choisissez un bloc et touchez les notes et la batterie pour créer votre propre morceau. Une fois fini, enregistrez-le en fichier.
+944|Édition du morceau
+945|L’onglet Éditer sert à construire tout le morceau : alignez les blocs de sections, dessinez notes, batterie et automation, puis exportez en WAV ou MP3. Espace lance le morceau, Ctrl+Z annule.
+946|Niveau de sortie
+947|Copier cette section
+948|Copier
+949|Coller
+950|Tout
+951|Notes lead seulement
+952|Basse seulement
+953|Batterie seulement
+954|Automation seulement
+955|Touchez pour poser une note · glissez à droite pour l’allonger · touchez une note pour l’effacer · glissez la bande du bas vers le haut ou le bas pour le volume
+956|Rythme de base
+957|Galop
+958|House
+959|Fondamentales
+960|Rebondi
+961|Marche
+962|Calme
+963|Rapide
+964|Couplet
+965|Refrain
+966|Break
+967|Outro
+968|Modifié à la main en mode expert. Choisissez une carte pour le remplacer
+969|Choisissez une carte, puis la batterie, la basse, la mélodie et l’énergie en dessous. Voilà votre morceau
+970|Lent
+971|Fin
+972|Fondu
+973|Ajouter une section
+974|Créer un morceau entier
+975|Avancer
+976|Reculer
+977|Mélodie
+978|Autre mélodie
+979|Énergie
+980|Effet de départ
+981|Tout modifier à la main · Mode expert
+982|Effacer ce morceau et en créer un nouveau en entier ? (Annulable)
+983|Un nouveau morceau est prêt. Appuyez sur ▶ Lire le morceau
+984|Section copiée
+985|Appuyez d’abord sur Copier dans la section voulue
+986|Collé
+987|Dans l’onglet Éditer, ajoutez des cartes de section et choisissez batterie, basse, mélodie et énergie pour finir un morceau. « Créer un morceau entier » le fait d’un seul geste.
+988|Écouter · Jouer · édition facile (assembler des cartes de section · choisir batterie, basse, mélodie et énergie · créer un morceau entier · export) · guide de Karly
+989|Tout le mode facile + Créer (rythme · formule · mixage · filtre·EQ) · édition pas à pas (piano roll · volume des notes · automation · copier/coller de sections · règle des mesures · indicateurs de position et de niveau) · formules et valeurs détaillées · fenêtre de journal
+990|Accords
+991|Décale chaque deuxième double croche pour un effet swing
+992|Activé : glissez pour choisir plusieurs notes, puis glissez-les pour les déplacer (Maj+glisser marche aussi)
+993|Sélection
+994|Choisies
+995|← → un pas · Maj pour un temps · ↑ ↓ hauteur · Échap pour annuler
+996|Volume des accords
+997|Transition de fin
+998|Sombre
+999|Lumineux
+1000|Tendu
+1001|Rêveur
+1002|Épique
+1003|Nappe
+1004|Staccato
+1005|Arpège
+1006|Roulement
+1007|Ambiance d’accords
+1008|Groove
+1009|Droit
+1010|Un peu
+1011|Swing
+1012|Pas assez de place après
+1013|Coupure
+1014|13 formules d’origine
+1015|Des formules de réacteur transformées en hauteurs de note.
+1016|Treize formules qui retracent les 64 dernières secondes de la fusion d’un réacteur, synthétisées en son directement dans votre navigateur. Ouvrez « Réglage fin » sur une carte de formule pour changer le volume, le poids, le côté électronique et la hauteur de chaque note. x est en temps (noires), y est la hauteur en demi-tons. Quand y monte, la note monte. « De 1 à 13 dans l'ordre » joue un cycle (16 temps) de chaque formule. À 150 BPM, chaque formule dure 6,4 s, environ 1 min 23 s au total.
+1017|Le réacteur produit des sons en suivant des formules. Treize phénomènes à l’intérieur, comme le flux de neutrons, la demi-vie, la turbine et les barres de contrôle, montent et descendent selon leur propre formule, et ces valeurs deviennent des notes. Ouvrez « Réglage fin » sur une carte de formule pour changer le volume, le poids, le côté électronique et la hauteur de chaque note. x est en temps (noires), y est la hauteur en demi-tons. Quand y monte, la note monte. « De 1 à 13 dans l'ordre » joue un cycle (16 temps) de chaque formule. À 150 BPM, chaque formule dure 6,4 s, environ 1 min 23 s au total.
+1018|Si elle est déjà installée, ouvrez-la depuis le bureau ou la liste des apps
+1019|Firefox ne peut pas installer de sites comme apps. Ouvrez cette adresse dans Chrome, Edge ou Whale pour l’installer
+1020|Dans la barre des menus de Safari, choisissez Fichier → « Ajouter au Dock »
+1021|Cliquez sur l’icône d’installation d’app à droite de la barre d’adresse, ou menu (⋯) → Applications → « Installer ce site en tant qu’application »
+1022|Cliquez sur l’icône d’installation à droite de la barre d’adresse, ou sur l’option d’installation d’app du menu Whale
+1023|Cliquez sur l’icône d’installation à droite de la barre d’adresse, ou menu (⋮) → Caster, enregistrer et partager → Installer
+1024|Raccourci téléchargé. Placez-le sur le bureau et double-cliquez pour ouvrir le jeu
+1025|Ouvrez le menu du navigateur et touchez « Ajouter à l’écran d’accueil »
+1026|Reprendre
+1027|Tutoriel
+1028|Commandes
+1029|Retour à l’écran titre
+1030|Quitter le jeu
+1031|Lecture · arrêt
+1032|Ouvrir · fermer le menu
+1033|Touches de formule (Jouer)
+1034|Octave plus bas · plus haut
+1035|Copier · coller une section
+1036|Supprimer les notes choisies
+1037|En pause
+1038|Valider
+1039|Revenir à l’écran titre ? Votre morceau et vos réglages sont conservés.
+1040|Rétablir les valeurs
+1041|Option
+1042|Catégorie
+1043|Rétablir les réglages graphiques, sonores et d’affichage par défaut et redémarrer ? (Langue, morceaux et remixes conservés)
+1044|Commandes de base
+1045|Retour
+1046|Mon morceau seul
+1047|Fond léger
+1048|Réacteur complet
+1049|Choisir les sons
+1050|Sons du réacteur
+1051|Seuls ta batterie, ta basse, ta mélodie et tes accords jouent
+1052|Seuls un drone, la vapeur et le compteur Geiger sous ton morceau
+1053|Tous les sons du réacteur jouent (ton réglage actuel du cœur)
+1054|Choisis les sons du réacteur sous ton morceau
+1055|Active ou coupe des sons pour cette section seulement. Sans choix = réglage Sons du réacteur ci-dessus.

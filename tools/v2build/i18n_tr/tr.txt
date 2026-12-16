@@ -841,3 +841,202 @@
 844|Tanıtım sayfası
 845|Arkadaşlarına göstermek için tek sayfalık tanıtım
 846|Bağlantı
+847|Ekran modu
+848|Çözünürlük
+849|Tam ekran
+850|Pencere
+851|Kenarlıksız pencere
+852|Pencere ve tam ekran için ekran boyutu
+853|Kenarlıksız pencere boyutunu izler · diğerleri seçilen çözünürlüğü ölçekler
+854|Pencere boyutunu izler
+855|Pencereyi yeniden boyutlandırınca tüm görüntü ölçeklenir
+856|Filtre parlaklığı
+857|Giriş
+858|Parçam
+859|Durdur
+860|Parçayı çal
+861|Seçili bölümden
+862|Buradan
+863|Döngü
+864|Sonunda erime
+865|ölçü
+866|Geniş görünüm
+867|Parça düzeni
+868|Uzunluğu değiştirmek için sürükle
+869|Bölüm
+870|Çoğalt
+871|Bölüm adı
+872|Uzunluk
+873|Renk
+874|Notalar
+875|Otomasyon
+876|Lead
+877|Bas: ölçü başına 16 adım · sonraki boş adımlar notayı uzatır
+878|Nota koymak için dokun · uzatmak için sağa sürükle · silmek için notaya dokun
+879|Koymak için dokun · silmek için tekrar dokun
+880|Kick · Clap · Hat · Açık hat — açıp kapatmak için dokun
+881|Şu anki ritmi kullan
+882|Otomasyon düğmesi
+883|Kaydediliyor
+884|Nokta eklemek için dokun · taşımak için sürükle · silmek için çift dokun · Kaydı açıp çalarken düğmeyi çevir
+885|Bu bölümde çalacak sesleri seç. Seçmezsen mevcut ayarların kalır.
+886|olduğu gibi
+887|Nokta yok: bu düğme mevcut değerinde kalır
+888|Hat
+889|Daha fazla bölüm eklenemez (en fazla 32 · 256 ölçü)
+890|Çalarken düğmeyi çevir. Kaydı durdurmak için tekrar dokun.
+891|Düzenle
+892|Yeni nota uzunluğu
+893|Geri alınacak bir şey yok
+894|Yinele
+895|Çalan bölümü otomatik seç
+896|Takip et
+897|Giriş · yükseliş · drop · erime şablonuyla yeniden başla
+898|Şablon
+899|Kısayollar
+900|Bölümler arası geçiş
+901|1. ölçüyü bu bölümün tüm ölçülerine kopyala
+902|1. ölçüden doldur
+903|Uzaklaştır
+904|Yakınlaştır
+905|Tüm ölçüler 1. ölçüden dolduruldu
+906|Bu parça şablonla değiştirilsin mi? (Geri alınabilir)
+907|Yükseliş
+908|Şablon hazır. Her bölümü notalar ve davullarla doldur.
+909|Kayıt çok kısa
+910|Bu tarayıcı MP3 oluşturamıyor
+911|MP3 oluşturulurken bir sorun çıktı
+912|Tüm parçayı dosya olarak dışa aktar
+913|Parça kayıt sırasında baştan sona çalar, bu yüzden parça süresi kadar sürer
+914|kayıpsız
+915|Sonunda dosya otomatik oluşur. Şimdiye kadarkini saklamak için Durdur'a bas
+916|oluşturuluyor
+917|Bitti
+918|Dosyayı kaydet
+919|Parçayı WAV veya MP3 olarak dışa aktar
+920|Kaydedildi
+921|Kaydetme iptal edildi
+922|Burada kaydetme engelli. Oynatıcı menüsündeki (⋮) İndir'i dene
+923|İndirilenler klasörüne bak
+924|Düzenlerken yalnızca seçili bölümü döngüye al
+925|Sadece bu bölüm
+926|Bu bölümün notalarını bir basamak yukarı ya da aşağı taşı
+927|Aşağı
+928|Yukarı
+929|Bölüm başında efekt
+930|Daha fazla taşınamaz
+931|Kolay düzenleme
+932|① Şablonla başla → ② bir blok seç, nota ve davul kutularına dokun → ③ ▶ Şarkıyı çal · ⤓ Dışa aktar
+933|Otomasyon · ton · nota uzunluğu · yakınlaştırma · buradan çal · takip et · geniş görünüm
+934|Daha fazla araç
+935|Modlar neyi gösterir
+936|Kolay mod yalnızca gerekenleri, uzman mod tüm araçları gösterir
+937|Dinle · Çal · kolay düzenleme (nota · davul · ses · şablon · dışa aktar) · Karly rehberi
+938|Kolay modun tamamı + Oluştur (ritim · formül · ses karışımı · filtre·EQ) · tüm düzenleme araçları (otomasyon · ton · nota uzunluğu · yakınlaştırma · buradan çal · takip et) · formüller ve ayrıntılı değerler · kayıt penceresi
+939|④ Düzenle sekmesinde kendi şarkını yap
+940|Dört sekme
+941|Dinle · Oluştur · Çal · Düzenle: dört sekme var. Ritim, formüller, ses karışımı ve filtreler Oluştur'da; şarkının bütün yapısı Düzenle'de.
+942|Kendi şarkını yap
+943|Düzenle sekmesinde bir şablon koy, bir blok seç, nota ve davul kutularına dokunarak kendi şarkını yap. Bitince dosya olarak kaydedebilirsin.
+944|Şarkı düzenleme
+945|Düzenle sekmesi şarkının tamamını kurduğun yer: bölüm bloklarını diz, nota, davul ve otomasyon çiz, sonra WAV veya MP3 olarak dışa aktar. Boşluk şarkıyı çalar, Ctrl+Z geri alır.
+946|Çıkış seviyesi
+947|Bu bölümü kopyala
+948|Kopyala
+949|Yapıştır
+950|Hepsi
+951|Yalnızca lead notaları
+952|Yalnızca bas
+953|Yalnızca davul
+954|Yalnızca otomasyon
+955|Nota koymak için kutuya dokun · uzatmak için sağa sürükle · silmek için notaya dokun · ses gücü için alttaki şeridi yukarı aşağı sürükle
+956|Temel ritim
+957|Hızlı koşu
+958|House
+959|Kök notalar
+960|Zıplayan
+961|Yürüyen
+962|Sakin
+963|Hızlı
+964|Kıta
+965|Nakarat
+966|Ara
+967|Kapanış
+968|Uzman modda elle düzenlendi. Değiştirmek için bir kart seç
+969|Bir kart seç, sonra aşağıdan davul, bas, melodi ve enerjiyi seç. İşte şarkın
+970|Yavaş
+971|Bitiş
+972|Sessizce bitir
+973|Bölüm ekle
+974|Bütün bir şarkı yap
+975|Öne al
+976|Geriye al
+977|Melodi
+978|Başka melodi
+979|Enerji
+980|Başlangıç efekti
+981|Her adımı elle düzenle · Uzman mod
+982|Bu şarkıyı silip baştan yeni bir şarkı yapılsın mı? (Geri alınabilir)
+983|Yeni şarkın hazır. ▶ Şarkıyı çal'a bas
+984|Bölüm kopyalandı
+985|Önce istediğin bölümde Kopyala'ya bas
+986|Yapıştırıldı
+987|Düzenle sekmesinde bölüm kartları ekle, davul, bas, melodi ve enerjiyi seç; şarkı hazır. "Bütün bir şarkı yap" tek dokunuşla yapar.
+988|Dinle · Çal · kolay düzenleme (bölüm kartlarını birleştir · davul, bas, melodi ve enerji seç · bütün bir şarkı yap · dışa aktar) · Karly rehberi
+989|Kolay modun tamamı + Oluştur (ritim · formül · ses karışımı · filtre·EQ) · adım adım düzenleme (piyano rulo · nota gücü · otomasyon · bölüm kopyala/yapıştır · ölçü cetveli · konum ve seviye göstergeleri) · formüller ve ayrıntılı değerler · kayıt penceresi
+990|Akorlar
+991|Sallantı için her ikinci 16'lığı geriye it
+992|Açıkken sürükleyerek birden çok nota seç, seçilenleri sürükleyerek taşı (Shift+sürükle de olur)
+993|Seç
+994|Seçilen
+995|← → bir adım · Shift ile bir vuruş · ↑ ↓ perde · Esc ile bırak
+996|Akor sesi
+997|Bitiş geçişi
+998|Karanlık
+999|Parlak
+1000|Gergin
+1001|Rüya gibi
+1002|Destansı
+1003|Uzun
+1004|Kesik
+1005|Arpej
+1006|Davul dolgusu
+1007|Akor havası
+1008|Groove
+1009|Düz
+1010|Biraz
+1011|Sallantılı
+1012|Arkasında yeterli yer yok
+1013|Boşluk
+1014|13 orijinal formül
+1015|Reaktör formüllerinin perdelere dönüştürülmüş sesi.
+1016|Bir reaktör erimesinin son 64 saniyesini çizen on üç formül, doğrudan tarayıcında sese dönüştürülür. Her notanın ses düzeyini, ağırlığını, elektronik hissini ve perdesini ayrı ayrı değiştirmek için formül kartında "İnce ayar"ı aç. x vuruş (dörtlük) birimindedir, y yarım ses biriminde perdedir. Grafikte y yükselince ses de yükselir. "1'den 13'e sırayla" her formülü bir tur (16 vuruş) çalar. 150 BPM'de formül başına 6,4 sn, toplam yaklaşık 1 dk 23 sn.
+1017|Reaktör formüllere göre ses çıkarır. Nötron akısı, yarı ömür, türbin ve kontrol çubukları gibi içinde olan 13 şey kendi formülüne göre inip çıkar ve bu değerler doğrudan notaya dönüşür. Her notanın ses düzeyini, ağırlığını, elektronik hissini ve perdesini ayrı ayrı değiştirmek için formül kartında "İnce ayar"ı aç. x vuruş (dörtlük) birimindedir, y yarım ses biriminde perdedir. Grafikte y yükselince ses de yükselir. "1'den 13'e sırayla" her formülü bir tur (16 vuruş) çalar. 150 BPM'de formül başına 6,4 sn, toplam yaklaşık 1 dk 23 sn.
+1018|Zaten yüklediysen masaüstünden ya da uygulama listesinden aç
+1019|Firefox siteleri uygulama olarak yükleyemez. Yüklemek için bu adresi Chrome, Edge veya Whale'de aç
+1020|Safari menü çubuğunda Dosya → "Dock'a Ekle"yi seç
+1021|Adres çubuğunun sağındaki uygulama yükleme simgesine ya da menü (⋯) → Uygulamalar → "Bu siteyi uygulama olarak yükle"ye tıkla
+1022|Adres çubuğunun sağındaki yükleme simgesine ya da Whale menüsündeki uygulama yükleme öğesine tıkla
+1023|Adres çubuğunun sağındaki yükleme simgesine ya da menü (⋮) → Yayınla, kaydet ve paylaş → Yükle'ye tıkla
+1024|Kısayol dosyası indirildi. Masaüstüne taşı ve oyunu açmak için çift tıkla
+1025|Tarayıcı menüsünü aç ve "Ana ekrana ekle"ye dokun
+1026|Devam et
+1027|Eğitim
+1028|Kontroller
+1029|Başlık ekranına dön
+1030|Oyundan çık
+1031|Çal · durdur
+1032|Menüyü aç · kapat
+1033|Formül tuşları (Çal)
+1034|Oktav aşağı · yukarı
+1035|Bölümü kopyala · yapıştır
+1036|Seçili notaları sil
+1037|Duraklatıldı
+1038|Onayla
+1039|Başlık ekranına dönülsün mü? Şarkın ve ayarların kayıtlı kalır.
+1040|Varsayılanları geri yükle
+1041|Öğe
+1042|Kategori
+1043|Grafik, ses ve ekran ayarları varsayılana döndürülüp yeniden başlatılsın mı? (Dil, şarkılar ve remiksler kalır)
+1044|Temel kontroller
+1045|Geri

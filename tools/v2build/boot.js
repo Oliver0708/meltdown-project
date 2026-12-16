@@ -378,6 +378,7 @@ function titleDecode(h){const chs=[...h.querySelectorAll('.ch')],G='ｱｲｳｴ
 function fitTitle(){const tt=document.querySelector('#intro .ititle');if(!tt)return;tt.style.transform='';const W_=innerWidth,H_=innerHeight,mob=W_<=760,cb=H_*(mob?.3:.34)+Math.min(W_,H_)*.2*1.26+(mob?8:16),r=tt.getBoundingClientRect();if(r.top>=cb||!r.height)return;const s=Math.max(.68,(r.bottom-cb)/r.height);tt.style.transformOrigin='50% 100%';tt.style.transform='scale('+s.toFixed(3)+')'}
 // ---------- 건너뛰기: 본편으로 바로 가지 않고, 노심과 SYSTEM START가 있는 마지막 화면으로 ----------
 window.mdJumpTitle=function(){const it=$('intro');if(!it||introDone||it.classList.contains('s4'))return;
+ try{window.__mdWalkStop&&window.__mdWalkStop()}catch(e){}
  booting=false;try{T.forEach(clearTimeout)}catch(e){}try{idleIntroEnd()}catch(e){}
  if(!powered)powered='mute';const pw=$('pwr');pw&&pw.classList.add('gone');
  ['arcSub','opBox'].forEach(id=>{const e=$(id);e&&e.classList.remove('on')});

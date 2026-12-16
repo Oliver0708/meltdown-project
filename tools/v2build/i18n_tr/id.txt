@@ -839,3 +839,212 @@
 844|Halaman perkenalan
 845|Perkenalan satu halaman untuk ditunjukkan ke teman
 846|Tautan
+847|Mode tampilan
+848|Resolusi
+849|Layar penuh
+850|Jendela
+851|Jendela tanpa bingkai
+852|Ukuran layar untuk mode jendela dan layar penuh
+853|Tanpa bingkai mengikuti ukuran jendela · mode lain memperbesar/memperkecil resolusi yang dipilih
+854|Mengikuti ukuran jendela
+855|Mengubah ukuran jendela memperbesar/memperkecil seluruh gambar
+856|Kecerahan filter
+857|Intro
+858|Laguku
+859|Berhenti
+860|Putar lagu
+861|Dari bagian yang dipilih
+862|Dari sini
+863|Ulang
+864|Meltdown di akhir
+865|bar
+866|Tampilan lebar
+867|Susunan lagu
+868|Seret untuk ubah panjang
+869|Bagian
+870|Duplikat
+871|Nama bagian
+872|Panjang
+873|Warna
+874|Not
+875|Otomasi
+876|Lead
+877|Bass: 16 langkah per bar · langkah kosong sesudahnya menahan nada
+878|Ketuk untuk menaruh not · seret ke kanan untuk memanjangkan · ketuk not untuk menghapus
+879|Ketuk untuk menaruh · ketuk lagi untuk menghapus
+880|Kick · Clap · Hat · Open hat — ketuk untuk nyala/mati
+881|Pakai ketukan sekarang
+882|Kenop yang diotomasi
+883|Merekam
+884|Ketuk untuk menaruh titik · seret untuk memindah · ketuk dua kali untuk menghapus · nyalakan Rekam lalu putar kenop saat diputar
+885|Pilih suara yang berbunyi di bagian ini. Tidak dipilih = pengaturanmu sekarang.
+886|tetap
+887|Tanpa titik: kenop ini tetap pada nilainya sekarang
+888|Hat
+889|Tidak bisa menambah bagian lagi (maks. 32 · 256 bar)
+890|Putar kenop saat lagu diputar. Ketuk lagi untuk berhenti merekam.
+891|Edit
+892|Panjang not baru
+893|Tidak ada lagi yang bisa dibatalkan
+894|Ulangi
+895|Pilih otomatis bagian yang sedang diputar
+896|Ikuti
+897|Mulai ulang dari templat intro · build-up · drop · meltdown
+898|Templat
+899|Pintasan
+900|Pindah antarbagian
+901|Salin bar 1 ke semua bar di bagian ini
+902|Isi dari bar 1
+903|Perkecil
+904|Perbesar
+905|Semua bar diisi dari bar 1
+906|Ganti lagu ini dengan templat? (Bisa dibatalkan)
+907|Build-up
+908|Templat siap. Isi tiap bagian dengan not dan drum.
+909|Rekaman terlalu pendek
+910|Peramban ini tidak bisa membuat MP3
+911|Ada masalah saat membuat MP3
+912|Ekspor seluruh lagu jadi file
+913|Lagu diputar dari awal sampai akhir sambil direkam, jadi butuh waktu sepanjang lagu
+914|lossless
+915|File dibuat otomatis di akhir. Tekan Berhenti untuk menyimpan yang sudah terekam
+916|membuat
+917|Selesai
+918|Simpan file
+919|Ekspor lagu jadi WAV atau MP3
+920|Tersimpan
+921|Penyimpanan dibatalkan
+922|Penyimpanan diblokir di sini. Coba Unduh di menu pemutar (⋮)
+923|Periksa folder unduhan
+924|Ulangi hanya bagian yang dipilih sambil mengedit
+925|Bagian ini saja
+926|Geser not bagian ini naik atau turun satu langkah
+927|Turun
+928|Naik
+929|Efek di awal bagian
+930|Tidak bisa digeser lagi
+931|Edit mudah
+932|① Mulai dari templat → ② pilih blok, ketuk not dan drum → ③ ▶ Putar lagu · ⤓ Ekspor
+933|Otomasi · nada · panjang not · zoom · putar dari sini · ikuti · tampilan lebar
+934|Alat lainnya
+935|Isi tiap mode
+936|Mode mudah hanya menampilkan yang penting, mode ahli menampilkan semua alat
+937|Dengar · Main · edit mudah (not · drum · suara · templat · ekspor) · panduan Karly
+938|Semua isi mode mudah + Buat (ketukan · rumus · campuran suara · filter·EQ) · semua alat edit (otomasi · nada · panjang not · zoom · putar dari sini · ikuti) · rumus dan nilai rinci · jendela log
+939|④ Buat lagumu sendiri di tab Edit
+940|Empat tab
+941|Dengar · Buat · Main · Edit — empat tab. Ketukan, rumus, campuran suara, dan filter ada di Buat; susunan seluruh lagu ada di Edit.
+942|Buat lagumu
+943|Di tab Edit, pasang templat, pilih blok, lalu ketuk not dan drum untuk membuat lagumu sendiri. Setelah selesai, simpan sebagai file.
+944|Edit lagu
+945|Tab Edit tempat menyusun seluruh lagu: jajarkan blok bagian, gambar not, drum, dan otomasi, lalu ekspor sebagai WAV atau MP3. Spasi memutar lagu, Ctrl+Z membatalkan.
+946|Level keluaran
+947|Salin bagian ini
+948|Salin
+949|Tempel
+950|Semua
+951|Hanya not lead
+952|Hanya bass
+953|Hanya drum
+954|Hanya otomasi
+955|Ketuk kotak untuk menaruh not · seret ke kanan untuk memanjangkan · ketuk not untuk menghapus · seret jalur di bawah naik-turun untuk kekuatan
+956|Ketukan dasar
+957|Ngebut
+958|House
+959|Not dasar
+960|Melompat
+961|Berjalan
+962|Tenang
+963|Cepat
+964|Bait
+965|Reff
+966|Jeda
+967|Penutup
+968|Sudah diubah manual di mode ahli. Pilih kartu untuk menggantinya
+969|Pilih kartu, lalu pilih drum, bass, melodi, dan energi di bawah. Jadilah lagumu
+970|Lambat
+971|Akhir
+972|Memudar
+973|Tambah bagian
+974|Buat satu lagu utuh
+975|Ke depan
+976|Ke belakang
+977|Melodi
+978|Melodi lain
+979|Energi
+980|Efek awal
+981|Edit tiap langkah manual · Mode ahli
+982|Hapus lagu ini dan buat satu lagu baru utuh? (Bisa dibatalkan)
+983|Lagu baru siap. Tekan ▶ Putar lagu
+984|Bagian disalin
+985|Tekan Salin dulu di bagian yang kamu mau
+986|Ditempel
+987|Di tab Edit, tambahkan kartu bagian lalu pilih drum, bass, melodi, dan energi untuk menyelesaikan lagu. "Buat satu lagu utuh" membuatnya sekali ketuk.
+988|Dengar · Main · edit mudah (susun kartu bagian · pilih drum, bass, melodi, dan energi · buat satu lagu utuh · ekspor) · panduan Karly
+989|Semua isi mode mudah + Buat (ketukan · rumus · campuran suara · filter·EQ) · edit per langkah (piano roll · kekuatan not · otomasi · salin/tempel bagian · penggaris birama · meter posisi dan level) · rumus dan nilai rinci · jendela log
+990|Akor
+991|Geser setiap 16-an kedua ke belakang agar terasa swing
+992|Saat aktif: seret untuk memilih beberapa not, lalu seret not terpilih untuk memindahkan (Shift+seret juga bisa)
+993|Pilih
+994|Terpilih
+995|← → satu langkah · Shift satu ketukan · ↑ ↓ nada · Esc lepas
+996|Volume akor
+997|Transisi akhir
+998|Gelap
+999|Cerah
+1000|Tegang
+1001|Melamun
+1002|Megah
+1003|Panjang
+1004|Putus-putus
+1005|Arpeggio
+1006|Isian drum
+1007|Suasana akor
+1008|Groove
+1009|Lurus
+1010|Sedikit
+1011|Mengayun
+1012|Ruang di belakangnya kurang
+1013|Jeda
+1014|13 rumus asli
+1015|Rumus reaktor yang diubah menjadi tinggi nada.
+1016|Tiga belas rumus yang menggambarkan 64 detik terakhir sebuah reaktor meleleh, disintesis menjadi suara langsung di browsermu. Buka "Atur rinci" di kartu rumus untuk mengubah volume, bobot, nuansa elektronik, dan tinggi nada tiap not. x dalam ketukan (not seperempat), y adalah tinggi nada dalam semiton. Saat y naik, nadanya ikut naik. "1 sampai 13 berurutan" memutar satu putaran (16 ketukan) tiap rumus. Pada 150 BPM tiap rumus 6,4 detik, total sekitar 1 menit 23 detik.
+1017|Reaktor bersuara mengikuti rumus. Tiga belas hal yang terjadi di dalamnya, seperti fluks neutron, waktu paruh, turbin, dan batang kendali, naik turun mengikuti rumusnya sendiri, dan nilai-nilai itu langsung menjadi not. Buka "Atur rinci" di kartu rumus untuk mengubah volume, bobot, nuansa elektronik, dan tinggi nada tiap not. x dalam ketukan (not seperempat), y adalah tinggi nada dalam semiton. Saat y naik, nadanya ikut naik. "1 sampai 13 berurutan" memutar satu putaran (16 ketukan) tiap rumus. Pada 150 BPM tiap rumus 6,4 detik, total sekitar 1 menit 23 detik.
+1018|Kalau sudah terpasang, buka dari desktop atau daftar aplikasi
+1019|Firefox tidak bisa memasang situs sebagai aplikasi. Buka alamat ini di Chrome, Edge, atau Whale untuk memasangnya
+1020|Di bilah menu Safari, pilih File → "Tambahkan ke Dock"
+1021|Klik ikon pasang aplikasi di kanan bilah alamat, atau menu (⋯) → Aplikasi → "Instal situs ini sebagai aplikasi"
+1022|Klik ikon pasang di kanan bilah alamat, atau item pasang aplikasi di menu Whale
+1023|Klik ikon pasang di kanan bilah alamat, atau menu (⋮) → Transmisi, simpan, dan bagikan → Instal
+1024|File pintasan sudah diunduh. Pindahkan ke desktop lalu klik dua kali untuk membuka game
+1025|Buka menu browser lalu ketuk "Tambahkan ke Layar utama"
+1026|Lanjutkan
+1027|Tutorial
+1028|Kontrol
+1029|Kembali ke judul
+1030|Keluar game
+1031|Putar · berhenti
+1032|Buka · tutup menu
+1033|Tombol rumus (Main)
+1034|Oktaf turun · naik
+1035|Salin · tempel bagian
+1036|Hapus not terpilih
+1037|Dijeda
+1038|Konfirmasi
+1039|Kembali ke layar judul? Lagu dan pengaturanmu tetap tersimpan.
+1040|Kembalikan bawaan
+1041|Item
+1042|Kategori
+1043|Kembalikan pengaturan grafis, suara, dan layar ke bawaan lalu mulai ulang? (Bahasa, lagu, dan remix tetap ada)
+1044|Kontrol dasar
+1045|Kembali
+1046|Hanya laguku
+1047|Latar tipis
+1048|Reaktor penuh
+1049|Pilih suara
+1050|Suara reaktor
+1051|Hanya drum, bass, melodi, dan akordmu yang berbunyi
+1052|Hanya drone, uap, dan penghitung Geiger di bawah lagumu
+1053|Semua suara reaktor ikut berbunyi (pengaturan inti saat ini)
+1054|Pilih suara reaktor di bawah lagumu
+1055|Nyalakan atau matikan suara hanya di bagian ini. Tidak dipilih = ikut pengaturan Suara reaktor di atas.

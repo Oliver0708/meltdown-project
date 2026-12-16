@@ -836,3 +836,212 @@
 844|Vorstellungsseite
 845|Eine einseitige Vorstellung zum Zeigen für Freunde
 846|Link
+847|Anzeigemodus
+848|Auflösung
+849|Vollbild
+850|Fenster
+851|Randloses Fenster
+852|Bildgröße für Fenster und Vollbild
+853|Randlos folgt der Fenstergröße · die anderen skalieren die gewählte Auflösung
+854|Folgt der Fenstergröße
+855|Beim Ändern der Fenstergröße wird das ganze Bild skaliert
+856|Filterhelligkeit
+857|Intro
+858|Mein Song
+859|Stopp
+860|Song abspielen
+861|Ab dem gewählten Teil
+862|Ab hier
+863|Schleife
+864|Kernschmelze am Ende
+865|Takte
+866|Breite Ansicht
+867|Songaufbau
+868|Ziehen, um die Länge zu ändern
+869|Teil
+870|Duplizieren
+871|Name des Teils
+872|Länge
+873|Farbe
+874|Noten
+875|Automation
+876|Lead
+877|Bass: 16 Schritte pro Takt · folgende leere Schritte halten den Ton
+878|Tippen setzt eine Note · nach rechts ziehen verlängert · Note antippen löscht
+879|Tippen setzt · erneut tippen löscht
+880|Kick · Clap · Hi-Hat · Offene Hi-Hat — tippen zum Umschalten
+881|Aktuellen Beat übernehmen
+882|Zu automatisierender Regler
+883|Aufnahme läuft
+884|Tippen setzt Punkte · ziehen verschiebt · doppelt tippen löscht · Aufnahme einschalten und beim Abspielen den Regler drehen
+885|Wähle, welche Klänge in diesem Teil spielen. Nicht gewählt = deine aktuellen Einstellungen.
+886|wie gehabt
+887|Keine Punkte: Dieser Regler behält seinen aktuellen Wert
+888|Hi-Hat
+889|Keine weiteren Teile möglich (max. 32 · 256 Takte)
+890|Dreh den Regler, während es spielt. Erneut tippen beendet die Aufnahme.
+891|Bearbeiten
+892|Länge neuer Noten
+893|Nichts mehr rückgängig zu machen
+894|Wiederholen
+895|Spielenden Teil automatisch auswählen
+896|Folgen
+897|Neu starten mit Vorlage Intro · Aufbau · Drop · Kernschmelze
+898|Vorlage
+899|Tastenkürzel
+900|Zwischen Teilen wechseln
+901|Takt 1 in alle Takte dieses Teils kopieren
+902|Aus Takt 1 füllen
+903|Verkleinern
+904|Vergrößern
+905|Alle Takte aus Takt 1 gefüllt
+906|Diesen Song durch eine Vorlage ersetzen? (Rückgängig möglich)
+907|Aufbau
+908|Vorlage bereit. Fülle jeden Teil mit Noten und Drums.
+909|Die Aufnahme ist zu kurz
+910|Dieser Browser kann kein MP3 erstellen
+911|Beim Erstellen der MP3 ist etwas schiefgelaufen
+912|Ganzen Song exportieren
+913|Der Song läuft während der Aufnahme von Anfang bis Ende, das dauert also so lange wie der Song
+914|verlustfrei
+915|Am Ende wird die Datei automatisch erstellt. Mit Stopp wird das bisher Aufgenommene gespeichert
+916|wird erstellt
+917|Fertig
+918|Datei speichern
+919|Song als WAV oder MP3 exportieren
+920|Gespeichert
+921|Speichern abgebrochen
+922|Speichern ist hier gesperrt. Versuche Herunterladen im Player-Menü (⋮)
+923|Sieh im Download-Ordner nach
+924|Nur den gewählten Teil beim Bearbeiten wiederholen
+925|Nur dieser Teil
+926|Noten dieses Teils eine Stufe nach oben oder unten verschieben
+927|Runter
+928|Hoch
+929|Effekt am Anfang des Teils
+930|Weiter geht es nicht
+931|Einfaches Bearbeiten
+932|① Mit Vorlage starten → ② Block wählen, Noten und Drums antippen → ③ ▶ Song abspielen · ⤓ Exportieren
+933|Automation · Klang · Notenlänge · Zoom · Ab hier abspielen · Folgen · Breite Ansicht
+934|Mehr Werkzeuge
+935|Was jeder Modus zeigt
+936|Der einfache Modus zeigt das Wesentliche, der Expertenmodus alle Werkzeuge
+937|Hören · Spielen · einfaches Bearbeiten (Noten · Drums · Sound · Vorlage · Export) · Karlys Anleitung
+938|Alles aus dem einfachen Modus + Erstellen (Beat · Formel · Sound-Mix · Filter·EQ) · alle Bearbeitungswerkzeuge (Automation · Klang · Notenlänge · Zoom · Ab hier abspielen · Folgen) · Formeln und Detailwerte · Logfenster
+939|④ Bau im Tab „Bearbeiten“ deinen eigenen Song
+940|Vier Tabs
+941|Hören · Erstellen · Spielen · Bearbeiten – vier Tabs. Beats, Formeln, Sound-Mix und Filter findest du unter Erstellen, den Aufbau des ganzen Songs unter Bearbeiten.
+942|Eigenen Song bauen
+943|Im Tab Bearbeiten legst du eine Vorlage an, wählst einen Block und tippst Noten und Drums an – fertig ist dein eigener Song. Danach kannst du ihn als Datei speichern.
+944|Song bearbeiten
+945|Im Tab Bearbeiten baust du den ganzen Song: Teile-Blöcke anordnen, Noten, Drums und Automation zeichnen, dann als WAV oder MP3 exportieren. Leertaste spielt den Song, Strg+Z macht rückgängig.
+946|Ausgangspegel
+947|Diesen Teil kopieren
+948|Kopieren
+949|Einfügen
+950|Alles
+951|Nur Lead-Noten
+952|Nur Bass
+953|Nur Drums
+954|Nur Automation
+955|Feld antippen für eine Note · nach rechts ziehen zum Verlängern · Note antippen zum Löschen · Streifen unten hoch/runter ziehen für die Lautstärke
+956|Grundbeat
+957|Vollgas
+958|House
+959|Grundtöne
+960|Hüpfend
+961|Laufend
+962|Ruhig
+963|Schnell
+964|Strophe
+965|Refrain
+966|Break
+967|Outro
+968|Im Expertenmodus von Hand bearbeitet. Wähle eine Karte, um es zu ersetzen
+969|Wähle eine Karte und dann unten Drums, Bass, Melodie und Energie – fertig ist dein Song
+970|Langsam
+971|Ende
+972|Ausblenden
+973|Teil hinzufügen
+974|Ganzen Song erstellen
+975|Nach vorne
+976|Nach hinten
+977|Melodie
+978|Andere Melodie
+979|Energie
+980|Start-Effekt
+981|Jeden Schritt von Hand bearbeiten · Expertenmodus
+982|Diesen Song löschen und einen neuen komplett erstellen? (Rückgängig möglich)
+983|Ein neuer Song ist fertig. Drück ▶ Song abspielen
+984|Teil kopiert
+985|Drück zuerst „Kopieren“ beim gewünschten Teil
+986|Eingefügt
+987|Im Tab Bearbeiten fügst du Teil-Karten hinzu und wählst Drums, Bass, Melodie und Energie – schon ist der Song fertig. „Ganzen Song erstellen“ baut ihn mit einem Tipp.
+988|Hören · Spielen · einfaches Bearbeiten (Teil-Karten zusammensetzen · Drums, Bass, Melodie und Energie wählen · ganzen Song erstellen · Export) · Karlys Anleitung
+989|Alles aus dem einfachen Modus + Erstellen (Beat · Formel · Sound-Mix · Filter·EQ) · Schritt-für-Schritt-Bearbeitung (Piano-Roll · Notenlautstärke · Automation · Teile kopieren/einfügen · Taktlineal · Positions- und Pegelanzeige) · Formeln und Detailwerte · Logfenster
+990|Akkorde
+991|Jede zweite Sechzehntel nach hinten schieben für ein Swing-Gefühl
+992|Wenn an: mehrere Noten per Ziehen auswählen und gewählte Noten ziehen zum Verschieben (Shift+Ziehen geht auch)
+993|Auswählen
+994|Ausgewählt
+995|← → ein Schritt · Shift für einen Schlag · ↑ ↓ Tonhöhe · Esc zum Aufheben
+996|Akkord-Lautstärke
+997|Übergang am Ende
+998|Dunkel
+999|Hell
+1000|Gespannt
+1001|Verträumt
+1002|Episch
+1003|Fläche
+1004|Stabs
+1005|Arpeggio
+1006|Drum-Fill
+1007|Akkord-Stimmung
+1008|Groove
+1009|Gerade
+1010|Etwas
+1011|Swingend
+1012|Dahinter ist nicht genug Platz
+1013|Aussetzer
+1014|13 Original-Formeln
+1015|Reaktorformeln, in Tonhöhen verwandelt.
+1016|Dreizehn Formeln, die die letzten 64 Sekunden einer Reaktorschmelze nachzeichnen, direkt im Browser als Klang erzeugt. Öffne „Feinabstimmung“ auf einer Formelkarte, um Lautstärke, Gewicht, elektronischen Charakter und Tonhöhe pro Note einzustellen. x ist in Schlägen (Viertelnoten), y ist die Tonhöhe in Halbtönen. Steigt y, steigt der Ton. „1 bis 13 der Reihe nach“ spielt jede Formel einen Durchlauf (16 Schläge) lang. Bei 150 BPM dauert jede Formel 6,4 s, insgesamt etwa 1 min 23 s.
+1017|Der Reaktor klingt nach Formeln. Dreizehn Vorgänge in seinem Inneren, etwa Neutronenfluss, Halbwertszeit, Turbine und Steuerstäbe, steigen und fallen nach ihrer eigenen Formel, und diese Werte werden zu Tönen. Öffne „Feinabstimmung“ auf einer Formelkarte, um Lautstärke, Gewicht, elektronischen Charakter und Tonhöhe pro Note einzustellen. x ist in Schlägen (Viertelnoten), y ist die Tonhöhe in Halbtönen. Steigt y, steigt der Ton. „1 bis 13 der Reihe nach“ spielt jede Formel einen Durchlauf (16 Schläge) lang. Bei 150 BPM dauert jede Formel 6,4 s, insgesamt etwa 1 min 23 s.
+1018|Wenn du es schon installiert hast, öffne es vom Desktop oder aus der App-Liste
+1019|Firefox kann Seiten nicht als App installieren. Öffne diese Adresse in Chrome, Edge oder Whale, um sie zu installieren
+1020|Wähle in der Safari-Menüleiste Ablage → „Zum Dock hinzufügen“
+1021|Klicke auf das App-Installationssymbol rechts in der Adressleiste oder Menü (⋯) → Apps → „Diese Website als App installieren“
+1022|Klicke auf das Installationssymbol rechts in der Adressleiste oder den App-Installieren-Eintrag im Whale-Menü
+1023|Klicke auf das Installationssymbol rechts in der Adressleiste oder Menü (⋮) → Streamen, speichern und teilen → Installieren
+1024|Verknüpfung heruntergeladen. Leg sie auf den Desktop und öffne das Spiel per Doppelklick
+1025|Öffne das Browsermenü und tippe auf „Zum Startbildschirm hinzufügen“
+1026|Weiter
+1027|Tutorial
+1028|Steuerung
+1029|Zum Titelbildschirm
+1030|Spiel beenden
+1031|Abspielen · Stopp
+1032|Menü öffnen · schließen
+1033|Formeltasten (Spielen)
+1034|Oktave runter · hoch
+1035|Teil kopieren · einfügen
+1036|Ausgewählte Noten löschen
+1037|Pausiert
+1038|Bestätigen
+1039|Zum Titelbildschirm zurück? Song und Einstellungen bleiben gespeichert.
+1040|Standard wiederherstellen
+1041|Eintrag
+1042|Kategorie
+1043|Grafik-, Sound- und Anzeigeeinstellungen auf Standard zurücksetzen und neu starten? (Sprache, Songs und Remixe bleiben)
+1044|Grundsteuerung
+1045|Zurück
+1046|Nur mein Song
+1047|Leichter Teppich
+1048|Ganzer Reaktor
+1049|Selbst wählen
+1050|Reaktor-Sounds
+1051|Nur deine Drums, Bass, Melodie und Akkorde spielen
+1052|Nur Drone, Dampf und Geigerzähler liegen leise unter deinem Song
+1053|Alle Reaktor-Sounds spielen mit (deine aktuelle Kern-Einstellung)
+1054|Wähle die Reaktor-Sounds unter deinem Song
+1055|Sounds nur für diesen Abschnitt an- oder ausschalten. Unberührt = Einstellung Reaktor-Sounds oben.

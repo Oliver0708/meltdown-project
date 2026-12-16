@@ -830,3 +830,212 @@
 844|Página de apresentação
 845|Uma apresentação de uma página para mostrar aos amigos
 846|Link
+847|Modo de tela
+848|Resolução
+849|Tela cheia
+850|Janela
+851|Janela sem bordas
+852|Tamanho da tela para janela e tela cheia
+853|Sem bordas segue o tamanho da janela · os outros escalam a resolução escolhida
+854|Segue o tamanho da janela
+855|Redimensionar a janela escala a imagem inteira
+856|Brilho do filtro
+857|Intro
+858|Minha música
+859|Parar
+860|Tocar música
+861|A partir da seção escolhida
+862|Daqui
+863|Repetir
+864|Fusão no final
+865|compassos
+866|Visão ampla
+867|Estrutura
+868|Arraste para mudar a duração
+869|Seção
+870|Duplicar
+871|Nome da seção
+872|Duração
+873|Cor
+874|Notas
+875|Automação
+876|Melodia
+877|Baixo: 16 passos por compasso · passos vazios seguintes prolongam a nota
+878|Toque para pôr uma nota · arraste para a direita para alongar · toque na nota para remover
+879|Toque para pôr · toque de novo para remover
+880|Bumbo · Palmas · Chimbal · Chimbal aberto — toque para ligar
+881|Usar a batida atual
+882|Botão a automatizar
+883|Gravando
+884|Toque para adicionar pontos · arraste para mover · toque duas vezes para remover · ligue Gravar e gire o botão enquanto toca
+885|Escolha quais sons tocam nesta seção. Sem escolha = sua configuração atual.
+886|igual
+887|Sem pontos: este botão mantém o valor atual
+888|Chimbal
+889|Não cabem mais seções (máx. 32 · 256 compassos)
+890|Gire o botão enquanto toca. Toque de novo para parar de gravar.
+891|Editar
+892|Duração da nota nova
+893|Não há nada para desfazer
+894|Refazer
+895|Seleciona sozinho a seção que está tocando
+896|Seguir
+897|Recomeçar com modelo intro · subida · drop · fusão
+898|Modelo
+899|Atalhos
+900|Mover entre seções
+901|Copiar o compasso 1 para todos os compassos desta seção
+902|Preencher a partir do compasso 1
+903|Afastar
+904|Aproximar
+905|Todos os compassos preenchidos a partir do 1
+906|Substituir esta música por um modelo? (Dá para desfazer)
+907|Subida
+908|Modelo pronto. Preencha cada seção com notas e bateria.
+909|A gravação está curta demais
+910|Este navegador não consegue criar MP3
+911|Algo deu errado ao criar o MP3
+912|Exportar a música inteira
+913|A música toca do início ao fim enquanto grava, então leva o tempo da música
+914|sem perdas
+915|O arquivo é criado sozinho no final. Toque em Parar para guardar o que já foi gravado
+916|criando
+917|Pronto
+918|Salvar arquivo
+919|Exportar a música como WAV ou MP3
+920|Salvo
+921|Salvamento cancelado
+922|Aqui não dá para salvar. Tente Baixar no menu do player (⋮)
+923|Confira a pasta de downloads
+924|Repetir só a seção escolhida enquanto edita
+925|Só esta seção
+926|Mover as notas desta seção um passo para cima ou para baixo
+927|Descer
+928|Subir
+929|Efeito no início da seção
+930|Não dá para mover mais
+931|Edição fácil
+932|① Comece com um modelo → ② escolha um bloco e toque nas notas e na bateria → ③ ▶ Tocar música · ⤓ Exportar
+933|Automação · timbre · duração da nota · zoom · tocar daqui · seguir · visão ampla
+934|Mais ferramentas
+935|O que cada modo mostra
+936|O modo fácil mostra o essencial; o modo especialista mostra todas as ferramentas
+937|Ouvir · Tocar · edição fácil (notas · bateria · som · modelo · exportar) · guia da Karly
+938|Tudo do modo fácil + Criar (batida · fórmula · mixagem · filtro·EQ) · todas as ferramentas de edição (automação · timbre · duração da nota · zoom · tocar daqui · seguir) · fórmulas e valores detalhados · janela de registro
+939|④ Crie sua própria música na aba Editar
+940|Quatro abas
+941|Ouvir · Criar · Tocar · Editar: quatro abas. Batidas, fórmulas, mixagem e filtros ficam em Criar; a estrutura da música inteira fica em Editar.
+942|Faça sua música
+943|Na aba Editar, coloque um modelo, escolha um bloco e toque nas notas e na bateria para criar sua própria música. Quando terminar, salve como arquivo.
+944|Edição da música
+945|A aba Editar é onde você monta a música inteira: organize blocos de seções, desenhe notas, bateria e automação e exporte em WAV ou MP3. Espaço toca a música, Ctrl+Z desfaz.
+946|Nível de saída
+947|Copiar esta seção
+948|Copiar
+949|Colar
+950|Tudo
+951|Só notas principais
+952|Só baixo
+953|Só bateria
+954|Só automação
+955|Toque para pôr uma nota · arraste à direita para alongar · toque numa nota para apagar · arraste a faixa de baixo para cima ou para baixo para o volume
+956|Batida básica
+957|Acelerado
+958|House
+959|Notas fundamentais
+960|Saltitante
+961|Caminhante
+962|Calmo
+963|Rápido
+964|Verso
+965|Refrão
+966|Break
+967|Outro
+968|Editado à mão no modo especialista. Escolha um cartão para substituir
+969|Escolha um cartão e depois bateria, baixo, melodia e energia abaixo. Pronto, eis a sua música
+970|Lento
+971|Final
+972|Sumir aos poucos
+973|Adicionar seção
+974|Criar uma música inteira
+975|Mover antes
+976|Mover depois
+977|Melodia
+978|Outra melodia
+979|Energia
+980|Efeito inicial
+981|Editar cada passo à mão · Modo especialista
+982|Apagar esta música e criar uma nova inteira? (Dá para desfazer)
+983|Uma nova música está pronta. Toque ▶ Tocar música
+984|Seção copiada
+985|Primeiro toque Copiar na seção que você quer
+986|Colado
+987|Na aba Editar, adicione cartões de seção e escolha bateria, baixo, melodia e energia para terminar uma música. “Criar uma música inteira” faz tudo de uma vez.
+988|Ouvir · Tocar · edição fácil (montar cartões de seção · escolher bateria, baixo, melodia e energia · criar uma música inteira · exportar) · guia da Karly
+989|Tudo do modo fácil + Criar (batida · fórmula · mixagem · filtro·EQ) · edição passo a passo (piano roll · volume das notas · automação · copiar/colar seções · régua de compassos · medidores de posição e nível) · fórmulas e valores detalhados · janela de registro
+990|Acordes
+991|Atrasa cada segunda semicolcheia para dar swing
+992|Ligado: arraste para escolher várias notas e arraste-as para mover (Shift+arrastar também funciona)
+993|Selecionar
+994|Escolhidas
+995|← → um passo · Shift para um tempo · ↑ ↓ altura · Esc para soltar
+996|Volume dos acordes
+997|Transição final
+998|Escuro
+999|Brilhante
+1000|Tenso
+1001|Sonhador
+1002|Épico
+1003|Pad
+1004|Picado
+1005|Arpejo
+1006|Virada
+1007|Clima dos acordes
+1008|Groove
+1009|Reto
+1010|Um pouco
+1011|Com swing
+1012|Não há espaço suficiente depois
+1013|Corte
+1014|13 fórmulas originais
+1015|Fórmulas do reator transformadas em notas.
+1016|Treze fórmulas que traçam os últimos 64 segundos do derretimento de um reator, sintetizadas como som no seu navegador. Abra “Ajuste fino” num cartão de fórmula para mudar volume, peso, caráter eletrônico e altura de cada nota. x é em tempos (semínimas), y é a altura em semitons. Quando y sobe, a nota sobe. “Do 1 ao 13 em ordem” toca um ciclo (16 tempos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, cerca de 1 min 23 s no total.
+1017|O reator faz sons seguindo fórmulas. Treze coisas que acontecem dentro dele, como fluxo de nêutrons, meia-vida, turbina e barras de controle, sobem e descem pela própria fórmula, e esses valores viram notas. Abra “Ajuste fino” num cartão de fórmula para mudar volume, peso, caráter eletrônico e altura de cada nota. x é em tempos (semínimas), y é a altura em semitons. Quando y sobe, a nota sobe. “Do 1 ao 13 em ordem” toca um ciclo (16 tempos) de cada fórmula. A 150 BPM cada fórmula dura 6,4 s, cerca de 1 min 23 s no total.
+1018|Se já instalou, abra pela área de trabalho ou pela lista de apps
+1019|O Firefox não instala sites como apps. Abra este endereço no Chrome, Edge ou Whale para instalar
+1020|Na barra de menus do Safari, escolha Arquivo → “Adicionar ao Dock”
+1021|Clique no ícone de instalar app à direita da barra de endereços, ou menu (⋯) → Aplicativos → “Instalar este site como um aplicativo”
+1022|Clique no ícone de instalar à direita da barra de endereços, ou no item de instalar app do menu do Whale
+1023|Clique no ícone de instalar à direita da barra de endereços, ou menu (⋮) → Transmitir, salvar e compartilhar → Instalar
+1024|Atalho baixado. Mova para a área de trabalho e clique duas vezes para abrir o jogo
+1025|Abra o menu do navegador e toque em “Adicionar à tela inicial”
+1026|Continuar
+1027|Tutorial
+1028|Controles
+1029|Voltar ao título
+1030|Sair do jogo
+1031|Tocar · parar
+1032|Abrir · fechar menu
+1033|Teclas de fórmula (Tocar)
+1034|Oitava abaixo · acima
+1035|Copiar · colar seção
+1036|Apagar notas escolhidas
+1037|Pausado
+1038|Confirmar
+1039|Voltar à tela de título? Sua música e suas configurações ficam salvas.
+1040|Restaurar padrões
+1041|Item
+1042|Categoria
+1043|Restaurar as configurações de gráficos, som e tela e reiniciar? (Idioma, músicas e remixes ficam)
+1044|Controles básicos
+1045|Voltar
+1046|Só minha música
+1047|Fundo leve
+1048|Reator completo
+1049|Escolher sons
+1050|Sons do reator
+1051|Só tocam sua bateria, baixo, melodia e acordes
+1052|Só um drone, vapor e o contador Geiger sob sua música
+1053|Todos os sons do reator tocam juntos (seu ajuste atual do núcleo)
+1054|Escolha os sons do reator sob sua música
+1055|Ligue ou desligue sons só nesta seção. Sem mexer = ajuste Sons do reator acima.

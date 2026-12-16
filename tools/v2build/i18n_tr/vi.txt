@@ -839,3 +839,202 @@
 844|Trang giới thiệu
 845|Một trang giới thiệu ngắn để cho bạn bè xem
 846|Liên kết
+847|Chế độ hiển thị
+848|Độ phân giải
+849|Toàn màn hình
+850|Cửa sổ
+851|Cửa sổ không viền
+852|Kích thước màn hình cho chế độ cửa sổ và toàn màn hình
+853|Không viền theo kích thước cửa sổ · các chế độ khác phóng to/thu nhỏ theo độ phân giải đã chọn
+854|Theo kích thước cửa sổ
+855|Đổi kích thước cửa sổ sẽ phóng to/thu nhỏ cả màn hình
+856|Độ sáng bộ lọc
+857|Mở đầu
+858|Bài của tôi
+859|Dừng
+860|Phát bài
+861|Từ đoạn đã chọn
+862|Từ đây
+863|Lặp lại
+864|Kết thúc bằng tan chảy
+865|ô nhịp
+866|Xem rộng
+867|Cấu trúc bài
+868|Kéo để đổi độ dài
+869|Đoạn
+870|Nhân bản
+871|Tên đoạn
+872|Độ dài
+873|Màu
+874|Nốt
+875|Tự động hóa
+876|Giai điệu
+877|Bass: 16 ô mỗi ô nhịp · ô trống phía sau giữ nốt
+878|Chạm để thêm nốt · kéo sang phải để kéo dài · chạm vào nốt để xóa
+879|Chạm để thêm · chạm lại để xóa
+880|Kick · Clap · Hat · Open hat — chạm để bật/tắt
+881|Dùng nhịp hiện tại
+882|Núm cần tự động hóa
+883|Đang ghi
+884|Chạm để thêm điểm · kéo để di chuyển · chạm hai lần để xóa · bật Ghi rồi xoay núm khi đang phát
+885|Chọn âm thanh phát trong đoạn này. Không chọn thì giữ thiết lập hiện tại.
+886|giữ nguyên
+887|Không có điểm: núm này giữ giá trị hiện tại
+888|Hat
+889|Không thể thêm đoạn (tối đa 32 · 256 ô nhịp)
+890|Xoay núm khi đang phát. Chạm lại để dừng ghi.
+891|Chỉnh sửa
+892|Độ dài nốt mới
+893|Không còn gì để hoàn tác
+894|Làm lại
+895|Tự chọn đoạn đang phát
+896|Theo dõi
+897|Bắt đầu lại từ mẫu mở đầu · dâng trào · bùng nổ · tan chảy
+898|Mẫu
+899|Phím tắt
+900|Chuyển đoạn
+901|Sao chép ô nhịp 1 sang mọi ô nhịp của đoạn này
+902|Lấp từ ô nhịp 1
+903|Thu nhỏ
+904|Phóng to
+905|Đã lấp mọi ô nhịp từ ô nhịp 1
+906|Thay bài hiện tại bằng mẫu? (Có thể hoàn tác)
+907|Dâng trào
+908|Mẫu đã sẵn sàng. Hãy thêm nốt và trống cho từng đoạn.
+909|Bản ghi quá ngắn
+910|Trình duyệt này không tạo được MP3
+911|Có lỗi khi tạo MP3
+912|Xuất cả bài thành tệp
+913|Bài sẽ phát từ đầu đến cuối trong lúc ghi, nên mất thời gian bằng độ dài bài
+914|không nén mất dữ liệu
+915|Kết thúc sẽ tự tạo tệp. Bấm Dừng để lưu phần đã ghi
+916|đang tạo
+917|Xong
+918|Lưu tệp
+919|Xuất bài thành WAV hoặc MP3
+920|Đã lưu
+921|Đã hủy lưu
+922|Ở đây không lưu được. Thử Tải xuống trong menu trình phát (⋮)
+923|Hãy kiểm tra thư mục tải xuống
+924|Chỉ lặp đoạn đã chọn trong lúc chỉnh
+925|Chỉ đoạn này
+926|Dời các nốt của đoạn này lên hoặc xuống một bậc
+927|Xuống
+928|Lên
+929|Hiệu ứng khi bắt đầu đoạn
+930|Không thể dời thêm
+931|Chỉnh sửa dễ
+932|① Bắt đầu từ mẫu → ② chọn một khối, chạm ô nốt và trống → ③ ▶ Phát bài · ⤓ Xuất
+933|Tự động hóa · âm sắc · độ dài nốt · thu phóng · phát từ đây · theo dõi · xem rộng
+934|Thêm công cụ
+935|Mỗi chế độ hiển thị gì
+936|Chế độ dễ chỉ hiện những thứ cần thiết, chế độ chuyên gia hiện mọi công cụ
+937|Nghe · Chơi · chỉnh sửa dễ (nốt · trống · âm thanh · mẫu · xuất) · hướng dẫn của Karly
+938|Toàn bộ chế độ dễ + Tạo (nhịp · công thức · chỉnh âm · bộ lọc·EQ) · mọi công cụ chỉnh sửa (tự động hóa · âm sắc · độ dài nốt · thu phóng · phát từ đây · theo dõi) · công thức và giá trị chi tiết · cửa sổ nhật ký
+939|④ Tự làm bài hát của bạn ở thẻ Chỉnh sửa
+940|Bốn thẻ
+941|Nghe · Tạo · Chơi · Chỉnh sửa — bốn thẻ. Nhịp, công thức, chỉnh âm và bộ lọc nằm ở Tạo; bố cục cả bài nằm ở Chỉnh sửa.
+942|Tự làm bài hát
+943|Ở thẻ Chỉnh sửa, đặt một mẫu, chọn khối rồi chạm ô nốt và trống để làm bài hát của riêng bạn. Xong rồi có thể lưu thành tệp.
+944|Chỉnh sửa bài hát
+945|Thẻ Chỉnh sửa là nơi dựng cả bài: xếp các khối đoạn, vẽ nốt, trống và tự động hóa rồi xuất WAV hoặc MP3. Phím cách để phát bài, Ctrl+Z để hoàn tác.
+946|Mức đầu ra
+947|Sao chép đoạn này
+948|Sao chép
+949|Dán
+950|Tất cả
+951|Chỉ nốt lead
+952|Chỉ bass
+953|Chỉ trống
+954|Chỉ tự động hóa
+955|Chạm ô để đặt nốt · kéo sang phải để kéo dài · chạm nốt để xóa · kéo dải bên dưới lên xuống để chỉnh độ mạnh
+956|Nhịp cơ bản
+957|Phi nước đại
+958|House
+959|Nốt gốc
+960|Nhún nhảy
+961|Đi bộ
+962|Êm đềm
+963|Nhanh
+964|Phiên khúc
+965|Điệp khúc
+966|Đoạn nghỉ
+967|Kết
+968|Đã được sửa tay ở chế độ chuyên gia. Chọn một thẻ để thay mới
+969|Chọn một thẻ, rồi chọn trống, bass, giai điệu và độ mạnh bên dưới. Thế là có bài hát
+970|Chậm
+971|Kết thúc
+972|Nhỏ dần
+973|Thêm đoạn
+974|Tạo cả bài hát
+975|Lên trước
+976|Ra sau
+977|Giai điệu
+978|Giai điệu khác
+979|Độ mạnh
+980|Hiệu ứng mở đầu
+981|Sửa tay từng ô · Chế độ chuyên gia
+982|Xóa bài hiện tại và tạo cả một bài mới? (Có thể hoàn tác)
+983|Bài hát mới đã xong. Nhấn ▶ Phát bài để nghe
+984|Đã sao chép đoạn
+985|Trước hết hãy nhấn Sao chép ở đoạn bạn muốn
+986|Đã dán
+987|Ở thẻ Chỉnh sửa, thêm thẻ đoạn và chọn trống, bass, giai điệu, độ mạnh là xong bài. "Tạo cả bài hát" làm một lần là xong.
+988|Nghe · Chơi · chỉnh sửa dễ (ghép thẻ đoạn · chọn trống, bass, giai điệu và độ mạnh · tạo cả bài hát · xuất) · hướng dẫn của Karly
+989|Toàn bộ chế độ dễ + Tạo (nhịp · công thức · chỉnh âm · bộ lọc·EQ) · chỉnh sửa từng ô (piano roll · độ mạnh nốt · tự động hóa · sao chép/dán đoạn · thước ô nhịp · đồng hồ vị trí và mức) · công thức và giá trị chi tiết · cửa sổ nhật ký
+990|Hợp âm
+991|Đẩy mỗi nốt móc kép thứ hai lùi lại để có cảm giác swing
+992|Khi bật: kéo để chọn nhiều nốt và kéo nốt đã chọn để di chuyển (Shift+kéo cũng được)
+993|Chọn
+994|Đã chọn
+995|← → một ô · Shift một phách · ↑ ↓ cao độ · Esc bỏ chọn
+996|Âm lượng hợp âm
+997|Chuyển đoạn cuối
+998|Tối
+999|Sáng
+1000|Căng
+1001|Mơ màng
+1002|Hùng tráng
+1003|Ngân dài
+1004|Ngắt
+1005|Rải hợp âm
+1006|Dồn trống
+1007|Cảm giác hợp âm
+1008|Groove
+1009|Thẳng
+1010|Một chút
+1011|Nhún nhảy
+1012|Phía sau không đủ chỗ
+1013|Ngắt lặng
+1014|13 công thức gốc
+1015|Âm thanh biến các công thức lò phản ứng thành cao độ.
+1016|Mười ba công thức mô tả 64 giây cuối cùng khi lò phản ứng nóng chảy, được tổng hợp thành âm thanh ngay trong trình duyệt. Mở "Tinh chỉnh" trên thẻ công thức để chỉnh riêng âm lượng, độ nặng, cảm giác điện tử và cao độ của từng nốt. x tính theo phách (nốt đen), y là cao độ theo nửa cung. Khi y tăng trên đồ thị, nốt cũng cao lên. "Từ 1 đến 13 theo thứ tự" phát mỗi công thức một vòng (16 phách). Ở 150 BPM mỗi công thức dài 6,4 giây, tổng cộng khoảng 1 phút 23 giây.
+1017|Lò phản ứng phát ra âm thanh theo các công thức. Mười ba điều diễn ra bên trong như thông lượng neutron, chu kỳ bán rã, tua-bin và thanh điều khiển lên xuống theo công thức riêng, và các giá trị đó trở thành nốt nhạc. Mở "Tinh chỉnh" trên thẻ công thức để chỉnh riêng âm lượng, độ nặng, cảm giác điện tử và cao độ của từng nốt. x tính theo phách (nốt đen), y là cao độ theo nửa cung. Khi y tăng trên đồ thị, nốt cũng cao lên. "Từ 1 đến 13 theo thứ tự" phát mỗi công thức một vòng (16 phách). Ở 150 BPM mỗi công thức dài 6,4 giây, tổng cộng khoảng 1 phút 23 giây.
+1018|Nếu đã cài, hãy mở từ màn hình nền hoặc danh sách ứng dụng
+1019|Firefox không cài được trang web thành ứng dụng. Hãy mở địa chỉ này trong Chrome, Edge hoặc Whale để cài
+1020|Trên thanh menu Safari, chọn Tệp → "Thêm vào Dock"
+1021|Nhấn biểu tượng cài ứng dụng ở bên phải thanh địa chỉ, hoặc menu (⋯) → Ứng dụng → "Cài đặt trang web này dưới dạng ứng dụng"
+1022|Nhấn biểu tượng cài đặt ở bên phải thanh địa chỉ, hoặc mục cài ứng dụng trong menu Whale
+1023|Nhấn biểu tượng cài đặt ở bên phải thanh địa chỉ, hoặc menu (⋮) → Truyền, lưu và chia sẻ → Cài đặt
+1024|Đã tải tệp lối tắt. Chuyển nó ra màn hình nền và nhấp đúp để mở trò chơi
+1025|Mở menu trình duyệt và chạm "Thêm vào màn hình chính"
+1026|Tiếp tục
+1027|Hướng dẫn
+1028|Phím điều khiển
+1029|Về màn hình tiêu đề
+1030|Thoát trò chơi
+1031|Phát · dừng
+1032|Mở · đóng menu
+1033|Phím công thức (Chơi)
+1034|Hạ · nâng quãng tám
+1035|Sao chép · dán đoạn
+1036|Xóa nốt đã chọn
+1037|Tạm dừng
+1038|Xác nhận
+1039|Quay về màn hình tiêu đề? Bài hát và cài đặt vẫn được lưu.
+1040|Khôi phục mặc định
+1041|Mục
+1042|Danh mục
+1043|Khôi phục cài đặt đồ họa, âm thanh và màn hình về mặc định rồi khởi động lại? (Ngôn ngữ, bài hát và bản phối vẫn giữ)
+1044|Điều khiển cơ bản
+1045|Quay lại

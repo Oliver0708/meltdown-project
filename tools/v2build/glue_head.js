@@ -26,7 +26,7 @@ document.querySelectorAll('.lv2').forEach(x=>{x.value=S.lever;try{fillR(x)}catch
 
 // ---------- 조작음 ----------
 let UA2=null;function ua(){if(!UA2){try{UA2=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(UA2&&UA2.state==='suspended')UA2.resume();return UA2}
-function snd(k){if(!SND||!introDone)return;const c=ua();if(!c)return;const t=c.currentTime+.003;
+function snd(k){if(!SND||!introDone||document.body.classList.contains('lab-on'))return;const c=ua();if(!c)return;const t=c.currentTime+.003;
  // 버튼 소리: 딸깍(위) + 툭(몸통) + 짧은 울림. 옛날 제어실 스위치처럼 묵직하게
  if(!snd.o){const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;cp.connect(c.destination);snd.o=c.createGain();snd.o.gain.value=1;snd.o.connect(cp);
   const n=c.sampleRate*.08|0;snd.nb=c.createBuffer(1,n,c.sampleRate);const d=snd.nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
@@ -45,23 +45,23 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
 // 출력 막대: 10% 눈금마다 '드륵', 끝에 닿으면 '턱'
 {let ld=-1,lt=0;document.addEventListener('input',e=>{const r=e.target;if(!r.classList||!r.classList.contains('lv2'))return;const v=+r.value,d=v<=.001?-1:v>=.999?11:Math.floor(v*10+1e-6),n=performance.now();if(d===ld)return;const was=ld;ld=d;if(was<0&&d!==-1&&was!==-1)return;if(n-lt<40)return;lt=n;snd(d===-1||d===11?'end':'det')},{passive:true})}
 // 칼리 목소리: 글자 수만큼 짧은 '삐빅'. 놀라면 높게, 졸리면 낮고 느리게, ♪ 이면 노래하듯
-function karVoice(t,soft){if(!SND||!introDone||(typeof WP!=='undefined'&&WP.on))return;t=String(t||'');const s=t.replace(/\s|[.,…~!?]/g,'');if(!s)return;
+function karVoice(t,soft){if(!SND||!introDone||(typeof WP!=='undefined'&&WP.on)||document.body.classList.contains('lab-on'))return;t=String(t||'');const s=t.replace(/\s|[.,…~!?]/g,'');if(!s)return;
  const sleepy=/z|Z|졸|잘/.test(t),wow=/[!]|앗|우왓|냐/.test(t),sing=/[♪♫]/.test(t),n=Math.min(sleepy?3:9,Math.max(1,Math.ceil(s.length/(sleepy?2:1.6)))),base=(sleepy?330:wow?820:620)*(soft?.94:1),sp=sleepy?.2:.075,g=soft?.05:.075;
  const sc=[0,2,4,7,9,12];for(let i=0;i<n;i++){const f=sing?base*Math.pow(2,sc[i%sc.length]/12):base*(1+(Math.random()-.5)*.35)*(wow&&i===n-1?1.25:1);snd({v:{f,f2:f*(sleepy?.8:1.08),d:sleepy?.16:.055,g,ty:'square',at:i*sp}})}}
 document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('button,.cell');if(!b||b.id==='go'||b.closest('.vseg')||b.classList.contains('fx'))return;snd('up')},{passive:true});
 
 // ---------- 탭 ----------
-const TN={listen:['LISTEN.EXE','듣기'],make:['MAKE.EXE','만들기'],play:['PLAY.EXE','연주하기']};let vt='listen',vs='beat';
+const TN={listen:['LISTEN.EXE','듣기'],make:['MAKE.EXE','만들기'],play:['PLAY.EXE','연주하기'],edit:['EDIT.EXE','편집']};let vt='listen',vs='beat';
 function moveInd(seg){const on=seg.querySelector('button.on'),ind=seg.querySelector('.ind');if(!on||!on.offsetWidth)return;ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'}
 function vTab(t,quiet){if(t!==vt&&!quiet)snd('tab');vt=t;['vSeg1','vSeg2'].forEach(id=>{const sg=$v(id);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const ind=sg.querySelector('.ind');ind.classList.add('squish');setTimeout(()=>ind.classList.remove('squish'),260);moveInd(sg)});
  $v('vPt').textContent=TN[t][0];$v('vPt2').textContent=TN[t][1];$v('vGb').textContent=TN[t][0];$v('vGt').textContent=TN[t][1]+' ▾';$v('vSub').hidden=t!=='make';
- showTab(t==='listen'?'quick':t==='play'?'play':vs);$v('vPanel').classList.remove('min');vb.scrollTop=0}
+ showTab(t==='listen'?'quick':t==='play'?'play':t==='edit'?'edit':vs);document.body.classList.toggle('ed-on',t==='edit');if(t==='edit'&&window.edShow)setTimeout(edShow,0);setTimeout(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))},60);setTimeout(()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))},520);$v('vPanel').classList.remove('min');vb.scrollTop=0}
 function vSubTab(s2){vs=s2;$v('vSub').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===s2));showTab(s2);vb.scrollTop=0;snd('tab')}
 ['vSeg1','vSeg2'].forEach(id=>$v(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)vTab(b.dataset.t)}));
 $v('vSub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vSubTab(b.dataset.s)});
 $v('vGrip').addEventListener('click',()=>$v('vPanel').classList.toggle('min'));
 addEventListener('resize',()=>{moveInd($v('vSeg1'));moveInd($v('vSeg2'))});
-{let t0b='quick';try{t0b=localStorage.getItem('meltdown-tab')||'quick'}catch(e){}if(['beat','formula','sound','filter','meter'].includes(t0b)){vs=t0b;$v('vSub').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===vs));vTab('make',1)}else vTab(t0b==='play'?'play':'listen',1)}
+{let t0b='quick';try{t0b=localStorage.getItem('meltdown-tab')||'quick'}catch(e){}if(['beat','formula','sound','filter','meter'].includes(t0b)){vs=t0b;$v('vSub').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===vs));vTab('make',1)}else if(t0b==='edit')vTab('edit',1);else vTab(t0b==='play'?'play':'listen',1)}
 
 // ---------- 시트 (내보내기 · 화면 꾸미기) ----------
 const SHEETS=['vExpS','vSetS'];function vSheet(id){SHEETS.forEach(s2=>$v(s2).classList.toggle('on',s2===id));$v('vVeil').classList.toggle('on',!!id);if(id)snd('open');if(id==='vSetS')requestAnimationFrame(drawPatThumbs)}

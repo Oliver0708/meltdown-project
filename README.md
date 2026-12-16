@@ -8,4 +8,4 @@
 
 A browser synthesizer that makes the sound of a reactor meltdown using only math. Play it at the first link; the about page has a one-page overview.
 
-made by elio_pm · Karly & Elli Workshop · inspired by @thelab.67
+made by elio_pm · Karly & Elli Workshop

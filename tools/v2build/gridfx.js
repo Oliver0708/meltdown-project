@@ -3,13 +3,14 @@
 (function(){
  const core=document.getElementById('coreC');if(!core)return;
  const cv=document.createElement('canvas');cv.id='gridC';cv.setAttribute('aria-hidden','true');core.after(cv);const g=cv.getContext('2d');
+ let PING=[];window.mdGridPing=x=>{PING.push({x,t:performance.now()/1000});if(PING.length>8)PING.shift()};
  let W=0,H=0,key='',L=null,acc=[125,255,154],accT=0,lt=0,pw=0,kk=0,beat=0;
  const sd=s=>()=>(s=(s*16807)%2147483647)/2147483647;let rnd=sd(7);
  const A=(a)=>`rgba(${acc[0]},${acc[1]},${acc[2]},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
  const mix=(k,a)=>`rgba(${acc.map(c=>Math.round(c*k)).join(',')},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
  // ── 한 번만 그려 두는 실루엣(가로세로·코어 위치가 바뀔 때만 다시)
- function layout(G){const w=innerWidth,h=innerHeight,vp=document.getElementById('vPanel'),k=[w,h,Math.round(G.cx),Math.round(G.cy),Math.round(G.R),vp?Math.round(vp.getBoundingClientRect().top):0,Math.round(window.mdGround||0),acc.join()].join();if(k===key)return;key=k;W=w;H=h;cv.width=w;cv.height=h;rnd=sd(7);
-  const port=w<h,pt=port&&vp?vp.getBoundingClientRect().top:h,base=port&&window.mdGround>0?Math.min(h-2,window.mdGround):Math.min(h-(port?2:56),pt-2,G.cy+G.R*(port?1.62:1.8)),top=G.cy+G.R*1.18,maxH=Math.max(0,base-top);
+ function layout(G){const w=innerWidth,h=innerHeight,vp=document.getElementById('vPanel'),k=[w,h,Math.round(G.cx),Math.round(G.cy),Math.round(G.R),vp?Math.round(vp.getBoundingClientRect().top):0,Math.round(window.mdGround||0),acc.join(),window.__wpCH||1].join();if(k===key)return;key=k;W=w;H=h;cv.width=w;cv.height=h;rnd=sd(7);
+  const port=w<h,pt=port&&vp?vp.getBoundingClientRect().top:h,base=port&&window.mdGround>0?Math.min(h-2,window.mdGround):Math.min(h-(port?2:56),pt-2,G.cy+G.R*(port?1.62:1.8)),top=G.cy+G.R*1.18,maxH=Math.max(0,(base-top)*(window.__wpCH||1));
   L={base,maxH,cx:G.cx,cy:G.cy,R:G.R,wins:[],beacons:[],cars:[],towers:[],static:null};if(maxH<14)return;
   const s=Math.max(.6,Math.min(1.5,G.R/180)),st=document.createElement('canvas');st.width=w;st.height=h;const c=st.getContext('2d');
   // 지평선 위 하늘 빛
@@ -49,9 +50,10 @@
   const hot=pw>.78,now=t/1000,base=L.base;
   g.drawImage(L.static,0,0);
   for(const tw of L.towers)for(let i=0;i<6;i++){const ph=(now*.06+i/6)%1,r=tw.w*(.25+ph*.9),y=tw.y-ph*L.maxH*.9;g.fillStyle=A((1-ph)*(.08+pw*.16));g.beginPath();g.arc(tw.x+Math.sin(now*.3+i)*tw.w*.3*ph,y,r,0,6.283);g.fill()}
-  const wave=beat>0?(1-beat)*W*.6:-1;
+  const wave=beat>0?(1-beat)*W*.6:-1;window.mdGridGeo={top:base-L.maxH,base};PING=PING.filter(p=>now-p.t<2.6);
   for(const w of L.wins){const on=pw>w.th?1:0;w.v+=(on-w.v)*Math.min(1,dt*(on?3:1.5));let v=w.v;
    if(wave>0){const dd=Math.abs(Math.abs(w.x-L.cx)-wave);if(dd<40)v=Math.max(v,(1-dd/40)*.8*beat)}
+   for(const p of PING){const a=now-p.t,r=a*520,dx=Math.abs(w.x-p.x);if(dx<r)v=Math.max(v,Math.min(1,(1-a/2.6)*(1.1-dx/Math.max(80,r))))}
    if(hot&&v>.3&&w.f>.8)v*=.45+.55*(.5+.5*Math.sin(now*(1.6+w.f*1.4)+w.f*40));if(v<.03)continue;
    g.fillStyle=w.warm?`rgba(255,${200+w.f*40|0},${140+w.f*60|0},${(v*w.a*(.5+.5*w.f)*.9).toFixed(3)})`:A(v*w.a*(.55+.45*w.f));g.fillRect(w.x,w.y,w.w,w.h)}
   if(pw>.05)for(const wi of L.wires){const n=1+Math.round(pw*3);for(let i=0;i<n;i++){const p=((now*(.25+pw*.9)+i/n+wi.a*.001)%1),x=wi.a+(wi.b-wi.a)*p,y=wi.y+wi.sag*2*2*p*(1-p);g.fillStyle=A(.4+pw*.5);g.fillRect(x-1.5,y-1,3,2);g.fillStyle=A(.12);g.fillRect(x-6,y-.5,12,1)}}

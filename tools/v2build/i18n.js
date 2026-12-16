@@ -36,7 +36,7 @@
   if(root.nodeType!==1)return;const tg=root.tagName;if(tg==='SCRIPT'||tg==='STYLE')return;
   rich(root);for(const a of ATTR){const v=root.getAttribute&&root.getAttribute(a);if(v&&HG.test(v))root.setAttribute(a,tr(v))}
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
-  while(n=w.nextNode()){if(n.nodeType===3){const v=n.nodeValue;const p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE'))continue;if(HG.test(v)){const x=tr(v);if(x!==v)n.nodeValue=x}else if(X){const x=xe(v);if(x!==v)n.nodeValue=x}}
+  while(n=w.nextNode()){if(n.nodeType===3){const v=n.nodeValue;const p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE'||(p.closest&&p.closest('[translate=no]'))))continue;if(HG.test(v)){const x=tr(v);if(x!==v)n.nodeValue=x}else if(X){const x=xe(v);if(x!==v)n.nodeValue=x}}
    else for(const a of ATTR){const v=n.getAttribute(a);if(v&&HG.test(v))n.setAttribute(a,tr(v))}}}
  // 캔버스에 직접 그리는 글자 (영상 자막 등)
  const C=CanvasRenderingContext2D.prototype;['fillText','strokeText','measureText'].forEach(f=>{const o=C[f];C[f]=function(t,...r){return o.call(this,typeof t==='string'?tr(t):t,...r)}});

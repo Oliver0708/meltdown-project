@@ -60,26 +60,28 @@ window.mdCityPlus=function(C){const {T,S,cam,glowT,lite,HI,rnd,front,mid,back,fa
   const im=(geo,mat,list,sc)=>{const m=new T.InstancedMesh(geo,mat,list.length);list.forEach((p,i)=>{O.position.set(p[0],p[1],p[2]);O.rotation.set(0,0,0);O.scale.set(1,sc?p[3]:1,1);O.updateMatrix();m.setMatrixAt(i,O.matrix)});S.add(m)};
   im(new T.BoxGeometry(.82,.52,.42),dm,ac);im(new T.CircleGeometry(.17,14),gm,fan);im(new T.CylinderGeometry(.07,.07,1,6),dm,pipe,1)}
  // ── 거리 소품: 자판기 둘 · 편의점 앞 플라스틱 탁자 · 볼라드 · 쓰레기봉투 더미 · 세워 둔 오토바이
- const SP=(C.PEO&&C.PEO.spots)||{XA:8.5,XB:-6.2,XC:6.6},vend=[];
+ const SP=(C.PEO&&C.PEO.spots)||{XA:8.5,XB:-6.2,XC:6.6,doors:[]},vend=[],OBS=[];
+ // 사람이 다니는 길(먼 인도 z -2.45 ~ -5.35, 가게 문 앞 통로, 정류장 · 차양 밑 · 횡단보도)은 비워 둠
+ const freeX=(w,from,step,lim)=>{for(let x=from;Math.abs(x-from)<lim;x+=step){if((SP.doors||[]).some(d=>Math.abs(d-x)<1.1+w/2))continue;if(Math.abs(x-SP.XB)<1.9+w/2||Math.abs(x-SP.XA)<1.8+w/2||Math.abs(x-SP.XC)<2.6+w/2)continue;return x}return null};
  {const pm=new T.MeshStandardMaterial({color:0x131417,roughness:.45,metalness:.5}),wet=new T.MeshStandardMaterial({color:0x07080a,roughness:.22,metalness:.25}),pl=new T.MeshStandardMaterial({color:0x2a2c2e,roughness:.5,metalness:.05});
   const box=(w,h,d,x,y,z,m,ry)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m||pm);o.position.set(x,y,z);if(ry)o.rotation.y=ry;S.add(o);return o};
   // 자판기: 불 켜진 진열 칸(캔 줄) + 아래 버튼 줄 + 꺼내는 곳
   const vc=document.createElement('canvas');vc.width=128;vc.height=256;{const g=vc.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,256);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(8,8,112,150);for(let r=0;r<4;r++)for(let k=0;k<6;k++){g.fillStyle=`rgba(255,255,255,${.45+Math.random()*.5})`;g.fillRect(14+k*17.5,16+r*36,12,26);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(16+k*17.5,46+r*36,8,3)}
    g.fillStyle='rgba(255,255,255,.55)';g.fillRect(84,170,30,22);for(let k=0;k<6;k++){g.fillStyle='rgba(255,255,255,.8)';g.fillRect(14+k*12,176,6,6)}g.fillStyle='rgba(255,255,255,.08)';g.fillRect(14,212,100,26)}
   const vt=new T.CanvasTexture(vc);
-  for(let i=0;i<2;i++){const x=SP.XB+3.0+i*1.0;if(Math.abs(x-SP.XA)<2.4)continue;box(.92,1.85,.72,x,.925,-5.55,pm);const fm=new T.MeshBasicMaterial({map:vt,color:0x000000});const f=new T.Mesh(new T.PlaneGeometry(.82,1.64),fm);f.position.set(x,.95,-5.185);S.add(f);
-   const gl=spr(0xffffff,0,2.6,3,x,1.1,-4.9);vend.push({fm,gl,x})}
+  const vx=freeX(2,SP.XB+3.4,.25,9);if(vx!=null)for(let i=0;i<2;i++){const x=vx-.5+i;box(.92,1.85,.6,x,.925,-5.68,pm);OBS.push({x,z:-5.68,hw:.46,hd:.3});const fm=new T.MeshBasicMaterial({map:vt,color:0x000000});const f=new T.Mesh(new T.PlaneGeometry(.82,1.64),fm);f.position.set(x,.95,-5.375);S.add(f);
+   const gl=spr(0xffffff,0,2.6,3,x,1.1,-5.1);vend.push({fm,gl,x})}
   // 편의점 앞(차양 밑) 플라스틱 탁자와 의자
-  for(const dx of[-.9,.9]){const tx=SP.XA+dx,tz=-4.95;const top=new T.Mesh(new T.CylinderGeometry(.42,.42,.04,18),pl);top.position.set(tx,.72,tz);S.add(top);box(.05,.7,.05,tx,.36,tz,pl);
-   for(const a of[0,Math.PI]){const cx=tx+Math.cos(a)*.62,cz=tz+Math.sin(a+.3)*.15;box(.4,.04,.4,cx,.43,cz,pl);box(.04,.42,.4,cx+Math.cos(a)*.2,.64,cz,pl);for(const ox of[-.17,.17])for(const oz of[-.17,.17])box(.03,.43,.03,cx+ox,.215,cz+oz,pl)}}
+  const tx0=freeX(1.9,SP.XA+2.4,.25,6);if(tx0!=null)for(const tx of[tx0]){const tz=-5.68;OBS.push({x:tx,z:tz,hw:.95,hd:.36});const top=new T.Mesh(new T.CylinderGeometry(.38,.38,.04,18),pl);top.position.set(tx,.72,tz);S.add(top);box(.05,.7,.05,tx,.36,tz,pl);
+   for(const a of[0,Math.PI]){const cx=tx+Math.cos(a)*.6,cz=tz;box(.4,.04,.4,cx,.43,cz,pl);box(.04,.42,.4,cx+Math.cos(a)*.2,.64,cz,pl);for(const ox of[-.17,.17])for(const oz of[-.17,.17])box(.03,.43,.03,cx+ox,.215,cz+oz,pl)}}
   // 볼라드(횡단보도 양쪽 연석)
   for(const [x,z] of [[SP.XC-1.8,-2.5],[SP.XC-2.5,-2.5],[SP.XC+2.5,-2.5],[SP.XC+1.8,9.1],[SP.XC+2.5,9.1],[SP.XC-2.5,9.1]]){const b=new T.Mesh(new T.CylinderGeometry(.09,.11,.8,10),pm);b.position.set(x,.4,z);S.add(b);const r=new T.Mesh(new T.CylinderGeometry(.095,.095,.06,10),new T.MeshBasicMaterial({color:0x6a6a6a}));r.position.set(x,.68,z);S.add(r)}
   // 쓰레기봉투 더미(가로등 밑, 젖어서 반들반들)
   const lp=C.lamps.filter(l=>l.hz<5&&Math.abs(l.hx-SP.XA)>3&&Math.abs(l.hx-SP.XB)>3).sort((a,b)=>Math.abs(a.hx)-Math.abs(b.hx))[0];
-  if(lp){for(let k=0;k<6;k++){const r=.22+Math.random()*.14,b=new T.Mesh(new T.SphereGeometry(r,10,8),wet);b.scale.set(1,.75+Math.random()*.2,1);b.position.set(lp.hx+.5+(Math.random()-.3)*.9,r*.7+(k>3?.25:0),-3.0-Math.random()*.5);b.rotation.set(Math.random(),Math.random()*3,0);S.add(b)}}
+  if(lp){OBS.push({x:lp.hx+.45,z:-2.38,hw:.6,hd:.25});for(let k=0;k<5;k++){const r=.17+Math.random()*.08;const b=new T.Mesh(new T.SphereGeometry(r,10,8),wet);b.scale.set(1,.75+Math.random()*.2,1);b.position.set(lp.hx+.35+(Math.random()-.3)*.8,r*.7+(k>3?.22:0),-2.32-Math.random()*.12);b.rotation.set(Math.random(),Math.random()*3,0);S.add(b)}}
   // 세워 둔 오토바이(먼 인도)
-  {const g=new T.Group(),x=SP.XB-3.6;g.position.set(x,0,-3.3);g.rotation.y=.35;const ad=(geo,m,px,py,pz,rx,rz)=>{const o=new T.Mesh(geo,m);o.position.set(px,py,pz);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;g.add(o)};
-   for(const wx of[-.6,.6])ad(new T.CylinderGeometry(.26,.26,.11,14),wet,wx,.26,0,Math.PI/2);ad(new T.BoxGeometry(1.1,.3,.32),pm,0,.52,0);ad(new T.BoxGeometry(.5,.12,.28),wet,-.2,.74,0);ad(new T.BoxGeometry(.12,.5,.28),pm,.5,.8,0,0,-.3);ad(new T.BoxGeometry(.46,.42,.44),pl,-.6,.98,0);g.rotation.z=.12;S.add(g)}}
+  {const sx=freeX(1.4,SP.XB-3.4,-.25,8),g=new T.Group(),x=sx==null?SP.XB-3.4:sx;g.position.set(x,0,-2.42);g.rotation.y=Math.PI;OBS.push({x,z:-2.42,hw:.8,hd:.2});const ad=(geo,m,px,py,pz,rx,rz)=>{const o=new T.Mesh(geo,m);o.position.set(px,py,pz);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;g.add(o)};
+   for(const wx of[-.6,.6])ad(new T.CylinderGeometry(.26,.26,.11,14),wet,wx,.26,0,Math.PI/2);ad(new T.BoxGeometry(1.1,.3,.32),pm,0,.52,0);ad(new T.BoxGeometry(.5,.12,.28),wet,-.2,.74,0);ad(new T.BoxGeometry(.12,.5,.28),pm,.5,.8,0,0,-.3);ad(new T.BoxGeometry(.46,.42,.44),pl,-.6,.98,0);g.rotation.x=.1;S.add(g)}}
  // ── 칼리: 가끔 앞 인도를 종종걸음으로 지나감(중간에 한 번 앉았다 감)
  let kar=null,karT=35+R_()*40;
  let petOff=false;try{petOff=localStorage.getItem('mdv2-pet')==='0'}catch(e){}
@@ -109,4 +111,4 @@ window.mdCityPlus=function(C){const {T,S,cam,glowT,lite,HI,rnd,front,mid,back,fa
    if(signM){signM.uniforms.uP.value=P;signM.uniforms.uD.value=D;signM.uniforms.uT.value=t}
    vend.forEach(v=>{const on=(1-D)*(.55+.45*P);v.fm.color.setScalar(.12+.75*on);v.gl.material.opacity=.12*on});
    karUpd(dt,t,P,D)},
-  karNow(){karT=0;return !!kar}}};
+  karNow(){karT=0;return !!kar},obs:OBS}};

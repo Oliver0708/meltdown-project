@@ -83,3 +83,6 @@
  // 열릴 때: 첫 항목에 초점
  new MutationObserver(()=>{if(SETS.classList.contains('on')){footR();B.classList.add('vset-on');setTimeout(()=>{const b=SETS.querySelector('#vSetTabs button.on');b&&b.focus({preventScroll:true})},80)}else B.classList.remove('vset-on')}).observe(SETS,{attributes:true,attributeFilter:['class']});
 })();
+
+// 화면을 떠나도 계속 둘 소리: PC에서 곡을 연주 중이면 원자로 소리만 유지(audio_route.js가 사용)
+window.__mdBgKeep=()=>{try{return (typeof ctx!=='undefined'&&ctx&&typeof timer!=='undefined'&&timer)?[ctx]:[]}catch(e){return []}};

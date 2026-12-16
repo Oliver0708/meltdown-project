@@ -370,7 +370,7 @@ window.mdCityPeople=function(C){const {T,S,cam,glowT,lite}=C,R_=Math.random;
    if(k==='puddle'){P.vig='puddle';P.pud=(R_()<.5?-1:1)*.65;setTimeout(()=>{if(P.vig==='puddle')P.vig=null},1600);vig={on:true,mode:'x'};setTimeout(()=>vig&&(vig.on=false),1700);return}
    if(k==='flick'){P.vig='flick';setTimeout(()=>{if(P.vig==='flick')P.vig=null},2200);vig={on:true,mode:'x'};setTimeout(()=>vig&&(vig.on=false),2300);return}
    who.mode=k==='look'?'look':k;who.mt=0;if(k==='look'){who.lookT=2;who.back=false}if(k==='talk'&&P.pal){P.pal.mode='talk';P.pal.mt=0}vig=who;return}}
- return {people,
+ return {people,spots:{XA,XB,XC},
   update(dt,P,D,rainK){const rate=window.__cityNoSpawn?0:D>0?.7*(1-D*1.2):.7+1.5*P;if(R_()<Math.max(0,rate)*dt)spawn(false);
    // 앞층: 가끔 카메라 바로 앞을 크고 어두운 실루엣이 지나감 (휴대폰에선 더 자주)
    fgT-=dt;if(fgT<0){fgT=(cam.aspect<1?12:20)+R_()*(cam.aspect<1?12:20);if(D<.3)spawn(false,'fg')}

@@ -98,6 +98,12 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
     vec2 d=vec2(n(p*2.+uT*.6)-.5,n(p*2.3-uT*.5)-.5)*.024*uWet+fc*ring*.04;
     vec4 uv=vUv;uv.xy+=d*uv.w;vec3 r=texture2DProj(tDiffuse,uv).rgb;
     float k=mix(.5,.18,side)+pud*.4;vec3 base=mix(vec3(.011,.012,.014),vec3(.03,.031,.034),side)*(.8+.4*n(p*4.));
+    // 아스팔트: 자갈 알갱이 · 금 · 덧댄 자국 / 인도: 보도블록 줄눈 · 횡단보도 앞 노란 점자블록
+    float gr=n(p*38.)*.6+n(p*90.)*.4;base*=mix(.82+.36*gr,1.,side);float crk=(1.-side)*(1.-smoothstep(.0,.035,abs(n(p*vec2(.9,2.3)+7.)-.5)))*step(.55,n(p*.3+2.));base*=1.-.45*crk;
+    base*=1.+(1.-side)*.25*(step(.72,n(p*vec2(.12,.5)+11.))-.3);
+    vec2 bq=p*vec2(5.,2.5);bq.x+=step(1.,mod(floor(bq.y),2.))*.5;vec2 bf=fract(bq),bw=fwidth(bq);float jt=(1.-smoothstep(0.,bw.x+.06,min(bf.x,1.-bf.x))*smoothstep(0.,bw.y+.06,min(bf.y,1.-bf.y)))*(1.-smoothstep(.2,.5,max(bw.x,bw.y)));
+    base*=1.-side*.4*jt;base*=1.+side*(n(floor(bq)*1.7)-.5)*.3;
+    float tac=step(abs(p.x-6.6),1.5)*(step(abs(p.y+2.75),.38)+step(abs(p.y-9.05),.38));vec2 tg=fract(p*6.)-.5;base+=tac*vec3(.06,.055,.03)*(.6+.4*(1.-smoothstep(.12,.2,length(tg))));k*=1.-tac*.4;
     float lane=(1.-side)*step(abs(p.y-3.9),.07)*step(.5,fract(p.x/6.));base+=lane*vec3(.08);
     vec3 col=base+r*k*(.35+.65*uWet)+ring*.02;float fg=1.-exp(-uFogD*uFogD*vFog*vFog);gl_FragColor=vec4(mix(col,uFogC,fg),1.);}`}});
   refl.rotation.x=-Math.PI/2;refl.position.set(0,0,4);S.add(refl)}
@@ -184,17 +190,27 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   const beamM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uA:{value:nice?.5:.18}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uA;varying vec2 vU;void main(){float k=(1.-vU.x)*(1.-abs(vU.y-.5)*2.);gl_FragColor=vec4(vec3(1.)*uA*k*k,1.);}'});
   const beam=new T.Mesh(new T.PlaneGeometry(nice?16:7,nice?3.2:2.2),beamM);beam.rotation.x=-Math.PI/2;beam.position.set(nice?2.3+8:2.06+3.5,.05,0);C.g.add(beam);
   C.st=streak(0,0,1.4,nice?9:4,0xffffff,nice?.35:.12);return C}
+ // 배달 오토바이: 작은 차체 · 배달통 · 헬멧 쓴 사람 · 전조등 하나
+ function mkMoto(){const C={g:new T.Group(),nice:0,moto:1},m0=carM[0],add=(geo,mat,x,y,z,rx,rz)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;C.g.add(o);return o};
+  for(const wx of[-.62,.62])add(new T.CylinderGeometry(.27,.27,.12,14),tireM,wx,.27,0,Math.PI/2);
+  add(new T.BoxGeometry(1.15,.32,.34),m0,0,.55,0);add(new T.BoxGeometry(.5,.12,.3),tireM,-.2,.78,0);add(new T.BoxGeometry(.12,.55,.3),m0,.5,.85,0,0,-.3);add(new T.CylinderGeometry(.02,.02,.6,6),m0,.62,1.13,0,Math.PI/2);
+  add(new T.BoxGeometry(.48,.44,.46),carM[1],-.6,1.02,0);
+  add(new T.BoxGeometry(.3,.55,.36),m0,-.12,1.15,0,0,.25);add(new T.SphereGeometry(.16,12,10),glassM,-.02,1.58,0);add(new T.BoxGeometry(.5,.1,.08),m0,.2,1.25,.15,0,-.6);add(new T.BoxGeometry(.5,.1,.08),m0,.2,1.25,-.15,0,-.6);
+  const h=add(new T.BoxGeometry(.05,.1,.12),new T.MeshBasicMaterial({color:0xffffff}),.7,.95,0);const s=new T.Sprite(new T.SpriteMaterial({map:glowT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.8}));s.scale.set(1.3,.9,1);s.position.set(.85,.95,0);C.g.add(s);
+  add(new T.BoxGeometry(.04,.06,.14),new T.MeshBasicMaterial({color:0xff4040}),-.86,.9,0);
+  const beam=new T.Mesh(new T.PlaneGeometry(6,1.6),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uA:{value:.3}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uA;varying vec2 vU;void main(){float k=(1.-vU.x)*(1.-abs(vU.y-.5)*2.);gl_FragColor=vec4(vec3(1.)*uA*k*k,1.);}'}));beam.rotation.x=-Math.PI/2;beam.position.set(3.7,.05,0);C.g.add(beam);
+  C.st=streak(0,0,.8,4,0xffffff,.18);return C}
  const cars=[];
  // ── 사람들 (city_people.js)
  let ltn=0;const SFX=!opt.wall&&window.mdCitySfx?window.mdCitySfx({cam,lightning:v=>{ltn=Math.max(ltn,v)}}):null;if(SFX){const un=()=>SFX.unlock();['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,un,{capture:true,passive:true}))}
  const PEO=window.mdCityPeople({port:()=>PORT,T,G,S,cam,glowT,lite,lamps,neons,cars,WAVE,halfW,fogU,splash,now,sfx:(...a)=>SFX&&SFX.ev(...a),target:()=>target,burstAt:()=>burstAt,rainK:()=>rainK});
  const PLUS=window.mdCityPlus?window.mdCityPlus({T,G,S,cam,glowT,lite,HI,rnd,addM,streak,front,mid,back,far,TW,lamps,neons,AV,PEO,fogU,wall:!!opt.wall,zn:10.6,now}):null;let ltnP=0;
- function spawnCar(m){const nice=m>.55?1:0,dir=rnd()<.5?1:-1,sx=dir>0?-(halfW(cam.position.z-4)+6):halfW(cam.position.z-4)+6;if(cars.some(O=>O.dir===dir&&Math.abs(O.x-sx)<9))return;const C=mkCar(nice);C.dir=dir;C.hw=halfW(cam.position.z-4)+6;C.x=dir>0?-C.hw:C.hw;C.z=dir>0?5.6:1.8;C.v=nice?15+rnd()*6:5+rnd()*2;C.v0=C.v;C.g.position.set(C.x,0,C.z);C.g.rotation.y=dir>0?0:Math.PI;S.add(C.g);cars.push(C)}
+ function spawnCar(m){const moto=Math.random()<.28,nice=m>.55&&!moto?1:0,dir=rnd()<.5?1:-1,sx=dir>0?-(halfW(cam.position.z-4)+6):halfW(cam.position.z-4)+6;if(cars.some(O=>O.dir===dir&&Math.abs(O.x-sx)<9))return;const C=moto?mkMoto():mkCar(nice);C.dir=dir;C.hw=halfW(cam.position.z-4)+6;C.x=dir>0?-C.hw:C.hw;C.z=dir>0?5.6:1.8;C.v=moto?8+rnd()*4:nice?15+rnd()*6:5+rnd()*2;C.v0=C.v;C.g.position.set(C.x,0,C.z);C.g.rotation.y=dir>0?0:Math.PI;S.add(C.g);cars.push(C)}
  function moveCar(C,dt,t){const sd=PEO.stopFor(C);
   // 앞차 따라가기: 같은 차선의 바로 앞차와 간격을 두고 줄 서기(겹치지 않게)
   let lead=null,gap=1e9;for(const O of cars)if(O!==C&&O.dir===C.dir){const d=(O.x-C.x)*C.dir;if(d>0&&d<gap){gap=d;lead=O}}
   let vt=sd>=0?Math.min(C.v0,sd*1.5):C.v0;const SAFE=6.4;if(lead)vt=Math.min(vt,Math.max(0,(gap-SAFE)*1.7));
-  C.v+=(vt-C.v)*Math.min(1,dt*(vt<C.v?2.8:1.1));if(lead&&gap<SAFE-.6)C.v=Math.min(C.v,Math.max(0,lead.v));if(sd>=0)C.v=Math.min(C.v,sd*2.6);C.x+=C.dir*C.v*dt;C.g.position.x=C.x;if(!C.nice){C.g.position.y=Math.abs(Math.sin(t*9+C.x))*.03;C.g.rotation.z=Math.sin(t*5)*.008}C.st.position.set(C.x+C.dir*2.4,.02,C.z+4.5);C.st.rotation.z=0;
+  C.v+=(vt-C.v)*Math.min(1,dt*(vt<C.v?2.8:1.1));if(lead&&gap<SAFE-.6)C.v=Math.min(C.v,Math.max(0,lead.v));if(sd>=0)C.v=Math.min(C.v,sd*2.6);C.x+=C.dir*C.v*dt;C.g.position.x=C.x;if(C.moto){C.g.rotation.x=Math.sin(t*1.7+C.x)*.025}else if(!C.nice){C.g.position.y=Math.abs(Math.sin(t*9+C.x))*.03;C.g.rotation.z=Math.sin(t*5)*.008}C.st.position.set(C.x+C.dir*2.4,.02,C.z+4.5);C.st.rotation.z=0;
   if(C.x<-C.hw-2||C.x>C.hw+2){S.remove(C.g);S.remove(C.st);C.g.traverse(o=>{o.geometry&&o.geometry.dispose()});return false}return true}
  // ── 비: 화면 앞 공간에 떨어지는 빗줄기 (셰이더로 순환)
  const NR=lite?700:1600,rp=new Float32Array(NR*6);for(let i=0;i<NR;i++){const x=(rnd()-.5)*70,y=rnd()*22,z=-6+rnd()*22;rp.set([x,y,z,x-.05,y-.55,z],i*6)}
@@ -208,10 +224,19 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // ── 후처리: 블룸 → 형광 단색 + 비네트 + 잡음 + 번쩍
  const comp=new G.EffectComposer(R);comp.addPass(new G.RenderPass(S,cam));
  const bloom=new G.UnrealBloomPass(new T.Vector2(256,256),.6,.45,.32);if(!lite)comp.addPass(bloom);
- const tint=new G.ShaderPass({uniforms:{tDiffuse:{value:null},uC:{value:new T.Color()},uT:{value:0},uF:{value:0},uD:{value:0},uTd:{value:opt.wall?0:.55},uPt:{value:0}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 uC;uniform float uT;uniform float uF;uniform float uD;uniform float uTd;uniform float uPt;varying vec2 vU;
+ // 카메라 유리에 맺힌 빗방울(굴절 지도): R,G=방울 안 기울기 · B=나타나는 시점 · A=방울 모양
+ const dropT=(()=>{const N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),id=g.createImageData(N,N),d=id.data;for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=128}
+  const put=(cx,cy,r,ph,sy)=>{for(let y=-r*sy;y<=r*sy;y++)for(let x=-r;x<=r;x++){const nx=x/r,ny=y/(r*sy),q=nx*nx+ny*ny;if(q>1)continue;const X=((cx+x)%N+N)%N|0,Y=((cy+y)%N+N)%N|0,k=(Y*N+X)*4,a=Math.min(1,(1-q)*3);d[k]=128+nx*120;d[k+1]=128+ny*120;d[k+2]=ph*255;d[k+3]=Math.max(d[k+3],a*255)}};
+  for(let i=0,nd=lite?24:52;i<nd;i++){const r=2+Math.random()**2.6*10;put(Math.random()*N,Math.random()*N,r,Math.random(),1+Math.random()*.25)}
+  for(let i=0;i<7;i++){const x=Math.random()*N,y=Math.random()*N,r=5+Math.random()*6,ph=.6+Math.random()*.4;put(x,y,r,ph,1.3);for(let k=1;k<9;k++)put(x+(Math.random()-.5)*1.5,y-r*1.1-k*3.2,Math.max(1,r*.28*(1-k/10)),ph,1)}
+  g.putImageData(id,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearFilter;t.generateMipmaps=false;return t})();
+ const tint=new G.ShaderPass({uniforms:{tDiffuse:{value:null},tDrop:{value:dropT},uRain:{value:0},uAsp:{value:1},uT2:{value:0},uC:{value:new T.Color()},uT:{value:0},uF:{value:0},uD:{value:0},uTd:{value:opt.wall?0:.55},uPt:{value:0}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform sampler2D tDrop;uniform float uRain;uniform float uAsp;uniform float uT2;uniform vec3 uC;uniform float uT;uniform float uF;uniform float uD;uniform float uTd;uniform float uPt;varying vec2 vU;
    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-   void main(){vec3 c=texture2D(tDiffuse,vU).rgb;float l=dot(c,vec3(.299,.587,.114));vec3 m=uC*l*1.15+vec3(1.)*smoothstep(.9,2.4,l)*.35;
+   void main(){vec2 du=vU*vec2(uAsp,1.)*1.15;vec4 d1=texture2D(tDrop,du);float p1=fract(uT2*.035+d1.b);float v1=d1.a*smoothstep(0.,.06,p1)*(1.-smoothstep(.62,.8,p1));
+    vec4 d2=texture2D(tDrop,du*.8+vec2(.31,uT2*.018));float v2=d2.a*step(.6,d2.b);vec2 n=(d1.rg-.5)*v1+(d2.rg-.5)*v2;float em=.3+.7*smoothstep(.2,.55,length((vU-.5)*vec2(1.,.85)));n*=em;float dv=max(v1,v2)*uRain*em;
+    vec2 uv=vU-n*.05*uRain;vec3 c=texture2D(tDiffuse,uv).rgb;if(dv>.02){c=mix(c,(c+texture2D(tDiffuse,uv+vec2(.004,0)).rgb+texture2D(tDiffuse,uv-vec2(0,.004)).rgb)/3.,dv*.6);c*=1.-dv*.1*smoothstep(.2,.5,length(n)*2.);c+=vec3(.035)*dv*smoothstep(.1,.45,-n.y-n.x*.4);}
+    float l=dot(c,vec3(.299,.587,.114));vec3 m=uC*l*1.15+vec3(1.)*smoothstep(.9,2.4,l)*.35;
     vec2 d=vU-.5;d.y*=1.-uPt*.55;m*=1.-dot(d,d)*(1.25-uPt*.35);m*=1.+uPt*.35*(1.-smoothstep(.05,.55,vU.y));vec2 tq=vec2((vU.x-.5)*1.5,vU.y-.55);m*=1.-uTd*exp(-dot(tq,tq)*10.);m+=(h(vU*vec2(913.,577.)+floor(uT*12.)*.1)-.5)*.018;m*=1.-uD*.55;m+=uC*uF*.9+vec3(uF*.25);gl_FragColor=vec4(max(m,0.),1.);}`});
  comp.addPass(tint);comp.addPass(new G.OutputPass());
  // 화면 크기 · 카메라: 가로는 길 건너 건물을 정면으로, 세로는 뒤로 물러나 넓게
@@ -242,7 +267,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   // 날씨 · 하늘 · 안개
   rainK=Math.max(0,1-P*1.6)*(1-D*.3);rainM.uniforms.uT.value=t;rainM.uniforms.uA.value=Math.max(0,.55-P*.9)*(1-D*.3);skyM.uniforms.uP.value=P;
   const fd=.011+.012*(1-P)+.01*D;S.fog.density=fd;fogU.uFogD.value=fd;const fc=(.018+.03*P)*(1-D*.8);S.fog.color.setRGB(fc,fc*.97,fc*.92);fogU.uFogC.value.copy(S.fog.color);if(roadM)roadM.roughness=.18+.25*P;if(refl){refl.material.uniforms.uT.value=t;refl.material.uniforms.uWet.value=Math.max(.25,1-P*.55)}
-  kick=Math.max(0,kick-dt*3.2);bloom.strength=.45+.4*P+burst*.9+kick*(.25+.45*P);tint.uniforms.uC.value.copy(col);tint.uniforms.uT.value=t%10;ltn=Math.max(0,ltn-dt*2.6);tint.uniforms.uF.value=Math.max(0,burst-.55)*.9+kick*kick*.05*P+(ltn>.05?ltn*ltn*(Math.sin(t*47)>-.3?.45:.1)*(window.mdFx&&!mdFx.flash()?.12:1):0);tint.uniforms.uD.value=D;
+  kick=Math.max(0,kick-dt*3.2);bloom.strength=.45+.4*P+burst*.9+kick*(.25+.45*P);tint.uniforms.uC.value.copy(col);tint.uniforms.uT.value=t%10;tint.uniforms.uT2.value=t%2000;tint.uniforms.uAsp.value=W/Math.max(1,H);tint.uniforms.uRain.value+=(rainK*(opt.wall?.6:1)-tint.uniforms.uRain.value)*Math.min(1,dt*.8);ltn=Math.max(0,ltn-dt*2.6);tint.uniforms.uF.value=Math.max(0,burst-.55)*.9+kick*kick*.05*P+(ltn>.05?ltn*ltn*(Math.sin(t*47)>-.3?.45:.1)*(window.mdFx&&!mdFx.flash()?.12:1):0);tint.uniforms.uD.value=D;
   comp.render()}
  return {mood(v){if(v===target)return;SFX&&SFX.ev('mood',v,target);prevT=target;target=v;tChg=now()},
   pulse(s){kick=Math.max(kick,s||.6)},

@@ -88,15 +88,27 @@ window.mdCityPlus=function(C){const {T,S,cam,glowT,lite,HI,rnd,front,mid,back,fa
  if(typeof karPaint==='function'&&typeof KAR!=='undefined'&&!C.wall&&!petOff){const mk=fr=>{const c=document.createElement('canvas');c.width=KAR.w;c.height=KAR.h;karPaint(c,fr,false,[255,255,255]);const t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;return t};
   try{const tx={w1:mk('walk1'),w2:mk('walk2'),sit:mk('sit'),st:mk('stand')};const m=new T.MeshBasicMaterial({map:tx.st,transparent:true,alphaTest:.4,color:0x5a5a5a,fog:true}),h=.62,me=new T.Mesh(new T.PlaneGeometry(h*KAR.w/KAR.h,h),m);me.visible=false;S.add(me);
    const sh=new T.Mesh(new T.CircleGeometry(.3,16),new T.MeshBasicMaterial({color:0,map:glowT,transparent:true,opacity:.7,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.visible=false;S.add(sh);kar={me,m,sh,tx,h,on:false}}catch(e){kar=null}}
- function karUpd(dt,t,P,D){if(!kar)return;if(!kar.on){karT-=dt;if(karT>0||D>.2)return;karT=70+R_()*60;const dir=R_()<.5?1:-1,hw=Math.tan(cam.fov*Math.PI/360)*cam.aspect*(camZ()-C.zn)+1;Object.assign(kar,{on:true,dir,x:-dir*hw,hw,sitX:(R_()<.5?-1:1)*hw*(.45+R_()*.3),sat:0,st:0});kar.me.visible=kar.sh.visible=true}
-  const K=kar;let v=1.25,fr;if(!K.sat&&(K.sitX-K.x)*K.dir<0&&Math.abs(K.sitX-K.x)<.3){K.sat=1;K.st=0}
-  if(K.sat===1){K.st+=dt;v=0;fr=K.st<2.4?'sit':'st';if(K.st>2.9)K.sat=2}else fr=Math.floor(t*6.5)%2?'w1':'w2';
-  K.x+=K.dir*v*dt;K.m.map=K.tx[fr];K.me.position.set(K.x,K.h/2+(v?Math.abs(Math.sin(t*13))*.03:0),C.zn+.6);K.me.scale.x=K.dir>0?1:-1;K.me.quaternion.copy(cam.quaternion);K.sh.position.set(K.x,.015,C.zn+.6);
-  const lk=C.lamps.reduce((a,l)=>a+l.k*Math.exp(-((l.hx-K.x)**2+(l.hz-C.zn)**2)/30),0);K.m.color.setScalar(.22+Math.min(.5,lk*.45)+P*.15);
+ // 칼리 동작: 걷기 → 한 번 앉기 · 비 오면 가끔 멈춰서 몸 털기(물방울 튐) · 번개 치면 깜짝 놀라 폴짝 → 전력으로 뛰어감
+ const kSp={n:18,p:new Float32Array(54),v:new Float32Array(54),a:0};for(let i=1;i<54;i+=3)kSp.p[i]=-1;let kSpO=null;
+ if(kar){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(kSp.p,3));kSpO=new T.Points(g,new T.PointsMaterial({color:0xcfe0ff,size:.05,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));kSpO.frustumCulled=false;S.add(kSpO);
+  try{kar.tx.wow=(()=>{const c=document.createElement('canvas');c.width=KAR.w;c.height=KAR.h;karPaint(c,'wow',false,[255,255,255]);const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;return t})()}catch(e){kar.tx.wow=kar.tx.st}}
+ function karUpd(dt,t,P,D,rainK){if(!kar)return;if(!kar.on){karT-=dt;if(karT>0||D>.2)return;karT=70+R_()*60;const dir=R_()<.5?1:-1,hw=Math.tan(cam.fov*Math.PI/360)*cam.aspect*(camZ()-C.zn)+1;Object.assign(kar,{on:true,dir,x:-dir*hw,hw,sitX:(R_()<.5?-1:1)*hw*(.45+R_()*.3),sat:0,st:0,md:'walk',mt:0,shT:2+R_()*3,shN:0});kar.me.visible=kar.sh.visible=true}
+  const K=kar;K.mt+=dt;let v=1.25,fr,lift=0,wig=0;
+  if(K.md==='walk'){fr=Math.floor(t*6.5)%2?'w1':'w2';
+   if(!K.sat&&(K.sitX-K.x)*K.dir<0&&Math.abs(K.sitX-K.x)<.3){K.md='sit';K.mt=0;K.sat=1}
+   else if(rainK>.35&&K.shN<2&&(K.shT-=dt)<0){K.md='shake';K.mt=0;K.shN++;K.shT=3+R_()*4}}
+  if(K.md==='sit'){v=0;fr=K.mt<2.4?'sit':'st';if(K.mt>2.9){K.md='walk';K.mt=0}}
+  if(K.md==='shake'){v=0;fr='st';const k=K.mt<.15?K.mt/.15:K.mt>.85?Math.max(0,(1.05-K.mt)/.2):1;wig=Math.sin(K.mt*55)*.045*k;
+   if(K.mt>.2&&K.mt<.8&&R_()<dt*40){const i=(kSp.a++%kSp.n)*3;kSp.p[i]=K.x;kSp.p[i+1]=.35;kSp.p[i+2]=C.zn+.6;const an=R_()*6.283;kSp.v[i]=Math.cos(an)*1.6;kSp.v[i+1]=1+R_()*1.4;kSp.v[i+2]=Math.sin(an)*.8}
+   if(K.mt>1.05){K.md='walk';K.mt=0}}
+  if(K.md==='scare'){if(K.mt<.45){v=0;fr='wow';lift=Math.sin(K.mt/.45*Math.PI)*.32}else{v=4.2;fr=Math.floor(t*14)%2?'w1':'w2';lift=Math.abs(Math.sin(t*18))*.06}}
+  K.x+=K.dir*v*dt;K.m.map=K.tx[fr]||K.tx.st;K.me.position.set(K.x+wig,K.h/2+lift+(K.md==='walk'?Math.abs(Math.sin(t*13))*.03:0),C.zn+.6);K.me.scale.x=K.dir>0?1:-1;K.me.quaternion.copy(cam.quaternion);if(wig)K.me.rotateZ(wig*2.2);K.sh.position.set(K.x,.015,C.zn+.6);K.sh.scale.setScalar(1-lift*1.2);
+  const lk=C.lamps.reduce((a,l)=>a+l.k*Math.exp(-((l.hx-K.x)**2+(l.hz-C.zn)**2)/30),0);K.m.color.setScalar(.22+Math.min(.5,lk*.45)+P*.15+(K.md==='scare'&&K.mt<.3?.35:0));
   if(Math.abs(K.x)>K.hw+.5){K.on=false;K.me.visible=K.sh.visible=false}}
+ function karSpray(dt){if(!kSpO)return;let any=0;for(let i=0;i<kSp.n*3;i+=3){if(kSp.p[i+1]<=0)continue;any=1;kSp.v[i+1]-=9.8*dt;kSp.p[i]+=kSp.v[i]*dt;kSp.p[i+1]+=kSp.v[i+1]*dt;kSp.p[i+2]+=kSp.v[i+2]*dt;if(kSp.p[i+1]<=0)kSp.p[i+1]=-1}kSpO.material.opacity=any?.8:0;kSpO.geometry.attributes.position.needsUpdate=true}
  // 벽지 모드: 소리 없는 번개(가끔)
  let wlT=50+R_()*40;
- return {flash(k){if(R_()<.75)mkBolt();if(C.PEO&&C.PEO.gaze)C.PEO.gaze(AV.px,AV.pz)},
+ return {flash(k){if(R_()<.75)mkBolt();if(kar&&kar.on&&kar.md!=='scare'){kar.md='scare';kar.mt=0;if(R_()<.4)kar.dir*=-1}if(C.PEO&&C.PEO.gaze)C.PEO.gaze(AV.px,AV.pz)},
   update(t,dt,P,D,rainK,ltn,setL){
    if(C.wall&&rainK>.5&&D<.3){wlT-=dt;if(wlT<0){wlT=55+R_()*50;setL(.7+R_()*.3)}}
    const fd=fogU.uFogD.value,att=d=>Math.exp(-fd*fd*d*d*.55);
@@ -110,5 +122,5 @@ window.mdCityPlus=function(C){const {T,S,cam,glowT,lite,HI,rnd,front,mid,back,fa
    crosses.forEach(c=>{const on=P*(1-D)>c.th||D<.2;const fl=on&&Math.sin(t*19+c.ph)>.97?.3:1;const o=on?fl*att(c.d*.6):.0;c.cm.opacity=o;c.gl.material.opacity=o*.28});
    if(signM){signM.uniforms.uP.value=P;signM.uniforms.uD.value=D;signM.uniforms.uT.value=t}
    vend.forEach(v=>{const on=(1-D)*(.55+.45*P);v.fm.color.setScalar(.12+.75*on);v.gl.material.opacity=.12*on});
-   karUpd(dt,t,P,D)},
-  karNow(){karT=0;return !!kar},obs:OBS}};
+   karUpd(dt,t,P,D,rainK);karSpray(dt)},
+  karNow(){karT=0;return !!kar},karSt(){return kar&&kar.on?{md:kar.md,x:+kar.x.toFixed(2)}:null},obs:OBS}};

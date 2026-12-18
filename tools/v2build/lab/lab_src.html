@@ -424,13 +424,94 @@ const plane=(w,h,x,y,z,m,ry,rx)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m)
 const litSign=(tex,w,h,x,y,z,ry,op)=>plane(w,h,x,y,z,new T.MeshStandardMaterial({map:tex,transparent:true,opacity:op||1,depthWrite:false,roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-2}),ry);
 const sign=(tex,w,h,x,y,z,ry,op)=>plane(w,h,x,y,z,new T.MeshBasicMaterial({map:tex,transparent:true,opacity:op||1,depthWrite:false}),ry);
 
+// 구역별 풍화. 난수 상태를 건드리지 않고 시작할 때 한 번만 굽는다.
+// 한 텍스처에서 R은 높이, G는 거칠기, B는 금속성이다.
+const SURFACE=(()=>{
+ const size=HQ?384:192;
+ const style={top:'entry',maze:'service',b2:'service',e5:'flood',b3:'flood',e6:'burn',e7:'burn',lab:'lab',x:'lab'};
+ const profiles={
+  entry:[1.09,1.03,.94,.5],lab:[.98,1.01,1.03,.64],
+  service:[1,.95,.83,.84],flood:[.8,1.03,1.04,.31],burn:[.96,.85,.76,.96]
+ };
+ const family=k=>style[k.split('_')[0]]||'lab';
+ const cache=new Map(),floors=new Map();
+ const blank=(n,draw)=>ctex(n,n,draw,true);
+ function channels(n,fn){
+  const tex=blank(n,(g,w,h)=>{const im=g.createImageData(w,h),d=im.data;
+   for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){fn(d,i,x/w,y/h,x,y);d[i+3]=255}
+   g.putImageData(im,0,0)
+  });tex.colorSpace='';return tex
+ }
+ const noise=(x,y)=>NZ[(Math.imul(x,179)^Math.imul(y,367)^Math.imul(x*y,13))&4095];
+ // 5 m 단위. 줄눈에 남은 수분과 타일 표면의 반사를 분리한다.
+ const tile=channels(size,(d,i,u,v,x,y)=>{
+  const a=u*8%1,b=v*8%1,edge=Math.min(a,b,1-a,1-b);
+  const grain=noise(x,y),n=fbm(u*5,v*5,3,5),pool=sst(.49,.66,n+(grain-.5)*.034);
+  const joint=1-sst(.009,.047,edge);
+  d[i]=158-63*joint+12*(grain-.5)+15*(n-.5);
+  d[i+1]=233-142*pool-34*joint;d[i+2]=0
+ });
+ function floor(k,base){
+  const id=family(k)+':'+base.map.repeat.x+':'+base.map.repeat.y;
+  if(!floors.has(id)){
+   const p=profiles[family(k)],m=base.clone(),t=tile.clone();
+   t.repeat.copy(base.map.repeat);t.needsUpdate=true;
+   m.bumpMap=m.roughnessMap=t;m.roughness=p[3];m.bumpScale=.32;
+   m.color.multiply(new T.Color().setRGB(...p.slice(0,3)));floors.set(id,m)
+  }
+  return floors.get(id)
+ }
+ // 이음매를 타고 번지는 산화물과 물때. 물이 빠진 높이에서만 하얀 결정이 남는다.
+ function wall(k){
+  const name=family(k);
+  if(cache.has(name))return cache.get(name);
+  const p=profiles[name],m=M.wall.clone();
+  const diffuse=blank(size,(g,w,h)=>g.drawImage(wallTex.image,0,0,w,h));
+  const g=diffuse.image.getContext('2d'),im=g.getImageData(0,0,size,size),c=im.data;
+  const map=channels(size,(d,i,u,v,x,y)=>{
+   const grain=noise(x,y),a=vn(7*u,6*v,7,6),b=vn(51*u,23*v,51,23);
+   const flake=grain*.18+a*.44+b*.38;
+   const stream=vn(41*u+Math.sin(v*14)*.09,1.7*v,41,0);
+   const line=v-.706-(a-.5)*.055-(grain-.5)*.017;
+   const salt=name==='flood'?1-sst(.002,.026,Math.abs(line)):0;
+   const wet=name==='flood'?sst(-.018,.038,line)*.93:sst(.64,.88,stream+.23*v)*.52;
+   const joint=Math.min(u,1-u,Math.abs(.5-u));
+   const streak=sst(.63,.85,stream+b*.13)*(1-sst(.16,.88,v));
+   const rust=(name==='service'?1:name==='flood'?.64:.24)*Math.min(1,streak+(1-sst(0,.059,joint))*sst(.33,.62,flake));
+   const heat=name==='burn'?sst(.33,.68,.66-v*.55+(a-.5)*.52+.13*b+.1*stream):0;
+   const peel=sst(.62,.695,flake)*sst(.65,.72,v)*(name==='service'?1:.45);
+   const edge=salt*58+peel*32;
+   for(let j=0;j<3;j++)c[i+j]=(c[i+j]*p[j]*(1-.4*wet-.66*heat)+edge)*(1-.75*rust)+rust*(j===0?99:j===1?42:16);
+   d[i]=105+c[i+1]*.53-22*peel+15*salt+9*(grain-.5);
+   d[i+1]=clamp(215-152*wet+23*rust+18*heat,50,255);d[i+2]=0
+  });
+  g.putImageData(im,0,0);m.map=diffuse;m.bumpMap=m.roughnessMap=map;m.roughness=1;m.bumpScale=.44;
+  cache.set(name,m);return m
+ }
+ const pipe=M.pipe.clone();
+ const steel=channels(192,(d,i,u,v,x,y)=>{
+  const pit=noise(x,y),n=fbm(6*u,9*v,3,6,9),rim=Math.min(v,1-v);
+  const oxide=sst(.49,.66,n+.14*(1-sst(.012,.09,rim))+.09*(pit-.5));
+  d[i]=140+oxide*41+pit*14;d[i+1]=88+oxide*154;d[i+2]=225-210*oxide
+ });
+ pipe.map=blank(192,(g,w,h)=>{
+  const im=steel.image.getContext('2d').getImageData(0,0,w,h),d=im.data;
+  for(let i=0;i<d.length;i+=4){const t=(d[i+1]-88)/154,f=d[i]%11;d[i]=71+51*t+f;d[i+1]=81-29*t+f;d[i+2]=76-53*t+f}
+  g.putImageData(im,0,0)
+ });
+ pipe.color.setHex(0xffffff);pipe.roughness=pipe.metalness=1;
+ pipe.roughnessMap=pipe.bumpMap=pipe.metalnessMap=steel;pipe.bumpScale=.19;
+ return {wall,floor,pipe,family}
+})();
+M.pipe=SURFACE.pipe;
+
 // ───────── 벽, 바닥, 천장
 {const walls=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ch=MAP[r][c];if(ch!=='#'&&ch!=='D')continue;let lo=1e9,hi=-1e9;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const f=cellFC(r+dr,c+dc);if(f){lo=Math.min(lo,f[0]);hi=Math.max(hi,f[1])}}if(hi<lo)continue;for(let y=lo;y<hi-.01;y+=H)walls.push([c*S,r*S,y,Math.min(H,hi-y)])}
  const wg=new T.BoxGeometry(S,H,S),o=new T.Object3D(),wb={};
  walls.forEach(p=>{const c=Math.round(p[0]/S),r=Math.round(p[1]/S),rs=new Set();for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(cellFC(r+dr,c+dc))rs.add(REGOF((c+dc)*S,(r+dr)*S))}const k=(rs.size===1?[...rs][0]:'x')+'_'+(c>>3)+'_'+(r>>3);(wb[k]=wb[k]||[]).push(p)});
- for(const k in wb){const L=wb[k],im=new T.InstancedMesh(wg,M.wall,L.length);L.forEach((p,i)=>{o.position.set(p[0],p[2]+p[3]/2,p[1]);o.scale.set(1,p[3]/H,1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.computeBoundingSphere();scene.add(im)}
- const W=15*S,D=20*S;plane(W,D,W/2-S/2,0,D/2-S/2,M.floor,0,-Math.PI/2);plane(W,D,W/2-S/2,H,D/2-S/2,M.ceil,0,Math.PI/2);
- {const ww=12*S,wd=11*S,fT=floorTex.clone(),cT=ceilTex.clone();fT.repeat.set(12/2,11/2);cT.repeat.set(12/2,11/2);fT.needsUpdate=cT.needsUpdate=true;const fm=M.floor.clone(),cm=M.ceil.clone();fm.map=fm.bumpMap=fT;cm.map=cm.bumpMap=cT;plane(ww,wd,15*S-S/2+ww/2,0,9*S-S/2+wd/2,fm,0,-Math.PI/2);plane(ww,wd,15*S-S/2+ww/2,H,9*S-S/2+wd/2,cm,0,Math.PI/2)}
+ for(const k in wb){const L=wb[k],im=new T.InstancedMesh(wg,SURFACE.wall(k),L.length);L.forEach((p,i)=>{o.position.set(p[0],p[2]+p[3]/2,p[1]);o.scale.set(1,p[3]/H,1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.computeBoundingSphere();scene.add(im)}
+ const W=15*S,D=20*S;plane(W,D,W/2-S/2,0,D/2-S/2,SURFACE.floor("lab",M.floor),0,-Math.PI/2);plane(W,D,W/2-S/2,H,D/2-S/2,M.ceil,0,Math.PI/2);
+ {const ww=12*S,wd=11*S,fT=floorTex.clone(),cT=ceilTex.clone();fT.repeat.set(12/2,11/2);cT.repeat.set(12/2,11/2);fT.needsUpdate=cT.needsUpdate=true;const fm=M.floor.clone(),cm=M.ceil.clone();fm.map=fm.bumpMap=fT;cm.map=cm.bumpMap=cT;plane(ww,wd,15*S-S/2+ww/2,0,9*S-S/2+wd/2,SURFACE.floor("lab",fm),0,-Math.PI/2);plane(ww,wd,15*S-S/2+ww/2,H,9*S-S/2+wd/2,cm,0,Math.PI/2)}
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ch=MAP[r][c],x=c*S,z=r*S;
   if(ch==='W'){let nx=0,nz=0,f=null;[[0,1],[0,-1],[1,0],[-1,0]].forEach(([dc,dr])=>{const q=cellFC(r+dr,c+dc);if(q&&!f){f=q;nx=dc;nz=dr}});if(f){const fy=f[0],top=f[1],ry=nx?Math.PI/2:0;box(S,1,S,x,fy+.5,z,M.wall);box(S,top-fy-2.6,S,x,(fy+2.6+top)/2,z,M.wall);plane(S,1.6,x,fy+1.8,z,M.glass,ry);box(.08,1.6,.08,x,fy+1.8,z,M.metal);WIN.push([x,z,nx,nz,fy])}}
   if(ch==='G'){box(S,.6,S,x,.3,z,M.wall);box(S,.25,S,x,H-.125,z,M.wall);plane(S,H-.85,x,.6+(H-.85)/2,z,M.glass);box(.1,H-.85,.1,x+S/2,.6+(H-.85)/2,z,M.metal);}
@@ -441,7 +522,7 @@ const sign=(tex,w,h,x,y,z,ry,op)=>plane(w,h,x,y,z,new T.MeshBasicMaterial({map:t
   const f0={},f1={};for(let r=9;r<ROWS;r++)for(let c=0;c<COLS;c++){if(r<20&&c<27)continue;const ch=MAP[r][c],k=REGOF(c*S,r*S)+'_'+(c>>3)+'_'+(r>>3);if(ch==='.')(f0[k]=f0[k]||[]).push([c*S,r*S]);else if(ch===',')(f1[k]=f1[k]||[]).push([c*S,r*S])}
   const fT=floorTex.clone(),cT=ceilTex.clone();fT.repeat.set(1,1);cT.repeat.set(1,1);fT.needsUpdate=cT.needsUpdate=true;
   const fm=M.floor.clone(),cm=M.ceil.clone();fm.map=fm.bumpMap=fT;cm.map=cm.bumpMap=cT;const lm=fm.clone();lm.color.setHex(0xa39d90);lm.roughness=.55;
-  for(const k in f0){quads(f0[k],0,1,fm);quads(f0[k],H,0,cm)}for(const k in f1){quads(f1[k],LV,1,lm);quads(f1[k],LV+LH,0,cm)}}}
+  for(const k in f0){quads(f0[k],0,1,SURFACE.floor(k,fm));quads(f0[k],H,0,cm)}for(const k in f1){quads(f1[k],LV,1,SURFACE.floor(k,lm));quads(f1[k],LV+LH,0,cm)}}}
 
 // ───────── 조명 (형광등 + 비상등 + 노심)
 const lights=[];
@@ -1124,6 +1205,42 @@ vtube(33,LV+LH,123,0xcfeedd,3,{flick:true});vtube(49,LV+LH,127.5,0,0,{dead:true}
  vtube(41.25,LV/2+H+.011,(STZ0+STZ1)/2,0xbfe6d0,2.2,{flick:true,ry:Math.PI/2,rz:-Math.atan2(LV,STZ1-STZ0)});
  // 계단 밑: 위로 가는 길 표시
  litSign(signTex('↑ 지상 출구','#b9b39c',null,64),1.5,.38,37.4,2.3,STZ0-.02,Math.PI,.8)}
+
+// 깨진 벽의 단면과 철근. 벽에서 10cm 안쪽에 붙여 이동 판정과 분리한다.
+function exposedWall(x,y,z,ry,key){
+ const group=new T.Group();group.userData.noCol=1;group.name='exposed-concrete';
+ group.position.set(x,y,z);group.rotation.y=ry;
+ const stone=M.wall.clone();stone.color.setHex(0x959184);
+ const inset=new T.MeshStandardMaterial({color:0x181916,roughness:1});
+ const count=24,ring=[],points=[],uv=[],index=[];
+ for(let i=0;i<count;i++){
+  const a=i*2*Math.PI/count,r=.73+.31*NZ[(i*79+key*137)&4095];
+  const px=.74*r*Math.cos(a),py=.38*r*Math.sin(a)+.16*px;
+  ring.push([px,py]);
+  points.push(px,py,.009,px*1.15,py*1.19,.045+.035*NZ[(i*53+key)&4095],px*1.28,py*1.35,.004);
+  uv.push(px+.5,py+.5,px*1.15+.5,py*1.19+.5,px*1.28+.5,py*1.35+.5)
+ }
+ for(let i=0;i<count;i++)for(let j=0;j<2;j++){
+  const a=i*3+j,b=(i+1)%count*3+j;index.push(a,a+1,b,b,a+1,b+1)
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ geo.setIndex(index);geo.computeVertexNormals();add(group,geo,stone,0,0,0);
+ const hole=new T.CircleGeometry(1,count),p=hole.attributes.position;
+ ring.forEach(([x,y],i)=>p.setXYZ(i+1,x*1.06,y*1.06,0));p.setXYZ(count+1,ring[0][0]*1.06,ring[0][1]*1.06,0);
+ add(group,hole,inset,0,0,.007);
+ for(let i=-2;i<=2;i++){
+  const x=i*.21,h=.72-.07*Math.abs(i);
+  add(group,new T.CylinderGeometry(.015,.015,h,7),SURFACE.pipe,x,.16*x,.027,0,0,.033*i);
+  for(let j=-2;j<=2;j++)add(group,new T.CylinderGeometry(.018,.018,.012,7),SURFACE.pipe,x,.16*x+j*.085,.027,0,0,-.14)
+ }
+ add(group,new T.CylinderGeometry(.019,.019,1.39,8),SURFACE.pipe,0,0,.05,0,0,Math.PI/2+.15);
+ mergeKids(group);scene.add(group);return group
+}
+const breaches=[[39,16,-1,2.28],[37,9,-1,2.19],[21,22,-1,2.06],[10,12,-1,2.38],[21,36,-1,2.14],[40,50,-1,2.2]];
+breaches.forEach(([r,c,dr,y],i)=>{
+ if(MAP[r][c]==='.'&&MAP[r+dr][c]==='#')exposedWall(c*S,y,(r+dr*.5)*S,dr<0?0:Math.PI,i+1)
+});
 
 // 응답이 없던 4번 센서. 계단을 지나친 뒤에만 고개를 돌린다.
 const stairSensor=(()=>{

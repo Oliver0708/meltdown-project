@@ -43,3 +43,20 @@ for(const rate of [22050,44100,48000]){
  }
  console.log('PASS breathing',rate,'Hz, 15/30/60/120 fps')
 }
+// 같은 출력 레벨에서 필터를 지나는 들숨이 배기음보다 밝은지 확인한다.
+for(const rate of [22050,44100,48000]){
+ const bank=gen(rate,['rinh','rexh','shake'])
+ function edge(samples){
+  let diff=0,power=0
+  for(const a of samples){
+   assert(Math.abs(a.at(-1))<1e-5)
+   for(let i=1;i<a.length;i++){
+    diff+=(a[i]-a[i-1])**2;power+=a[i]**2
+   }
+  }
+  return Math.sqrt(diff/power)
+ }
+ assert(edge(bank.rinh)>1.25*edge(bank.rexh))
+ assert(edge(bank.shake)<edge(bank.rinh))
+ console.log('PASS mask airflow',rate)
+}

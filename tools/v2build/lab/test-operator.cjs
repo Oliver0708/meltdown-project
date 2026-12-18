@@ -25,7 +25,7 @@ const stub=`
 for(const fps of [15,30,60,120]){
  const {r,e,pose,ent}=vm.runInNewContext(setup+stub+model+motion+
   ';({r:operatorRig,e:EN,pose,ent})',{T,G,window,HQ:fps>30})
- assert.equal(r.boots.length,2);assert.equal(r.claws.length,15)
+ assert.equal(r.boots.length,2);assert.equal(r.claws.length,15);assert.equal(r.links.length,9)
  for(const b of r.boots)assert.equal(b.children.length,3)
  let t=0,high=0,min=Infinity
  const dt=1/fps
@@ -34,6 +34,16 @@ for(const fps of [15,30,60,120]){
   for(let i=0;i<fps*2;i++){
    t+=dt;pose(t,dt,v*dt,!v,8,0,8,true);ent.updateMatrixWorld(true)
    high=Math.max(high,r.snap)
+   assert(Number.isFinite(r.tails.rotation.x))
+   for(const {x,p,rest} of r.links){
+    assert.equal(p.count,200)
+    const off=p.count-8
+    const point=new T.Vector3(p.getX(off),p.getY(off),p.getZ(off))
+    const head=ent.children.find(c=>c.name==='head')
+    point.applyMatrix4(head.matrix)
+    assert(point.distanceTo(new T.Vector3(x,1.68,-.088))<.021)
+    assert.equal(p.getX(0),rest[0])
+   }
    let low=Infinity
    for(const b of r.boots){
     const point=new T.Vector3(0,-.138,0).applyMatrix4(b.matrixWorld)

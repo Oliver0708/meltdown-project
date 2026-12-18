@@ -2024,25 +2024,32 @@ if(HQ)scene.children.slice(_nPre).forEach(c=>{if(FAKES.some(f=>f.g===c))return;c
 // 제13 운전자 전용. 고정 부품만 합치고 가동부는 독립된 축을 유지한다.
 const operatorRig={claws:[],boots:[],stride:0,run:0,alert:0,mode:'off'};
 function operatorHelmet(parent,steel,rust,seal){
- const frame=new T.Group(),jaw=new T.Group();parent.add(frame,jaw);
- operatorRig.jaw=jaw;jaw.position.set(0,-.112,.136);
- const bar=(g,m,w,h,d,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),m,x,y,z);
- // 차광판, 유리 양쪽 잠금쇠, 왼쪽의 깨진 세라믹 절연체
- bar(frame,steel,.218,.014,.065,0,.104,.151).rotation.x=-.11;
- for(const side of [-1,1]){
-  bar(frame,seal,.017,.2,.028,.099*side,-.005,.15);
-  for(const y of [-.073,.063]){
-   bar(frame,rust,.034,.024,.019,side*.105,y,.163);
-   add(frame,new T.CylinderGeometry(.006,.006,.008,6),steel,.105*side,y,.175,Math.PI/2)
-  }
-  add(frame,new T.CylinderGeometry(.048,.048,.029,12),steel,.13*side,.012,0,0,0,Math.PI/2);
-  for(let i=0;i<(side<0?2:4);i++)
-   add(frame,new T.CylinderGeometry(.026,.026,.006,10),rust,side*(.148+i*.009),.012,0,0,0,Math.PI/2)
+ const jaw=new T.Group();parent.add(jaw);operatorRig.jaw=jaw;
+ // 철모의 앞면을 눌러 깊은 검은 유리창과 겹치지 않게 한다.
+ const shell=lathe([[.001,-.15],[.079,-.147],[.11,-.081],[.132,.042],[.124,.096],[.098,.139],[.059,.161],[.001,.172]],24);
+ const p=shell.attributes.position;
+ for(let i=0;i<p.count;i++){
+  const h=p.getY(i),x=p.getX(i),z=p.getZ(i);
+  p.setZ(i,Math.min(.127+h*.22,z*1.28)-.016);
+  p.setY(i,h+(z>0?.009*Math.cos(x*25):0))
  }
- bar(jaw,seal,.157,.052,.027,0,-.024,.008);
- for(let i=-3;i<=3;i++)bar(jaw,steel,.009,.041,.014,i*.021,-.024,.026).rotation.z=i*.035;
- for(const side of [-1,1])bar(jaw,steel,.019,.055,.034,side*.085,-.021,0);
- mergeKids(frame);mergeKids(jaw)
+ shell.computeVertexNormals();add(parent,crumple(shell,.006,3),steel,0,0,0);
+ const seam=(pts,r,m)=>hose(pts,r,m,parent);
+ seam([[0,.101,-.14],[0,.161,-.07],[0,.176,0],[0,.149,.086],[0,.088,.153]],.004,rust);
+ for(const side of [-1,1]){
+  const x=side*.062;
+  seam([[x*.82,-.133,.153],[x,-.027,.161],[x*1.08,.078,.168],[x*1.44,.089,.135],[x*1.94,.06,.043]],.008,steel);
+  seam([[x*.94,-.118,.14],[x*1.85,-.063,.068],[x*2.08,.025,-.025],[x*1.74,.093,-.10]],.004,rust);
+  for(let k=0;k<5;k++)add(parent,new T.CylinderGeometry(.005,.006,.006,6),rust,side*(.113+.017*Math.sin(k*.72)),k*.04-.082,.023,0,0,Math.PI/2);
+  add(parent,RB(.04,.212,.055,.013),steel,side*.077,-.021,.122,0,side*.5,-side*.065);
+ }
+ add(parent,RB(.154,.027,.056,.012),steel,0,.091,.146,.18,0,.035);
+ add(parent,RB(.129,.225,.035,.009),seal,0,-.026,.129);
+ add(parent,RB(.105,.207,.01,.004),E13.glass,0,-.024,.148);
+ jaw.position.set(0,-.13,.131);
+ add(jaw,RB(.116,.024,.036,.008),steel,0,-.006,0);
+ for(let i=-3;i<=3;i++)add(jaw,new T.BoxGeometry(.006,.012,.004),seal,i*.013,-.005,.019);
+ mergeKids(jaw)
 }
 function operatorBoot(knee){
  // 솔과 앞코를 정강이에서 분리해 발목을 축으로 회전시킨다.
@@ -2052,6 +2059,21 @@ function operatorBoot(knee){
   m.position.y-=ankle.position.y;ankle.add(m)
  }
  knee.add(ankle);operatorRig.boots.push(ankle)
+}
+const collarTarget=new T.Vector3(),collarInv=new T.Matrix4();
+function operatorCables(){
+ const rig=operatorRig;
+ eHead.updateMatrix();collarInv.copy(eHead.matrix).invert();
+ for(const {x,p,rest} of rig.links){
+  collarTarget.set(x,1.68,-.088).applyMatrix4(collarInv);
+  const dx=collarTarget.x-x,dy=collarTarget.y+.044,dz=collarTarget.z+.278;
+  // hose는 24개 길이 구간, 한 고리당 8개 정점. 마지막 고리만 등판에 고정한다.
+  for(let j=1;j<=24;j++){
+   const u=j/24,w=u*u*(3-2*u);
+   for(let i=j*8;i<j*8+8;i++)p.setXYZ(i,rest[i*3]+dx*w,rest[i*3+1]+dy*w,rest[i*3+2]+dz*w)
+  }
+  p.needsUpdate=true
+ }
 }
 function operatorMotion(t,dt,moved,still,chase){
  const r=operatorRig;
@@ -2065,6 +2087,9 @@ function operatorMotion(t,dt,moved,still,chase){
  r.run+=((chase?1:0)-r.run)*(1-Math.exp(-dt*7));
  r.snap=Math.sin(Math.PI*r.alert)*r.alert;
  r.breath=Math.sin(t*Math.PI*2*EN.bfq);
+ const lag=1-Math.exp(-dt*5);
+ r.tails.rotation.z+=(Math.sin(EN.ph-.8)*.16*r.stride+.016*r.breath-r.tails.rotation.z)*lag;
+ r.tails.rotation.x+=(.09*r.run+.047*r.stride*Math.cos(2*EN.ph)-r.tails.rotation.x)*lag;
  r.jaw.rotation.x=-.08-.07*r.breath-.34*r.snap-.18*EN.reachK;
  for(const q of r.claws){
   const curl=.11+.09*Math.sin(t*2.2+q.i*.7)+.35*r.snap+.18*r.run+
@@ -2082,7 +2107,7 @@ function operatorFeet(){
  for(let i=0;i<2;i++){
   const hip=eLegs[i][0],knee=eLegs[i][1],ankle=r.boots[i];
   const phase=EN.ph+i*Math.PI,swing=Math.max(0,-Math.sin(phase));
-  const lift=r.stride*swing*swing*((i?.103:.047)+r.run*.085);
+  const lift=r.stride*swing*swing*((i?.047:.103)+r.run*.085);
   const stride=r.stride*(.31+.064*r.run);
   const height=ent.position.y-floor+nx*hip.position.x+ny*hip.position.y;
   const down=clamp((height-.138*Math.hypot(nx,len)-lift)/len,.22,A+B-.001);
@@ -2099,64 +2124,107 @@ function operatorFeet(){
 // 2.3m 마른 몸이 앞으로 굽었다. 네모난 철 얼굴판 안에 녹색 점, 머리 뒤로 늘어진 케이블 다발, 가슴에 희미하게 빛나는 13번 철판,
 // 한 손은 사람 손, 한 손은 기계 갈퀴 손, 한 다리는 금속 보조대, 무거운 군화, 겹겹이 해진 천
 {const _s13=seed;seed=13131313;const R1=()=>rnd();
- const cSuit=eSuit.clone();cSuit.color.set(0x5d5f55);cSuit.roughness=.74;
+ const cSuit=eSuit.clone();cSuit.color.set(0x68645a);cSuit.roughness=.87;
  const cLeather=eRub.clone();cLeather.color.set(0x4a443c);cLeather.roughness=.42;
- const cMetal=eTank.clone();cMetal.color.set(0x4e4c46);cMetal.roughness=.4;cMetal.metalness=.78;
+ const cMetal=eTank.clone();cMetal.color.set(0x918d7f);cMetal.roughness=.4;cMetal.metalness=.58;
  const cRust=eTank.clone();cRust.color.set(0x5e4838);cRust.roughness=.72;cRust.metalness=.4;
  const cSkin=new T.MeshStandardMaterial({color:0x6a6156,roughness:.5,metalness:0,bumpMap:suitBump,bumpScale:.5});
- const cCable=new T.MeshStandardMaterial({color:0x121311,roughness:.32,metalness:.35});
+ const cCable=new T.MeshStandardMaterial({color:0x21201d,roughness:.35,metalness:.35});
  const cGlass=new T.MeshStandardMaterial({color:0x030403,roughness:.06,metalness:.7});E13.glass=cGlass;
- const cDot=new T.MeshBasicMaterial({color:0x3ccf6a,transparent:true,opacity:.9});const cDot2=cDot.clone();
+ const cDot=new T.MeshBasicMaterial({color:0x87a847,transparent:true,opacity:.68});const cDot2=cDot.clone();
  const swap=new Map([[eSuit,cSuit],[eRub,cLeather],[eTank,cMetal],[eTape,cRust],[eWet,cLeather]]);
  ent.traverse(m=>{if(m.isMesh&&swap.has(m.material))m.material=swap.get(m.material)});
  // 방독면, 후드, 공기통, 호스는 걷어낸다
  eHead.children.forEach(c=>c.visible=false);
  ent.children.forEach(c=>{if(c.isGroup&&Math.abs(c.position.y-1.27)<.01&&Math.abs(c.position.z+.2)<.01)c.visible=false;if(c.isMesh&&c.geometry&&c.geometry.type==='TubeGeometry')c.visible=false});
  // 머리: 찌그러진 철 투구, 네모난 검은 얼굴판, 그 안에 비뚤게 박힌 녹색 점
- const hm=new T.Group();hm.position.set(0,.1,-.01);eHead.add(hm);operatorHelmet(hm,cMetal,cRust,cCable);
- add(hm,crumple(RB(.25,.33,.29,.07),.008,2),cMetal,0,0,0);
- 
- 
- for(let k=0;k<9;k++){const y=-.13+k*.034;add(hm,new T.SphereGeometry(.006,5,4),cRust,.126,y,.06);add(hm,new T.SphereGeometry(.006,5,4),cRust,-.126,y,.04)}
- add(hm,RB(.19,.23,.02,.012),cMetal,0,-.01,.145);add(hm,RB(.165,.205,.012,.008),cGlass,0,-.01,.152);
- E13.dots=[];[[-.04,.06],[.035,.07],[-.03,.025],[.045,.02],[-.045,-.02],[.03,-.035],[0,-.07],[-.02,.085]].forEach((q,i)=>{const o=add(hm,new T.SphereGeometry(.0075,6,5),i%3?cDot:cDot2,q[0],q[1]-.01,.159);o.userData.noCol=1;E13.dots.push(o)});
+ const hm=new T.Group();hm.position.set(0,.1,-.01);hm.scale.set(1.045,.87,1);eHead.add(hm);operatorHelmet(hm,cMetal,cRust,cCable);
+ E13.dots=[];[[-.013,.048],[.008,.005],[-.016,-.033],[.013,-.065],[.002,-.097]].forEach(([x,y],i)=>{
+  const o=add(hm,new T.SphereGeometry(i===2?.0048:.003,6,5),i%2?cDot:cDot2,x,y,.155);
+  o.userData.noCol=1;E13.dots.push(o)
+ });
  add(eHead,new T.CylinderGeometry(.093,.101,.05,18,1,true),cRust,0,-.122,-.02).material=(()=>{const m=cRust.clone();m.side=T.DoubleSide;return m})();add(eHead,new T.TorusGeometry(.098,.006,5,18),cMetal,0,-.098,-.02,Math.PI/2,0,0);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;add(eHead,new T.SphereGeometry(.0065,5,4),cMetal,Math.cos(a)*.102,-.122,-.02+Math.sin(a)*.102)}
  mergeKids(hm);
  window.__eBel=1;eTw.material=new T.MeshStandardMaterial({color:0x23211e,roughness:.5,metalness:.05,bumpMap:suitBump,bumpScale:.25});eTwUpd();
- // 머리 뒤에서 나와 등을 따라 늘어진 케이블
- for(let k=0;k<7;k++){const x=(k-3)*.025;hose([[x,.06,-.15],[x*1.3,-.02,-.2],[x*1.5,-.12,-.19]],.009+R1()*.006,cCable,eHead)}
- for(let k=0;k<13;k++){const x=(k-6)*.024+(R1()-.5)*.02,lo=k%4===0?.48+R1()*.15:.82+R1()*.2,o=(R1()-.5)*.06;
-  hose([[x*.6,1.6,-.12],[x*1.1,1.5,-.2+o*.3],[x*1.6+o,1.3,-.23-R1()*.03],[x*1.9+o,1.08,-.22],[x*2.1+o*1.5,lo,-.19-R1()*.04]],.008+R1()*.008,cCable,ent)}
- [1.47,1.22].forEach(y=>{const o=add(ent,new T.TorusGeometry(.11,.012,6,16),cRust,0,y,-.22,Math.PI/2,0,0);o.scale.set(1.2,.6,1)});
+ // 고정된 등판과 그 아래 자유롭게 흔들리는 케이블 끝을 분리한다.
+ const pack=new T.Group(),tails=new T.Group();ent.add(pack,tails);
+ tails.position.set(0,1.15,-.257);operatorRig.tails=tails;
+ add(pack,RB(.282,.41,.083,.02),cMetal,0,1.339,-.166);
+ for(const s of [-1,1]){
+  add(pack,RB(.046,.45,.05,.01),cLeather,s*.128,1.345,-.214);
+  for(let i=0;i<5;i++)add(pack,new T.CylinderGeometry(.011,.011,.009,6),cRust,s*.127,1.17+i*.084,-.243,Math.PI/2);
+  hose([[s*.12,1.28,-.194],[s*.17,1.54,-.14],[s*.153,1.58,.073],[s*.127,1.41,.16],[s*.134,.974,.125]],.024,cLeather,pack);
+  add(pack,RB(.057,.064,.026,.007),cRust,s*.137,1.18,.148);
+  for(const y of [1.53,1.485])hose([[s*.154,y,-.109],[s*.192,y+.022,.063],[s*.14,y-.065,.19],[s*.04,y-.071,.196]],.016,cCable,pack);
+ }
+ operatorRig.links=[];
+ for(let k=0;k<9;k++){
+  const x=(k-4)*.023,depth=.018*Math.cos(k*2.1),radius=.012+(k%3)*.003;
+  const collar=hose([[x*.66,.098,-.13],[x,.08,-.215],[x*1.2,-.035,-.269],[x,-.044,-.278]],radius,cCable,eHead);
+  collar.frustumCulled=false;
+  const p=collar.geometry.attributes.position;
+  operatorRig.links.push({x,p,rest:p.array.slice()});
+  hose([[x,1.68,-.088],[x*1.24,1.59,-.207],[x*1.39,1.38,-.283+depth],[x,1.15,-.257]],radius,cCable,pack);
+  const end=-.55-(k%4)*.118;
+  hose([[x,0,0],[x*1.35,-.22,-.071+depth],[x*1.63,-.41,-.092],[x*1.48+.03,end,-.01],[x*.9+.03,end+.034,.078]],radius*.86,cCable,tails);
+  for(const y of [-.206,-.404])add(tails,new T.CylinderGeometry(radius*1.22,radius*1.22,.024,8),cMetal,x*(y<-.3?1.63:1.35),y,y<-.3?-.092:-.071+depth)
+ }
+ for(const y of [1.16,1.34])add(pack,RB(.264,.034,.042,.005),cRust,0,y,-.306);
+ mergeKids(pack);mergeKids(tails);
  // 가슴 13번 철판: 바랜 판 뒤에서 희미하게 빛난다
- const pT=ftex(ctex(128,88,(g,w,h)=>{g.fillStyle='#8d977f';g.fillRect(0,0,w,h);pix(g,w,h,(u,v,c)=>{const n=fbm(u*8,v*6,3);const k=.55+n*.5;c[0]*=k;c[1]*=k;c[2]*=k*.95;const dirt=sst(.5,.8,fbm(u*3+4,v*3,3));c[0]=lerp(c[0],40,dirt);c[1]=lerp(c[1],38,dirt);c[2]=lerp(c[2],30,dirt)});g.font=`700 58px ${GOTH}`;g.textAlign='center';g.fillStyle='rgba(16,18,14,.9)';g.fillText('13',w/2,h*.76);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4)},false));
- const pM=new T.MeshStandardMaterial({map:pT,emissive:0x8fb08c,emissiveMap:pT,emissiveIntensity:.28,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2});E13.plate=pM;
- const pl=new T.Group();pl.position.set(.02,1.37,.172);pl.rotation.set(-.12,.08,.02);ent.add(pl);add(pl,RB(.135,.1,.016,.006),cMetal,0,0,0);add(pl,new T.PlaneGeometry(.112,.077),pM,0,0,.0085).userData.noCol=1;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(q=>add(pl,new T.SphereGeometry(.006,5,4),cRust,q[0]*.057,q[1]*.039,.009));
+ const pT=ftex(ctex(128,88,(g,w,h)=>{g.fillStyle='#292820';g.fillRect(0,0,w,h);pix(g,w,h,(u,v,c)=>{const n=fbm(u*8,v*6,3);const k=.55+n*.5;c[0]*=k;c[1]*=k;c[2]*=k*.95;const dirt=sst(.5,.8,fbm(u*3+4,v*3,3));c[0]=lerp(c[0],40,dirt);c[1]=lerp(c[1],38,dirt);c[2]=lerp(c[2],30,dirt)});g.font=`700 58px ${GOTH}`;g.textAlign='center';g.fillStyle='#f0e8b7';g.fillText('13',w/2,h*.76);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4)},false));
+ const pM=new T.MeshStandardMaterial({map:pT,emissive:0xffe8a8,emissiveMap:pT,emissiveIntensity:.78,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2});E13.plate=pM;
+ const pl=new T.Group();pl.position.set(.095,1.37,.205);pl.scale.set(1.32,1.16,1);pl.rotation.set(-.12,.08,.02);ent.add(pl);add(pl,RB(.135,.1,.016,.006),cMetal,0,0,0);add(pl,new T.PlaneGeometry(.112,.077),pM,0,0,.0085).userData.noCol=1;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(q=>add(pl,new T.SphereGeometry(.006,5,4),cRust,q[0]*.057,q[1]*.039,.009));
  hose([[.06,1.33,.17],[.1,1.25,.16],[.09,1.12,.155]],.006,cCable,ent);
  // 허리띠와 주머니, 겹겹이 해진 천
  band(.165,.95,0,cLeather,ent,1,.72);[[-.13,.92,.06],[.12,.91,.08],[.16,.93,-.06]].forEach(q=>add(ent,RB(.06,.07,.035,.008),cLeather,q[0],q[1],q[2],0,Math.atan2(q[0],q[2]),0));
  const nR=[];[[-.14,.9,.08,.09,.42,-.4,.05],[.16,.9,.03,.08,.36,.9,-.05],[.0,.88,-.17,.1,.46,3.1,0],[-.17,.92,-.08,.07,.34,-2,.1],[.09,.86,.13,.06,.3,.3,-.1],[-.06,1.5,.15,.07,.24,-.2,.2],[.2,1.5,.02,.06,.3,1.4,.2],[-.21,1.48,-.02,.07,.32,-1.5,-.2]].forEach(q=>rag(ent,...q));
  ent.traverse(m=>{if(m.isMesh&&m.material===eSuit)m.material=cSuit});
  // 팔다리: 오른손은 길고 마른 사람 손, 왼팔은 팔꿈치 아래가 기계, 왼다리는 무릎 아래 금속 보조대
- eArms.forEach(([sh,el])=>{const sd=sh.position.x>0?1:-1;sh.position.z+=.04;sh.userData.bs=1.1;sh.scale.y=1.1;const hd=el.children.find(c=>c.isGroup&&Math.abs(c.position.y+.53)<.01);
-  if(sd>0){if(hd){hd.scale.set(.85,1.55,.85);hd.traverse(m=>{if(m.isMesh)m.material=cSkin})}}
+ eArms.forEach(([sh,el])=>{const sd=sh.position.x>0?1:-1;sh.position.x=sd*.238;sh.position.z+=.04;
+  const cuff=new T.Group();sh.add(cuff);
+  const cover=limb(.365,.093,.068,.21,sd);
+  const edge=cover.attributes.position;
+  for(let i=0;i<edge.count;i++){
+   const y=edge.getY(i),a=Math.atan2(edge.getZ(i),edge.getX(i));
+   if(y<-.29)edge.setY(i,y-.046*Math.sin(5*a+sd)-.021*Math.sin(11*a))
+  }
+  cover.computeVertexNormals();add(cuff,cover,cSuit,0,.018,0);
+  add(cuff,crumple(new T.SphereGeometry(.103,10,6),.022,2),cSuit,0,0,0).scale.set(1,.63,1.07);
+  band(.087,-.055,0,cLeather,cuff,1,1.09);
+  for(let j=-1;j<=1;j++)rag(cuff,.061*sd,-.29,.052*j,.055,.12+j*.023,sd*1.3,.08*sd);
+  mergeKids(cuff);
+  sh.userData.bs=1.1;sh.scale.y=1.1;const hd=el.children.find(c=>c.isGroup&&Math.abs(c.position.y+.53)<.01);
+  if(sd<0){if(hd){hd.scale.set(1.1,1.48,1.12);hd.traverse(m=>{if(m.isMesh)m.material=cSkin})}}
   else{if(hd)hd.visible=false;el.children.forEach(c=>{if(c.isMesh&&c.geometry&&(c.geometry.type==='LatheGeometry'||c.geometry.type==='TorusGeometry'||c.geometry.type==='PlaneGeometry'))c.visible=false});
    [-1,1].forEach(k=>add(el,new T.CylinderGeometry(.011,.011,.47,8),cMetal,k*.022,-.24,0));add(el,new T.CylinderGeometry(.02,.016,.2,10),cRust,0,-.14,-.012);add(el,new T.CylinderGeometry(.008,.008,.24,6),cMetal,0,-.33,-.012);
    [-.04,-.24,-.44].forEach(y=>{const o=add(el,new T.TorusGeometry(.034,.007,6,14),cRust,0,y,0,Math.PI/2,0,0);o.scale.set(1,.65,1)});hose([[.02,-.02,.03],[.04,-.2,.035],[.02,-.42,.03]],.005,cCable,el);
-   const ph=new T.Group();ph.position.set(0,-.5,0);ph.rotation.set(.2,0,-.08);el.add(ph);add(ph,RB(.05,.05,.035,.008),cMetal,0,.0,0);
+   const ph=new T.Group();ph.position.set(0,-.5,0);ph.rotation.set(.2,0,-.08);ph.scale.set(1.28,1.04,1.25);el.add(ph);add(ph,RB(.05,.05,.035,.008),cMetal,0,.0,0);
    [[-.022,.0],[-.008,.02],[.008,.02],[.022,0],[.03,-.1]].forEach((q,i)=>{let g=new T.Group();g.position.set(q[0],-.025,i===4?.012:0);g.rotation.set(.12+i*.05,0,(i-1.5)*.09+(i===4?.6:0));ph.add(g);
-    [.11,.095,.08].forEach((L,j)=>{operatorRig.claws.push({o:g,i,j,base:g.rotation.x});add(g,new T.SphereGeometry(.0085,6,5),cRust,0,0,0);add(g,new T.CylinderGeometry(.0045,.0055,L,6),cMetal,0,-L/2,0);const n=new T.Group();n.position.set(0,-L,0);n.rotation.x=.18+j*.12;g.add(n);g=n});
+    [.11,.095,.08].forEach((L,j)=>{operatorRig.claws.push({o:g,i,j,base:g.rotation.x});add(g,new T.SphereGeometry(.0085,6,5),cRust,0,0,0);add(g,new T.CylinderGeometry(.0055,.007,L,7),cMetal,0,-L/2,0);const n=new T.Group();n.position.set(0,-L,0);n.rotation.x=.18+j*.12;g.add(n);g=n});
     add(g,new T.ConeGeometry(.004,.035,6),cMetal,0,-.017,0,Math.PI,0,0)})}});
  eLegs.forEach(([hip,knee])=>{const sd=hip.position.x>0?1:-1;
+  hip.position.x=sd*.125;
+  const padding=limb(.377,.1,.093,.16,sd);
+  add(hip,crumple(padding,.016,3),cSuit,0,-.028,0);
+  if(sd<0)add(knee,crumple(limb(.297,.086,.073,.13,1),.016,4),cSuit,0,.038,0);
+  else{
+   const bootGuard=new T.Group();knee.add(bootGuard);
+   for(const h of [-.085,-.225]){
+    add(bootGuard,new T.CylinderGeometry(.068,.06,.053,12),cRust,0,h,0);
+    add(bootGuard,new T.CylinderGeometry(.016,.016,.014,8),cMetal,0,h,.065,Math.PI/2)
+   }
+   mergeKids(bootGuard)
+  }
   knee.children.forEach(c=>{if(c.isMesh&&c.geometry&&c.geometry.type==='LatheGeometry'&&Math.abs(c.position.y+.33)<.01){c.scale.set(1.35,1.3,1.4);c.position.y=-.31}if(c.isMesh&&c.geometry&&c.geometry.type!=='LatheGeometry'&&Math.abs(c.position.y+.45)<.01)c.scale.set(1.3,1.5,1.18)});
   for(let k=0;k<4;k++){const o=add(knee,new T.TorusGeometry(.068,.006,5,14),cRust,0,-.24-k*.035,.02,Math.PI/2,0,0);o.scale.set(1.1,1.2,1);o.userData.noCol=1}
-  if(sd<0){knee.children.forEach(c=>{if(c.isMesh&&c.geometry&&c.geometry.type==='LatheGeometry'&&c.position.y>-.2)c.visible=false;if(c.isMesh&&c.geometry&&c.geometry.type==='TorusGeometry'&&c.position.y>-.2)c.visible=false});
+  if(sd>0){knee.children.forEach(c=>{if(c.isMesh&&c.geometry&&c.geometry.type==='LatheGeometry'&&c.position.y>-.2)c.visible=false;if(c.isMesh&&c.geometry&&c.geometry.type==='TorusGeometry'&&c.position.y>-.2)c.visible=false});
    add(knee,new T.CylinderGeometry(.045,.045,.03,14),cMetal,.055,0,0,0,0,Math.PI/2);add(knee,new T.CylinderGeometry(.045,.045,.03,14),cMetal,-.055,0,0,0,0,Math.PI/2);
    [-1,1].forEach(k=>add(knee,new T.CylinderGeometry(.012,.012,.3,8),cMetal,k*.05,-.15,0));add(knee,new T.CylinderGeometry(.028,.022,.26,10),cRust,0,-.14,-.01);add(knee,new T.CylinderGeometry(.01,.01,.22,6),cMetal,0,-.17,.03);
    [-.06,-.22].forEach(y=>add(knee,RB(.12,.025,.06,.008),cMetal,0,y,0));hose([[.03,.02,.04],[.05,-.12,.045],[.03,-.24,.04]],.005,cCable,knee);
    add(hip,RB(.13,.025,.12,.008),cRust,0,-.38,0);[-1,1].forEach(k=>add(hip,new T.CylinderGeometry(.009,.009,.22,6),cMetal,k*.055,-.36,.0))}});
  eLegs.forEach(([,k])=>operatorBoot(k));
- ent.scale.set(.86,1.22,.86);
+ ent.scale.set(.96,1.22,.94);
  if(HQ)ent.traverse(o=>{if(o.isMesh&&o.visible)o.castShadow=true});
  seed=_s13}
 function updateFakes(){if(state!=='play')return;FAKES.forEach(f=>{if(f.turned)return;const x=f.g.position.x,z=f.g.position.z;if(Math.hypot(x-P.x,z-P.z)<3.2&&lookAtAt(x,z)<.2&&Math.random()<.02){f.turned=true;if(f.sit){f.head.rotation.set(.12,(Math.random()<.5?-1:1)*.3,.18);return}f.head.rotation.y=(Math.random()<.5?-1:1)*(.45+Math.random()*.3);f.head.rotation.x=.35}})}
@@ -2200,7 +2268,7 @@ function updateEntity(t,dt){
  const dx=P.x-EN.x,dz=P.z-EN.z,d=Math.hypot(dx,dz),lk=lookAtE(),lo=d<17&&los(EN.x,EN.z,P.x,P.z);
  const nR=items.filter(i=>i.read).length,lvC=(nR>=3||(EN.relT&&t-EN.relT>150))?2:(EN.glim>=1||(EN.relT&&t-EN.relT>50))?1:0;EN.lv=Math.max(EN.lvMin,lvC);
  // 걸려 있는 동안: 꼼짝 않고, 아주 가까이 가야 숨소리가 들린다
- if(EN.st==='hang'){hangPose(ent);ent.position.set(EN.x,.12,EN.z);ent.rotation.set(-.04,EN.ry,.03);eHead.position.y=1.64;window.__eLens.emissiveIntensity=0;
+ if(EN.st==='hang'){hangPose(ent);ent.position.set(EN.x,.12,EN.z);ent.rotation.set(-.04,EN.ry,.03);eHead.position.y=1.64;operatorCables();window.__eLens.emissiveIntensity=0;
   if(eBreathG){setP(eBreathP,EN.x,1.8,EN.z);eBreathG.gain.value=d<2.6?.05:0;window.__eBL.frequency.value=.22}
   {const bp=Math.max(0,Math.sin(t*Math.PI*2*.2));eFogMat.opacity=(d<3.4&&torchOn)?torchLv*bp*bp*.22:0;eFx(t,dt,d,0,.2,d<4.5)}
   if(d<3.5)EN.hangNear=1;
@@ -2291,20 +2359,20 @@ function updateEntity(t,dt){
    if(ep||still){s.rotation.x=.08+dr+sob*.05;s.rotation.z=sd*.13;e.rotation.x=-.08}
    else if(EN.st==='chase'){s.rotation.x=(i?sw:-sw)*.42+.2+dr;s.rotation.z=sd*.17;e.rotation.x=-.35-Math.max(0,(i?-sw:sw))*.25}
    else{s.rotation.x=(i?sw:-sw)*.16+.06+dr-stumP*.5;s.rotation.z=sd*(.14+Math.abs(sw)*.03);e.rotation.x=-.06}
-   if(EN.reachK>.01){s.rotation.x=lerp(s.rotation.x,-1.15-(i?.12:0)+dr,EN.reachK);s.rotation.z=lerp(s.rotation.z,sd*.06,EN.reachK);e.rotation.x=lerp(e.rotation.x,-.3,EN.reachK)}s.position.y=1.54+heave*(i?1:.8)+sd*.023*sw-(i?0:.036);
-   s.rotation.y=sd*(.066*sw-.14*impact);if(!i)s.rotation.x-=.22*impact;
+   if(EN.reachK>.01){s.rotation.x=lerp(s.rotation.x,-1.15-(i?.12:0)+dr,EN.reachK);s.rotation.z=lerp(s.rotation.z,sd*.06,EN.reachK);e.rotation.x=lerp(e.rotation.x,-.3,EN.reachK)}s.position.y=1.54+heave*(i?1:.8)+sd*.023*sw-(i?.036:0);
+   s.rotation.y=sd*(.066*sw-.14*impact);if(i)s.rotation.x-=.22*impact;
    s.scale.y=(s.userData.bs||1);if(EN.strI===i)s.rotation.z+=sd*.38*EN.strK;if(EN.bendI===i&&EN.bendK>0)e.rotation.x=lerp(e.rotation.x,.85,EN.bendK)});
   EN.fcT=(EN.fcT||0)-dt;if(EN.fcT<=0){EN.fcT=1+Math.random()*3;EN.fcI=(Math.random()*eFing.length)|0;EN.fcK=1}EN.fcK=Math.max(0,(EN.fcK||0)-dt*3);
   eFing.forEach(([f,b,tp,tb],k)=>{const n=Math.max(0,Math.sin(t*(6+k*1.7)+k*2.3)*Math.sin(t*1.3+k*.7)),tw=(still||ep)?n*.35:n*.1,sp=(k===EN.fcI?EN.fcK:0)*.9,gr=EN.reachK*Math.max(0,Math.sin(t*8+k*.9));f.rotation.x=b*(1-EN.reachK*.75)+tw+sp+gr*.45;tp.rotation.x=tb*(1-EN.reachK*.6)+tw*.8+sp*.8+gr*.6});
   let pkS=0;if(EN.leanK>.01&&EN.pkDoor){pkS=Math.sign((EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry))||1}
-  eHead.position.set(0,1.64+.025*EN.neckK-EN.duckK*.05,.19+EN.duckK*.05);eHead.rotation.y=EN.head*.6;eHead.rotation.z=(.16+Math.sin(t*.45)*.08)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=(EN.st==='chase'?.05:lerp(EN.neckK>.3?.1:.3,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21;
+  eHead.position.set(0,1.64+.025*EN.neckK-EN.duckK*.05,.19+EN.duckK*.05);eHead.rotation.y=EN.head*.6;eHead.rotation.z=(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=(EN.st==='chase'?.07:lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21;
   const px=Math.cos(EN.ry),pz=-Math.sin(EN.ry),wob=-Math.sin(EN.ph)*gait.stride*(.043-.021*gait.run);
   ent.position.set(EN.x+px*wob,platY(EN.x,EN.z)+(.038-.084*Math.cos(EN.ph)**2)*gait.stride-stumP*.06-eK*.04+sob*.012,EN.z+pz*wob);
   let roll=0;if(EN.leanK>.01&&EN.pkDoor){const lx=(EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry);roll=-Math.sign(lx)*.5*EN.leanK}
   ent.rotation.y=EN.ry+EN.head*.32+.085*sw;ent.rotation.z=(.02+.032*Math.sin(EN.ph)*gait.stride)*(1-EN.leanK)+roll;
   {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.02:.1)+gait.run*.1+impact*.09+stumP*.2+eK*(.38+sob*.03)+.07+EN.duckK*.26;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
   if(!stut&&!caught){const bk=1-Math.exp(-adt*(chG?16:11));EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev;r.x=o[i*3]+(r.x-o[i*3])*bk;r.y=o[i*3+1]+(r.y-o[i*3+1])*bk;r.z=o[i*3+2]+(r.z-o[i*3+2])*bk})}
-  operatorFeet()}
+  operatorFeet();operatorCables()}
  if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);eStepSound();eRustle(EN.stepPh);ePrint(EN.stepPh)}
  {const hx=EN.x-P.x,hz=EN.z-P.z,hd=Math.hypot(hx,hz)||1,cp=Math.cos(pitch),fw=(-Math.sin(yaw)*cp*hx-Math.cos(yaw)*cp*hz+Math.sin(pitch)*(1.7-eyeH))/Math.hypot(hd,1.7-eyeH);const fc=-(Math.sin(EN.ry+EN.head)*hx+Math.cos(EN.ry+EN.head)*hz)/hd;
   window.__eLens.emissiveIntensity=torchLv*clamp((fw-.9)/.08,0,1)*clamp((fc-.2)/.5,0,1)*clamp(1-hd/22,0,1)*1.8*(Math.random()<.035?.15:1);
@@ -3997,7 +4065,7 @@ function tick(){requestAnimationFrame(tick);const t=now();if(FCAP&&t-lastT<FCAP)
   if(muff&&(frames%6)===0&&!caught){const fear=EN.st==='chase'?1:EN.st==='stare'||EN.st==='vanish'?.85:near*near;muff.frequency.setTargetAtTime(lerp(18000,1300,fear),AC.currentTime,.25)}
   if(EN.st==='patrol'&&ev.behindT&&t>ev.behindT){ev.behindT=t+30+Math.random()*25;if(ed>10)behindYou()}
  }
- spark.material.opacity*=Math.pow(.02,dt);shock*=Math.pow(.15,dt);grain.uniforms.uShock.value=shock;grain.uniforms.uDark.value=darkLv;autoExpo(dt);if(shaderBad===1)shaderFallback();if(E13.dots.length>1){const gl=Math.min(2,(window.__eLens&&window.__eLens.emissiveIntensity)||0),a=E13.dots[1].material,b=E13.dots[0].material;E13.lk=lerp(E13.lk||0,(EN.st==='chase'||EN.st==='stare')?1:EN.st==='behind'?.75:EN.st==='search'?.4:.25,Math.min(1,dt*(EN.st==='chase'||EN.st==='stare'?6:1.2)));a.opacity=.22+.6*E13.lk+.22*Math.sin(t*1.7)*(1-E13.lk*.8)+gl*.2;a.color.setRGB(.2+gl*.25,.75+gl*.1,.38);b.opacity=Math.random()<.04*(1-E13.lk*.9)?.05:.3+.55*E13.lk+.2*Math.sin(t*9.3)*(1-E13.lk*.7)+gl*.2;if(E13.glass){const fg=Math.pow(Math.max(0,Math.sin(t*Math.PI*2*(EN.bfq||.3))),2)*(EN.st==='off'||EN.st==='hang'?0:1);E13.glass.color.setRGB(.012+fg*.07,.016+fg*.074,.012+fg*.068);E13.glass.roughness=.06+fg*.5}ePrTick(t);b.color.copy(a.color);if(E13.plate)E13.plate.emissiveIntensity=.22+.06*Math.sin(t*.8)+(Math.random()<.01?-.15:0)}
+ spark.material.opacity*=Math.pow(.02,dt);shock*=Math.pow(.15,dt);grain.uniforms.uShock.value=shock;grain.uniforms.uDark.value=darkLv;autoExpo(dt);if(shaderBad===1)shaderFallback();if(E13.dots.length>1){const gl=Math.min(2,(window.__eLens&&window.__eLens.emissiveIntensity)||0),a=E13.dots[1].material,b=E13.dots[0].material;E13.lk=lerp(E13.lk||0,(EN.st==='chase'||EN.st==='stare')?1:EN.st==='behind'?.75:EN.st==='search'?.4:.25,Math.min(1,dt*(EN.st==='chase'||EN.st==='stare'?6:1.2)));a.opacity=.22+.6*E13.lk+.22*Math.sin(t*1.7)*(1-E13.lk*.8)+gl*.2;a.color.setRGB(.23+gl*.09,.39+gl*.15,.065);b.opacity=Math.random()<.04*(1-E13.lk*.9)?.05:.3+.55*E13.lk+.2*Math.sin(t*9.3)*(1-E13.lk*.7)+gl*.2;if(E13.glass){const fg=Math.pow(Math.max(0,Math.sin(t*Math.PI*2*(EN.bfq||.3))),2)*(EN.st==='off'||EN.st==='hang'?0:1);E13.glass.color.setRGB(.002+fg*.009,.004+fg*.011,.002+fg*.008);E13.glass.roughness=.06+fg*.5}ePrTick(t);b.color.copy(a.color);if(E13.plate)E13.plate.emissiveIntensity=.68+.06*Math.sin(t*.8)+(Math.random()<.01?-.15:0)}
  if((frames&3)===0){const id=staticPixels,d=id.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255*(blackT>0?.3:1);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}staticG.putImageData(id,0,0);staticTex.needsUpdate=true}
  // 비상등
  const red=redT>0?clamp((t-redT)/2,0,1):0;emg.forEach((e,i)=>{const b=red*(.6+.4*Math.max(0,Math.sin(t*3.2+i*1.6)));e.l.intensity=b*9;e.s.material.color.setRGB(.2+b*.8,.03+b*.1,.02)});grain.uniforms.uRed.value=red*.35;

@@ -1,0 +1,50 @@
+// node tools/v2build/lab/test-operator.cjs
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+global.window={}
+require('../../../mdgl.js')
+const G=window.MDGL,T=G.THREE
+const src=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8')
+function part(a,b){
+ const i=src.indexOf(a),j=src.indexOf(b,i+1)
+ assert(i>=0&&j>i,a);return src.slice(i,j)+'\n'
+}
+function line(a){return part(a,'\n')}
+const model=line('const RB=')+line('const add=(g,geo')+line('const lerp=(a,b,t)=>')+
+ line('let seed=7;')+part('function mergeKids(g)','// 매달린 더미')+
+ part('const E13={dots:','// 그것에게만')+part('const eSuit=M.suit.clone()', '// 머리: 헐렁한 후드')+
+ part('const operatorRig=', 'function updateFakes()')
+const motion='function pose(t,dt,moved,still,d,dx,dz,lo){'+part(' EN.ph+=moved*',' if(moved>0&&Math.floor(EN.ph/Math.PI)')+'}'
+const setup=`
+ const scene=new T.Scene(),M={plastic:new T.MeshStandardMaterial(),suit:new T.MeshStandardMaterial()};
+ const DOORS=[],platY=()=>0,caught=false;
+`
+const stub=`
+ const metalTex=null,grimeTex=null,suitBump=null,suitRough=null,rubTex=null,rubBump=null,tapeTex=null;
+ const ctex=()=>null,ftex=x=>x;
+`
+for(const fps of [15,30,60,120]){
+ const {r,e,pose,ent}=vm.runInNewContext(setup+stub+model+motion+
+  ';({r:operatorRig,e:EN,pose,ent})',{T,G,window,HQ:fps>30})
+ assert.equal(r.boots.length,2);assert.equal(r.claws.length,15)
+ for(const b of r.boots)assert.equal(b.children.length,3)
+ let t=0,high=0,min=Infinity
+ const dt=1/fps
+ for(const [mode,v] of [['patrol',1.1],['search',1.75],['chase',3.05],['stare',0]]){
+  e.st=mode
+  for(let i=0;i<fps*2;i++){
+   t+=dt;pose(t,dt,v*dt,!v,8,0,8,true);ent.updateMatrixWorld(true)
+   high=Math.max(high,r.snap)
+   let low=Infinity
+   for(const b of r.boots){
+    const point=new T.Vector3(0,-.138,0).applyMatrix4(b.matrixWorld)
+    assert(Number.isFinite(point.y))
+    low=Math.min(low,point.y);min=Math.min(min,point.y)
+   }
+   assert(low<.015,'both feet airborne '+low)
+  }
+ }
+ assert(min>-.002,'sunken sole '+min)
+ assert(r.stride<.001&&high>.4)
+ assert(r.claws.every(q=>Number.isFinite(q.o.rotation.x)))
+ console.log('PASS',fps,'fps')
+}

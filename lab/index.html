@@ -655,7 +655,7 @@ function crate(x,y,z,s,ry){const g=grp(x,y,z,ry);add(g,RB(s,s*.8,s,.01),M.wood,0
 function lamp(x,y,z,ry){const g=grp(x,y,z,ry);add(g,new T.CylinderGeometry(.08,.1,.03,16),M.dark,0,.015,0);add(g,new T.CylinderGeometry(.01,.01,.36,6),M.steel,0,.2,0,0,0,.35);add(g,new T.ConeGeometry(.09,.14,16,1,true),M.steel,-.12,.38,0,0,0,-.9);return g}
 function papers(x0,x1,z0,z1,n){for(let i=0;i<n;i++){const o=new T.Mesh(PG[(rq()*PG.length)|0],pickDoc());o.position.set(lerp(x0,x1,rnd()),.004+i*.0004,lerp(z0,z1,rnd()));o.rotation.order='YXZ';o.rotation.y=rnd()*6.28;o.rotation.x=-Math.PI/2;scene.add(o)}}
 // 운전실 잡음 모니터용 캔버스
-const staticCv=document.createElement('canvas');staticCv.width=96;staticCv.height=64;const staticG=staticCv.getContext('2d');const staticTex=new T.CanvasTexture(staticCv);staticTex.colorSpace=T.SRGBColorSpace;staticTex.magFilter=T.NearestFilter;
+const staticCv=document.createElement('canvas');staticCv.width=96;staticCv.height=64;const staticG=staticCv.getContext('2d');const staticPixels=staticG.createImageData(96,64);const staticTex=new T.CanvasTexture(staticCv);staticTex.colorSpace=T.SRGBColorSpace;staticTex.magFilter=T.NearestFilter;
 // 입구 복도
 box(.12,2.6,1.8,13.9,1.3,46.8,M.steel);box(2.5,.6,.3,17.5,2.9,46.4,M.wall);litSign(signTex('1994.12.01 봉인','#c9c3a8',null,46),1.8,.45,17.5,2.9,46.24,Math.PI,.8);
 box(2.4,2.5,.15,15.12,1.25,46.06,M.steel,.04);
@@ -1090,11 +1090,37 @@ const consoleItem={id:'K',name:'노심 콘솔',pos:new T.Vector3(17.5,1.1,4.2),c
 // 지하 조명: 미로와 홀의 등은 많지만 실제 빛은 가장 가까운 네 개만 켠다 (빛 개수가 늘면 화면이 무거워진다)
 const lift=(dy,fn)=>{const n0=scene.children.length;fn();for(let i=n0;i<scene.children.length;i++)scene.children[i].position.y+=dy};
 const VL=[],VPOOL=[];for(let i=0;i<4;i++){const l=new T.PointLight(0xcfeedd,0,9,2);l.position.set(0,-50,0);scene.add(l);VPOOL.push(l)}
-function vtube(x,y,z,col,int,o){o=o||{};const m=M.tube.clone();const t=box(1.4,.06,.16,x,y-.05,z,m,o.ry||0);t.userData.noCol=1;const hs=box(1.54,.035,.27,x,y-.0175,z,M.metal,o.ry||0);hs.userData.noCol=1;if(o.rz){t.rotation.order=hs.rotation.order='YXZ';t.rotation.z=hs.rotation.z=o.rz}const v={x,y:y-.35,z,col:new T.Color(col||0xcfeedd),base:(int||4)*1.3,dist:o.dist||9,flick:!!o.flick,dead:!!o.dead,m,on:o.dead?0:1,d:99};VL.push(v);if(v.dead)m.color.setScalar(.06);return v}
+// 두 형광관, 덮개, 소켓, 보호대를 두 묶음으로 한 번만 만들고 전 구역에서 공유한다.
+const labLuminaire=(()=>{
+ const g=new T.Group();
+ function piece(geo,m,x,y,z,roll=0){
+  const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.z=roll;g.add(o)
+ }
+ function steel(w,h,d,x,y,z){piece(new T.BoxGeometry(w,h,d),M.metal,x,y,z)}
+ steel(1.54,.035,.27,0,-.0175,0);
+ for(const side of [-1,1]){
+  piece(new T.CylinderGeometry(.029,.029,1.4,8),M.tube,0,-.074,.062*side,Math.PI/2);
+  steel(1.54,.057,.016,0,-.05,.128*side);
+  steel(.066,.08,.225,.716*side,-.068,0)
+ }
+ for(const x of [-.56,-.28,0,.28,.56])steel(.012,.012,.263,x,-.113,0);
+ for(const side of [-1,1])steel(.023,.04,.26,side*.733,-.093,0);
+ for(const z of [-.126,.126])steel(1.46,.012,.012,0,-.108,z);
+ mergeKids(g);
+ return {glass:g.children.find(o=>o.material===M.tube).geometry,
+         shell:g.children.find(o=>o.material===M.metal).geometry}
+})();
+function vtube(x,y,z,col,int,o){
+ o=o||{};const m=M.tube.clone();
+ for(const [geo,mat] of [[labLuminaire.glass,m],[labLuminaire.shell,M.metal]]){
+  const part=new T.Mesh(geo,mat);part.userData.noCol=1;
+  part.position.set(x,y,z);part.rotation.set(0,o.ry||0,o.rz||0,'YXZ');scene.add(part)
+ }
+const v={x,y:y-.35,z,col:new T.Color(col||0xcfeedd),base:(int||4)*1.3,dist:o.dist||9,flick:!!o.flick,dead:!!o.dead,m,on:o.dead?0:1,d:99};VL.push(v);if(v.dead)m.color.setScalar(.06);return v}
 let vlT=0;
 function vlTick(t,dt){const cy=cam.position.y,act=EN.st!=='off'&&EN.st!=='vanish'&&EN.st!=='hang';const shd=typeof shdOn==='function'?shdOn(now()):1;
- for(const v of VL){if(v.dead)continue;let on=v.off?0:1;if(v.flick)on=(Math.sin(t*11+v.x)+Math.sin(t*6.3+v.z)>1.5||Math.random()<.025)?0:1;if(blackT>0)on=0;if(act&&Math.hypot(v.x-EN.x,v.z-EN.z)<5.5&&Math.random()<.22)on=0;on*=shd;v.on=lerp(v.on,on,.5);v.m.color.setScalar(.1+.88*v.on);v.d=Math.hypot(v.x-P.x,v.z-P.z,(v.y-cy)*1.5)}
- vlT-=dt;if(vlT<=0){vlT=.2;const near=VL.filter(v=>!v.dead&&v.d<26).sort((a,b)=>a.d-b.d).slice(0,VPOOL.length);
+ for(const v of VL){if(v.dead)continue;let on=v.off?0:1;if(v.flick)on=(Math.sin(t*11+v.x)+Math.sin(t*6.3+v.z)>1.5||Math.random()<.025)?0:1;if(blackT>0)on=0;if(act&&Math.hypot(v.x-EN.x,v.z-EN.z)<5.5&&Math.random()<.22)on=0;on*=shd;v.on=lerp(v.on,on,.5);v.m.color.setScalar(.1+.88*v.on)}
+ vlT-=dt;if(vlT<=0){vlT=.2;for(const v of VL)if(!v.dead)v.d=Math.hypot(v.x-P.x,v.z-P.z,(v.y-cy)*1.5);const near=VL.filter(v=>!v.dead&&v.d<26).sort((a,b)=>a.d-b.d).slice(0,VPOOL.length);
   VPOOL.forEach(l=>{if(l.v&&!near.includes(l.v))l.v=null});
   near.forEach(v=>{if(!VPOOL.some(l=>l.v===v)){const l=VPOOL.find(q=>!q.v);if(l){l.v=v;l.position.set(v.x,v.y,v.z);l.color.copy(v.col);l.distance=v.dist}}})}
  VPOOL.forEach(l=>{l.intensity=l.v?l.v.base*l.v.on:0})}
@@ -1143,6 +1169,89 @@ vtube(33,LV+LH,123,0xcfeedd,3,{flick:true});vtube(49,LV+LH,127.5,0,0,{dead:true}
  vtube(41.25,LV/2+H+.011,(STZ0+STZ1)/2,0xbfe6d0,2.2,{flick:true,ry:Math.PI/2,rz:-Math.atan2(LV,STZ1-STZ0)});
  // 계단 밑: 위로 가는 길 표시
  litSign(signTex('↑ 지상 출구','#b9b39c',null,64),1.5,.38,37.4,2.3,STZ0-.02,Math.PI,.8)}
+
+// 응답이 없던 4번 센서. 계단을 지나친 뒤에만 고개를 돌린다.
+const stairSensor=(()=>{
+ const root=new T.Group(),pan=new T.Group(),head=new T.Group(),z=(STZ0+STZ1)/2;
+ root.name='B1_SENSOR_04';root.userData.noCol=1;
+ root.position.set(38.75,LV/2,z);
+ const enamel=new T.MeshStandardMaterial({color:0x9a937c,roughness:.68,metalness:.26});
+ const lamp=new T.MeshBasicMaterial({color:0x180b05});
+ function part(parent,geo,mat,x,y,z,rx=0,ry=0,rz=0){
+  const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);
+  m.userData.noCol=1;parent.add(m);return m
+ }
+ const block=(p,m,w,h,d,x,y,z)=>part(p,new T.BoxGeometry(w,h,d),m,x,y,z);
+ const round=(p,m,r,h,x,y,z,rx,rz)=>part(p,new T.CylinderGeometry(r,r,h,12),m,x,y,z,rx,0,rz);
+ // 비탈을 따라 내려오는 두 가닥 전선관과 이음쇠
+ const slope=LV/(STZ1-STZ0),angle=Math.atan2(1,slope);
+ for(const y of [2.62,2.73]){
+  round(root,M.pipe,.031,11.9,.08,y,0,angle);
+  for(let i=-3;i<=3;i++)round(root,M.metal,.045,.085,.08,y+i*1.55*slope,i*1.55,angle)
+ }
+ for(let i=-3;i<=3;i++)block(root,M.metal,.065,.32,.055,.03,2.68+i*1.55*slope,i*1.55);
+ block(root,M.dark,.16,.89,.54,.08,2.22,0);
+ block(root,enamel,.025,.79,.49,.17,2.22,0);
+ for(const y of [1.87,2.57])for(const d of [-.2,.2])round(root,M.metal,.017,.033,.19,y,d,0,Math.PI/2);
+ const plate=ctex(256,128,(g,w,h)=>{
+  g.fillStyle='#252922';g.fillRect(0,0,w,h);g.fillStyle='#ddbd73';
+  g.fillRect(0,0,12,h);g.font='bold 64px monospace';g.fillText('B1 04',33,72);
+  g.font='21px monospace';g.fillText('CORE-13 / CCTV',36,106);
+  for(let i=0;i<380;i++){g.fillStyle=i%3?'#140d082f':'#ffdb9c38';g.fillRect((i*79)%251,i*i%127,1+i%5,1)}
+ });
+ part(root,new T.PlaneGeometry(.4,.2),new T.MeshStandardMaterial({map:plate,roughness:.8}),.185,2.39,0,0,Math.PI/2);
+ block(root,M.metal,.43,.075,.1,.39,1.91,0);
+ round(root,M.dark,.08,.13,.57,1.975,0);
+ for(const side of [-1,1]){
+  block(pan,M.metal,.024,.36,.07,side*.18,-.16,0);
+  round(pan,M.dark,.047,.068,side*.17,0,0,0,Math.PI/2)
+ }
+ block(pan,M.metal,.39,.04,.07,0,-.32,0);
+ pan.position.set(.57,2.32,0);pan.rotation.y=.39;head.rotation.x=.52;
+ block(head,enamel,.28,.24,.49,0,0,0);
+ block(head,M.dark,.25,.205,.022,0,0,.249);
+ block(head,M.metal,.324,.026,.62,0,.137,.045);
+ for(const side of [-1,1]){
+  block(head,M.metal,.021,.066,.62,side*.15,.105,.045);
+  for(let i=0;i<6;i++)block(head,M.dark,.006,.075,.013,side*.141,0,i*.028-.19)
+ }
+ round(head,M.metal,.097,.065,0,0,.286,Math.PI/2);
+ round(head,M.dark,.079,.04,0,0,.335,Math.PI/2);
+ round(head,lamp,.017,.009,.101,-.078,.264,Math.PI/2);
+ // 정적인 부품만 재질별로 합쳐 회전축과 표시등을 보존한다.
+ mergeKids(root);mergeKids(pan);mergeKids(head);pan.add(head);root.add(pan);scene.add(root);
+ let phase=0,elapsed=0;
+ function click(level){
+  if(!AC||AC.state!=='running')return;
+  const p=panner(root.position.x+.57,root.position.y+2.32,z,1.5,1.2);
+  const at=AC.currentTime+.01;
+  if(!sbPlay('tap',at,level,p,.72,0)){
+   const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=950;
+   noiseSrc(at,.09).connect(f);env(f,at,.003,level,.075,p)
+  }
+  setTimeout(()=>p.disconnect(),2500)
+ }
+ return function sensorTick(dt){
+  if(phase===3||state!=='play'||RG.load||reading||hidden||auto||caught||document.hidden)return;
+  const dz=P.z-z;
+  if(cellAt(P.x,P.z)!=='S'){
+   if(phase){head.rotation.x=.52;pan.rotation.y=.39;lamp.color.setHex(0x180b05);phase=dz<0?3:0}
+   return
+  }
+  if(!phase&&dz>1){phase=1;elapsed=0}
+  if(phase===1){
+   elapsed=Math.min(1,elapsed+dt*1.6);
+   lamp.color.setRGB(.012+.56*elapsed,.005+.07*elapsed,.002);
+   if(dz<-.85){phase=2;elapsed=0;click(.13)}
+  }else if(phase===2){
+   elapsed+=dt;
+   const u=clamp((elapsed-.23)/.86,0,1),a=u*u*(3-2*u);
+   pan.rotation.y=.39+2.12*a;head.rotation.x=.52+.25*a;
+   lamp.color.setRGB(.58-.12*a,.075-.065*a,.002);
+   if(u===1){phase=3;click(.075)}
+  }
+ }
+})();
 
 // 지하 미로: 배관이 벽을 따라 지나가고, 등은 드문드문 살아 있다
 {const tubes=[[41,16,3.0],[39,11,2.4,1],[37,19,0,0,1],[35,15,2.6],[33,17,0,0,1],[31,12,2.4,1],[29,14,2.6],[27,9,0,0,1],[25,10,2.3],[23,21,2.6,1],[21,4,2.4],[21,13,0,0,1],[27,24,2.3,1],[31,4,2.6],[33,3,0,0,1],[35,24,2.2],[29,24,0,0,1],[39,3,2.2,1],[21,7,2.8],[25,22,0,0,1]];
@@ -3717,15 +3826,21 @@ function optInit(){scene.updateMatrixWorld(true);paperCap();
  OC.F=[...FAKES.map(f=>f.g),figure,ent].filter(Boolean).map(g=>{const m=[];g.traverse(o=>{if(o.isMesh||o.isSprite)m.push(o)});return{g,m,on:true}});
  {const fcs=new Map(FC.L.map(e=>[e.o,e]));OC.H={on:true,m:[]};hall.traverse(o=>{if(o.isMesh||o.isSprite||o.isPoints){const e=fcs.get(o);OC.H.m.push(e?{e}:{o})}})}
  OC.on=true}
-const OC={on:false};
+// 가림 판정은 고정된 벽과 카메라의 수평 위치만 사용한다. 움직이는 대상은 매 프레임 갱신.
+const OC={on:false,dirs:Array.from({length:720},(_,k)=>{
+ const a=k*Math.PI/360;return [Math.cos(a),Math.sin(a)]
+})};
 function fcSet(e){const on=!e.off&&!e.oc&&!e.rh&&!e.hc;on?e.o.layers.enable(0):e.o.layers.disable(0)}
-function occTick(){if(!OC.on)return;const C=OC.C,Rr=OC.R,st=OC.st,blk=OC.blk;st.fill(0);
+function occTick(){if(!OC.on)return;const C=OC.C,Rr=OC.R,st=OC.st,blk=OC.blk,v=OC.v;
  const gx=cam.position.x/S+.5,gz=cam.position.z/S+.5;let all=!(gx>=0&&gx<C&&gz>=0&&gz<Rr);
- if(!all){const MX=20;for(let k=0;k<720;k++){const a=k*Math.PI/360,dx=Math.cos(a),dz=Math.sin(a);let cx=Math.floor(gx),cz=Math.floor(gz);
+ if(gx!==OC.gx||gz!==OC.gz){
+ OC.gx=gx;OC.gz=gz;st.fill(0);
+ if(!all){const MX=20;for(let k=0;k<OC.dirs.length;k++){const dx=OC.dirs[k][0],dz=OC.dirs[k][1];let cx=Math.floor(gx),cz=Math.floor(gz);
   const sx=dx>0?1:-1,sz=dz>0?1:-1,tdx=Math.abs(1/(dx||1e-9)),tdz=Math.abs(1/(dz||1e-9));let tx=(dx>0?cx+1-gx:gx-cx)*tdx,tz=(dz>0?cz+1-gz:gz-cz)*tdz;st[cz*C+cx]=1;
   for(let n=0;n<60;n++){if(tx<tz){cx+=sx;if(tx>MX)break;tx+=tdx}else{cz+=sz;if(tz>MX)break;tz+=tdz}if(cx<0||cz<0||cx>=C||cz>=Rr)break;const i=cz*C+cx;st[i]=1;if(blk[i])break}}}
- const v=OC.v;for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){const i=r*C+c;let nv=all?1:0;if(!nv){for(let a=-1;a<=1&&!nv;a++)for(let b=-1;b<=1;b++){const rr=r+a,cc=c+b;if(rr>=0&&rr<Rr&&cc>=0&&cc<C&&st[rr*C+cc]){nv=1;break}}}
+ for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){const i=r*C+c;let nv=all?1:0;if(!nv){for(let a=-1;a<=1&&!nv;a++)for(let b=-1;b<=1;b++){const rr=r+a,cc=c+b;if(rr>=0&&rr<Rr&&cc>=0&&cc<C&&st[rr*C+cc]){nv=1;break}}}
   if(nv!==v[i]){v[i]=nv;for(const e of OC.objs[i]){e.oc=!nv;fcSet(e)}}}
+ }
  for(const k in OC.rg){const vis=!!(ZN.g[k]&&ZN.g[k].visible);if(vis!==OC.rv[k]){OC.rv[k]=vis;for(const e of OC.rg[k]){e.rh=!vis;fcSet(e)}}}
  const W=new T.Vector3();for(const f of OC.F){f.g.getWorldPosition(W);const k=REGOF(W.x,W.z),c=Math.round(W.x/S),r=Math.round(W.z/S);let on=!k||!ZN.g[k]||ZN.g[k].visible;
   const dd=W.distanceTo(cam.position);if(on&&!all&&r>=0&&r<Rr&&c>=0&&c<C&&!(f.g===ent&&dd<12))on=!!v[r*C+c];if(on&&dd>70)on=false;if(on!==f.on){f.on=on;for(const o of f.m)on?o.layers.enable(0):o.layers.disable(0)}}
@@ -3736,7 +3851,7 @@ let _fl=null;function optTick(dt){if(!LP.on)return;if(_fl&&_fl.distanceTo(cam.po
  for(let k=0;k<step;k++){const e=L[FC.i];FC.i=(FC.i+1)%n;if(e.z&&!ZN.g[e.z].visible)continue;const o=e.o;_fv.copy(e.c).applyMatrix4(o.matrixWorld);
   const d=_fv.distanceTo(cp),q=e.r/Math.max(d,.01);if(!e.off&&q<.004){e.off=true;fcSet(e)}else if(e.off&&q>.0046){e.off=false;fcSet(e)}}}
 
-function tick(){requestAnimationFrame(tick);const t=now();if(FCAP&&t-lastT<FCAP)return;hintUpd();if(!NAV)buildNav();let dt=Math.min(.05,t-lastT);lastT=t;zoneTick(dt);optTick(dt);eastTick(t,dt);bTick(t,dt);r13Tick(t,dt);
+function tick(){requestAnimationFrame(tick);const t=now();if(FCAP&&t-lastT<FCAP)return;hintUpd();if(!NAV)buildNav();let dt=Math.min(.05,t-lastT);lastT=t;zoneTick(dt);optTick(dt);stairSensor(dt);eastTick(t,dt);bTick(t,dt);r13Tick(t,dt);
  // 이동
  moving=false;runNow=false;
  if(hidden){let a=yaw-Math.PI;a=Math.atan2(Math.sin(a),Math.cos(a));yaw=Math.PI+clamp(a,-.6,.6);pitch=clamp(pitch,-.4,.3)}
@@ -3803,7 +3918,7 @@ function tick(){requestAnimationFrame(tick);const t=now();if(FCAP&&t-lastT<FCAP)
   if(EN.st==='patrol'&&ev.behindT&&t>ev.behindT){ev.behindT=t+30+Math.random()*25;if(ed>10)behindYou()}
  }
  spark.material.opacity*=Math.pow(.02,dt);shock*=Math.pow(.15,dt);grain.uniforms.uShock.value=shock;grain.uniforms.uDark.value=darkLv;autoExpo(dt);if(shaderBad===1)shaderFallback();if(E13.dots.length>1){const gl=Math.min(2,(window.__eLens&&window.__eLens.emissiveIntensity)||0),a=E13.dots[1].material,b=E13.dots[0].material;E13.lk=lerp(E13.lk||0,(EN.st==='chase'||EN.st==='stare')?1:EN.st==='behind'?.75:EN.st==='search'?.4:.25,Math.min(1,dt*(EN.st==='chase'||EN.st==='stare'?6:1.2)));a.opacity=.22+.6*E13.lk+.22*Math.sin(t*1.7)*(1-E13.lk*.8)+gl*.2;a.color.setRGB(.2+gl*.25,.75+gl*.1,.38);b.opacity=Math.random()<.04*(1-E13.lk*.9)?.05:.3+.55*E13.lk+.2*Math.sin(t*9.3)*(1-E13.lk*.7)+gl*.2;if(E13.glass){const fg=Math.pow(Math.max(0,Math.sin(t*Math.PI*2*(EN.bfq||.3))),2)*(EN.st==='off'||EN.st==='hang'?0:1);E13.glass.color.setRGB(.012+fg*.07,.016+fg*.074,.012+fg*.068);E13.glass.roughness=.06+fg*.5}ePrTick(t);b.color.copy(a.color);if(E13.plate)E13.plate.emissiveIntensity=.22+.06*Math.sin(t*.8)+(Math.random()<.01?-.15:0)}
- if((frames&3)===0){const id=staticG.createImageData(96,64),d=id.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255*(blackT>0?.3:1);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}staticG.putImageData(id,0,0);staticTex.needsUpdate=true}
+ if((frames&3)===0){const id=staticPixels,d=id.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255*(blackT>0?.3:1);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}staticG.putImageData(id,0,0);staticTex.needsUpdate=true}
  // 비상등
  const red=redT>0?clamp((t-redT)/2,0,1):0;emg.forEach((e,i)=>{const b=red*(.6+.4*Math.max(0,Math.sin(t*3.2+i*1.6)));e.l.intensity=b*9;e.s.material.color.setRGB(.2+b*.8,.03+b*.1,.02)});grain.uniforms.uRed.value=red*.35;
  // 도시 정전: 구역마다 차례로 꺼진다 (높은 건물도 예외 없이)
@@ -3818,7 +3933,7 @@ function tick(){requestAnimationFrame(tick);const t=now();if(FCAP&&t-lastT<FCAP)
  grain.uniforms.uT.value=t%100;
  if(useComp)comp.render();else R.render(scene,cam);
  // 느리면 자동으로 가볍게
- frames++;fpsT+=dt;if(fpsT>2){const fps=frames/fpsT;frames=0;fpsT=0;if(state==='play'&&fps<28){slow++;if(slow===1&&PR>1){PR=1;R.setPixelRatio(1);resize()}else if(slow===2){bloom.enabled=false;if(R.shadowMap.enabled){R.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}}
+ frames++;fpsT+=dt;if(fpsT>2){const fps=frames/fpsT;frames=0;fpsT=0;if(state==='play'&&fps<28){slow++;if(slow===1&&PR>1){PR=1;R.setPixelRatio(PR);comp.setPixelRatio(PR);resize()}else if(slow===2){bloom.enabled=false;if(R.shadowMap.enabled){R.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}}
 }
 // 폰에서는 큰 그림(가로세로 합쳐 512×512 이상)을 절반 크기로 줄여 올린다: 그래픽 메모리를 3/4 가까이 덜 쓴다. 나중에 다시 그려지는 그림(키패드, 화면)은 원본에 그린 뒤 자동으로 줄인 판에 옮긴다
 function texSlim(){if(HQ)return;const SL=new Map();let saved=0;

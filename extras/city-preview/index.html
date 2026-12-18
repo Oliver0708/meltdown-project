@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>도시 사람들 개선 미리보기</title>
+<meta name="claude:search" content="PROJECT MELTDOWN 타이틀 배경 비 오는 도시의 사람들 개선 미리보기. 현재 버전과 개선안(빛의 물결에 맞춘 반응과 휴대폰 시작 순간, 장면 빛에 따라 바뀌는 테두리 빛, 무게 있는 걸음, 정전 때 폰 손전등)을 직접 돌려 비교하는 페이지">
+<style>
+:root{--bg:#050806;--card:#0b110d;--line:#1d2a21;--text:#d9f5df;--sub:#93b39b;--muted:#6c8a74;--glow:#7dff9a;--btn:#0f1712;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:920px;margin:0 auto;padding:32px 16px 72px}
+h1{font-size:26px;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+h1 span{color:var(--glow)}
+.lead{color:var(--sub);margin:0 0 22px}
+h2{font-size:18px;margin:38px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg button,.moods button,.views button{font:inherit;color:var(--text);background:var(--btn);border:1px solid var(--line);border-radius:11px;cursor:pointer;text-align:left}
+.seg button{padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.seg button b{font-size:16px}.seg button span{font-size:12.5px;color:var(--sub)}
+.seg button[aria-pressed=true]{border-color:var(--glow);box-shadow:0 0 0 1px var(--glow) inset}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin:0 auto}
+.stage.port{width:min(100%,calc(70vh*9/16));aspect-ratio:9/16}
+.stage .tt-bg3{position:absolute;inset:0;width:100%;height:100%;display:block}
+.badge{position:absolute;left:10px;top:10px;z-index:2;font-size:12px;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid var(--line);color:var(--glow);pointer-events:none}
+.fade{position:absolute;inset:0;z-index:3;background:#000;opacity:0;transition:opacity .35s;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--sub);font-size:14px;pointer-events:none}
+.fade.on{opacity:1}
+.err{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--sub)}
+.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+@media (max-width:620px){.moods{grid-template-columns:1fr 1fr}}
+.moods button{padding:9px 11px;font-size:14px;line-height:1.35}
+.moods button small{display:block;color:var(--muted);font-size:12px}
+.moods button[aria-pressed=true]{border-color:var(--glow)}
+.moods button.tap{border-color:#3d6b4a}
+.row2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:12px;color:var(--sub);font-size:14px}
+.views{display:inline-flex;gap:6px}
+.views button{padding:5px 11px;font-size:13px}
+.views button[aria-pressed=true]{border-color:var(--glow);color:var(--glow)}
+.row2 label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.tip{margin:12px 2px 0;font-size:13.5px;color:var(--sub)}
+.tip b{color:var(--text)}
+.fx{display:grid;gap:12px}
+.fx .card{padding:16px}
+.fx h3{margin:0 0 8px;font-size:16px}
+.fx h3 i{font-style:normal;color:var(--glow);margin-right:6px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 9px;color:var(--sub);margin-left:6px;vertical-align:2px;font-weight:400}
+dl.row{display:grid;grid-template-columns:72px 1fr;gap:6px 12px;margin:0;font-size:14.5px}
+dl.row dt{color:var(--muted)}dl.row dd{margin:0}
+dl.row dd b{color:var(--text)}
+@media (max-width:480px){dl.row{grid-template-columns:1fr;gap:0}dl.row dt{margin-top:8px}}
+.note{font-size:13px;color:var(--muted);margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+ <h1>도시 사람들 <span>개선 미리보기</span></h1>
+ <p class="lead">실제 코드는 그대로 두고, 타이틀 도시 코드 복사본 두 개를 이 페이지 안에서 돌려요. 위에서 버전을 바꾸고, 아래 장면 버튼으로 같은 순간을 비교해 보세요.</p>
+
+ <section class="card" aria-label="미리보기">
+  <div class="seg" role="group" aria-label="버전">
+   <button id="vNow" aria-pressed="false"><b>현재 버전</b><span>지금 레포에 있는 그대로</span></button>
+   <button id="vNext" aria-pressed="true"><b>개선안</b><span>물결 반응 + 장면 빛 + 무게 있는 걸음 + 손전등</span></button>
+  </div>
+  <div class="stage" id="stage">
+   <div id="city" style="position:absolute;inset:0"></div>
+   <div class="badge" id="badge">개선안</div>
+   <div class="fade" id="fade">여기서 다음 화면으로 넘어가요</div>
+   <div class="err" id="err">이 기기에서 3D 화면을 열지 못했어요.</div>
+  </div>
+  <div class="moods" role="group" aria-label="장면">
+   <button data-m="0" aria-pressed="true">침울한 거리<small>평소 타이틀</small></button>
+   <button data-m="1" aria-pressed="false">불이 들어옴<small>시작 버튼에 마우스</small></button>
+   <button data-m="-1" aria-pressed="false">정전<small>나가기 버튼에 마우스</small></button>
+   <button class="tap" id="tap">휴대폰으로 시작<small>탭하는 순간</small></button>
+  </div>
+  <div class="row2">
+   <span class="views" role="group" aria-label="화면 모양"><button data-v="land">가로 화면</button><button data-v="port">휴대폰 세로</button></span>
+   <label><input type="checkbox" id="oClose"> 가까이 보기</label>
+   <label><input type="checkbox" id="oSlow"> 느리게 보기</label>
+  </div>
+  <p class="tip"><b>비교 포인트:</b> "휴대폰으로 시작"을 두 버전에서 번갈아 눌러 보세요. 화면이 넘어가기 전에 몇 명이 반응하는지가 가장 크게 달라요. 걸음과 테두리 빛은 "가까이 보기"와 "느리게 보기"를 켜면 잘 보여요.</p>
+ </section>
+
+ <h2>얻게 되는 효과</h2>
+ <div class="fx">
+  <div class="card"><h3><i>1</i>빛의 물결에 맞춘 반응 <span class="tag">휴대폰 시작 포함</span></h3>
+   <dl class="row">
+    <dt>바꾼 것</dt><dd>불이 가운데서 바깥으로 번질 때, 사람도 그 빛이 자기 자리에 닿는 순간 반응해요. 꺼질 땐 가장자리부터 안쪽으로 꺼져요. 폰 화면은 그 순간 탁 켜지며 살짝 번쩍이고, 다들 걸음은 멈추지 않은 채 고개를 들고 허리를 펴는 짧은 동작을 먼저 해요.</dd>
+    <dt>휴대폰</dt><dd>탭하면 사람마다 0.15~2.75초 걸리던 반응을 1초 안으로 모았어요. 다음 화면으로 넘어가기까지는 0.9초에서 1.3초로 늘렸어요.</dd>
+    <dt>효과</dt><dd><b>불과 사람이 하나의 사건으로 읽혀요.</b> 지금은 휴대폰에서 시작을 누르면 넘어가기 전에 반응하는 사람이 10명 중 3명 정도예요. 개선안은 실행 점검에서 탭 뒤 1초 안에 모두 반응했어요.</dd>
+   </dl></div>
+  <div class="card"><h3><i>2</i>장면 빛에 따라 바뀌는 테두리 빛</h3>
+   <dl class="row">
+    <dt>바꾼 것</dt><dd>지금은 모든 사람 몸 가장자리에 같은 세기의 빛이 늘 붙어 있어요. 개선안은 가까운 가로등, 네온, 다가오는 차 전조등 쪽에서 빛이 들어오고, 가로등 사이 어두운 곳에선 흐려져요. 앞 인도 사람은 등 뒤 가로등 때문에 윤곽이, 길 건너 사람은 앞쪽 가로등 때문에 앞면이 밝아요. 얼굴의 폰 빛은 턱 아래에서 올라와요.</dd>
+    <dt>효과</dt><dd><b>사람이 장면 안에 서 있는 것처럼 보여요.</b> 가로등 밑을 지날 때 밝아졌다 흐려지는 리듬이 생겨서 같은 실루엣도 훨씬 공들인 느낌이 나요. 정전 땐 윤곽 빛도 꺼져 진짜 어둠이 돼요.</dd>
+    <dt>볼 곳</dt><dd>"가까이 보기"를 켜고 침울한 거리와 불이 들어옴을 오가 보세요. 차가 지나갈 때 앞 인도 사람 윤곽이 쓸려 가요.</dd>
+   </dl></div>
+  <div class="card"><h3><i>3</i>무게 있는 걸음</h3>
+   <dl class="row">
+    <dt>바꾼 것</dt><dd>뒤꿈치로 딛고, 발바닥을 붙이고, 발끝으로 밀어내는 발목 움직임을 넣었어요. 디딜 때 무릎이 살짝 받아 주고, 골반은 디딘 발 쪽으로 옮겨 가며 반대쪽이 처져요. 발이 땅에 정확히 닿도록 골반 높이를 다리 자세에서 계산해요. 지금은 신발 바닥이 땅 밑으로 몇 cm 들어가 있어요(계산값). 팔꿈치는 반 박자 늦게 따라오고, 고개는 정면을 지키고, 돌아설 땐 제자리 대신 호를 그리고, 코트 자락은 출렁여요.</dd>
+    <dt>효과</dt><dd><b>발이 미끄러지거나 떠 보이지 않고, 몸무게를 싣고 걷는 게 느껴져요.</b> 화면에서 작게 보여도 걸음 리듬이 자연스러워서 첫인상이 덜 장난감 같아요.</dd>
+    <dt>볼 곳</dt><dd>"가까이 보기"와 "느리게 보기"를 같이 켜 보세요.</dd>
+   </dl></div>
+  <div class="card"><h3><i>+</i>정전 때 폰 손전등 <span class="tag">선택</span></h3>
+   <dl class="row">
+    <dt>바꾼 것</dt><dd>지금은 정전이 되면 모두 뛰어서 사라져요. 개선안은 절반 넘는 사람이 잠깐 멈춰 서서 폰 손전등을 켜고, 두리번거리며 가까운 가장자리로 걸어 나가요. 가끔 손전등을 든 사람이 지나가요.</dd>
+    <dt>효과</dt><dd><b>정전이 빈 화면이 아니라 하나의 장면이 돼요.</b> 원자로가 전기를 대는 도시라는 이야기와 맞고, 나가기 버튼에 감정이 실려요.</dd>
+    <dt>비용</dt><dd>손전등은 정전일 때만 그려서 평소 성능엔 영향이 없어요.</dd>
+   </dl></div>
+ </div>
+
+ <p class="note">레포 파일은 건드리지 않았어요. tools/v2build/city3d.js의 복사본 두 개를 이 페이지에서 돌려요. 사람 재질은 사람마다 복제했지만 셰이더 프로그램은 하나를 함께 써서, 평소 그리는 횟수는 지금과 같아요. 이 미리보기는 화면을 직접 보지 못하고 만들었어요. 코드를 돌려 오류가 없는지와 탭 뒤 반응 시간까지는 확인했지만, 빛 세기와 손전등 밝기는 보시고 조정이 필요할 수 있어요.</p>
+</main>
+<script src="mdgl.js"></script>
+<script src="city-now.js"></script>
+<script src="city-next.js"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ let ver='next',C=null,mood=0,view=innerWidth<620?'port':'land',timers=[];
+ const small=Math.min(innerWidth,innerHeight)<700;
+ const opts={lite:false,pr:small?1:1.5,refl:small?.32:.5};
+ const camFor=()=>view==='port'?[0,2.3,16.8,0,1.3,10.6]:[0,1.9,15.6,0,1.25,10.6];
+ function clearT(){timers.forEach(clearTimeout);timers=[];$('fade').classList.remove('on')}
+ function kill(){if(!C)return;try{const gl=C.canvas.getContext('webgl2');const e=gl&&gl.getExtension('WEBGL_lose_context');C.dispose();if(e)e.loseContext()}catch(e){try{C.dispose()}catch(_){}}C=null}
+ function build(){clearT();kill();$('err').style.display='none';const f=ver==='now'?window.mdCity3D:window.mdCity3DNext;
+  try{C=f($('city'),opts);C.mood(mood);if($('oClose').checked)C.dbg(camFor());C.start()}catch(e){console.error(e);$('err').style.display='flex'}
+  $('badge').textContent=ver==='now'?'현재 버전':'개선안';$('vNow').setAttribute('aria-pressed',ver==='now');$('vNext').setAttribute('aria-pressed',ver==='next')}
+ function setMood(v){mood=v;document.querySelectorAll('.moods [data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===v));if(C)C.mood(v)}
+ function setView(v){view=v;$('stage').classList.toggle('port',v==='port');document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(C&&$('oClose').checked)C.dbg(camFor())}
+ $('vNow').onclick=()=>{if(ver!=='now'){ver='now';build()}};
+ $('vNext').onclick=()=>{if(ver!=='next'){ver='next';build()}};
+ document.querySelectorAll('.moods [data-m]').forEach(b=>b.onclick=()=>{clearT();setMood(+b.dataset.m)});
+ document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+ $('oClose').onchange=e=>{if(C)C.dbg(e.target.checked?camFor():null)};
+ $('oSlow').onchange=e=>{window.__cityTS=e.target.checked?.4:1};
+ $('tap').onclick=()=>{if(!C)return;clearT();const win=ver==='now'?.9:1.3,ts=window.__cityTS||1;
+  document.querySelectorAll('.moods [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==='1'));mood=1;C.burst();
+  $('fade').textContent='여기서 다음 화면으로 넘어가요 ('+(ver==='now'?'0.9초':'1.3초')+' 뒤)';
+  timers.push(setTimeout(()=>$('fade').classList.add('on'),win*1000/ts));
+  timers.push(setTimeout(()=>{setMood(0)},win*1000/ts+1100));
+  timers.push(setTimeout(()=>$('fade').classList.remove('on'),win*1000/ts+1300))};
+ document.addEventListener('visibilitychange',()=>{if(!C)return;if(document.hidden)C.stop();else C.start()});
+ setView(view);build();
+})();
+</script>
+</body>
+</html>

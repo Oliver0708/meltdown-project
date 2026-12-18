@@ -2614,6 +2614,17 @@ function sbGen(R,only,single){
    gp+=vf*(1+.15*W())/R;if(gp>=1){gp-=1;gl=1}gl*=gd;vp+=vf/R;if(vp>=1)vp-=1;const pulse=Math.max(0,Math.sin(vp*6.283))**6;
    const x=W()*(.7+rk*gl)+pulse*vg*3;a[i]=(F0.run(x)*.45+F1.run(x)+F2.run(x)*.7+F3.run(x)*(inh?.35:.18))*e}
   return F(a,inh?3200:2600,.9,1.5)};
+ // 겁먹은 날숨이 목에서 한 번 걸린 뒤 불규칙하게 떨리며 빠진다.
+ V('shake',4,()=>{
+  const a=breathS(0,0),freq=rr(4.4,6.1),catchAt=rr(.21,.42);
+  for(let i=0;i<a.length;i++){
+   const t=i/R,u=i/a.length;
+   const phase=6.283*freq*t+.65*Math.sin(15*t)+.28*Math.sin(23*t);
+   const hitch=1-.88*Math.exp(-(((u-catchAt)/.038)**2));
+   a[i]*=hitch*(.64+.29*Math.sin(phase)+.07*Math.sin(phase*2.4))
+  }
+  return fin(a,.8)
+ });
  V('rinh',5,()=>runB(1,0));V('rexh',5,()=>runB(0,0));V('rgasp',3,()=>runB(1,1));
  // ── 잡혀서 숨이 막혀 죽는 소리: 들이쉬다 목에서 끊기고, 막힌 목으로 몇 번 쥐어짜듯 빨아들이다(쌕 하는 좁은 숨), 꺽꺽 갈리는 소리, 점점 약해져 마지막 가는 숨 한 번
  V('suffoc',2,()=>{const L=rr(3.3,3.7),a=A(L);
@@ -2689,7 +2700,7 @@ function sbGen(R,only,single){
 const SB={ok:0,last:{}};
 // 오디오를 켤 때 한 번 굽는다. 한 번에 다 하면 첫 화면이 잠깐 멈출 수 있어서 종류별로 나눠서
 function sbInit(){if(!AC||SB.ok)return;const R=AC.sampleRate;if(!(typeof R==='number'&&R>=8000))return;SB.ok=1;try{sbRoom(R)}catch(e){}
- const C={page:4,lopen:2,lclose:2,fout:3,fin:3,ton:2,toff:2,tap:3,step:6,steprun:6,swish:4,splash:4,splashrun:4,wade:4,squish:3,binh:4,bexh:4,binhR:4,bexhR:4,creak:4,scrape:3,knock:3,pdrip:5,grab:2,choke:2,fall:2,tdrop:2,tear:2,kpress:4,kbeep:2,kerr:2,kok:2,dshud:2,dgroan:3,dgrind:2,dclang:2,dair:2,bopen:2,bclose:2,rinh:5,rexh:5,rgasp:3,suffoc:2},Q=[];for(const n in C)for(let i=0;i<C[n];i++)Q.push(n);let k=0;
+ const C={binh:4,bexh:4,binhR:4,bexhR:4,rinh:5,rexh:5,shake:4,rgasp:3,page:4,lopen:2,lclose:2,fout:3,fin:3,ton:2,toff:2,tap:3,step:6,steprun:6,swish:4,splash:4,splashrun:4,wade:4,squish:3,creak:4,scrape:3,knock:3,pdrip:5,grab:2,choke:2,fall:2,tdrop:2,tear:2,kpress:4,kbeep:2,kerr:2,kok:2,dshud:2,dgroan:3,dgrind:2,dclang:2,dair:2,bopen:2,bclose:2,suffoc:2},Q=[];for(const n in C)for(let i=0;i<C[n];i++)Q.push(n);let k=0;
  const next=()=>{if(k>=Q.length){SB.ok=2;return}const n=Q[k++];try{const d=sbGen(R,[n],1)[n][0],b=AC.createBuffer(1,d.length,R);b.getChannelData(0).set(d);(SB[n]=SB[n]||[]).push(b)}catch(e){}setTimeout(next,0)};next()}
 // 콘크리트 지하의 울림: 가까운 벽에서 빠르게 되돌아오는 반사 몇 개와 1초쯤 이어지는 어두운 잔향. 손에서 나는 소리와 발소리가 이 방 안에 놓이게 한다
 function sbRoom(R){const n=(R*1.5)|0,ir=AC.createBuffer(2,n,R);for(let c=0;c<2;c++){const d=new Float32Array(n);let lp=0;
@@ -2725,24 +2736,71 @@ function step(splash,heavy,soft,surf){if(!AC)return;if(!sbHas(heavy?'steprun':'s
  if(heavy&&!soft)sbPlay('swish',t+.045,.125,dest,null,.32)}
 // ───────── 숨소리와 공간 소리 (몰입감)
 // 내 숨: 들이쉼과 내쉼을 구운 소리로 한 번씩. 걸을 때는 거의 들리지 않고, 뛰거나 그것에게 쫓기면 빨라지고 거칠어진다. 쫓김이 끝나도 한동안 가쁘게 남는다. 가까이 숨어 있으면 숨을 죽인다
-const BR={k:0,fear:0,nt:0,t0:0,dur:0,rnd:1};
-function brPlay(n,at,g,rate){const L=SB[n];if(!L||!L.length)return 0;let i=(Math.random()*L.length)|0;if(L.length>1&&i===SB.last[n])i=(i+1)%L.length;SB.last[n]=i;
- const s=AC.createBufferSource();s.buffer=L[i];s.playbackRate.value=rate;const gg=AC.createGain();gg.gain.value=g;s.connect(gg);gg.connect(MG);
- if(SB.room){const w=AC.createGain();w.gain.value=sbWet()*.18;gg.connect(w);w.connect(SB.room)}s.start(at);const du=+L[i].duration;return (du>0&&du<5?du:.8)/rate}
-function brTick(dt,hidNear){if(!AC)return;const ok=!!(SB.binh&&SB.bexh&&SB.binhR&&SB.bexhR&&SB.bexhR.length);
- if(brG)brG.gain.value=ok?0:(.012+exert*.09)*(state==='play'?1:0);if(!ok)return;
- const dE=(EN.st==='off'||EN.st==='hang')?99:Math.hypot(EN.x-P.x,EN.z-P.z);
- const f=EN.st==='chase'?1:((EN.st==='stare'||EN.st==='behind'||(EN.st==='peek'&&EN.pk))&&dE<16)?.7:(EN.st==='search'&&dE<12)?.45:0;
- BR.fear=f>BR.fear?lerp(BR.fear,f,Math.min(1,dt*2.5)):lerp(BR.fear,f,Math.min(1,dt*.09));
- const k=clamp(Math.max(exert,BR.fear),0,1);BR.k=k;const t=now(),ta=AC.currentTime;
- if(state!=='play'||caught||ended){BR.nt=t+.8;BR.t0=0;return}if(t<BR.nt)return;
- // 다음 숨은 지금의 가쁨으로 다시 잰다: 갑자기 쫓기기 시작하면 기다리지 않고 바로 빨라진다
- if(BR.t0){const hold0=hidNear>.25,per0=hold0?lerp(3.4,2.4,hidNear):(k>.55&&SB.rinh?lerp(1.2,.82,(k-.55)/.45):lerp(4.6,1.25,k))*BR.rnd;if(t<BR.t0+Math.max(per0,BR.dur))return}
- const hold=hidNear>.25,rough=!hold&&k>.55,run2=rough&&!!(SB.rinh&&SB.rexh),rate=hold?.97:.97+Math.random()*.05;
- const g=hold?.05+.05*hidNear:lerp(.045,.4,Math.pow(k,1.3));
- const di=brPlay(run2?(BR.fear>.6&&SB.rgasp&&Math.random()<.22?'rgasp':'rinh'):rough?'binhR':'binh',ta+.02,g*(rough?(run2?.95:1):.85),rate);
- const gap=rough?(run2?Math.random()*.05:0):hold?.25:lerp(.12,.03,k);const de=brPlay(run2?'rexh':rough?'bexhR':'bexh',ta+.02+di*.92+gap,g*(run2?.85+Math.random()*.23:1),rate);
- BR.t0=t;BR.dur=di+gap+de+.08;BR.rnd=.9+Math.random()*.2;BR.nt=t+BR.dur}
+const BR={k:0,fear:0,mode:'',next:0,voices:new Set()};
+function brFade(t){
+ for(const {s,gg} of BR.voices){
+  gg.gain.setTargetAtTime(0,t,.012);
+  s.stop(t+.055)
+ }
+ BR.voices.clear()
+}
+function brPlay(n,at,g,rate){
+ const L=SB[n];if(!L||!L.length)return 0;
+ let i=Math.floor(Math.random()*L.length);
+ if(L.length>1&&i===SB.last[n])i=(i+1)%L.length;
+ SB.last[n]=i;
+ const s=AC.createBufferSource(),gg=AC.createGain(),voice={s,gg};
+ s.buffer=L[i];s.playbackRate.value=rate;gg.gain.value=g;
+ s.connect(gg);gg.connect(MG);
+ if(SB.room){const w=AC.createGain();w.gain.value=sbWet()*.14;gg.connect(w);w.connect(SB.room)}
+ BR.voices.add(voice);s.onended=()=>BR.voices.delete(voice);
+ s.start(at);return s.buffer.duration/rate
+}
+function brTick(dt,hidNear){
+ if(!AC)return;
+ const t=AC.currentTime,active=state==='play'&&!caught&&!ended;
+ if(!active){
+  if(brG)brG.gain.value=0;
+  if(BR.mode)brFade(t);
+  BR.mode='';BR.next=BR.k=BR.fear=0;return
+ }
+ const d=['off','hang','vanish'].includes(EN.st)?99:Math.hypot(EN.x-P.x,EN.z-P.z);
+ const threat=EN.st==='chase'?1:
+  (EN.st==='behind'||EN.st==='stare'||(EN.st==='peek'&&EN.pk))&&d<16?.86:
+  EN.st==='search'&&d<12?.62:d<7?.55:0;
+ // 정지 중 갑작스러운 충격, 정전도 잠시 호흡에 남는다.
+ const alarm=Math.max(threat,!moving&&shock>.38?.8:0,!moving&&blackT>0?.56:0);
+ BR.fear=Math.max(alarm,BR.fear*Math.exp(-dt*.49));
+ BR.k=clamp(Math.max(exert,BR.fear),0,1);
+ const hold=hidNear>.25;
+ const ready=sbHas('binh','bexh','binhR','bexhR');
+ if(brG)brG.gain.value=ready?0:hold?.012:.012+BR.k*.11;
+ if(!ready)return;
+ const pant=runNow||exert>(BR.mode==='pant'?.31:.58);
+ const mode=hold?'hold':runNow?'pant':BR.fear>.35&&!moving?'tremble':
+  pant||EN.st==='chase'?'pant':BR.fear>.48?'tremble':'calm';
+ // 들숨과 예약된 날숨을 함께 감쇠시켜 전환할 때 두 숨이 겹치지 않는다.
+ if(mode!==BR.mode){
+  brFade(t);BR.mode=mode;BR.next=t+(mode==='calm'?.36:mode==='hold'?.22:.05)
+ }
+ if(t<BR.next)return;
+ const k=BR.k,rate=.96+Math.random()*.075;
+ let inhale='binh',exhale='bexh',gain=.047+.13*k,gap=.13,period=4.35-1.6*k;
+ if(mode==='pant'){
+  const full=sbHas('rinh','rexh');
+  inhale=full?'rinh':'binhR';exhale=full?'rexh':'bexhR';
+  gain=.28+.16*k;gap=.035;period=1.32-.46*k
+ }else if(mode==='tremble'){
+  inhale=sbHas('rgasp')&&Math.random()<.35?'rgasp':'binhR';
+  exhale=sbHas('shake')?'shake':'bexhR';
+  gain=.16+.15*k;gap=.12+Math.random()*.19;period=2.45-.7*k
+ }else if(mode==='hold'){
+  gain=.035;gap=.32;period=3.7
+ }
+ const di=brPlay(inhale,t+.012,gain*.91,rate);
+ const de=brPlay(exhale,t+.012+di+gap,gain,rate);
+ BR.next=t+Math.max(di+gap+de+.06,period*(.93+.14*Math.random()))
+}
 // 공간이 들려주는 소리: 멀리서 쇠가 버티며 우는 소리, 무언가 끌리는 소리, 배관이 쿵쿵 울리는 소리, 가까운 천장에서 떨어지는 물방울.
 // 실제 방향에서 들리고, 멀수록 어둡고 울림이 많다. 출입 홀(바깥) 밖의 지하에서만. 쫓기는 동안과 쫓김이 끝난 직후에는 나지 않는다
 const SP={nt:0,quiet:0,last:''};

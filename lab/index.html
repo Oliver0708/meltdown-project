@@ -1716,7 +1716,7 @@ function autoExpo(dt){if(!EXP.ls){EXP.ls=[];scene.traverse(o=>{if((o.isPointLigh
  for(const o of EXP.ls){if(!o.visible||o.intensity<=0)continue;const w=o.matrixWorld.elements,dx=w[12]-cx,dy=w[13]-cy,dz=w[14]-cz,d2=dx*dx+dy*dy+dz*dz;if(d2<260)L+=o.intensity*.045/(1+d2*.6)}
  EXP.L=L;const tg=clamp(Math.pow(1.1/(L+.08),.45),.72,2.05);EXP.e+=(tg-EXP.e)*Math.min(1,dt*(tg>EXP.e?.4:2.8));
  R.toneMappingExposure=1.22*EXP.e;grain.uniforms.uGain.value=.012+Math.max(0,EXP.e-1)*.07}
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);comp.setSize(w,h);if(maskRT){const pr=R.getPixelRatio(),mw=Math.max(1,Math.round(w*pr)),mh=Math.max(1,Math.round(h*pr));maskRT.setSize(mw,mh);outline.uniforms.uPx.value.set(1/mw,1/mh)}cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);R.setSize(w,h,false);comp.setSize(w,h);if(maskRT){const pr=R.getPixelRatio(),mw=Math.max(1,Math.round(w*pr)),mh=Math.max(1,Math.round(h*pr));maskRT.setSize(mw,mh);outline.uniforms.uPx.value.set(1/mw,1/mh)}cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
 // ───────── 손전등: 카메라에 달린 좁은 빛, 가끔 약하게 떨린다
@@ -4010,8 +4010,9 @@ function zoneInit(){FAKES.forEach(f=>{if(f.lying)return;try{mergeDeep(f.g,f.head
  Object.values(ZN.g).forEach(g=>scene.add(g));ZN.on=true;optInit();regSet(REGOF(P.x,P.z)||'top',true)}
 // 맵을 바꾼다: 불빛 묶음을 바꾸고 셰이더를 미리 만들어 둔다
 function regSet(k,quiet){RG.cur=k;for(const q in ZN.L)ZN.L[q].forEach(l=>l.visible=q===k);
- for(const q in ZN.g)ZN.g[q].visible=q===k;lpReg(k);
+
  for(const q in ZN.g){ZN.g[q].visible=q===k;ZN.hold[q]=q===k?.5:0}
+ lpReg(k);
  if(!quiet)try{R.compile(scene,cam)}catch(e){}
  if(typeof eastReg==='function')eastReg(k)}
 const zOpen=(x,z)=>{const c=Math.round(x/S),r=Math.round(z/S);if(r<0||r>=ROWS||c<0||c>=COLS)return false;const ch=MAP[r][c];return ch!=='#'&&ch!==' '&&ch!=='W'&&ch!=='G'&&ch!=='D'};
@@ -4029,7 +4030,7 @@ const RNB={lab:{maze:()=>zSee(51.3,16.3,18.7),e5:()=>EAST.gate>.05&&zSeeX(66.4,2
  b2:{},b3:{}};
 // 로딩 화면: 검게 덮고, 그 뒤에서 맵을 바꾸고, 다시 걷힌다. 숫자 없이 맵 이름과 가는 선 하나
 function loadTick(t){const el=$('load');
- if(RG.load===1&&t-RG.t0>.22){RG.load=2;if(RG.warp){const w=RG.warp;RG.warp=null;P.x=w[0];P.z=w[1];camFY=floorAt(P.x,P.z);yaw=w[2];pitch=0;RG.lp[0]=P.x;RG.lp[1]=P.z;if(crouch&&!lowAt(P.x,P.z))setCrouch(false);if(w[3])w[3]();bEnt()}regSet(RG.want);RG.t0=t}
+ if(RG.load===1&&t-RG.t0>.22){RG.load=2;if(RG.warp){const w=RG.warp;RG.warp=null;P.x=w[0];P.z=w[1];camFY=floorAt(P.x,P.z);yaw=w[2];pitch=0;cam.position.set(P.x,camFY+eyeH,P.z);RG.lp[0]=P.x;RG.lp[1]=P.z;if(crouch&&!lowAt(P.x,P.z))setCrouch(false);if(w[3])w[3]();bEnt()}regSet(RG.want);RG.t0=t}
  else if(RG.load===2&&t-RG.t0>.75){RG.load=3;RG.t0=t;el.style.opacity=0}
  else if(RG.load===3&&t-RG.t0>.4){RG.load=0;el.style.display='none'}
  if(RG.load)$('lbar').style.transform=`scaleX(${RG.load===1?.15:RG.load===2?clamp(.15+(t-RG.t0)/.75*.85,0,1):1})`}
@@ -4054,9 +4055,9 @@ function lpPick(now){const cp=cam.position,fx=-Math.sin(yaw),fz=-Math.cos(yaw),V
  LP.P.forEach((q,i)=>{q.w=i<LP.n&&q.s&&want.includes(q.s)});
  want.forEach(s=>{if(LP.P.some(q=>q.s===s))return;const q=LP.P.find((q,i)=>i<LP.n&&!q.w&&(!q.s||q.f<=0))||(now&&LP.P.find((q,i)=>i<LP.n&&!q.w));if(q){q.s=s;q.w=true;q.f=now?1:0}});
  if(now)LP.P.forEach(q=>{if(!q.w){q.s=null;q.f=0}})}
-function optSweep(){if(!FC.on)return;const n=FC.L.length,i0=FC.i;FC.i=0;const st=FC.L.length;for(let k=0;k<st;k++){const e=FC.L[k];if(e.z&&!ZN.g[e.z].visible)continue;_fv.copy(e.c).applyMatrix4(e.o.matrixWorld);const q=e.r/Math.max(_fv.distanceTo(cam.position),.01);const off=q<.004;if(off!==e.off){e.off=off;fcSet(e)}}}
+function optSweep(){if(!FC.on)return;FC.i=0;const st=FC.L.length;for(let k=0;k<st;k++){const e=FC.L[k];if(e.z&&!ZN.g[e.z].visible)continue;_fv.copy(e.c).applyMatrix4(e.o.matrixWorld);const q=e.r/Math.max(_fv.distanceTo(cam.position),.01);const off=q<.004;if(off!==e.off){e.off=off;fcSet(e)}}}
 function lpReg(k){if(!LP.on)return;LP.n=Math.min(LP.P.length,(ZN.L[k]||[]).length);LP.P.forEach((q,i)=>{q.l.visible=i<LP.n;if(i>=LP.n){q.s=null;q.f=0;q.w=false;q.l.intensity=0}});scene.updateMatrixWorld();lpPick(true);lpCopy(0);optSweep()}
-function lpCopy(dt){const V=new T.Vector3();for(const q of LP.P){const l=q.l;if(!q.s){l.intensity=0;continue}
+function lpCopy(dt){const V=LP.world||(LP.world=new T.Vector3());for(const q of LP.P){const l=q.l;if(!q.s){l.intensity=0;continue}
  q.f=Math.max(0,Math.min(1,q.f+(q.w?1:-1)*dt*4));if(q.f<=0&&!q.w){q.s=null;l.intensity=0;continue}
  const s=q.s;s.getWorldPosition(V);l.position.copy(V);l.color.copy(s.color);l.distance=s.distance;l.decay=s.decay;l.intensity=lpVis(s)?s.intensity*q.f:0}}
 function paperCap(){const done=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(!m||!m.userData||!m.userData.paper||done.has(m))return;done.add(m);
@@ -4272,7 +4273,7 @@ function optInit(){scene.updateMatrixWorld(true);paperCap();
   o.children.forEach(k=>walk(k,zk))};
  scene.children.forEach(o=>walk(o,null));FC.on=true;FC.i=0;
  // 4) 벽 뒤 물건: 지도 칸으로 눈에서 보이는 칸을 구하고, 안 보이는 칸에 있는 작은 물건은 그리지 않는다
- OC.C=COLS;OC.R=ROWS;OC.st=new Uint8Array(COLS*ROWS);OC.v=new Uint8Array(COLS*ROWS).fill(1);OC.objs=Array.from({length:COLS*ROWS},()=>[]);
+ OC.C=COLS;OC.R=ROWS;OC.st=new Uint8Array(COLS*ROWS);OC.cover=new Uint8Array(COLS*ROWS);OC.v=new Uint8Array(COLS*ROWS).fill(1);OC.objs=Array.from({length:COLS*ROWS},()=>[]);
  OC.blk=new Uint8Array(COLS*ROWS);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ch=MAP[r][c];OC.blk[r*COLS+c]=ch==='#'||ch===' '?1:0}
  OC.rg={};OC.rv={};const V=new T.Vector3();FC.L.forEach(e=>{V.copy(e.c).applyMatrix4(e.o.matrixWorld);if(!e.z){const k=REGOF(V.x,V.z);if(k){(OC.rg[k]=OC.rg[k]||[]).push(e);OC.rv[k]=true}}const c=Math.round(V.x/S),r=Math.round(V.z/S);if(r>=0&&r<ROWS&&c>=0&&c<COLS)OC.objs[r*COLS+c].push(e)});
  // 더미 방호복 묶음(한 벌에 50개 넘는 조각): 통째로 맵, 벽 뒤, 거리로 켜고 끈다
@@ -4291,11 +4292,19 @@ function occTick(){if(!OC.on)return;const C=OC.C,Rr=OC.R,st=OC.st,blk=OC.blk,v=O
  if(!all){const MX=20;for(let k=0;k<OC.dirs.length;k++){const dx=OC.dirs[k][0],dz=OC.dirs[k][1];let cx=Math.floor(gx),cz=Math.floor(gz);
   const sx=dx>0?1:-1,sz=dz>0?1:-1,tdx=Math.abs(1/(dx||1e-9)),tdz=Math.abs(1/(dz||1e-9));let tx=(dx>0?cx+1-gx:gx-cx)*tdx,tz=(dz>0?cz+1-gz:gz-cz)*tdz;st[cz*C+cx]=1;
   for(let n=0;n<60;n++){if(tx<tz){cx+=sx;if(tx>MX)break;tx+=tdx}else{cz+=sz;if(tz>MX)break;tz+=tdz}if(cx<0||cz<0||cx>=C||cz>=Rr)break;const i=cz*C+cx;st[i]=1;if(blk[i])break}}}
- for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){const i=r*C+c;let nv=all?1:0;if(!nv){for(let a=-1;a<=1&&!nv;a++)for(let b=-1;b<=1;b++){const rr=r+a,cc=c+b;if(rr>=0&&rr<Rr&&cc>=0&&cc<C&&st[rr*C+cc]){nv=1;break}}}
+ // 보이는 칸에서만 한 칸씩 확장한다. 행 경계에서 좌우가 이어지지 않도록 자른다.
+ const cover=OC.cover;cover.fill(all?1:0);
+ if(!all)for(let i=0;i<st.length;i++)if(st[i]){
+  const col=i%C,left=col?i-1:i,right=col<C-1?i+2:i+1;
+  cover.fill(1,left,right);
+  if(i>=C)cover.fill(1,left-C,right-C);
+  if(i+C<st.length)cover.fill(1,left+C,right+C)
+ }
+ for(let i=0;i<v.length;i++){const nv=cover[i];
   if(nv!==v[i]){v[i]=nv;for(const e of OC.objs[i]){e.oc=!nv;fcSet(e)}}}
  }
  for(const k in OC.rg){const vis=!!(ZN.g[k]&&ZN.g[k].visible);if(vis!==OC.rv[k]){OC.rv[k]=vis;for(const e of OC.rg[k]){e.rh=!vis;fcSet(e)}}}
- const W=new T.Vector3();for(const f of OC.F){f.g.getWorldPosition(W);const k=REGOF(W.x,W.z),c=Math.round(W.x/S),r=Math.round(W.z/S);let on=!k||!ZN.g[k]||ZN.g[k].visible;
+ const W=OC.world||(OC.world=new T.Vector3());for(const f of OC.F){f.g.getWorldPosition(W);const k=REGOF(W.x,W.z),c=Math.round(W.x/S),r=Math.round(W.z/S);let on=!k||!ZN.g[k]||ZN.g[k].visible;
   const dd=W.distanceTo(cam.position);if(on&&!all&&r>=0&&r<Rr&&c>=0&&c<C&&!(f.g===ent&&dd<12))on=!!v[r*C+c];if(on&&dd>70)on=false;if(on!==f.on){f.on=on;for(const o of f.m)on?o.layers.enable(0):o.layers.disable(0)}}
  if(OC.H){let on=all;if(!on)for(let c=3;c<=11&&!on;c++)on=!!(v[c]||v[C+c]);if(on!==OC.H.on){OC.H.on=on;for(const x of OC.H.m){if(x.e){x.e.hc=!on;fcSet(x.e)}else on?x.o.layers.enable(0):x.o.layers.disable(0)}}}}
 const _fv=new T.Vector3();
@@ -4304,7 +4313,28 @@ let _fl=null;function optTick(dt){if(!LP.on)return;if(_fl&&_fl.distanceTo(cam.po
  for(let k=0;k<step;k++){const e=L[FC.i];FC.i=(FC.i+1)%n;if(e.z&&!ZN.g[e.z].visible)continue;const o=e.o;_fv.copy(e.c).applyMatrix4(o.matrixWorld);
   const d=_fv.distanceTo(cp),q=e.r/Math.max(d,.01);if(!e.off&&q<.004){e.off=true;fcSet(e)}else if(e.off&&q>.0046){e.off=false;fcSet(e)}}}
 
-function tick(){requestAnimationFrame(tick);const t=now();if(FCAP&&t-lastT<FCAP)return;hintUpd();if(!NAV)buildNav();let dt=Math.min(.05,t-lastT);lastT=t;zoneTick(dt);optTick(dt);stairSensor(dt);eastTick(t,dt);bTick(t,dt);r13Tick(t,dt);
+// 시뮬레이션 시간은 최대 50ms로 유지한다. 화질 판단에는 실제 프레임 간격을 쓴다.
+let lowWindows=0,measured=0;
+function frameBudget(elapsed){
+ if(document.hidden||state!=='play'||RG.load||reading||elapsed>.5){
+  fpsT=measured=lowWindows=0;return
+ }
+ fpsT+=elapsed;measured++;
+ if(fpsT<2)return;
+ lowWindows=measured/fpsT<28?lowWindows+1:0;
+ fpsT=measured=0;
+ if(lowWindows<2||slow>=2)return;
+ lowWindows=0;
+ if(slow===0&&PR>1){
+  slow=1;PR=1;R.setPixelRatio(PR);comp.setPixelRatio(PR);resize();return
+ }
+ slow=2;bloom.enabled=false;
+ if(R.shadowMap.enabled){
+  R.shadowMap.enabled=false;
+  scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})
+ }
+}
+function tick(){requestAnimationFrame(tick);const t=now();if(FCAP&&t-lastT<FCAP)return;hintUpd();if(!NAV)buildNav();const elapsed=t-lastT;let dt=Math.min(.05,elapsed);lastT=t;zoneTick(dt);optTick(dt);stairSensor(dt);eastTick(t,dt);bTick(t,dt);r13Tick(t,dt);
  // 이동
  moving=false;runNow=false;
  if(hidden){let a=yaw-Math.PI;a=Math.atan2(Math.sin(a),Math.cos(a));yaw=Math.PI+clamp(a,-.6,.6);pitch=clamp(pitch,-.4,.3)}
@@ -4394,7 +4424,7 @@ function tick(){requestAnimationFrame(tick);const t=now();if(FCAP&&t-lastT<FCAP)
  grain.uniforms.uT.value=t%100;
  if(useComp)comp.render();else R.render(scene,cam);
  // 느리면 자동으로 가볍게
- frames++;fpsT+=dt;if(fpsT>2){const fps=frames/fpsT;frames=0;fpsT=0;if(state==='play'&&fps<28){slow++;if(slow===1&&PR>1){PR=1;R.setPixelRatio(PR);comp.setPixelRatio(PR);resize()}else if(slow===2){bloom.enabled=false;if(R.shadowMap.enabled){R.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}}
+ frames=(frames+1)%120;frameBudget(elapsed);
 }
 // 폰에서는 큰 그림(가로세로 합쳐 512×512 이상)을 절반 크기로 줄여 올린다: 그래픽 메모리를 3/4 가까이 덜 쓴다. 나중에 다시 그려지는 그림(키패드, 화면)은 원본에 그린 뒤 자동으로 줄인 판에 옮긴다
 function texSlim(){if(HQ)return;const SL=new Map();let saved=0;

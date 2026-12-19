@@ -2324,7 +2324,7 @@ function updateFakes(){if(state!=='play')return;FAKES.forEach(f=>{if(f.turned)re
 function hangReal(){operatorRig.mode='hang';operatorRig.stride=operatorRig.run=operatorRig.alert=0;operatorRig.boots.forEach(b=>b.rotation.set(0,0,0));const h=HANG[EN.hangI];EN.x=h[0];EN.z=h[1];EN.ry=h[2];EN.st='hang';EN.relT=0;ent.visible=true}
 function releaseHang(t){EN.st='patrol';EN.relT=t;EN.wantRel=0;EN.hangNear=0;ent.position.y=0;if(AC&&eStepP){setP(eStepP,EN.x,.2,EN.z);thud(.45,eStepP)}eTimers();EN.cool=2;EN.peekT=t+18;EN.behT=t+40;const fx=Math.sin(EN.ry),fz=Math.cos(EN.ry);EN.x+=fx*.35;EN.z+=fz*.35;snapFree();patrolNext()}
 function eTimers(){const n=now();EN.epNext=n+7+Math.random()*6;EN.voiceT=n+2.5;EN.stumNext=n+4;EN.ep=0;EN.stum=0}
-function spawnEntity(x,z){ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext()}
+function spawnEntity(x,z){EN.watch=EN.sweep=EN.trace=null;EN.checkUntil=EN.hearNext=0;ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext()}
 let DIST=null;
 function maskOut(t,peak,a,hold,rel){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.7;const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=900;pk.Q.value=1.4;pk.gain.value=6;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel);lp.connect(pk);pk.connect(g);g.connect(eBreathP);return lp}
 function breathAt(t,dur,f0,f1,peak,trem){const s=noiseSrc(t,dur+.1),bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.6;bp.frequency.setValueAtTime(f0,t);bp.frequency.linearRampToValueAtTime(f1,t+dur);s.connect(bp);let n=bp;if(trem){const am=AC.createGain();am.gain.value=.6;const l=AC.createOscillator();l.frequency.value=trem;const lg=AC.createGain();lg.gain.value=.4;l.connect(lg);lg.connect(am.gain);l.start(t);l.stop(t+dur+.1);bp.connect(am);n=am}n.connect(maskOut(t,peak,dur*.25,dur*.35,dur*.4))}
@@ -2353,7 +2353,72 @@ function eSeenCue(){if(!AC||!eBreathP)return;const t=AC.currentTime,s=noiseSrc(t
 function eStepSound(){if(!AC||!eStepP)return;const t=AC.currentTime,s=noiseSrc(t,.2),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=300;s.connect(f);env(f,t,.006,.9,.18,eStepP);const o=AC.createOscillator();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(34,t+.14);env(o,t,.005,.35,.16,eStepP);o.start(t);o.stop(t+.2);if(Math.random()<.35){const c=noiseSrc(t+.05,.08),cf=AC.createBiquadFilter();cf.type='bandpass';cf.frequency.value=3200;c.connect(cf);env(cf,t+.05,.005,.08,.06,eStepP)}}
 let caught=false,caughtT=0,stamina=6,winded=false,spd=2.1,exert=0,runNow=false,moving=false,splashNear=false;
 const PUD=[[17.2,31.6,1.3],[18.6,40,.9],[6.5,25.6,1.1],[27,26.8,1],[9,35.6,.7],[20,6.2,1.4],[17.6,19,.8]];
+// 제13 운전자: 손전등과 눈이 마주치면 굳었다가 마지막으로 본 쪽으로 한두 걸음.
+// 거리가 좁혀지거나 시야가 막히면 즉시 일반 판단으로 돌아간다.
+function operatorWatch(t,dt,eligible,lit,d){
+ const a=EN;
+ if(!eligible||d<3.8||d>14){a.watch=null;return false}
+ if(!a.watch&&lit&&t>=(a.watchAfter||0)){
+  a.watch={start:t,x:P.x,z:P.z,stepping:false};
+  a.watchAfter=t+24;a.path=[];a.ep=0
+ }
+ const w=a.watch;if(!w)return false;
+ const age=t-w.start;
+ if(lit){w.x=P.x;w.z=P.z}
+ if(age>=2.45||(w.stepping&&(lit||!a.path.length))){
+  a.watch=null;return false
+ }
+ if(!w.stepping&&age>.43&&(!lit||age>1.48)){
+  if(lit){a.watch=null;return false}
+  const dx=w.x-a.x,dz=w.z-a.z,k=1.6/Math.max(1.6,Math.hypot(dx,dz));
+  const x=a.x+dx*k,z=a.z+dz*k;
+  if(!free(x,z)||!clearSeg(a.x,a.z,x,z)){a.watch=null;return false}
+  a.path=[[x,z]];w.stepping=true
+ }
+ if(!w.stepping&&age>.32){
+  const yaw=Math.atan2(w.x-a.x,w.z-a.z)-a.ry;
+  a.ry+=Math.atan2(Math.sin(yaw),Math.cos(yaw))*(1-Math.exp(-dt*1.6))
+ }
+ return true
+}
+// 시야가 끊긴 뒤에는 보지 못한 이동 경로를 읽지 않는다.
+function operatorTrace(t,x,z){
+ const p=EN.trace;
+ if(p&&t-p.t<.12)return;
+ let dir=EN.ry;
+ if(p&&t-p.t<.65){
+  const dx=x-p.x,dz=z-p.z;
+  dir=Math.hypot(dx,dz)>.06?Math.atan2(dx,dz):p.dir
+ }
+ EN.trace={x,z,dir,t}
+}
+function operatorSearch(t,x,z){
+ EN.st='search';EN.look=0;EN.noWay=0;
+ const p=EN.trace;
+ EN.sweep={dir:p&&t-p.t<7?p.dir:Math.atan2(x-EN.x,z-EN.z),checked:false};
+ goTo(x,z)
+}
+function operatorInspect(t,dt){
+ const s=EN.sweep;
+ EN.look+=dt;
+ if(s&&!s.checked&&EN.look>.78){
+  s.checked=true;
+  // 진행 방향, 좌우 갈림길 순으로 통과 가능한 한 곳만 더 조사한다.
+  for(const turn of [0,1.57,-1.57]){
+   const a=s.dir+turn,x=EN.x+Math.sin(a)*2.35,z=EN.z+Math.cos(a)*2.35;
+   if(!free(x,z)||!clearSeg(EN.x,EN.z,x,z))continue;
+   EN.path=[[x,z]];EN.look=0;return
+  }
+ }
+ if(EN.look>(s?2.65:3.5)){
+  if(s){EN.checkUntil=t+1.2;EN.checkSide=Math.sin(s.dir-EN.ry)>0?-1:1}
+  EN.sweep=null;patrolNext()
+ }
+}
+
 function updateEntity(t,dt){
+ if(EN.st!=='search')EN.sweep=null;
+ if(EN.st!=='patrol'||RG.load||auto||caught||EN.cool>0)EN.watch=null;
  updateFakes();
  if(EN.st==='off'||auto){if(eBreathG)eBreathG.gain.value=0;window.__eLens.emissiveIntensity=0;if(!EN.fxOff){EN.fxOff=1;eFxHide()}return}EN.fxOff=0;
  if(RG.load){eFxHide();return}
@@ -2368,19 +2433,19 @@ function updateEntity(t,dt){
   if(EN.hangNear&&(d>5.5||(lk<.15&&d<6))){releaseHang(t);EN.st='search';goTo(P.x,P.z);EN.look=0}
   else if(EN.wantRel&&(lk<.4||d>9))releaseHang(t);
   return}
- EN.cool=Math.max(0,EN.cool-dt);EN.calm=Math.max(0,EN.calm-dt);if(EN.trackT>0){EN.trackT-=dt;if(EN.st==='chase'&&!hidden&&!lowAt(P.x,P.z)){EN.last=[P.x,P.z];EN.lost=0}}
+ EN.cool=Math.max(0,EN.cool-dt);EN.calm=Math.max(0,EN.calm-dt);if(EN.trackT>0)EN.trackT=Math.max(0,EN.trackT-dt)
  if(EN.st==='chase')EN.hadCh=1;else if(EN.hadCh&&EN.st==='patrol'&&!caught){EN.hadCh=0;EN.calm=Math.max(EN.calm,40+Math.random()*25);EN.men=0;const w=farSpot(16);if(w)goTo(w[0],w[1]);SP.quiet=Math.max(SP.quiet,t+22);nextFar=Math.max(nextFar,t+45);nextAmb=Math.max(nextAmb,t+40);BX.amT=Math.max(BX.amT||0,t+40)}
  // 긴장 조절: 너무 오래 가까이 있으면 스스로 물러나 숨 돌릴 틈을 준다
  const seenByP=lo&&lk>.85&&torchLv>.3;EN.men=Math.max(0,EN.men+dt*((d<8?1.4-d/8:0)+(seenByP?1.2:0)-.3));
  if(EN.men>7&&(EN.st==='patrol'||EN.st==='search')){EN.men=0;EN.calm=30;const w=farSpot(14);EN.st='patrol';if(w)goTo(w[0],w[1]);else patrolNext()}
- if(EN.st==='stare'){EN.path=[];EN.stare-=dt;if(lk>.9)EN.stSeen=(EN.stSeen||0)+dt;const away=EN.stSeen>.5&&lk<.35;if(away){EN.st='vanish';EN.vanish=.01;EN.stSeen=0}else if(EN.stSeen>(EN.stMax||1.5)){EN.st='vanish';EN.vanish=.3;blinkT=.8;click();eGasp();shock=Math.max(shock,.6);EN.stSeen=0}
-  else if(d<2.4&&!caught){if(EN.lv>=2){EN.st='chase';EN.last=[P.x,P.z];EN.lost=0;squelch(eBreathP);eScream(1);EN.voiceT=t+2.4;shock=Math.max(shock,.7)}else{EN.st='vanish';EN.vanish=.3;blinkT=.7;click();eGasp();shock=Math.max(shock,.6)}}else if(EN.stare<=0){EN.st='vanish';EN.vanish=.4;EN.stSeen=0;if(lk>.5){blinkT=.85;click()}}}
+ if(EN.st==='stare'){EN.path=[];EN.stare-=dt;if(lo&&lk>.9)EN.stSeen=(EN.stSeen||0)+dt;const away=EN.stSeen>.5&&lk<.35;if(away){EN.st='vanish';EN.vanish=.01;EN.stSeen=0}else if(EN.stSeen>(EN.stMax||1.5)){EN.st='vanish';EN.vanish=.3;blinkT=.8;click();eGasp();shock=Math.max(shock,.6);EN.stSeen=0}
+  else if(lo&&d<2.4&&!caught){if(EN.lv>=2){EN.st='chase';EN.last=[P.x,P.z];EN.lost=0;squelch(eBreathP);eScream(1);EN.voiceT=t+2.4;shock=Math.max(shock,.7)}else{EN.st='vanish';EN.vanish=.3;blinkT=.7;click();eGasp();shock=Math.max(shock,.6)}}else if(EN.stare<=0){EN.st='vanish';EN.vanish=.4;EN.stSeen=0;if(lk>.5){blinkT=.85;click()}}}
  else if(EN.st==='vanish'){EN.vanish-=dt;EN.path=[];if(EN.vanish<=0){vanishTo();EN.glim++;EN.glimRoll=Math.random();EN.cool=7;patrolNext()}}
  else if(EN.st==='peek'){
   if(!EN.pk&&lo&&(d<6||(d<12&&lk>.6&&torchLv>.2))){EN.st='patrol';EN.cool=0;EN.path=[]}
   else if(!EN.pk&&!EN.path.length){EN.pk=1;EN.pkT=2.6+Math.random()*1.6;EN.pkSeen=0}
-  if(EN.pk){EN.path=[];if(lk>.9&&torchLv>.2&&d<18)EN.pkSeen+=dt;else EN.pkT-=dt;
-   if(d<3.6){if(EN.lv>=2){EN.pk=0;EN.st='chase';EN.last=[P.x,P.z];EN.lost=0;eScream(1);shock=Math.max(shock,.6)}else{EN.pk=0;EN.st='vanish';EN.vanish=.3;blinkT=.7;click()}}
+  if(EN.pk){EN.path=[];if(lo&&lk>.9&&torchLv>.2&&d<18)EN.pkSeen+=dt;else EN.pkT-=dt;
+   if(lo&&d<3.6){if(EN.lv>=2){EN.pk=0;EN.st='chase';EN.last=[P.x,P.z];EN.lost=0;eScream(1);shock=Math.max(shock,.6)}else{EN.pk=0;EN.st='vanish';EN.vanish=.3;blinkT=.7;click()}}
    else if((EN.pkSeen>.4&&lk<.35)||EN.pkSeen>2.2||EN.pkT<=0){if(EN.pkSeen>2.2){subDrop();shock=Math.max(shock,.3)}EN.leanK=Math.min(EN.leanK,.25);EN.pk=0;EN.calm=10;const w=farSpot(12);EN.st='patrol';if(w)goTo(w[0],w[1]);else patrolNext();if(pathBad()&&lk<.5){EN.path=[];EN.st='vanish';EN.vanish=.05}}}}
  else if(EN.st==='behind'){EN.path=[];if(lk>.92)EN.bSeen+=dt;else EN.bT-=dt;
   if(EN.bSeen>.35&&lk<.35&&!EN.bOut){EN.bOut=.01}
@@ -2388,7 +2453,7 @@ function updateEntity(t,dt){
   if(EN.bOut){EN.bOut-=dt;if(EN.bOut<=0){EN.bOut=0;EN.x=EN.home[0];EN.z=EN.home[1];EN.st='patrol';EN.calm=12;patrolNext()}}
   else if(EN.bT<=0){EN.x=EN.home[0];EN.z=EN.home[1];EN.st='patrol';EN.calm=8;patrolNext()}}
  // 엿보기와 등 뒤
- if(EN.st==='patrol'&&EN.calm<=0&&!caught&&EN.cool<=0&&!hidden){
+ if(EN.st==='patrol'&&!EN.watch&&EN.calm<=0&&!caught&&EN.cool<=0&&!hidden){
   if(t>EN.peekT&&d>7&&d<17){EN.peekT=t+22+Math.random()*16;const s=peekSpot();if(s){goTo(s.x,s.z);if(pathBad()){EN.path=[];patrolNext()}else{EN.st='peek';EN.pk=0;EN.pkDoor=s.door}}}
   else if(EN.glim>=1&&t>EN.behT&&d>12&&!runNow&&!EN.behDelay){EN.behT=t+55+Math.random()*40;EN.behDelay=1.15;behindYou()}}
  if(EN.behDelay>0){EN.behDelay-=dt;if(EN.behDelay<=0){EN.behDelay=0;const bx=P.x+Math.sin(yaw)*2.3,bz=P.z+Math.cos(yaw)*2.3;if(EN.st==='patrol'&&!hidden&&free(bx,bz)&&los(bx,bz,P.x,P.z)&&lookAtAt(bx,bz)<.3){EN.home=[EN.x,EN.z];EN.x=bx;EN.z=bz;EN.ry=Math.atan2(P.x-bx,P.z-bz);EN.st='behind';EN.bT=3.5;EN.bSeen=0;EN.bOut=0;EN.path=[]}}}
@@ -2396,15 +2461,31 @@ function updateEntity(t,dt){
  if(!caught&&EN.cool<=0&&(EN.st==='patrol'||EN.st==='search'||EN.st==='chase')){const hf=EN.ry+EN.head,face=(Math.sin(hf)*dx+Math.cos(hf)*dz)/(d||1);
   let see=false;const hid=crouch&&d>2&&!(torchLv>.5&&lk>.7)&&lowCover(EN.x,EN.z,P.x,P.z);if(lo&&!hid){if(torchLv>.5&&d<14&&(face>.15||lk>.9))see=true;else if(d<(crouch?2.4:4.5)&&face>.2&&moving)see=true;else if(d<2)see=true}
   if(hidden){if(!hideSeen&&torchOn&&torchLv>.5&&d<7&&face>.35&&lo)hideSeen=true;see=hideSeen&&lo}
+  const lit=see&&torchLv>.48&&lk>.93&&Math.abs(pitch)<.48;
+  const watching=operatorWatch(t,dt,EN.st==='patrol'&&lo&&!hidden&&!runNow&&EN.calm<=0&&EN.ep<=0,lit,d);
+  if(see)operatorTrace(t,P.x,P.z);
+  if(!watching){
   if(see&&EN.st!=='chase'){
    if(EN.lv<2){if(d>2.3){EN.st='stare';EN.stare=1.6+Math.random()*.9;EN.stT=0;EN.stOff=1.2+Math.random()*.5;EN.stCr=0;EN.stSeen=0;EN.stMax=1.2+Math.random()*.7;EN.path=[];EN.ep=0;shock=Math.max(shock,.35);subDrop()}else{EN.st='vanish';EN.vanish=.3;blinkT=.7;click();eGasp();shock=Math.max(shock,.6)}}
    else if(EN.st==='patrol'&&d>5.5&&(EN.glim<2||EN.glimRoll<.3)){EN.st='stare';EN.stare=1.6+Math.random()*.9;EN.stT=0;EN.stOff=1.2+Math.random()*.5;EN.stCr=0;EN.stSeen=0;EN.stMax=1.2+Math.random()*.7;EN.path=[];EN.ep=0;shock=Math.max(shock,.35);subDrop()}
    else{squelch(eBreathP);if(EN.st!=='chase')eSeenCue();if(EN.st!=='search')stinger();eScream(1);EN.voiceT=t+2.4;EN.ep=0;shock=Math.max(shock,.5);if(EN.st!=="chase")haptic([28,70,28]);EN.st='chase';EN.last=[P.x,P.z];EN.lost=0}}
   else if(see){EN.last=[P.x,P.z];if(!EN.noWay&&!(lowAt(P.x,P.z)&&d>1.6))EN.lost=0}
-  else if(EN.st!=='chase'&&EN.lv>=1){if((runNow&&d<13)||(moving&&d<(wadeAt(P.x,P.z)?(crouch?5:9):(crouch?1.4:3.2)))){if(EN.st!=='search'){squelch(eBreathP);eHeardCue()}EN.st='search';goTo(P.x,P.z);EN.look=0}}
-  if(EN.st==='chase'){const inLow=lowAt(P.x,P.z);if(!(lo&&see)||(inLow&&d>1.6)||EN.noWay){EN.lost+=dt*(inLow?1.4:1);if(EN.lost>3.2){EN.st='search';goTo(EN.last[0],EN.last[1]);EN.look=0}}
-   EN.repath-=dt;if(EN.repath<=0&&EN.st==='chase'){EN.repath=.35;if(lo&&clearSeg(EN.x,EN.z,P.x,P.z)){EN.path=[[P.x,P.z]];EN.noWay=0}else{goTo(lo?P.x:EN.last[0],lo?P.z:EN.last[1]);EN.noWay=!EN.path.length&&d>1.2?1:0}}}
-  if(EN.lv>=2&&(EN.st==='chase'||EN.st==='search')&&(hidden?hideSeen&&d<1.7:d<(lowAt(P.x,P.z)?.6:.95))&&!RG.load)catchPlayer(t)}
+  else if(!hidden&&EN.lv>=1&&t>=(EN.hearNext||0)){
+   const radius=runNow?13:moving?(wadeAt(P.x,P.z)?(crouch?5:9):(crouch?1.4:3.2)):0;
+   if(d<radius*(lo?1:.55)){
+    EN.hearNext=t+(runNow?.48:.72);
+    operatorTrace(t,P.x,P.z);
+    if(EN.st==='chase'){EN.last=[P.x,P.z];EN.lost=0}
+    else{
+     if(EN.st!=='search'){squelch(eBreathP);eHeardCue()}
+     operatorSearch(t,P.x,P.z)
+    }
+   }
+  }
+  if(EN.st==='chase'){const inLow=lowAt(P.x,P.z);if(!(lo&&see)||(inLow&&d>1.6)||EN.noWay){EN.lost+=dt*(inLow?1.4:1);if(EN.lost>(EN.trackT>0?3.2:2.1))operatorSearch(t,EN.last[0],EN.last[1])}
+   EN.repath-=dt;if(EN.repath<=0&&EN.st==='chase'){EN.repath=.35;if(see&&clearSeg(EN.x,EN.z,P.x,P.z)){EN.path=[[P.x,P.z]];EN.noWay=0}else{goTo(EN.last[0],EN.last[1]);EN.noWay=!EN.path.length&&Math.hypot(EN.last[0]-EN.x,EN.last[1]-EN.z)>1.2?1:0}}}
+  }
+  if(lo&&EN.lv>=2&&(EN.st==='chase'||EN.st==='search')&&(hidden?hideSeen&&d<1.7:d<(lowAt(P.x,P.z)?.6:.95))&&!RG.load)catchPlayer(t)}
  // 걷기: 멈췄다가 튀듯 움직이고, 가끔 비틀거리거나 멈춰 흐느낀다
  const still=EN.st==='stare'||EN.st==='vanish'||EN.st==='behind'||(EN.st==='peek'&&EN.pk);
  let spd=EN.st==='chase'?3.05:EN.st==='search'?1.75:1.1;
@@ -2412,12 +2493,13 @@ function updateEntity(t,dt){
  EN.jT-=dt;if(EN.jT<=0){const r=Math.random();EN.jT=.45+Math.random()*1.1;if(r<(EN.st==='chase'?.1:.35)){EN.jF=EN.st==='chase'?.06+Math.random()*.1:.16+Math.random()*.32;if(eDist()<9&&Math.random()<.22)eCrack()}else if(r<.62)EN.jB=.22+Math.random()*.22}
  if(EN.jF>0){EN.jF-=dt;spd=0}else if(EN.jB>0){EN.jB-=dt;spd*=1.85}
  if(EN.st==='chase'||EN.st==='behind')EN.ep=0;if(EN.ep>0){EN.ep-=dt;spd=0}
- else if((EN.st==='patrol'||EN.st==='search')&&!caught&&t>EN.epNext){EN.ep=3+Math.random()*2.5;EN.epNext=t+14+Math.random()*14;EN.epK=Math.random();EN.voiceT=t+EN.ep+1;eSob()}
+ else if(!EN.watch&&!EN.sweep&&(EN.st==='patrol'||EN.st==='search')&&!caught&&t>EN.epNext){EN.ep=3+Math.random()*2.5;EN.epNext=t+14+Math.random()*14;EN.epK=Math.random();EN.voiceT=t+EN.ep+1;eSob()}
+ if(EN.watch&&EN.st==='patrol')spd=EN.watch.stepping?1.42:0;
  if(caught||still)spd=0;
  let moved=0;if(EN.path.length&&spd>0){const [tx,tz]=EN.path[0];const ex=tx-EN.x,ez=tz-EN.z,el=Math.hypot(ex,ez);if(el<.15){EN.path.shift()}else{const m=Math.min(el,spd*dt),nx=EN.x+ex/el*m,nz=EN.z+ez/el*m;
    if(free(nx,nz)||!free(EN.x,EN.z)||el<.6){EN.x=nx;EN.z=nz;moved=m}else if(free(nx,EN.z)){EN.x=nx;moved=m*.7}else if(free(EN.x,nz)){EN.z=nz;moved=m*.7}else{EN.path=[];EN.repath=0}
    let a=Math.atan2(ex,ez)-EN.ry;a=Math.atan2(Math.sin(a),Math.cos(a));EN.ry+=a*Math.min(1,dt*6)}}
- else if(!EN.path.length){if(EN.st==='search'){EN.look+=dt;if(EN.look>3.5)patrolNext()}else if(EN.st==='patrol'){EN.wait-=dt;if(EN.wait<=0){EN.wait=.6;patrolNext()}}}
+ else if(!EN.path.length){if(EN.st==='search'){operatorInspect(t,dt)}else if(EN.st==='patrol'&&!EN.watch){EN.wait-=dt;if(EN.wait<=0){EN.wait=.6;patrolNext()}}}
  if(still&&EN.st!=='peek'&&!(EN.st==='stare'&&EN.stOff&&EN.stCr<2)){let a=Math.atan2(dx,dz)-EN.ry;a=Math.atan2(Math.sin(a),Math.cos(a));EN.ry+=a*Math.min(1,dt*(EN.st==='behind'?9:Math.abs(a)>.9?3.5:1.2))}
  if(EN.st==='peek'&&EN.pk){let a=Math.atan2(dx,dz)-EN.ry;a=Math.atan2(Math.sin(a),Math.cos(a));EN.ry+=a*Math.min(1,dt*2)}
  if(moved>0&&EN.stum<=0&&t>EN.stumNext){EN.stum=.9;EN.stumNext=t+7+Math.random()*10;thud(.18,eStepP);if(eDist()<14&&Math.random()<.7)eCrack()}
@@ -2442,7 +2524,11 @@ function updateEntity(t,dt){
  EN.reachK=lerp(EN.reachK||0,(caught||(EN.st==='chase'&&d<3.4&&lo))?1:0,Math.min(1,dt*5));const bf=EN.st==='chase'?.75:EN.st==='search'?.45:EN.st==='behind'?.55:.3,heave=(still||ep)?Math.sin(t*Math.PI*2*bf)*.011:0;EN.bfq=bf;
  operatorMotion(t,dt,moved,still,chG);
  const gait=operatorRig,sw=-Math.cos(EN.ph)*gait.stride,impact=gait.snap;
- EN.head=((EN.st==='stare'||EN.st==='behind'||(EN.st==='peek'&&EN.pk))?toP:EN.st==='chase'?toP*.85:Math.sin(t*(EN.st==='search'?.9:.4))*(EN.st==='search'?.7:.35))+EN.hy-(EN.st==='stare'?toP*stK:0);EN.head=clamp(EN.head,-1.15,1.15);
+ EN.fixation=lerp(EN.fixation||0,EN.watch&&EN.st==='patrol'?1:0,1-Math.exp(-dt*6));
+ const watchAngle=EN.watch?Math.atan2(EN.watch.x-EN.x,EN.watch.z-EN.z)-EN.ry:0;
+ const scan=EN.st==='search'&&EN.sweep&&!EN.path.length;
+ const lookBack=EN.st==='patrol'&&!EN.watch&&t<(EN.checkUntil||0);
+ EN.head=((EN.st==='stare'||EN.st==='behind'||(EN.st==='peek'&&EN.pk))?toP:EN.watch&&EN.st==='patrol'?Math.atan2(Math.sin(watchAngle),Math.cos(watchAngle)):EN.st==='chase'&&!EN.lost?toP*.85:scan?Math.sin(EN.look*4.1)*.94:lookBack?EN.checkSide*Math.sin((EN.checkUntil-t)*Math.PI/1.2):Math.sin(t*(EN.st==='search'?.9:.4))*(EN.st==='search'?.7:.35))+EN.hy-(EN.st==='stare'?toP*stK:0);EN.head=clamp(EN.head,-1.15,1.15);
  const adt=Math.min(.25,t-(EN.lastAp==null?t-dt:EN.lastAp));if(apply)EN.lastAp=t;
  if(!EN.bones){EN.bones=[eHead];eArms.forEach(q=>EN.bones.push(...q));EN.bPrev=new Float32Array(EN.bones.length*3)}
  if(apply)EN.bones.forEach((b,i)=>{EN.bPrev[i*3]=b.rotation.x;EN.bPrev[i*3+1]=b.rotation.y;EN.bPrev[i*3+2]=b.rotation.z});
@@ -2458,7 +2544,7 @@ function updateEntity(t,dt){
   EN.fcT=(EN.fcT||0)-dt;if(EN.fcT<=0){EN.fcT=1+Math.random()*3;EN.fcI=(Math.random()*eFing.length)|0;EN.fcK=1}EN.fcK=Math.max(0,(EN.fcK||0)-dt*3);
   eFing.forEach(([f,b,tp,tb],k)=>{const n=Math.max(0,Math.sin(t*(6+k*1.7)+k*2.3)*Math.sin(t*1.3+k*.7)),tw=(still||ep)?n*.35:n*.1,sp=(k===EN.fcI?EN.fcK:0)*.9,gr=EN.reachK*Math.max(0,Math.sin(t*8+k*.9));f.rotation.x=b*(1-EN.reachK*.75)+tw+sp+gr*.45;tp.rotation.x=tb*(1-EN.reachK*.6)+tw*.8+sp*.8+gr*.6});
   let pkS=0;if(EN.leanK>.01&&EN.pkDoor){pkS=Math.sign((EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry))||1}
-  eHead.position.set(0,1.64+.025*EN.neckK-EN.duckK*.05,.19+EN.duckK*.05);eHead.rotation.y=EN.head*.6;eHead.rotation.z=(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=(EN.st==='chase'?.07:lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21;
+  eHead.position.set(0,1.64+.025*EN.neckK-EN.duckK*.05,.19+EN.duckK*.05);eHead.rotation.y=EN.head*.6;eHead.rotation.z=(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-EN.fixation*.29-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=(EN.st==='chase'?.07:lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21-EN.fixation*.32;
   const px=Math.cos(EN.ry),pz=-Math.sin(EN.ry),wob=-Math.sin(EN.ph)*gait.stride*(.043-.021*gait.run);
   ent.position.set(EN.x+px*wob,platY(EN.x,EN.z)+(.038-.084*Math.cos(EN.ph)**2)*gait.stride-stumP*.06-eK*.04+sob*.012,EN.z+pz*wob);
   let roll=0;if(EN.leanK>.01&&EN.pkDoor){const lx=(EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry);roll=-Math.sign(lx)*.5*EN.leanK}
@@ -2954,7 +3040,7 @@ function r13Tick(t,dt){if(!R13.on){if(typeof EAST==='undefined'||!EAST.items||ty
   else{const f=R13.flood.filter(F=>F.o.visible&&Math.hypot(F.o.position.x-P.x,F.o.position.z-P.z)<F.w/2+F.h/2+6);if(f.length){const F=f[(Math.random()*f.length)|0],o=F.o;for(let k=0;k<4;k++){const x=o.position.x+(Math.random()-.5)*F.w*.95,z=o.position.z+(Math.random()-.5)*F.h*.95,d=Math.hypot(x-P.x,z-P.z);if(d<9&&d>1){r13Drop(x,o.position.y+.004,z,.4+Math.random()*.4,1.4);break}}}}}
  R13.rings.forEach(r=>{if(r.u>=1)return;r.u=Math.min(1,r.u+dt/r.life);const e=1-Math.pow(1-r.u,2.2);r.m.scale.setScalar(.02+r.s*e);r.m.material.opacity=(1-r.u)*(r.u<.08?r.u/.08:1)*.9;if(r.u>=1)r.m.visible=false})}
 // 잘못 건드렸을 때: 그것이 보이지 않는 곳에 나타나 곧장 달려온다. 웅크려 흐느끼던 중이어도 바로 일어선 채로
-function enReset(keep){EN.ep=0;if(!keep)EN.epS=0;EN.stum=0;EN.jF=0;EN.jB=0;EN.vanish=0;EN.pk=0;EN.stare=0;EN.stSeen=0;EN.wantRel=0}
+function enReset(keep){EN.watch=EN.sweep=EN.trace=null;EN.checkUntil=EN.hearNext=0;EN.ep=0;if(!keep)EN.epS=0;EN.stum=0;EN.jF=0;EN.jB=0;EN.vanish=0;EN.pk=0;EN.stare=0;EN.stSeen=0;EN.wantRel=0}
 function enAlarm(x0,z0,o){o=o||{};if(ended||caught||(typeof RG!=='undefined'&&RG.load))return false;const t=now();
  if(o.cd&&t<(EN.alCD||0))return false;
  if(EN.st==='hang')releaseHang(t);
@@ -3950,7 +4036,7 @@ function shcTick(t,dt){const S=ev.shC;if(!S||S.k>=4)return;
   EN.x=sx;EN.z=sz;snapFree();EN.ry=Math.atan2(P.x-EN.x,P.z-EN.z);ent.visible=true;EN.vanish=0;EN.pk=0;EN.bOut=0;EN.behDelay=0;
   EN.lvMin=Math.max(EN.lvMin,2);EN.cool=0;EN.calm=0;EN.men=0;EN.lost=0;EN.st='chase';EN.last=[P.x,P.z];EN.repath=0;goTo(P.x,P.z);
   if(AC&&eBreathP){setP(eBreathP,EN.x,1.6,EN.z);squelch(eBreathP);eScream(1.15);EN.voiceT=t+2.4}stinger();shock=Math.max(shock,.55);haptic([28,70,28])}
- else if(S.k===3){if(t-S.ct<10&&EN.st==='chase'&&!hidden){EN.last=[P.x,P.z];EN.lost=0}if(caught||(EN.st!=='chase'&&EN.st!=='search')||t-S.ct>45){S.k=4;EN.lvMin=Math.max(S.lv0,ev.e5?1:0)}}}
+ else if(S.k===3){if(t-S.ct<10&&EN.st==='chase')EN.trackT=Math.max(EN.trackT||0,10-(t-S.ct));if(caught||(EN.st!=='chase'&&EN.st!=='search')||t-S.ct>45){S.k=4;EN.lvMin=Math.max(S.lv0,ev.e5?1:0)}}}
 // 오래된 철문이 끼이익 하고 올라가는 소리: 마찰음(톱니파를 좁은 대역으로 걸러 비명처럼)과 쇠사슬 딸깍임, 끝에 쿵
 function doorCreak0(x,z,dur){if(!AC)return;const p=panner(x,1.8,z,4,.9),t=AC.currentTime+.02;
  const o=AC.createOscillator();o.type='sawtooth';const n=7;let f=78+Math.random()*10;o.frequency.setValueAtTime(f,t);for(let i=1;i<=n;i++){f=Math.max(60,Math.min(150,f+(Math.random()-.35)*38));o.frequency.linearRampToValueAtTime(f,t+dur*i/n)}

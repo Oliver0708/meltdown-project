@@ -11,6 +11,8 @@
 - 5차 — 순찰 중 손전등을 마주하면 멈추고 시선을 돌린 사이 최대 1.6m 접근한다. 추격 중 놓치면 마지막 단서에서 수색한다. 벽 너머의 감지 범위를 줄이고 포획에 시야 검사를 추가했다.
 - 6차 — 화면에 보이는 칸을 기준으로 주변 한 칸까지 표시하는 계산을 줄였다. 조명과 이동 대상의 위치 계산에 벡터를 재사용한다. 층 이동 직후 새 위치로 카메라를 먼저 옮겨 조명을 고른다. 화면 크기가 일시적으로 0이 되어도 카메라 종횡비를 유지한다.
 
+- 시작 오류 처리 — 그래픽 모듈 로딩 실패와 WebGL 초기화 실패를 구분해 안내한다. 다시 시도와 제어실 복귀를 지원한다.
+
 5·6차에는 음향 합성을 추가로 변경하지 않았다. 본편 사운드 제작 화면과 시작 영상도 이번 통합 범위 밖이다.
 
 ## 자동 화질 조절
@@ -42,7 +44,7 @@ Node.js 24, @napi-rs/canvas 0.1.100에서 게임의 지도와 3D 장면을 사�
 
 ```sh
 python3 tools/v2build/lab/patch.py
-for test in stairs operator weather light-audio breath ai zones; do
+for test in startup stairs operator weather light-audio breath ai zones; do
   node "tools/v2build/lab/test-$test.cjs" || exit 1
 done
 node tools/v2build/lab/test-zones.cjs --touch

@@ -174,9 +174,24 @@ body.kpo #rimg{display:none!important}
 
 <script src="mdgl.js"></script>
 <script>
-{
+labBoot: {
 const $=id=>document.getElementById(id);
-const G=window.MDGL,T=G.THREE;
+const G=window.MDGL,T=G&&G.THREE,cv=$('v');
+let R;
+try{
+ R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})
+}catch(error){
+ console.error('CORE-13',error);
+ $('tl').textContent=T?'CORE-13  /  3D 화면을 시작할 수 없습니다.\n\nWebGL을 사용할 수 있는 브라우저에서 열어 주세요. 다른 탭을 닫거나 그래픽 가속 설정을 확인한 뒤 다시 시도해 보세요.':'CORE-13  /  그래픽 모듈을 불러오지 못했습니다.\n\n네트워크 연결을 확인한 뒤 다시 시도해 주세요.';
+ const retry=$('go'),exit=$('labx');
+ retry.textContent='다시 시도';retry.onclick=()=>location.reload();
+ $('ask').replaceChildren(retry);$('ask').style.display='flex';
+ if(exit)exit.onclick=()=>{
+  if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-exit'},'*');
+  else location.href='../'
+ };
+ break labBoot
+}
 const touch=matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 let consoleG=null,maskScene=null,maskMat=null;
@@ -302,8 +317,7 @@ const cellFC=(r,c)=>{if(r<0||r>=ROWS||c<0||c>=COLS)return null;const ch=MAP[r][c
 const WIN=[];
 
 // ───────── 렌더러
-const cv=$('v');
-const R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
+
 const HQ=!touch;let PR=Math.min(devicePixelRatio||1,touch?1.25:1.75);R.setPixelRatio(PR);
 {R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap}
 const ANI=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():4);

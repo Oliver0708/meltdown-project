@@ -18,12 +18,13 @@ for(const rate of [22050,44100,48000]){
 const simulate=new Function('fps','speed','blocked','crouch',`
  const P={x:0,z:0},dt=1/fps,lerp=(a,b,t)=>a+(b-a)*t,ok=()=>!blocked,
  PUD=[],MPUD=[],wadeAt=()=>false,surfAt=()=>'',canRun=speed>3,runK=canRun?1:0,
- step=(s,h)=>{count++;assertRun=h}
- let stepAcc=1,bob=0,moving,runNow,splashNear,count=0,assertRun
+ r13Feet=()=>{contacts++},step=(s,h)=>{count++;assertRun=h}
+ let stepAcc=1,bob=0,moving,runNow,splashNear,contacts=0,count=0,assertRun
  for(let i=0;i<fps*10;i++){
   const mx=speed*dt,mz=0
   ${cut('const beforeX=P.x,beforeZ=P.z;', 'stamina=6;roll=')}
  }
+ if(contacts!==count)throw Error("foot contact count mismatch")
  return [count,runNow,assertRun]`)
 for(const fps of [15,30,60,120]){
  const run=simulate(fps,3.9,false,false),walk=simulate(fps,2.1,false,false),duck=simulate(fps,1.05,false,true)

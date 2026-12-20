@@ -30,17 +30,18 @@ state='play';scene.updateMatrixWorld(true);
 const list=[...items,...PIECES,...NOTES,lockItem,consoleItem,...EAST.items,...WING.hides,...BX.acts,bLock];
 for(const g of Object.values(ZN.g))g.visible=true;
 assert(sightBins.size);
+const savedPlayer=[P.x,P.z,yaw,pitch];
 const missed=[];
 for(const it of list){
  if(it===BX.pickup)continue; // 문을 연 뒤 실제 획득 조건에서 별도 검사
  const {x,y,z}=it.pos,off=it.off;
- it.off=null;
+ if(!it.hide)it.off=null;
  let n=0;
  for(let k=0;k<40;k++)for(const r of [.48,.78,1.12,1.5,1.96,2.35]){
   const u=x+Math.sin(k*Math.PI/20)*r,v=z+Math.cos(k*Math.PI/20)*r;
   if([-.32,.32].some(dx=>[-.32,.32].some(dz=>solidP(u+dx,v+dz)))||OB.some(o=>u>o[0]-.32&&u<o[2]+.32&&v>o[1]-.32&&v<o[3]+.32))continue;
   for(const h of [1.6,.98]){
-   cam.position.set(u,floorAt(u,v)+h,v);
+   P.x=u;P.z=v;cam.position.set(u,floorAt(u,v)+h,v);
    yaw=Math.atan2(u-x,v-z);pitch=Math.atan2(y-cam.position.y,r);
    if(findTarget()===it)n++
   }
@@ -49,6 +50,7 @@ for(const it of list){
  if(!n)missed.push(it.id||it.name);
  if(it.id==='B'||it.id==='E')console.log(it.id,n)
 }
+[P.x,P.z,yaw,pitch]=savedPlayer;
 console.log('targets',list.length,'missed',missed);
 assert.equal(R13.pB.position.y,.788);
 assert.equal(R13.pE.position.y,.795);
@@ -146,5 +148,38 @@ assert(BX.done);
 eastTick(now(),.02);assert(OB.includes(EAST.d7OB));
 for(let i=0;i<55;i++)eastTick(now(),.02);
 assert(!OB.includes(EAST.d7OB));
+// 실제 문 앞에서만 들어가고 나오며 같은 좌표와 자세로 돌아간다.
+const areas=new Set();
+EN.st='off';torchOn=false;RG.load=0;
+for(const h of WING.hides){
+ const dx=h.dx||0,dz=h.dz??1;
+ P.x=h.x+dx*1.4;P.z=h.z+dz*1.4;
+ const area=REGOF(h.x,h.z);areas.add(area);regSet(area,true);
+ if(h.refuge){
+  assert(!OB.some(o=>P.x>o[0]-.32&&P.x<o[2]+.32&&P.z>o[1]-.32&&P.z<o[3]+.32),'blocked '+[P.x,P.z]);
+  assert(free(P.x,P.z),'nav '+[P.x,P.z])
+ }
+ cam.position.set(P.x,floorAt(P.x,P.z)+1.6,P.z);
+ yaw=Math.atan2(dx,dz);pitch=Math.atan2(h.pos.y-cam.position.y,1.4-(h.refuge ? .49 : .35));
+ target=findTarget();assert(target===h,'target '+[h.x,h.z,target?.name]);
+ const start=[P.x,P.z];interact();assert(hidden===h&&!hideSeen);
+ msAdvance(20);tick();assert(findTarget()===h);
+ if(h.desk)assert(eyeH<.7);
+ if(h.door)assert(!h.door.visible);
+ target=findTarget();interact();assert(!hidden);assert.deepEqual([P.x,P.z],start);
+ if(h.door)assert(h.door.visible)
+}
+assert.equal(areas.size,7);
+const spot=WING.hides.find(h=>h.desk);
+P.x=spot.x;P.z=spot.z+1.4;EN.x=P.x;EN.z=P.z+1;EN.st='chase';
+enterHide(spot);assert(hidden===spot&&hideSeen);leaveHide(true);EN.st='off';
+const exitButton=$('labx'),messages=[];
+exitButton.blur=()=>{};window.parent={postMessage:m=>messages.push(m.md)};
+window.confirm=msg=>{assert(msg.includes('체크포인트'));msAdvance(6000);return false};
+const t0=now(),checkpoint=ev.cp;exitButton.onclick({stopPropagation:()=>{}});
+assert.equal(messages.length,0);assert.equal(ev.cp,checkpoint);assert(Math.abs(now()-t0)<1e-5);
+window.confirm=()=>true;exitButton.onclick({stopPropagation:()=>{}});
+assert.deepEqual(messages,['lab-exit']);
+console.log('PASS exit and hiding',areas.size,WING.hides.length);
 console.log('PASS',list.length,'targets, crouch, checkpoint, darkroom, route, manual pickup, elevator');`
 new Function('msAdvance','events','assert',...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',test))(n=>{ms+=n},events,assert,...Object.values(context))

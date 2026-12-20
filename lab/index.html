@@ -1602,12 +1602,11 @@ function kpDone(){return reading===lockItem?LOCK.unlocked:!!(reading&&reading.do
 function kpPress(k){if(!reading||!reading.lock||kpDone()||kpBusy)return;kpDn(k);const kb=kpSnd('press');if(!kb)kpTick();
  if(k==='del'){if(KP.length){KP=KP.slice(0,-1);if(kb)kpSnd('beep',.88);else blip(150)}kpDraw();return}
  if(k==='ok'){if(KP.length===4)kpCheck();else if(kb)kpSnd('beep',.76);else blip(110);return}
- if(KP.length>=4)return;KP+=k;if(kb)kpSnd('beep',1);else blip(260+(+k)*18);kpDraw();if(KP.length===4){kpBusy=true;setTimeout(kpCheck,320)}}
+ if(KP.length>=4)return;KP+=k;if(kb)kpSnd('beep',1);else blip(260+(+k)*18);kpDraw();if(KP.length===4){kpCheck()}}
 function kpCheck(){kpBusy=false;if(!reading||!reading.lock||kpDone())return;const L=reading,mine=L===lockItem;
  if(KP===(mine?lockCode():L.code)){kpSnd('ok');if(mine)unlockDoor();else L.ok();return}
  if(mine)kpBad++;else L.bad++;kpBusy=true;kpDraw('bad');kpLed('bad');buzz();$('rx').textContent=mine?lockText():L.txt();
- if(EN.st!=='off'&&EN.st!=='chase'&&EN.lv>=1)enAlarm(P.x,P.z,{delay:900})
- setTimeout(()=>{kpBusy=false;KP='';kpLed();if(reading&&reading.lock&&!kpDone())kpDraw()},700)}
+ kpBusy=false;KP='';closeRead();puzzleAlarm();bToast('인증 실패. 금속 발소리가 가까워진다')}
 function unlockDoor(){LOCK.unlocked=true;LOCK.unT=now();kpLed('ok');setTimeout(()=>doorCreak(7*S,19.5*S,4.4),600);lockItem.lamp.color.set(0x2bd65a);lockItem.glow.material.opacity=.18;lockItem.glow.children[0].visible=false;if(sbHas('kok')){thud(.3);doorShud(7*S,19.5*S)}else{thud(.5);blip(520)}codeUpd();$('goal').textContent=items.every(i=>i.read)?'노심 콘솔로':'흩어진 기록을 찾아 노심 콘솔로';
  kpDraw('ok');$('rt').textContent='연구동 출입문';$('rx').textContent=`키패드가 한 번 울리고, 철문이 천천히 올라간다.
 장화 자국은 문 안쪽으로 이어진다.`;setTimeout(()=>{if(reading===lockItem){$('kp').style.display='none';if(document.body.classList)document.body.classList.remove('kpo')}},900)}
@@ -1944,9 +1943,13 @@ const free=(x,z)=>!NAV||!NAV[gj(z)*GW+gi(x)];
 function clearSeg(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.12);for(let k=1;k<n;k++){if(!free(ax+(bx-ax)*k/n,az+(bz-az)*k/n))return false}return true}
 function nearFree(c){const ci=c%GW,cj=(c/GW)|0;for(let r=1;r<10;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const n=nj*GW+ni;if(!NAV[n])return n}return -1}
 const cellXZ=c=>[GOX+(c%GW+.5)*GR,GOZ+(((c/GW)|0)+.5)*GR];
-function fpath(ax,az,bx,bz){if(!NAV)buildNav();let s=gj(az)*GW+gi(ax),e=gj(bz)*GW+gi(bx);if(NAV[s])s=nearFree(s);if(NAV[e])e=nearFree(e);if(s<0||e<0)return [];
+// 일반 경로와 오답 출현 위치에 같은 대각선 통과 규칙을 쓴다.
+function navFlood(s,e,depth=Infinity){
  PREV.fill(-2);PREV[s]=-1;let h=0,tl=0;QQ[tl++]=s;
- while(h<tl){const c=QQ[h++];if(c===e)break;const ci=c%GW,cj=(c/GW)|0;for(let k=0;k<8;k++){const ni=ci+DI[k],nj=cj+DJ[k];if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const n=nj*GW+ni;if(PREV[n]!==-2||NAV[n])continue;if(k>3&&(NAV[cj*GW+ni]||NAV[nj*GW+ci]))continue;PREV[n]=c;QQ[tl++]=n}}
+ let stop=tl;while(h<tl){if(h===stop){if(--depth<=0)break;stop=tl}const c=QQ[h++];if(c===e)break;const ci=c%GW,cj=(c/GW)|0;for(let k=0;k<8;k++){const ni=ci+DI[k],nj=cj+DJ[k];if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const n=nj*GW+ni;if(PREV[n]!==-2||NAV[n])continue;if(k>3&&(NAV[cj*GW+ni]||NAV[nj*GW+ci]))continue;PREV[n]=c;QQ[tl++]=n}}
+ return tl}
+function fpath(ax,az,bx,bz){if(!NAV)buildNav();let s=gj(az)*GW+gi(ax),e=gj(bz)*GW+gi(bx);if(NAV[s])s=nearFree(s);if(NAV[e])e=nearFree(e);if(s<0||e<0)return [];
+ navFlood(s,e);
  if(PREV[e]===-2)return [];const cells=[];for(let c=e;c!==-1;c=PREV[c])cells.push(c);cells.reverse();const pts=cells.map(cellXZ);
  if(free(bx,bz))pts[pts.length-1]=[bx,bz];
  const out=[];let cx=ax,cz=az,i=-1;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!clearSeg(cx,cz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);cx=pts[j][0];cz=pts[j][1];i=j}return out}
@@ -1954,7 +1957,7 @@ function goTo(x,z){EN.path=fpath(EN.x,EN.z,x,z)}
 // 가는 길이 플레이어 곁이나 눈앞을 지나는지
 function pathBad(){let bad=false,ax=EN.x,az=EN.z;EN.path.forEach(q=>{const L=Math.hypot(q[0]-ax,q[1]-az),n=Math.max(1,Math.ceil(L));for(let k=1;k<=n;k++){const x=ax+(q[0]-ax)*k/n,z=az+(q[1]-az)*k/n,dd=Math.hypot(x-P.x,z-P.z);if(dd<6||(dd<13&&los(x,z,P.x,P.z)))bad=true}ax=q[0];az=q[1]});return bad}
 function farSpot(minD){const c=wayG().map(w=>[w[1]*S,w[0]*S]).filter(([x,z])=>Math.hypot(x-P.x,z-P.z)>minD&&!los(x,z,P.x,P.z));return c.length?c[(Math.random()*c.length)|0]:null}
-function patrolNext(){let w=null;if(EN.calm<=0&&Math.random()<.55){const c=wayG().map(q=>[q[1]*S,q[0]*S]).filter(([x,z])=>{const dd=Math.hypot(x-P.x,z-P.z);return dd>6&&dd<16&&!los(x,z,P.x,P.z)});if(c.length)w=c[(Math.random()*c.length)|0]}
+function patrolNext(){EN.alarmT=0;let w=null;if(EN.calm<=0&&Math.random()<.55){const c=wayG().map(q=>[q[1]*S,q[0]*S]).filter(([x,z])=>{const dd=Math.hypot(x-P.x,z-P.z);return dd>6&&dd<16&&!los(x,z,P.x,P.z)});if(c.length)w=c[(Math.random()*c.length)|0]}
  if(!w){const WG=wayG();for(let q=0;q<(EN.calm>12?6:1);q++){const r=WG[(Math.random()*WG.length)|0];w=[r[1]*S,r[0]*S];if(Math.hypot(w[0]-P.x,w[1]-P.z)>16)break}}goTo(w[0],w[1]);EN.st='patrol';EN.noWay=0;
  if(!EN.path.length&&Math.hypot(w[0]-EN.x,w[1]-EN.z)>3&&Math.hypot(EN.x-P.x,EN.z-P.z)>8&&!los(EN.x,EN.z,P.x,P.z)){vanishTo();goTo(w[0],w[1])}}
 function snapFree(){if(!NAV)buildNav();if(!free(EN.x,EN.z)){const c=nearFree(gj(EN.z)*GW+gi(EN.x));if(c>=0)[EN.x,EN.z]=cellXZ(c)}}
@@ -2539,7 +2542,8 @@ function updateEntity(t,dt){
  if(RG.load){eFxHide();return}
  if(!NAV)buildNav();
  const dx=P.x-EN.x,dz=P.z-EN.z,d=Math.hypot(dx,dz),lk=lookAtE(),lo=d<17&&los(EN.x,EN.z,P.x,P.z)&&!crossesLocker(EN.x,EN.z,P.x,P.z);
- const nR=items.filter(i=>i.read).length,lvC=(nR>=3||(EN.relT&&t-EN.relT>150))?2:(EN.glim>=1||(EN.relT&&t-EN.relT>50))?1:0;EN.lv=Math.max(EN.lvMin,lvC);
+ const nR=items.filter(i=>i.read).length,lvC=(nR>=3||(EN.relT&&t-EN.relT>150))?2:(EN.glim>=1||(EN.relT&&t-EN.relT>50))?1:0;if(EN.alarmT>0)EN.alarmT=EN.st==='chase'?Math.max(0,EN.alarmT-dt):0;
+ EN.lv=Math.max(EN.lvMin,lvC,EN.alarmT>0?2:0);
  // 걸려 있는 동안: 꼼짝 않고, 아주 가까이 가야 숨소리가 들린다
  if(EN.st==='hang'){hangPose(ent);ent.position.set(EN.x,.12,EN.z);ent.rotation.set(-.04,EN.ry,.03);eHead.position.y=1.64;operatorCables();window.__eLens.emissiveIntensity=0;
   if(eBreathG){setP(eBreathP,EN.x,1.8,EN.z);eBreathG.gain.value=d<2.6?.05:0;window.__eBL.frequency.value=.22}
@@ -2597,8 +2601,9 @@ function updateEntity(t,dt){
     }
    }
   }
-  if(EN.st==='chase'){const inLow=lowAt(P.x,P.z);if(!(lo&&see)||(inLow&&d>1.6)||EN.noWay){EN.lost+=dt*(inLow?1.4:1);if(EN.lost>(EN.trackT>0?3.2:2.1))operatorSearch(t,EN.last[0],EN.last[1])}
-   EN.repath-=dt;if(EN.repath<=0&&EN.st==='chase'){EN.repath=.35;if(see&&clearSeg(EN.x,EN.z,P.x,P.z)){EN.path=[[P.x,P.z]];EN.noWay=0}else{goTo(EN.last[0],EN.last[1]);EN.noWay=!EN.path.length&&Math.hypot(EN.last[0]-EN.x,EN.last[1]-EN.z)>1.2?1:0}}}
+  if(EN.st==='chase'){const inLow=lowAt(P.x,P.z);if(!(lo&&see)||(inLow&&d>1.6)||EN.noWay){EN.lost+=dt*(inLow?1.4:1);if(!(EN.alarmT>0)&&EN.lost>(EN.trackT>0?3.2:2.1))operatorSearch(t,EN.last[0],EN.last[1])}
+   EN.repath-=dt;if(EN.repath<=0&&EN.st==='chase'){EN.repath=.35;if(see&&clearSeg(EN.x,EN.z,P.x,P.z)){EN.path=[[P.x,P.z]];EN.noWay=0}else{goTo(EN.last[0],EN.last[1]);EN.noWay=!EN.path.length&&Math.hypot(EN.last[0]-EN.x,EN.last[1]-EN.z)>1.2?1:0;
+    if(EN.noWay&&EN.alarmT>0&&!hidden&&!lo)alarmRoute(...EN.last)}}}
   }
   if(lo&&EN.lv>=2&&(EN.st==='chase'||EN.st==='search')&&(hidden?hideSeen&&d<1.7:d<(lowAt(P.x,P.z)?.6:.95))&&!RG.load)catchPlayer(t)}
  // 걷기: 멈췄다가 튀듯 움직이고, 가끔 비틀거리거나 멈춰 흐느낀다
@@ -3178,6 +3183,42 @@ function r13Tick(t,dt){if(!R13.on){if(typeof EAST==='undefined'||!EAST.items||ty
  R13.rings.forEach(r=>{if(r.u>=1)return;if(r.surface)r.m.position.y=r.surface.position.y+.004;r.u=Math.min(1,r.u+dt/r.life);const e=1-Math.pow(1-r.u,2.2);r.m.scale.setScalar(.02+r.s*e);r.m.material.opacity=(1-r.u)*(r.u<.08?r.u/.08:1)*.9;if(r.u>=1)r.m.visible=false})}
 // 잘못 건드렸을 때: 그것이 보이지 않는 곳에 나타나 곧장 달려온다. 웅크려 흐느끼던 중이어도 바로 일어선 채로
 function enReset(keep){EN.watch=EN.sweep=EN.trace=null;EN.checkUntil=EN.hearNext=0;EN.ep=0;if(!keep)EN.epS=0;EN.stum=0;EN.jF=0;EN.jB=0;EN.vanish=0;EN.pk=0;EN.stare=0;EN.stSeen=0;EN.wantRel=0}
+// 목표에서 역으로 탐색한다. 막힌 방이나 다른 층의 순찰 지점은 쓰지 않는다.
+function alarmRoute(x,z){
+ if(!NAV)buildNav();
+ const zone=REGOF(x,z),dist=Math.hypot(EN.x-x,EN.z-z);
+ if(EN.st!=='off'&&ent.visible&&dist<=15&&free(EN.x,EN.z)&&REGOF(EN.x,EN.z)===zone&&
+    (EN.st==='chase'||los(EN.x,EN.z,x,z))){
+  const path=fpath(EN.x,EN.z,x,z);
+  if(path.length&&(routeMeters(EN.x,EN.z,path)<=15||lookAtAt(EN.x,EN.z)>.5&&los(EN.x,EN.z,x,z))){EN.path=path;return true}
+ }
+ let start=gj(z)*GW+gi(x);if(NAV[start])start=nearFree(start);if(start<0)return false;
+ const count=navFlood(start,-1,52);
+ let best=null,score=-Infinity;
+ for(let i=count-1;i>0;i--){
+  const c=QQ[i],[a,b]=cellXZ(c),d=Math.hypot(a-x,b-z);
+  if(d<4||d>14||REGOF(a,b)!==zone)continue;
+  let len=0;
+  for(let n=c;n!==start;n=PREV[n])len+=GR*(Math.abs(n-PREV[n])===1||Math.abs(n-PREV[n])===GW?1:Math.SQRT2);
+  if(len>14.8)continue;
+  const rank=(d>=8.2?30:0)+(los(a,b,x,z)?(lookAtAt(a,b)<.25?6:0):12)-Math.abs(len-11)+Math.random()*3;
+  if(rank>score){best=[a,b];score=rank}
+ }
+ if(!best)return false;
+ const path=fpath(...best,x,z);if(!path.length)return false;
+ [EN.x,EN.z]=best;EN.path=path;EN.ry=Math.atan2(x-EN.x,z-EN.z);return true
+}
+function routeMeters(x,z,path){let d=0;for(const [a,b] of path){d+=Math.hypot(x-a,z-b);x=a;z=b}return d}
+function puzzleAlarm(){
+ if(ended||caught||RG.load)return;
+ const t=now();
+ if(!alarmRoute(P.x,P.z))goTo(P.x,P.z);
+ if(EN.st==='hang'||EN.st==='off'){ev.hung=1;EN.relT=t;EN.hangNear=0}
+ enReset(false);eTimers();ent.visible=true;EN.st='chase';EN.lv=2;
+ EN.cool=EN.calm=EN.men=EN.lost=EN.noWay=EN.behDelay=EN.bOut=0;
+ EN.last=[P.x,P.z];EN.trackT=EN.alarmT=8;EN.repath=.35;EN.stumNext=t+8;
+ if(AC&&eStepP){setP(eStepP,EN.x,.2,EN.z);eHeardCue()}
+}
 function enAlarm(x0,z0,o){o=o||{};if(ended||caught||(typeof RG!=='undefined'&&RG.load))return false;const t=now();
  if(o.cd&&t<(EN.alCD||0))return false;
  if(EN.st==='hang')releaseHang(t);
@@ -4031,8 +4072,8 @@ function fitRefuges(){
  }
 }
 fitRefuges();
-function bTray(tr){if(BX.dev)return;if(torchOn){BX.step=0;BX.sheet.position.copy(BX.sheetHome);blip(110);bToast('빛이 들어갔다. 인화지가 하얗게 타 버렸다');eastMsg('손전등을 끄고 현상하기');return}
- const SEQ=[1,2,0];if(tr.k!==SEQ[BX.step]){BX.step=0;BX.sheet.position.copy(BX.sheetHome);blip(110);bToast('순서가 틀렸다. 인화지가 검게 번졌다');return}
+function bTray(tr){if(BX.dev)return;if(torchOn){BX.step=0;BX.sheet.position.copy(BX.sheetHome);blip(110);bToast('빛이 들어갔다. 인화지가 하얗게 타 버렸다');eastMsg('손전등을 끄고 현상하기');puzzleAlarm();return}
+ const SEQ=[1,2,0];if(tr.k!==SEQ[BX.step]){BX.step=0;BX.sheet.position.copy(BX.sheetHome);blip(110);bToast('순서가 틀렸다. 인화지가 검게 번졌다');puzzleAlarm();return}
  BX.step++;BX.sheet.position.set(tr.pos.x,.991,69.2);rustle(false);
  if(BX.step===1)bToast('인화지를 현상액에 담갔다. 희미하게 형체가 떠오른다');else if(BX.step===2)bToast('정지액. 떠오르던 형체가 멈춘다');
  else{BX.dev=1;BX.devT=now();bToast('정착액. 사진이 굳는다');BX.sheet.visible=false;BX.cctvM.visible=true;BX.cctv.glow.visible=true;eastMsg('현상한 사진 확인하기')}}
@@ -4108,7 +4149,7 @@ function takeLockerKey(a){
 function bLocker(a){const L=BX.lk[a.n-1];if(L.open)return;L.open=.001;lockerSnd(false);a.glow.visible=false;
  if(a.n===9)return;
  L.checked=true;
- if(EN.st!=='off'&&EN.st!=='hang'&&EN.st!=='chase'&&EN.lv>=1&&Math.hypot(EN.x-P.x,EN.z-P.z)<26)enAlarm(P.x,P.z,{search:true,delay:500})}
+ puzzleAlarm()}
 function bElev(){if(BX.elev&&BX.eo<1){bToast('문이 완전히 열릴 때까지 기다리기');return}if(BX.elev){bWarp(82.5,84.2,Math.PI,'e6',()=>{if(!BX.done)WAY.push([38,30],[38,37],[42,33]);BX.done=1;eastMsg('노심실 문이 열린다')});return}
  if(!BX.key){blip(110);bToast('열쇠 구멍이 있다. 전원이 꺼져 있다');return}
  if(!BX.elT){BX.elT=now();click();thud(.4);bHum(141,112.5,4.5);bToast('열쇠를 돌렸다. 위에서 무언가 내려온다');BX.eLed.color.set(0xb88a20);setTimeout(()=>{if(!ended&&!caught&&RG.cur==='b3')bSum(false)},1000);return}
@@ -4165,7 +4206,7 @@ function bVent(x,z){oneShotAt(x,z,p=>{let t=AC.currentTime+.05;const n=2+((Math.
 function bSteps(x,z){const p=panner(x,4.6,z,2.5,1.1),n=4+((Math.random()*3)|0);let t=AC.currentTime+.05;const sp=.52+Math.random()*.12;for(let i=0;i<n;i++){const s=noiseSrc(t,.22),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=140;s.connect(f);env(f,t,.012,.5*(1-i*.08),.2,p);t+=sp+(Math.random()-.5)*.06}setTimeout(()=>{try{p.disconnect()}catch(e){}},(n*sp+2)*1000)}
 
 // 그것을 이쪽으로 부른다 (아직 걸려 있거나 꺼져 있으면 풀어 준다)
-function summon(x,z,chase){const t=now();enReset(EN.st!=='off'&&ent.visible&&Math.hypot(EN.x-P.x,EN.z-P.z)<16&&los(EN.x,EN.z,P.x,P.z));if(EN.st==='hang')releaseHang(t);if(EN.st==='off'){spawnEntity(x,z)}else if(Math.hypot(EN.x-P.x,EN.z-P.z)>14&&!los(EN.x,EN.z,P.x,P.z)){EN.x=x;EN.z=z;snapFree()}
+function summon(x,z,chase){if(!chase&&EN.st==='chase'&&EN.alarmT>0)return;const t=now();enReset(EN.st!=='off'&&ent.visible&&Math.hypot(EN.x-P.x,EN.z-P.z)<16&&los(EN.x,EN.z,P.x,P.z));if(EN.st==='hang')releaseHang(t);if(EN.st==='off'){spawnEntity(x,z)}else if(Math.hypot(EN.x-P.x,EN.z-P.z)>14&&!los(EN.x,EN.z,P.x,P.z)){EN.x=x;EN.z=z;snapFree()}
  EN.lvMin=Math.max(EN.lvMin,2);EN.cool=0;EN.calm=0;EN.lost=0;if(chase){EN.st='chase';EN.last=[P.x,P.z];EN.trackT=6}else{EN.st='search'}goTo(P.x,P.z);ent.visible=true}
 function obSet(o,on){if(!o)return;const i=OB.indexOf(o);if(on&&i<0)OB.push(o);else if(!on&&i>=0)OB.splice(i,1)}
 function eastMsg(s){$('goal').textContent=s;const k={'동쪽 복도 끝 철문으로':'','물을 빼서 아래 통로 열기':'','중계기 선을 끊어 남쪽 문 열기':'','노심실 콘솔로':'','현상한 사진 확인하기':'','지하 2층 · 아래로 내려가는 계단 찾기':'지하 2층','지하 3층 · 승강기를 올려 보내기':'지하 3층'};const m=s in k?k[s]:s;if(!m)return;const b=$('btoast');b.textContent=m;b.style.opacity=1;clearTimeout(bToast.t);bToast.t=setTimeout(()=>{b.style.opacity=0},3600)}
@@ -4175,13 +4216,13 @@ function labConsole(){reading=consoleItem;$('rt').textContent='CORE-13 · 제어
 > 동쪽 복도 차단문 개방.`;$('rh').textContent=touch?'':'E 또는 ESC로 닫기';$('read').style.display='flex';
  consoleItem.read=true;consoleItem.glow.material.opacity=.18;if(consoleItem.glow.children[0])consoleItem.glow.children[0].visible=false;
  if(!EAST.open){EAST.open=1;EAST.gT=now();doorCreak(65.05,25,4.2);eastMsg('동쪽 복도 끝 철문으로');WAY.push([15,29],[22,30],[22,36],[25,38],[30,30],[30,37])}}
-function useValve(v){const E=EAST.E5;if(E.drain)return;const ok=[2,0,1];E.seq.push(v.valve);v.spin=1;thud(.35,panner(v.pos.x,1.2,v.pos.z,2,1));
+function useValve(v){const E=EAST.E5;if(E.drain)return;const ok=[2,0,1];E.seq.push(v.valve);v.spin=1;thud(.35,AC?panner(v.pos.x,1.2,v.pos.z,2,1):null);
  if(E.seq.every((k,i)=>k===ok[i])){if(E.seq.length===3){E.drain=now();eastMsg('물이 빠진다');ev.cp=[72.5,52];if(AC){const t=AC.currentTime,s=noiseSrc(t,14),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=180;s.connect(f);env(f,t,1.5,.5,12,AC.destination)}
    setTimeout(()=>{if(!ended)summon(72.5,40,false)},2600)}else eastMsg(`밸브가 돌아갔다 (${E.seq.length}/3)`)}
- else{E.seq=[];E.wheels.forEach(w=>w.userData.back=1);eastMsg('역류. 밸브가 다시 풀렸다');boom();if(EN.st!=='off'&&EN.st!=='chase')enAlarm(v.pos.x-1,v.pos.z,{delay:1100})}}
-function useLever(l){const E=EAST.E6;if(E.solved||E.black>now())return;E.seq.push(l.lever);l.arm.rotation.z=-.9;click();thud(.25,panner(l.pos.x,1.4,l.pos.z,2,1));const ok=[7,5,3];
+ else{E.seq=[];E.wheels.forEach(w=>w.userData.back=1);eastMsg('역류. 밸브가 다시 풀렸다');boom();puzzleAlarm()}}
+function useLever(l){const E=EAST.E6;if(E.solved||E.black>now())return;E.seq.push(l.lever);l.arm.rotation.z=-.9;click();thud(.25,AC?panner(l.pos.x,1.4,l.pos.z,2,1):null);const ok=[7,5,3];
  if(E.seq.every((k,i)=>k===ok[i])){if(E.seq.length===3){E.solved=1;EAST.relayLed.material.color.setHex(0x221010);eastMsg('중계기가 멈췄다. 남쪽 통로가 열린다');thud(.6);ev.cp=[82.5,79]}}
- else{E.seq=[];E.black=now()+10;EAST.L.forEach(q=>q.arm.rotation.z=0);boom();eastMsg('불이 나갔다');setTimeout(()=>{if(!ended&&!enAlarm(82.5,70,{delay:300}))summon(82.5,70,true)},900)}}
+ else{E.seq=[];E.black=now()+10;EAST.L.forEach(q=>q.arm.rotation.z=0);boom();eastMsg('불이 나갔다');puzzleAlarm()}}
 function eastTick(t,dt){const E5=EAST.E5,E6=EAST.E6;
  {const ge=EAST.gT?now()-EAST.gT:9,gr=ge<.6?0:.3*(.3+.7*Math.abs(Math.sin(ge*2.2)))*(ge<1.3?.55:1),gj=ge<.6?Math.abs(Math.sin(ge*70))*.016*(1-ge/.6):0;EAST.gate=clamp(EAST.gate+(EAST.open?dt*gr:-dt),0,1);EAST.gateM.position.y=1.52+EAST.gate*2.95+gj;EAST.gateM.rotation.x=EAST.gate>0&&EAST.gate<1?Math.sin(ge*1.6)*.007:0}obSet(EAST.gOB,EAST.gate<.6);
  if(P.x>66&&!ev.e5){ev.e5=1;EN.lvMin=Math.max(EN.lvMin,1)}if(P.z>50.5&&P.x>68.75&&P.x<101.25&&!ev.e5b){ev.e5b=1;ev.cp=[72.5,52];eastMsg('물을 빼서 아래 통로 열기')}

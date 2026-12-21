@@ -1659,7 +1659,7 @@ function kpPress(k){if(!reading||!reading.lock||kpDone()||kpBusy)return;kpDn(k);
 function kpCheck(){kpBusy=false;if(!reading||!reading.lock||kpDone())return;const L=reading,mine=L===lockItem;
  if(KP===(mine?lockCode():L.code)){kpSnd('ok');if(mine)unlockDoor();else L.ok();return}
  if(mine)kpBad++;else L.bad++;kpBusy=true;kpDraw('bad');kpLed('bad');buzz();$('rx').textContent=mine?lockText():L.txt();
- kpBusy=false;KP='';closeRead();puzzleAlarm();bToast('인증 실패. 금속 발소리가 가까워진다')}
+ kpBusy=false;KP='';closeRead();puzzleAlarm(true);bToast('인증 실패. 금속 발소리가 가까워진다')}
 function unlockDoor(){LOCK.unlocked=true;LOCK.unT=now();kpLed('ok');setTimeout(()=>doorCreak(7*S,19.5*S,4.4),600);lockItem.lamp.color.set(0x2bd65a);lockItem.glow.material.opacity=.18;lockItem.glow.children[0].visible=false;if(sbHas('kok')){thud(.3);doorShud(7*S,19.5*S)}else{thud(.5);blip(520)}codeUpd();$('goal').textContent='연구동 기록을 살피고 제어 홀 단말 찾기';
  kpDraw('ok');$('rt').textContent='연구동 출입문';$('rx').textContent=`키패드가 한 번 울리고, 철문이 천천히 올라간다.
 장화 자국은 문 안쪽으로 이어진다.`;setTimeout(()=>{if(reading===lockItem){$('kp').style.display='none';if(document.body.classList)document.body.classList.remove('kpo')}},900)}
@@ -2006,14 +2006,15 @@ function navFlood(s,e,depth=Infinity){
  return tl}
 function fpath(ax,az,bx,bz){if(!NAV)buildNav();let s=gj(az)*GW+gi(ax),e=gj(bz)*GW+gi(bx);if(NAV[s])s=nearFree(s);if(NAV[e])e=nearFree(e);if(s<0||e<0)return [];
  navFlood(s,e);
- if(PREV[e]===-2)return [];const cells=[];for(let c=e;c!==-1;c=PREV[c])cells.push(c);cells.reverse();const pts=cells.map(cellXZ);
+ if(PREV[e]===-2)return [];const cells=[];for(let c=e;c!==-1;c=PREV[c])cells.push(c);cells.reverse();return smoothPath(ax,az,bx,bz,cells)}
+function smoothPath(ax,az,bx,bz,cells){const pts=cells.map(cellXZ);
  if(free(bx,bz))pts[pts.length-1]=[bx,bz];
  const out=[];let cx=ax,cz=az,i=-1;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!clearSeg(cx,cz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);cx=pts[j][0];cz=pts[j][1];i=j}return out}
 function goTo(x,z){EN.path=fpath(EN.x,EN.z,x,z)}
 // 가는 길이 플레이어 곁이나 눈앞을 지나는지
 function pathBad(){let bad=false,ax=EN.x,az=EN.z;EN.path.forEach(q=>{const L=Math.hypot(q[0]-ax,q[1]-az),n=Math.max(1,Math.ceil(L));for(let k=1;k<=n;k++){const x=ax+(q[0]-ax)*k/n,z=az+(q[1]-az)*k/n,dd=Math.hypot(x-P.x,z-P.z);if(dd<6||(dd<13&&los(x,z,P.x,P.z)))bad=true}ax=q[0];az=q[1]});return bad}
 function farSpot(minD){const c=wayG().map(w=>[w[1]*S,w[0]*S]).filter(([x,z])=>Math.hypot(x-P.x,z-P.z)>minD&&!los(x,z,P.x,P.z));return c.length?c[(Math.random()*c.length)|0]:null}
-function patrolNext(){EN.alarmT=0;let w=null;if(EN.calm<=0&&Math.random()<.55){const c=wayG().map(q=>[q[1]*S,q[0]*S]).filter(([x,z])=>{const dd=Math.hypot(x-P.x,z-P.z);return dd>6&&dd<16&&!los(x,z,P.x,P.z)});if(c.length)w=c[(Math.random()*c.length)|0]}
+function patrolNext(){EN.keyGrace=EN.alarmT=0;let w=null;if(EN.calm<=0&&Math.random()<.55){const c=wayG().map(q=>[q[1]*S,q[0]*S]).filter(([x,z])=>{const dd=Math.hypot(x-P.x,z-P.z);return dd>6&&dd<16&&!los(x,z,P.x,P.z)});if(c.length)w=c[(Math.random()*c.length)|0]}
  if(!w){const WG=wayG();for(let q=0;q<(EN.calm>12?6:1);q++){const r=WG[(Math.random()*WG.length)|0];w=[r[1]*S,r[0]*S];if(Math.hypot(w[0]-P.x,w[1]-P.z)>16)break}}goTo(w[0],w[1]);EN.st='patrol';EN.noWay=0;
  if(!EN.path.length&&Math.hypot(w[0]-EN.x,w[1]-EN.z)>3&&Math.hypot(EN.x-P.x,EN.z-P.z)>8&&!los(EN.x,EN.z,P.x,P.z)){vanishTo();goTo(w[0],w[1])}}
 function snapFree(){if(!NAV)buildNav();if(!free(EN.x,EN.z)){const c=nearFree(gj(EN.z)*GW+gi(EN.x));if(c>=0)[EN.x,EN.z]=cellXZ(c)}}
@@ -2599,6 +2600,7 @@ function updateEntity(t,dt){
  if(!NAV)buildNav();
  const dx=P.x-EN.x,dz=P.z-EN.z,d=Math.hypot(dx,dz),lk=lookAtE(),lo=d<17&&los(EN.x,EN.z,P.x,P.z)&&!crossesLocker(EN.x,EN.z,P.x,P.z);
  const nR=items.filter(i=>i.read).length,lvC=(nR>=3||(EN.relT&&t-EN.relT>150))?2:(EN.glim>=1||(EN.relT&&t-EN.relT>50))?1:0;if(EN.alarmT>0)EN.alarmT=EN.st==='chase'?Math.max(0,EN.alarmT-dt):0;
+ if(EN.keyGrace>0)EN.keyGrace=EN.st==='chase'?Math.max(0,EN.keyGrace-dt):0;
  EN.lv=Math.max(EN.lvMin,lvC,EN.alarmT>0?2:0);
  // 걸려 있는 동안: 꼼짝 않고, 아주 가까이 가야 숨소리가 들린다
  if(EN.st==='hang'){hangPose(ent);ent.position.set(EN.x,.12,EN.z);ent.rotation.set(-.04,EN.ry,.03);eHead.position.y=1.64;operatorCables();window.__eLens.emissiveIntensity=0;
@@ -2658,10 +2660,12 @@ function updateEntity(t,dt){
    }
   }
   if(EN.st==='chase'){const inLow=lowAt(P.x,P.z);if(!(lo&&see)||(inLow&&d>1.6)||EN.noWay){EN.lost+=dt*(inLow?1.4:1);if(!(EN.alarmT>0)&&EN.lost>(EN.trackT>0?3.2:2.1))operatorSearch(t,EN.last[0],EN.last[1])}
-   EN.repath-=dt;if(EN.repath<=0&&EN.st==='chase'){EN.repath=.35;if(see&&clearSeg(EN.x,EN.z,P.x,P.z)){EN.path=[[P.x,P.z]];EN.noWay=0}else{goTo(EN.last[0],EN.last[1]);EN.noWay=!EN.path.length&&Math.hypot(EN.last[0]-EN.x,EN.last[1]-EN.z)>1.2?1:0;
-    if(EN.noWay&&EN.alarmT>0&&!hidden&&!lo)alarmRoute(...EN.last)}}}
+   EN.repath-=dt;if(EN.repath<=0&&EN.st==='chase'){EN.repath=.35;if(see&&clearSeg(EN.x,EN.z,P.x,P.z)){EN.path=[[P.x,P.z]];EN.noWay=0;EN.alarmGoal=null}
+   else if(!(EN.alarmT>0&&EN.path.length&&EN.alarmGoal&&EN.last[0]===EN.alarmGoal[0]&&EN.last[1]===EN.alarmGoal[1])){
+    goTo(EN.last[0],EN.last[1]);if(EN.alarmT>0)EN.alarmGoal=EN.last.slice();EN.noWay=!EN.path.length&&Math.hypot(EN.last[0]-EN.x,EN.last[1]-EN.z)>1.2?1:0;
+    if(EN.noWay&&EN.alarmT>0&&!hidden&&!lo)alarmRoute(...EN.last,EN.keyAlarm)}}}
   }
-  if(lo&&EN.lv>=2&&(EN.st==='chase'||EN.st==='search')&&(hidden?hideSeen&&d<1.7:d<(lowAt(P.x,P.z)?.6:.95))&&!RG.load)catchPlayer(t)}
+  if(!(EN.keyGrace>0)&&lo&&EN.lv>=2&&(EN.st==='chase'||EN.st==='search')&&(hidden?hideSeen&&d<1.7:d<(lowAt(P.x,P.z)?.6:.95))&&!RG.load)catchPlayer(t)}
  // 걷기: 멈췄다가 튀듯 움직이고, 가끔 비틀거리거나 멈춰 흐느낀다
  const still=EN.st==='stare'||EN.st==='vanish'||EN.st==='behind'||(EN.st==='peek'&&EN.pk);
  let spd=EN.st==='chase'?3.05:EN.st==='search'?1.75:1.1;
@@ -2671,6 +2675,7 @@ function updateEntity(t,dt){
  if(EN.st==='chase'||EN.st==='behind')EN.ep=0;if(EN.ep>0){EN.ep-=dt;spd=0}
  else if(!EN.watch&&!EN.sweep&&(EN.st==='patrol'||EN.st==='search')&&!caught&&t>EN.epNext){EN.ep=3+Math.random()*2.5;EN.epNext=t+14+Math.random()*14;EN.epK=Math.random();EN.voiceT=t+EN.ep+1;eSob()}
  if(EN.watch&&EN.st==='patrol')spd=EN.watch.stepping?1.42:0;
+ if(EN.keyGrace>0)spd=Math.min(spd,1.35);
  if(caught||still)spd=0;
  let moved=0;if(EN.path.length&&spd>0){const [tx,tz]=EN.path[0];const ex=tx-EN.x,ez=tz-EN.z,el=Math.hypot(ex,ez);if(el<.15){EN.path.shift()}else{const m=Math.min(el,spd*dt),nx=EN.x+ex/el*m,nz=EN.z+ez/el*m;
    if(lockerBlocked(nx,nz)||crossesLocker(EN.x,EN.z,nx,nz)){
@@ -3240,39 +3245,61 @@ function r13Tick(t,dt){if(!R13.on){if(typeof EAST==='undefined'||!EAST.items||ty
 // 잘못 건드렸을 때: 그것이 보이지 않는 곳에 나타나 곧장 달려온다. 웅크려 흐느끼던 중이어도 바로 일어선 채로
 function enReset(keep){EN.watch=EN.sweep=EN.trace=null;EN.checkUntil=EN.hearNext=0;EN.ep=0;if(!keep)EN.epS=0;EN.stum=0;EN.jF=0;EN.jB=0;EN.vanish=0;EN.pk=0;EN.stare=0;EN.stSeen=0;EN.wantRel=0}
 // 목표에서 역으로 탐색한다. 막힌 방이나 다른 층의 순찰 지점은 쓰지 않는다.
-function alarmRoute(x,z){
+// 키패드 앞에서 한 번만 역탐색한다. 거리 누적은 방문 순서대로, 시야 검사는 최종 후보만.
+const alarmDistance=new Float32Array(GW*GH);
+let keypadPlan=null;
+function planRoute(x,z,keypad){
+ const zone=REGOF(x,z);
+ let start=gj(z)*GW+gi(x);if(NAV[start])start=nearFree(start);if(start<0)return null;
+ const count=navFlood(start,-1,keypad?92:52);
+ alarmDistance[start]=0;
+ let best=-1,score=-Infinity;
+ for(let i=1;i<count;i++){
+  const c=QQ[i],p=PREV[c],delta=Math.abs(c-p);
+  const len=alarmDistance[c]=alarmDistance[p]+GR*(delta===1||delta===GW?1:Math.SQRT2);
+  if(keypad?(len<17||len>21.8):(len<8.5||len>14.6))continue;
+  const a=GOX+(c%GW+.5)*GR,b=GOZ+(((c/GW)|0)+.5)*GR;
+  const d2=(a-x)**2+(b-z)**2;
+  if(d2<(keypad?144:67.24)||REGOF(a,b)!==zone)continue;
+  let rank=Math.random()*3-Math.abs(len-(keypad?19.5:11));
+  if(rank<=score)continue;
+  if(los(a,b,x,z))rank-=lookAtAt(a,b)<.25?6:12;
+  if(rank>score){score=rank;best=c}
+ }
+ if(best<0)return null;
+ const cells=[];for(let n=best;n!==-1;n=PREV[n])cells.push(n);
+ const [a,b]=cellXZ(best),path=smoothPath(a,b,x,z,cells);
+ return {x,z,a,b,path}
+}
+function prepareKeypad(){
+ if(!reading?.lock||!NAV||RG.load)return;
+ if(!keypadPlan||keypadPlan.x!==P.x||keypadPlan.z!==P.z)keypadPlan=planRoute(P.x,P.z,true)
+}
+function alarmRoute(x,z,keypad=false){
  if(!NAV)buildNav();
  const zone=REGOF(x,z),dist=Math.hypot(EN.x-x,EN.z-z);
- if(EN.st!=='off'&&ent.visible&&dist<=15&&free(EN.x,EN.z)&&REGOF(EN.x,EN.z)===zone&&
-    (EN.st==='chase'||los(EN.x,EN.z,x,z))){
-  const path=fpath(EN.x,EN.z,x,z);
-  if(path.length&&(routeMeters(EN.x,EN.z,path)<=15||lookAtAt(EN.x,EN.z)>.5&&los(EN.x,EN.z,x,z))){EN.path=path;return true}
+ if(EN.st!=='off'&&ent.visible&&dist<=(keypad||EN.alarmT>0?22:15)&&free(EN.x,EN.z)&&REGOF(EN.x,EN.z)===zone&&
+    (EN.st==='chase'||los(EN.x,EN.z,x,z)&&(!keypad||lookAtAt(EN.x,EN.z)>.25))){
+  const path=clearSeg(EN.x,EN.z,x,z)?[[x,z]]:fpath(EN.x,EN.z,x,z);
+  if(path.length&&(routeMeters(EN.x,EN.z,path)<=(keypad||EN.alarmT>0?22:15)||lookAtAt(EN.x,EN.z)>.5&&los(EN.x,EN.z,x,z))){EN.path=path;return true}
  }
- let start=gj(z)*GW+gi(x);if(NAV[start])start=nearFree(start);if(start<0)return false;
- const count=navFlood(start,-1,52);
- let best=null,score=-Infinity;
- for(let i=count-1;i>0;i--){
-  const c=QQ[i],[a,b]=cellXZ(c),d=Math.hypot(a-x,b-z);
-  if(d<4||d>14||REGOF(a,b)!==zone)continue;
-  let len=0;
-  for(let n=c;n!==start;n=PREV[n])len+=GR*(Math.abs(n-PREV[n])===1||Math.abs(n-PREV[n])===GW?1:Math.SQRT2);
-  if(len>14.8)continue;
-  const rank=(d>=8.2?30:0)+(los(a,b,x,z)?(lookAtAt(a,b)<.25?6:0):12)-Math.abs(len-11)+Math.random()*3;
-  if(rank>score){best=[a,b];score=rank}
- }
- if(!best)return false;
- const path=fpath(...best,x,z);if(!path.length)return false;
- [EN.x,EN.z]=best;EN.path=path;EN.ry=Math.atan2(x-EN.x,z-EN.z);return true
+ const plan=keypad&&keypadPlan?.x===x&&keypadPlan.z===z?keypadPlan:planRoute(x,z,keypad);
+ if(!plan)return false;
+ EN.x=plan.a;EN.z=plan.b;EN.path=plan.path.slice();EN.ry=Math.atan2(x-EN.x,z-EN.z);return true
 }
 function routeMeters(x,z,path){let d=0;for(const [a,b] of path){d+=Math.hypot(x-a,z-b);x=a;z=b}return d}
-function puzzleAlarm(){
+function puzzleAlarm(keypad=false){
  if(ended||caught||RG.load)return;
  const t=now();
- if(!alarmRoute(P.x,P.z))goTo(P.x,P.z);
+ const repeat=EN.st==='chase'&&EN.alarmT>0;
+ EN.keyAlarm=keypad||repeat&&EN.keyAlarm;
+ if(!alarmRoute(P.x,P.z,keypad))goTo(P.x,P.z);
+ if(keypad){keypadPlan=null;if(!repeat)EN.keyGrace=1.4}
  if(EN.st==='hang'||EN.st==='off'){ev.hung=1;EN.relT=t;EN.hangNear=0}
  enReset(false);eTimers();ent.visible=true;EN.st='chase';EN.lv=2;
  EN.cool=EN.calm=EN.men=EN.lost=EN.noWay=EN.behDelay=EN.bOut=0;
- EN.last=[P.x,P.z];EN.trackT=EN.alarmT=8;EN.repath=.35;EN.stumNext=t+8;
+ EN.last=[P.x,P.z];EN.trackT=EN.alarmT=Math.max(EN.alarmT||0,keypad?10:8);EN.repath=.35;EN.stumNext=t+EN.alarmT;
+ EN.alarmGoal=[P.x,P.z];
  if(AC&&eStepP){setP(eStepP,EN.x,.2,EN.z);eHeardCue()}
 }
 function enAlarm(x0,z0,o){o=o||{};if(ended||caught||(typeof RG!=='undefined'&&RG.load))return false;const t=now();
@@ -4471,12 +4498,63 @@ function zoneInit(){FAKES.forEach(f=>{if(f.lying)return;try{mergeDeep(f.g,f.head
   const B=zBox(o);if(!B)return;const e=.05,a=REGOF(B.mn[0]+e,B.mn[2]+e),b=REGOF(B.mx[0]-e,B.mx[2]-e),c=REGOF(B.mn[0]+e,B.mx[2]-e),d=REGOF(B.mx[0]-e,B.mn[2]+e);
   if(a&&a===b&&a===c&&a===d)ZN.g[a].attach(o)});
  Object.values(ZN.g).forEach(g=>scene.add(g));ZN.on=true;optInit();regSet(REGOF(P.x,P.z)||'top',true)}
-// 맵을 바꾼다: 불빛 묶음을 바꾸고 셰이더를 미리 만들어 둔다
+// 전환 전에 다음 구역의 텍스처를 한 프레임에 한 장씩 준비한다.
+// 각 구역의 첫 렌더를 검은 전환 화면 안에서 나눈다. 게임 상태와 충돌은 건드리지 않는다.
+const staged=new Set(),textureQueue=new Map(),uploaded=new WeakSet();
+function textureList(group){
+ const textures=new Set();
+ group.traverse(o=>{
+  if(!o.material)return;
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   for(const key of ['map','bumpMap','normalMap','roughnessMap','emissiveMap','alphaMap']){
+    const tex=m[key];if(tex?.isTexture&&tex.image&&!uploaded.has(tex))textures.add(tex)
+   }
+  }
+ });
+ return [...textures]
+}
+function warmTextures(k){
+ if(!R.initTexture||!k)return;
+ if(!textureQueue.has(k))textureQueue.set(k,textureList(k==='actor'?ent:ZN.g[k]));
+ const list=textureQueue.get(k);
+ for(let i=0;i<6&&list.length;i++){
+  const tex=list.pop();if(uploaded.has(tex))continue;
+  uploaded.add(tex);try{R.initTexture(tex)}catch{}break
+ }
+}
+const actorPrograms=new Set();
+function warmNext(){
+ if(RG.load){
+  // 검은 화면 중에만 현재 광원 구성에 맞춰 운전자 재질을 준비한다.
+  if(RG.load===2&&R.compileAsync&&!actorPrograms.has(LP.n)&&now()-RG.t0>.12){
+   actorPrograms.add(LP.n);
+   try{R.compileAsync(ent,cam,scene).catch(()=>{})}catch{}
+   return
+  }
+  warmTextures(RG.want);return
+ }
+ if(EN.st==='chase')return;
+ if(!textureQueue.has('actor')||textureQueue.get('actor').length){warmTextures('actor');return}
+ const next={top:'maze',maze:'lab',lab:'e5',e5:'e6',e6:BX.done?'e7':'b2',b2:'b3',b3:'e7'}[RG.cur];
+ if(next&&!staged.has(next))warmTextures(next)
+}
+function renderZone(t){
+ const group=ZN.g[RG.cur],part=RG.load===2&&!staged.has(RG.cur)&&group;
+ if(!part){if(useComp)comp.render();else R.render(scene,cam);return}
+ const hiddenRoots=[];
+ {
+  const roots=group.children,end=Math.ceil(roots.length*clamp((t-RG.t0+.033)/.50,0,1));
+  for(let i=end;i<roots.length;i++){const o=roots[i];if(o.visible&&!o.isLight){hiddenRoots.push(o);o.visible=false}}
+  if(end===roots.length)staged.add(RG.cur)
+ }
+ try{if(useComp)comp.render();else R.render(scene,cam)}
+ finally{for(const o of hiddenRoots)o.visible=true}
+}
 function regSet(k,quiet){RG.cur=k;for(const q in ZN.L)ZN.L[q].forEach(l=>l.visible=q===k);
 
  for(const q in ZN.g){ZN.g[q].visible=q===k;ZN.hold[q]=q===k?.5:0}
  lpReg(k);
- if(!quiet)try{R.compile(scene,cam)}catch(e){}
+ if(quiet)staged.add(k);
  if(typeof eastReg==='function')eastReg(k)}
 const zOpen=(x,z)=>{const c=Math.round(x/S),r=Math.round(z/S);if(r<0||r>=ROWS||c<0||c>=COLS)return false;const ch=MAP[r][c];return ch!=='#'&&ch!==' '&&ch!=='W'&&ch!=='G'&&ch!=='D'};
 function zLos(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.08);for(let i=1;i<n;i++){const k=i/n;if(!zOpen(ax+(bx-ax)*k,az+(bz-az)*k))return false}return true}
@@ -4518,8 +4596,7 @@ function lpPick(now){const cp=cam.position,fx=-Math.sin(yaw),fz=-Math.cos(yaw),V
  LP.P.forEach((q,i)=>{q.w=i<LP.n&&q.s&&want.includes(q.s)});
  want.forEach(s=>{if(LP.P.some(q=>q.s===s))return;const q=LP.P.find((q,i)=>i<LP.n&&!q.w&&(!q.s||q.f<=0))||(now&&LP.P.find((q,i)=>i<LP.n&&!q.w));if(q){q.s=s;q.w=true;q.f=now?1:0}});
  if(now)LP.P.forEach(q=>{if(!q.w){q.s=null;q.f=0}})}
-function optSweep(){if(!FC.on)return;FC.i=0;const st=FC.L.length;for(let k=0;k<st;k++){const e=FC.L[k];if(e.z&&!ZN.g[e.z].visible)continue;_fv.copy(e.c).applyMatrix4(e.o.matrixWorld);const q=e.r/Math.max(_fv.distanceTo(cam.position),.01);const off=q<.004;if(off!==e.off){e.off=off;fcSet(e)}}}
-function lpReg(k){if(!LP.on)return;LP.n=Math.min(touch?6:LP.P.length,(ZN.L[k]||[]).length);LP.P.forEach((q,i)=>{q.l.visible=i<LP.n;if(i>=LP.n){q.s=null;q.f=0;q.w=false;q.l.intensity=0}});scene.updateMatrixWorld();lpPick(true);lpCopy(0);optSweep()}
+function lpReg(k){if(!LP.on)return;LP.n=Math.min(touch?6:LP.P.length,(ZN.L[k]||[]).length);LP.P.forEach((q,i)=>{q.l.visible=i<LP.n;if(i>=LP.n){q.s=null;q.f=0;q.w=false;q.l.intensity=0}});lpPick(true);lpCopy(0);LP.t=.15}
 function lpCopy(dt){const V=LP.world||(LP.world=new T.Vector3());for(const q of LP.P){const l=q.l;if(!q.s){l.intensity=0;continue}
  q.f=Math.max(0,Math.min(1,q.f+(q.w?1:-1)*dt*4));if(q.f<=0&&!q.w){q.s=null;l.intensity=0;continue}
  const s=q.s;s.getWorldPosition(V);l.position.copy(V);l.color.copy(s.color);l.distance=s.distance;l.decay=s.decay;l.intensity=lpVis(s)?s.intensity*q.f:0}}
@@ -4774,7 +4851,7 @@ function occTick(){if(!OC.on)return;const C=OC.C,Rr=OC.R,st=OC.st,blk=OC.blk,v=O
   const dd=W.distanceTo(cam.position);if(on&&!all&&r>=0&&r<Rr&&c>=0&&c<C&&!(f.g===ent&&dd<12))on=!!v[r*C+c];if(on&&dd>70)on=false;if(on!==f.on){f.on=on;for(const o of f.m)on?o.layers.enable(0):o.layers.disable(0)}}
  if(OC.H){let on=all;if(!on)for(let c=3;c<=11&&!on;c++)on=!!(v[c]||v[C+c]);if(on!==OC.H.on){OC.H.on=on;for(const x of OC.H.m){if(x.e){x.e.hc=!on;fcSet(x.e)}else on?x.o.layers.enable(0):x.o.layers.disable(0)}}}}
 const _fv=new T.Vector3();
-let _fl=null;function optTick(dt){if(!LP.on)return;if(_fl&&_fl.distanceTo(cam.position)>3)optSweep();(_fl||(_fl=new T.Vector3())).copy(cam.position);LP.t-=dt;if(LP.t<=0){LP.t=.15;lpPick(false)}lpCopy(dt);occTick();
+function optTick(dt){if(!LP.on)return;LP.t-=dt;if(LP.t<=0){LP.t=.15;lpPick(false)}lpCopy(dt);occTick();
  for(const b of detailBatches)b.mesh.visible=b.c.distanceToSquared(cam.position)<b.range*b.range;
  if(!FC.on)return;const cp=cam.position,L=FC.L,n=L.length,step=Math.min(n,1500);
  for(let k=0;k<step;k++){const e=L[FC.i];FC.i=(FC.i+1)%n;if(e.z&&!ZN.g[e.z].visible)continue;const o=e.o;_fv.copy(e.c).applyMatrix4(o.matrixWorld);
@@ -4938,7 +5015,8 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
   outline.enabled=!!olOn&&outline.uniforms.uA.value>=.005;
   if(outline.enabled&&useComp&&maskRT){cam.updateMatrixWorld();R.setRenderTarget(maskRT);R.setClearColor(0,0);R.clear();R.render(maskScene,cam);R.setRenderTarget(null);R.setClearColor(0x010302,1)}}
  grain.uniforms.uT.value=t%100;
- if(useComp)comp.render();else R.render(scene,cam);
+ renderZone(t);
+ if(reading?.lock)prepareKeypad();else if(RG.load||elapsed<.024)warmNext();
  // 느리면 자동으로 가볍게
  frames=(frames+1)%120;frameBudget(elapsed);if(perfHUD)samplePerf(elapsed,perfStart);
 }

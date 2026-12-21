@@ -29,11 +29,12 @@ const test=`yaw=0;pitch=0;buildNav();zoneInit();eastTick(1,.016);bTick(1,.016);r
 state='play';scene.updateMatrixWorld(true);
 msAdvance(30000)
 function resetAlarm(st){
- Object.assign(EN,{st,lvMin:0,lv:0,x:30,z:12,alarmT:0,cool:6,path:[]});ent.visible=st!=='off';
+ Object.assign(EN,{st,lvMin:0,lv:0,x:30,z:12,keyGrace:0,alarmT:0,cool:6,path:[]});ent.visible=st!=='off';
  EAST.E6.black=0;reading=null;
 }
 function enterCode(it,code){
  if(it===lockItem)useLock();else useLock2(it);
+ prepareKeypad();
  for(const k of code)kpPress(k)
 }
 function trial(it,x,z,action,count=24){
@@ -42,20 +43,47 @@ function trial(it,x,z,action,count=24){
  let min=Infinity,max=0,slow=0;
  for(let n=0;n<count;n++){
   resetAlarm(['off','hang','patrol','chase'][n%4]);action(it);
-  assert(!reading&&EN.st==='chase'&&EN.alarmT===8&&EN.path.length,it.id);
+  assert(!reading&&EN.st==='chase'&&EN.alarmT===(it.lock?10:8)&&EN.path.length,it.id);
   assert.equal(REGOF(EN.x,EN.z),REGOF(x,z));
   const d=routeMeters(EN.x,EN.z,EN.path);min=Math.min(min,d);max=Math.max(max,d);
-  assert(d>=8&&d<=15,it.id+' distance '+d);
+  if(it.lock){
+   assert(eDist()>=12&&!los(x,z,EN.x,EN.z),'spawn '+it.id+' '+eDist())
+   assert.equal(EN.keyGrace,1.4)
+  }
+  assert(it.lock?d>=16&&d<=22:d>=8&&d<=15,it.id+' distance '+d);
   if(n===0&&!it.n){
    const pos=[EN.x,EN.z];puzzleAlarm();assert.deepEqual([EN.x,EN.z],pos);
-   target=items[0];interact();assert(reading);msAdvance(20);tick();assert.deepEqual([EN.x,EN.z],pos);assert.equal(EN.alarmT,8);closeRead()
+   target=items[0];interact();assert(reading);msAdvance(20);tick();assert.deepEqual([EN.x,EN.z],pos);assert.equal(EN.alarmT,it.lock?10:8);closeRead()
   }
   let frames=0;
-  while(eDist()>1.8&&frames++<390){msAdvance(20);if(it.lock&&n===0)tick();else{if(it.fn===bLocker)tickLockers(.02);updateEntity(now(),.02)}}
+  while(eDist()>1.8&&frames++<(it.lock?490:390)){msAdvance(20);if(it.lock&&n===0)tick();else{if(it.fn===bLocker)tickLockers(.02);updateEntity(now(),.02)}}
   assert(eDist()<=1.8,it.id+' '+[EN.x,EN.z,EN.st,eDist(),JSON.stringify(EN.path)]);
-  slow=Math.max(slow,frames*.02)
+  if(it.lock)assert(frames*.02>=3.5);slow=Math.max(slow,frames*.02)
  }
  console.log(it.id,count,min.toFixed(1),max.toFixed(1),slow.toFixed(2))
+}
+
+// 키패드를 비스듬히 보거나 옆에 서도 새 출현 지점이 벽 너머에 있는지 확인한다.
+for(const [it,x,z] of [[lockItem,18,50.2],[bLock,110,74.55]]){
+ const zone=REGOF(x,z);regSet(zone,true);let n=0
+ for(let i=0;i<24;i++)for(const r of [.78,1.25,1.75,2.2]){
+  const a=it.pos.x+Math.cos(i*Math.PI/12)*r,b=it.pos.z+Math.sin(i*Math.PI/12)*r
+  if(!free(a,b)||REGOF(a,b)!==zone)continue
+  P.x=a;P.z=b;cam.position.set(a,1.6,b)
+  yaw=Math.atan2(a-it.pos.x,b-it.pos.z);pitch=Math.atan2(it.pos.y-1.6,r)
+  if(findTarget()!==it)continue
+  n++;const q=planRoute(a,b,true)
+  assert(q&&Math.hypot(q.a-a,q.b-b)>=12&&!los(q.a,q.b,a,b))
+  const len=routeMeters(q.a,q.b,q.path)
+  assert(len>=16&&len<=22)
+ }
+ assert(n>10);console.log('PASS keypad angles',it.id,n)
+ // 이미 가까운 추격자는 순간이동하지 않는다. 연속 오답으로 보호 시간을 연장할 수 없다.
+ P.x=x;P.z=z;resetAlarm('chase');EN.x=x;EN.z=z+.15
+ assert(free(EN.x,EN.z));puzzleAlarm(true);assert(eDist()<.2)
+ for(let i=0;i<60;i++){msAdvance(20);updateEntity(now(),.02)}
+ assert(!caught&&EN.keyGrace>0&&EN.keyGrace<.25)
+ puzzleAlarm(true);assert(EN.keyGrace<.25)
 }
 trial(lockItem,18,50.2,it=>enterCode(it,'0000'));
 trial(bLock,110,74.55,it=>enterCode(it,'0000'));

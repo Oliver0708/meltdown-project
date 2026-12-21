@@ -24,7 +24,7 @@ const context={document,window,innerWidth:1024,innerHeight:768,matchMedia:()=>({
 Object.assign(window,context)
 const html=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8')
 const js=html.split('<script src="../mdgl.js"></script>')[1].split('<script>')[1].split('</script>')[0]
-const expose=`yaw=0;pitch=0;buildNav();zoneInit();state='play';return {frameBudget,OC,P,RG,ZN,EN,LP,FC,cam,scene,zoneTick,optTick,tick,REGOF,free,MAP,S,floorAt,bWarp,R,bloom,regSet,loadTick,resize,torch};`
+const expose=`yaw=0;pitch=0;buildNav();zoneInit();state='play';return {warmNext,renderZone,staged,comp,ent,frameBudget,OC,P,RG,ZN,EN,LP,FC,cam,scene,zoneTick,optTick,tick,REGOF,free,MAP,S,floorAt,bWarp,R,bloom,regSet,loadTick,resize,torch};`
 const api=new Function(...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',expose))(...Object.values(context))
 const {frameBudget,OC,P,RG,ZN,EN,LP,FC,cam,scene,zoneTick,optTick,tick,REGOF,free,MAP,S,floorAt,bWarp,R,bloom,regSet,loadTick,resize,torch}=api
 console.log('boot',touch,RG.cur,FC.L.length,LP.src.length)
@@ -60,6 +60,27 @@ for(const [i,k] of ['top','maze','lab','e5','e6','e7','b2','b3'].entries()){
  samples.sort((a,b)=>a-b)
  console.log(k,'median',samples[99].toFixed(3),'p95',samples[189].toFixed(3),'ms',hash)
 }
+// 전환 중 렌더에만 가시성 변경을 적용한다. 전체 장면 컴파일과 대량 업로드를 감시한다.
+const {warmNext,renderZone,staged,comp,ent}=api
+let compiles=0,full=0,uploads=0
+R.initTexture=()=>uploads++
+R.compile=()=>full++
+R.compileAsync=async o=>{if(o!==ent)full++;compiles++}
+for(const k of ['maze','lab','e5','e6','b2','b3','e7','top']){
+ staged.delete(k);regSet(k,false);RG.want=k;RG.load=2;RG.t0=ms/1000
+ const roots=ZN.g[k].children,original=roots.map(o=>o.visible),counts=[]
+ comp.render=()=>counts.push(roots.filter(o=>o.visible).length)
+ for(let j=0;j<34;j++){
+  const before=uploads;ms+=16;warmNext();renderZone(ms/1000)
+  assert(uploads-before<=1)
+  assert.deepEqual(roots.map(o=>o.visible),original)
+ }
+ assert(counts[0]<counts.at(-1),k);assert(staged.has(k))
+ assert.equal(counts.at(-1),original.filter(Boolean).length)
+ RG.load=0
+}
+assert.equal(full,0);assert(compiles>0&&uploads>0);comp.render=noop
+console.log('PASS staged draws, actor warmup and texture budget',compiles,uploads)
 // 왕복 이동 및 구역 로딩 중 중복 요청 방지
 const count=()=>{let n=0;scene.traverse(()=>n++);return n}
 const initial=count()

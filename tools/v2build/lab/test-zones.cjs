@@ -86,8 +86,14 @@ function slow(){for(let i=0;i<40;i++)frameBudget(.05)}
 frameBudget(1)
 slow();document.hidden=true;slow();document.hidden=false
 slow();frameBudget(1);slow()
-for(let i=0;i<100;i++)frameBudget(.02)
+for(let i=0;i<121;i++)frameBudget(1/60)
 slow();assert(R.getPixelRatio()>1&&R.shadowMap.enabled)
 slow();assert.equal(R.getPixelRatio(),1);assert(R.shadowMap.enabled)
-slow();slow();assert(!R.shadowMap.enabled&&!bloom.enabled)
+slow();slow()
+if(touch){
+ assert.equal(R.getPixelRatio(),.85);assert(R.shadowMap.enabled)
+ slow();slow();assert(!bloom.enabled&&R.shadowMap.enabled)
+ for(let i=0;i<3200;i++)frameBudget(1/60)
+ assert(bloom.enabled&&R.getPixelRatio()===1.15)
+}else assert(!R.shadowMap.enabled&&!bloom.enabled)
 console.log('PASS boundary hysteresis and quality levels')

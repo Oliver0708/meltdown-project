@@ -1,0 +1,86 @@
+// Node CPU benchmark. Requires @napi-rs/canvas. No GPU, audio or browser timing.
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const {createCanvas}=require('@napi-rs/canvas')
+global.window={}
+require('../../../mdgl.js')
+const G=window.MDGL,T=G.THREE
+const noop=()=>{},touch=process.argv.includes('--touch')
+let ms=0
+class Renderer{
+ info={reset:noop,render:{calls:15,triangles:42},memory:{textures:21}};shadowMap={};capabilities={};debug={}
+ getSize(v){return v.set(1024,768)}
+ getPixelRatio(){return this.pr}
+ setPixelRatio(v){this.pr=v}
+ setSize(){}setClearColor(){}compile(){}render(){}setRenderTarget(){}
+}
+T.WebGLRenderer=Renderer
+G.EffectComposer=class{addPass(){}setSize(){}setPixelRatio(){}render(){}}
+function elem(tag){
+ const o=tag==='canvas'?createCanvas(4,4):{style:{}}
+ return Object.assign(o,{style:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,appendChild:noop,append:noop,setAttribute:noop,querySelector:()=>elem('div'),querySelectorAll:()=>[],children:[],dataset:{}})
+}
+const events={},nodes={},document={body:elem('div'),createElement:elem,addEventListener:(k,f)=>events[k]=f,getElementById:id=>nodes[id]??=elem('canvas'),querySelectorAll:()=>[]}
+const context={document,window,innerWidth:1024,innerHeight:768,matchMedia:()=>({matches:touch}),addEventListener:noop,devicePixelRatio:2,navigator:{userAgent:'node'},requestAnimationFrame:noop,setTimeout:noop,location:{search:'?perf=1'},events,assert,advance:n=>ms+=n,performance:{now:()=>ms}}
+Object.assign(window,context)
+const html=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8')
+const js=html.split('<script src="../mdgl.js"></script>')[1].split('<script>')[1].split('</script>')[0]
+// 렌더러의 가시 메시 수를 같은 표본으로 비교한다. 실제 드로 콜은 ?perf=1에서 확인.
+let randomState=42
+Math.random=()=>((randomState=Math.imul(randomState,1664525)+1013904223>>>0)/4294967296)
+const run=`yaw=0;pitch=0;buildNav();zoneInit();state='play';resize();
+// CPU에서 카메라 절두체와 월드 바운딩 구의 교차를 검사한다. 그림자와 후처리는 제외.
+const pv=new T.Matrix4(),center=new T.Vector3()
+function visible(o){
+ const g=o.isInstancedMesh?o:o.geometry
+ if(!g.boundingSphere)g.computeBoundingSphere()
+ const b=g.boundingSphere,r=b.radius*o.matrixWorld.getMaxScaleOnAxis()
+ const {x,y,z}=center.copy(b.center).applyMatrix4(o.matrixWorld),m=pv.elements
+ for(let i=0;i<3;i++)for(const sign of [-1,1]){
+  const a=m[3]+sign*m[i],b=m[7]+sign*m[i+4],c=m[11]+sign*m[i+8]
+  if(a*x+b*y+c*z+m[15]+sign*m[i+12]<-r*Math.hypot(a,b,c))return false
+ }
+ return true
+}
+let sum=0,total=0;
+for(const k of ['top','maze','lab','e5','e6','b2','b3','e7']){
+ const pts=[];MAP.forEach((row,r)=>Array.from(row).forEach((v,c)=>{
+  const x=c*S,z=r*S;if((v===','||v==='.')&&REGOF(x,z)===k&&(v===','||free(x,z)))pts.push([x,z])
+ }))
+ let calls=0,tris=0,lit=0;
+ for(let j=0;j<8;j++){
+  const [x,z]=pts[Math.floor((j+.5)*pts.length/8)]
+  P.x=x;P.z=z;cam.position.set(x,floorAt(x,z)+1.6,z);regSet(k,true);wxTick(0,.02);optTick(.02);scene.updateMatrixWorld(true)
+  for(let i=0;i<4;i++){
+   cam.rotation.set(0,i*Math.PI/2,0);cam.updateMatrixWorld(true)
+   pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+   scene.traverseVisible(o=>{
+    if(!o.layers.test(cam.layers))return
+    if(o.isPointLight){lit++;return}
+    if(!o.isMesh||o.frustumCulled&&!visible(o))return
+    const g=o.geometry;calls+=Array.isArray(o.material)?g.groups.length:1
+    tris+=(g.index||g.attributes.position).count/3*(o.isInstancedMesh?o.count:1)
+   })
+  }
+ }
+ console.log(k,Math.round(calls/32),Math.round(tris/32),lit/32);sum+=calls;total+=tris
+}
+console.log('views',256,'mesh submissions',sum,'triangles',total)
+assert(sum>0&&total>0)
+if(touch){assert(total<7000000);assert(sum<27200)}
+assert(perfHUD&&R.info.autoReset===false)
+for(let i=0;i<60;i++)samplePerf(1/60,performance.now())
+assert(perfHUD.textContent.includes('60.0 FPS')&&perfHUD.textContent.includes('calls 15'))
+for(const hz of [60,90,120,144]){
+ nextDraw=lastPeriod=0;let n=0
+ for(let i=0;i<hz*10;i++)if(drawDue(i/hz+(i%2)*.0004,1/60))n++
+ assert(Math.abs(n-600)<=1,hz+'Hz '+n)
+}
+let count=0;for(let i=0;i<600;i++)if(drawDue(11+i/60,1/12))count++
+assert.equal(count,120)
+const old=now();document.hidden=true;events.visibilitychange();advance(90000);tick()
+assert.equal(now(),old);document.hidden=false;events.visibilitychange();assert.equal(now(),old)
+assert(!grain.material.fragmentShader.includes('undefined'))
+assert.equal(grain.material.fragmentShader.includes('vec2 bl='),!touch)
+console.log('PASS timing, HUD, hidden tab and shader selection')
+`
+new Function(...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',run))(...Object.values(context))

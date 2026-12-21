@@ -20,7 +20,7 @@ rep('<div class="b"><button id="again">처음부터 다시</button><button id="s
     '<div class="b"><button id="again">처음부터 다시</button><button id="stay">계속 둘러보기</button><button id="back">제어실로 돌아가기</button></div>')
 rep('</style></head>','#labx{position:fixed;right:12px;top:10px;z-index:40;min-height:32px;padding:0 12px;font-size:12px;opacity:.45;background:rgba(0,8,3,.6)}#labx:hover,#labx:focus-visible{opacity:1}\n</style></head>')
 rep('<div id="hud" class="glow">','<button id="labx" type="button" title="Esc로 마우스를 풀고 누르세요">↩ 제어실로</button>\n<div id="hud" class="glow">')
-rep("const now=()=>performance.now()/1000;", "let exitWait=0;const now=()=>(performance.now()-exitWait)/1000;")
+rep("const now=()=>((backgroundAt??performance.now())-pausedMs)/1000;", "let exitWait=0;const now=()=>((backgroundAt??performance.now())-pausedMs-exitWait)/1000;")
 rep("$('again').onclick=()=>location.reload();",
  "$('again').onclick=()=>location.reload();\nfunction labExit(){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}try{AC&&AC.suspend&&AC.suspend()}catch(e){}if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-exit'},'*');else location.href='../'}\n$('back').onclick=labExit;")
 rep("$('back').onclick=labExit;", """$('back').onclick=labExit;

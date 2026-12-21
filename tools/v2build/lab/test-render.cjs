@@ -69,7 +69,7 @@ assert(sum>0&&total>0)
 if(touch){assert(total<7000000);assert(sum<27200)}
 assert(perfHUD&&R.info.autoReset===false)
 for(let i=0;i<60;i++)samplePerf(1/60,performance.now())
-assert(perfHUD.textContent.includes('60.0 FPS')&&perfHUD.textContent.includes('calls 15'))
+assert(perfHUD.textContent.includes('peak 16.7 ms')&&perfHUD.textContent.includes('60.0 FPS')&&perfHUD.textContent.includes('calls 15'))
 for(const hz of [60,90,120,144]){
  nextDraw=lastPeriod=0;let n=0
  for(let i=0;i<hz*10;i++)if(drawDue(i/hz+(i%2)*.0004,1/60))n++
@@ -81,6 +81,26 @@ const old=now();document.hidden=true;events.visibilitychange();advance(90000);ti
 assert.equal(now(),old);document.hidden=false;events.visibilitychange();assert.equal(now(),old)
 assert(!grain.material.fragmentShader.includes('undefined'))
 assert.equal(grain.material.fragmentShader.includes('vec2 bl='),!touch)
-console.log('PASS timing, HUD, hidden tab and shader selection')
+assert(!grain.material.fragmentShader.includes('c.rgb+=(h')&&!GRAIN0.includes('c.rgb+=(h'))
+torchOn=false;autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)
+torchOn=true;hidden={};autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)
+hidden=null;autoExpo(.1);assert.equal(grain.uniforms.uGain.value,.02)
+if(!touch){
+ const panel=$('gfxPanel')
+ panel.showModal=()=>{};panel.close=()=>panel.onclose();$('gfxBtn').blur=()=>{}
+ const before=now()
+ showGraphics();advance(4000);tick()
+ $('gfxFPS').value='120';$('gfxScale').value='0.75';$('gfxBloom').checked=false;$('gfxGrain').checked=false
+ $('gfxSave').onclick()
+ assert.equal(now(),before);assert.equal(PR,displayPR*.75);assert.equal(gfx.fps,120)
+ assert(!bloom.enabled);autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)
+ assert.equal(graphicsPrefs({fps:-2}).fps,60)
+ for(const cap of [30,60,120,0]){
+  nextDraw=lastPeriod=0;let draws=0
+  for(let i=0;i<1440;i++)if(drawDue(i/144,cap?1/cap:0))draws++
+  assert.equal(draws,cap?cap*10:1440)
+ }
+}
+console.log('PASS graphics settings, pause, timing, HUD, hidden tab and shader selection')
 `
 new Function(...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',run))(...Object.values(context))

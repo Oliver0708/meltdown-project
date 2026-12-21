@@ -36,6 +36,10 @@ for(const HQ of [false,true]){
  const names=['top','maze','lab','e5','e6','e7','b2','b3']
  const walls=names.map(k=>S.wall(k+'_3_2'))
  assert.equal(new Set(walls).size,5)
+ const shader={vertexShader:'#include <uv_vertex>'}
+ walls[0].onBeforeCompile(shader)
+ for(const v of ['instanceMatrix[3].xz','vMapUv=','vBumpMapUv=','vRoughnessMapUv=','uv.y)'])assert(shader.vertexShader.includes(v))
+ assert.equal((shader.vertexShader.match(/vec3\(panelUV/g)||[]).length,3)
  for(const m of [...walls,S.pipe,...names.map(k=>S.floor(k,M.floor))]){
   assert.equal(m.bumpMap,m.roughnessMap)
   assert.equal(m.roughnessMap.colorSpace,'')

@@ -14,7 +14,7 @@ for(const rate of [22050,44100,48000]){
  for(const fps of [15,30,60,120]){
   const events=[],EN={st:'off',x:3,z:0}
   const AC={currentTime:0,createGain(){return {gain:{setTargetAtTime(){}},connect(){}}},
-   createBufferSource(){return {playbackRate:{},connect(){},start(at){events.push(this);this.at=at},stop(t){this.end=t}}}}
+   createBufferSource(){return {playbackRate:{},connect(g){this.level=g.gain.value},start(at){events.push(this);this.at=at},stop(t){this.end=t}}}}
   const tick=new Function('AC','EN','SB',`
    const brG=null,P={x:0,z:0},MG={},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),
     sbHas=(...a)=>a.every(n=>SB[n]&&SB[n].length)
@@ -32,6 +32,7 @@ for(const rate of [22050,44100,48000]){
   assert.equal(advance(.6),'calm');assert.equal(events.length,2)
   const start=AC.currentTime
   assert.equal(advance(3,true),'pant')
+  assert(events.slice(2).every(e=>e.level>0&&e.level<=.24001))
   assert(events[1].end<events[1].at)
   assert.equal(events[2].buffer.name,'rinh');assert(events[2].at-start<.15)
   assert(events.filter(e=>e.buffer.name==='rexh').length>=2)

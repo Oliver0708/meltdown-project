@@ -163,7 +163,7 @@ for(const h of WING.hides){
  yaw=Math.atan2(dx,dz);pitch=Math.atan2(h.pos.y-cam.position.y,1.4-(h.refuge ? .49 : .35));
  target=findTarget();assert(target===h,'target '+[h.x,h.z,target?.name]);
  const start=[P.x,P.z];interact();assert(hidden===h&&!hideSeen);
- msAdvance(20);tick();assert(findTarget()===h);
+ msAdvance(20);tick();assert(findTarget()===h);assert.equal(grain.uniforms.uGain.value,0);
  if(h.desk)assert(eyeH<.7);
  if(h.door)assert(!h.door.visible);
  target=findTarget();interact();assert(!hidden);assert.deepEqual([P.x,P.z],start);

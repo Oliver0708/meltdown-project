@@ -11,7 +11,7 @@ const run=new Function('dt',mind+`
  const P={x:0,z:8},EN={x:0,z:0,head:0,ry:0,st:'patrol',lv:2,cool:0,ep:0,calm:0,path:[],glim:3,glimRoll:1,repath:0,lost:0}
  let caught=false,hidden=false,hideSeen=false,torchOn=true,torchLv=1,lk=1,pitch=0,lo=true,runNow=false,moving=false,crouch=false,t=10,shock=0,paths=0
  const RG={},eBreathP=null,free=()=>true,clearSeg=()=>lo,lowAt=()=>false,lowCover=()=>false,wadeAt=()=>false
- const squelch=()=>{},eHeardCue=squelch,eSeenCue=squelch,eScream=squelch,stinger=squelch,haptic=squelch
+ const squelch=()=>{},eValveTick=squelch,eHeardCue=squelch,eSeenCue=squelch,eScream=squelch,stinger=squelch,haptic=squelch
  function goTo(x,z){paths++;EN.path=[[x,z]]}
  function patrolNext(){EN.st='patrol'}
  function catchPlayer(){caught=true}
@@ -24,7 +24,17 @@ const run=new Function('dt',mind+`
  turn(){lk=0;torchLv=0},wall(){lo=false},hide(){hidden=true},run(){runNow=moving=true},
  caught:()=>caught,paths:()=>paths}
 `)
+const sprint=new Function('EN','t','dt','hidden','runNow','d','lo','eCrack',
+ 'let spd=3;'+part(" if(EN.st!=='chase'||EN.lost>0||EN.alarmT>0"," EN.jT-=dt;")+part(' if(EN.rush>0){spd=', '\n')+';return spd')
 for(const fps of [15,30,60,120]){
+ let cue=0
+ const a={st:'chase',lost:0,alarmT:10},step=i=>sprint(a,i/fps,1/fps,false,true,8,true,()=>cue++)
+ for(let i=0;i<fps*2;i++)assert.equal(step(i),3)
+ a.alarmT=0
+ for(let i=0;i<fps*2;i++)step(i)
+ assert.equal(cue,1);assert.equal(step(2*fps),0)
+ for(let i=2*fps;i<fps*2.5;i++)step(i)
+ assert.equal(step(3*fps),4.65);a.lost=.1;assert.equal(step(3*fps+1),3)
  const sim=()=>run(1/fps)
  let q=sim()
  q.advance(.55);assert(q.EN.watch&&!q.EN.path.length)
@@ -44,5 +54,12 @@ for(const fps of [15,30,60,120]){
  assert.equal(q.EN.path.length,1);assert(q.EN.sweep.checked)
  q.EN.path=[];for(let i=0;i<3*fps;i++)q.inspect()
  assert.equal(q.EN.st,'patrol');assert(q.EN.checkUntil)
+ q=sim();q.EN.st='chase';q.EN.last=[0,6];q.hide();q.turn();q.advance(2.5)
+ q.EN.sweep.feint=true;q.EN.z=6;q.EN.path=[];q.P.x=20
+ for(let i=0;i<fps&&!q.EN.path.length;i++)q.inspect()
+ assert(q.EN.sweep.away);assert(Math.abs(q.EN.path[0][1]-1.8)<.01)
+ ;[q.EN.x,q.EN.z]=q.EN.path[0];q.EN.path=[]
+ for(let i=0;i<2*fps&&!q.EN.path.length;i++)q.inspect()
+ assert.deepEqual(q.EN.path,[[0,6]]);assert(q.EN.sweep.returning&&!q.caught())
  console.log('PASS perception, pursuit, search, gaze',fps)
 }

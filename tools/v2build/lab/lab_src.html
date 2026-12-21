@@ -139,6 +139,15 @@ body.kpo #tc .run,body.kpo #tc .lite,body.kpo #tc .duck,body.kpo #tc .bag{visibi
 #rimg{width:320px}
 #bimg{width:260px;transform:rotate(.9deg)}
 body.kpo #rimg{display:none!important}
+#gfxBtn{position:fixed;right:138px;top:10px;z-index:40;min-height:32px;padding:0 12px;font-size:12px;background:#07110edb;opacity:.75}
+#gfxBtn[hidden],#gfxPanel:not([open]){display:none}
+#gfxPanel{margin:auto;width:min(370px,90vw);padding:24px;color:#c2dfcf;background:#091310;border:1px solid #4e7865;font:14px/1.6 monospace;overflow:auto;color-scheme:dark}
+#gfxPanel::backdrop{background:#020806bc}
+#gfxPanel label{display:flex;justify-content:space-between;align-items:center;margin:15px 0}
+#gfxPanel select{padding:6px;background:#122920;color:#d8fce2;border:1px solid #47735f}
+#gfxPanel input{width:18px;height:18px;accent-color:#91ce9a}
+#gfxPanel small{display:block;color:#92ac9e;margin:14px 0}
+#gfxPanel button{width:100%}
 </style></head>
 <body>
 <canvas id="v"></canvas>
@@ -150,6 +159,16 @@ body.kpo #rimg{display:none!important}
  <p id="note">시제품입니다. 실제 앱에서는 60초 동안 아무 조작이 없을 때 나오는 CORE-13 이스터에그(LOG 01~09)가 끝난 뒤 이 화면이 이어집니다.</p>
 </div></div>
 
+<button id="gfxBtn" hidden>그래픽 · F2</button>
+<dialog id="gfxPanel" aria-labelledby="gfxTitle">
+<strong id="gfxTitle">그래픽 설정</strong>
+<label>프레임 제한<select id="gfxFPS"><option value="30">30 FPS</option><option value="60">60 FPS</option><option value="120">120 FPS</option><option value="0">제한 없음</option></select></label>
+<label>렌더링 해상도<select id="gfxScale"><option value="1">100%</option><option value="0.85">85%</option><option value="0.75">75%</option></select></label>
+<label>빛 번짐<input type="checkbox" id="gfxBloom"></label>
+<label>필름 입자<input type="checkbox" id="gfxGrain"></label>
+<small>실제 프레임은 디스플레이 주사율과 기기 성능에 따라 달라집니다. Esc로 변경을 취소할 수 있습니다.</small>
+<button id="gfxSave">적용하고 돌아가기</button>
+</dialog>
 <div id="hud" class="glow"><b id="st">CORE-13 · 운영자 미등록</b><br><span id="cnt">단서 0/45</span><br><span id="goal">젖은 발자국을 따라가기</span><br><span id="code">출입 코드 _ _ _ _</span></div>
 <div id="cross"></div>
 <div id="prompt" class="glow"></div><div id="vent"><div class="w"></div><div class="g"></div></div>
@@ -318,7 +337,14 @@ const WIN=[];
 
 // ───────── 렌더러
 
-const HQ=!touch;const maxPR=Math.min(devicePixelRatio||1,touch?1.15:1.75);let PR=maxPR;R.setPixelRatio(PR);
+const HQ=!touch,displayPR=Math.min(devicePixelRatio||1,touch?1.15:1.75);
+const gfxKey='md.lab.graphics.14';
+function graphicsPrefs(p){
+ return {fps:[0,30,60,120].includes(p?.fps)?p.fps:60,scale:[1,.85,.75].includes(p?.scale)?p.scale:1,bloom:p?.bloom!==false,grain:p?.grain!==false}
+}
+let gfx=graphicsPrefs(),gfxStart=null;
+if(!touch)try{gfx=graphicsPrefs(JSON.parse(localStorage.getItem(gfxKey)))}catch{}
+let maxPR=displayPR*gfx.scale;let PR=maxPR;R.setPixelRatio(PR);
 {R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap}
 const ANI=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():4);
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.22;R.setClearColor(0x010302,1);
@@ -500,6 +526,28 @@ const SURFACE=(()=>{
    d[i+1]=clamp(215-152*wet+23*rust+18*heat,50,255);d[i+2]=0
   });
   g.putImageData(im,0,0);m.map=diffuse;m.bumpMap=m.roughnessMap=map;m.roughness=1;m.bumpScale=.44;
+  // 같은 벽면의 색과 요철, 젖은 광택에 같은 좌표를 쓴다. 수위는 그대로 둔다.
+  m.customProgramCacheKey=()=>'wallPanels14';
+  m.onBeforeCompile=shader=>{
+   shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+#ifdef USE_INSTANCING
+ vec2 panel=instanceMatrix[3].xz+normal.xz;
+ vec3 seed14=fract(panel.xyx*vec3(.1031,.11369,.13787));
+ seed14+=dot(seed14,seed14.yzx+19.19);
+ vec2 pick=fract((seed14.xx+seed14.yz)*seed14.zy);
+ float span=.68+.32*pick.x;
+ vec2 panelUV=vec2(mix(uv.x,1.-uv.x,step(.5,pick.y))*span+fract(pick.y*2.)*(1.-span),uv.y);
+ #ifdef USE_MAP
+ vMapUv=(mapTransform*vec3(panelUV,1.)).xy;
+ #endif
+ #ifdef USE_BUMPMAP
+ vBumpMapUv=(bumpMapTransform*vec3(panelUV,1.)).xy;
+ #endif
+ #ifdef USE_ROUGHNESSMAP
+ vRoughnessMapUv=(roughnessMapTransform*vec3(panelUV,1.)).xy;
+ #endif
+#endif`)
+  };
   cache.set(name,m);return m
  }
  const pipe=M.pipe.clone();
@@ -1721,7 +1769,7 @@ const comp=new G.EffectComposer(R);comp.addPass(new G.RenderPass(scene,cam));
 const bloom=new G.UnrealBloomPass(new T.Vector2(256,256),.5,.4,.85);// 블룸의 내부 버퍼만 작게 만든다. 단서와 수첩 해상도에는 영향이 없다.
 if(touch){const setBloomSize=bloom.setSize.bind(bloom);
  bloom.setSize=(w,h)=>setBloomSize(Math.max(2,Math.round(w*.55)),Math.max(2,Math.round(h*.55)))}
-comp.addPass(bloom);
+comp.addPass(bloom);bloom.enabled=gfx.bloom;
 maskInit();const RTC=(comp.renderTarget1||comp.readBuffer||{}).constructor;const maskRT=RTC&&RTC!==Object?new RTC(4,4):null;
 const outline=new G.ShaderPass({uniforms:{tDiffuse:{value:null},tMask:{value:null},uPx:{value:new T.Vector2(1/1024,1/768)},uA:{value:0}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -1729,19 +1777,19 @@ const outline=new G.ShaderPass({uniforms:{tDiffuse:{value:null},tMask:{value:nul
 if(maskRT){outline.uniforms.tMask.value=maskRT.texture;comp.addPass(outline)}
 const grain=new G.ShaderPass({uniforms:{tDiffuse:{value:null},uT:{value:0},uRed:{value:0},uDark:{value:0},uShock:{value:0},uGain:{value:0},uK:{value:.09}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform sampler2D tDiffuse;uniform float uT;uniform float uRed;uniform float uDark;uniform float uShock;uniform float uGain;uniform float uK;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}void main(){vec2 d0=vUv-.5;float q2=dot(d0,d0);vec2 uv=.5+d0*(1.+uK*q2*2.)/(1.+uK);vec2 d=uv-.5;float r2=dot(d,d);vec2 off=d*(.0035+.024*uShock)*r2*4.;'+(touch?'vec4 c;c.r=texture2D(tDiffuse,uv+off).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv-off).b;':'vec2 bl=d*r2*.006;vec4 c;c.r=(texture2D(tDiffuse,uv+off).r+texture2D(tDiffuse,uv+off+bl).r)*.5;c.g=(texture2D(tDiffuse,uv).g+texture2D(tDiffuse,uv+bl*.5).g)*.5;c.b=(texture2D(tDiffuse,uv-off).b+texture2D(tDiffuse,uv-off-bl).b)*.5;')+'c.a=1.;float lum=dot(c.rgb,vec3(.3,.59,.11));c.rgb+=(h(vUv*620.+7.)-.5)*uGain*(.35+.65*(1.-clamp(lum*3.,0.,1.)))*vec3(.9,1.05,.95);float v=smoothstep(mix(.92,.72,uDark),.2,distance(vUv,vec2(.5)));c.rgb*=mix(mix(.55,.25,uDark),1.,v);c.rgb+=(h(vUv*900.)-.5)*(.03+.02*uDark+.06*uShock);c.rgb=mix(c.rgb,c.rgb*vec3(1.25,.55,.5),uRed);gl_FragColor=c;}'});
+ fragmentShader:'uniform sampler2D tDiffuse;uniform float uT;uniform float uRed;uniform float uDark;uniform float uShock;uniform float uGain;uniform float uK;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}void main(){vec2 d0=vUv-.5;float q2=dot(d0,d0);vec2 uv=.5+d0*(1.+uK*q2*2.)/(1.+uK);vec2 d=uv-.5;float r2=dot(d,d);vec2 off=d*(.0035+.024*uShock)*r2*4.;'+(touch?'vec4 c;c.r=texture2D(tDiffuse,uv+off).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv-off).b;':'vec2 bl=d*r2*.006;vec4 c;c.r=(texture2D(tDiffuse,uv+off).r+texture2D(tDiffuse,uv+off+bl).r)*.5;c.g=(texture2D(tDiffuse,uv).g+texture2D(tDiffuse,uv+bl*.5).g)*.5;c.b=(texture2D(tDiffuse,uv-off).b+texture2D(tDiffuse,uv-off-bl).b)*.5;')+'c.a=1.;if(uGain>0.)c.rgb*=1.+(h(vUv*620.+7.)-.5)*uGain;float v=1.-smoothstep(.2,mix(.92,.8,uDark),distance(vUv,vec2(.5)));c.rgb*=mix(mix(.55,.42,uDark),1.,v);c.rgb=mix(c.rgb,c.rgb*vec3(1.25,.55,.5),uRed);gl_FragColor=c;}'});
 comp.addPass(grain);comp.addPass(new G.OutputPass());
 // 새 셰이더가 이 기기에서 안 돌면 예전 화면 효과로 되돌리고 바닥 반사를 끈다
-const GRAIN0='uniform sampler2D tDiffuse;uniform float uT;uniform float uRed;uniform float uDark;uniform float uShock;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}void main(){vec2 d=vUv-.5;float r2=dot(d,d);vec2 off=d*(.003+.02*uShock)*r2*4.;vec4 c;c.r=texture2D(tDiffuse,vUv+off).r;c.g=texture2D(tDiffuse,vUv).g;c.b=texture2D(tDiffuse,vUv-off).b;c.a=1.;float v=smoothstep(mix(.92,.72,uDark),.2,distance(vUv,vec2(.5)));c.rgb*=mix(mix(.55,.25,uDark),1.,v);c.rgb+=(h(vUv*900.)-.5)*(.03+.02*uDark+.06*uShock);c.rgb=mix(c.rgb,c.rgb*vec3(1.25,.55,.5),uRed);gl_FragColor=c;}';let shaderBad=0;if(R.debug){R.debug.onShaderError=(gl,prog,vs,fs)=>{shaderBad=shaderBad||1;try{console.error('shader error',gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs),gl.getProgramInfoLog(prog))}catch(e){}}}
+const GRAIN0='uniform sampler2D tDiffuse;uniform float uT;uniform float uRed;uniform float uDark;uniform float uShock;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}void main(){vec2 d=vUv-.5;float r2=dot(d,d);vec2 off=d*(.003+.02*uShock)*r2*4.;vec4 c;c.r=texture2D(tDiffuse,vUv+off).r;c.g=texture2D(tDiffuse,vUv).g;c.b=texture2D(tDiffuse,vUv-off).b;c.a=1.;float v=1.-smoothstep(.2,mix(.92,.8,uDark),distance(vUv,vec2(.5)));c.rgb*=mix(mix(.55,.42,uDark),1.,v);c.rgb=mix(c.rgb,c.rgb*vec3(1.25,.55,.5),uRed);gl_FragColor=c;}';let shaderBad=0;if(R.debug){R.debug.onShaderError=(gl,prog,vs,fs)=>{shaderBad=shaderBad||1;try{console.error('shader error',gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs),gl.getProgramInfoLog(prog))}catch(e){}}}
 function shaderFallback(){shaderBad=2;grain.material.fragmentShader=GRAIN0;grain.material.needsUpdate=true;if(typeof WING!=='undefined'&&WING.refl){scene.remove(WING.refl);WING.refl=null}}
 let useComp=true;
-// 자동 노출: 주변이 얼마나 밝은지 어림해서 노출을 천천히 맞춘다. 손전등을 끄면 몇 초에 걸쳐 어둠 속 형체가 떠오르고, 다시 켜면 잠깐 눈이 부시다. 노출이 올라갈수록 화면 잡음도 커진다
+// 자동 노출: 주변이 얼마나 밝은지 어림해서 노출을 천천히 맞춘다. 손전등을 끄면 몇 초에 걸쳐 어둠 속 형체가 떠오르고, 다시 켜면 잠깐 눈이 부시다. 필름 입자는 노출과 분리하고 어둠과 은신 중에는 끈다
 const EXP={L:1,e:1,ls:null};
 function autoExpo(dt){if(!EXP.ls){EXP.ls=[];scene.traverse(o=>{if((o.isPointLight||o.isSpotLight)&&o!==torch&&o!==torchFill&&!o.userData.lp)EXP.ls.push(o)})}
  let L=torchOn?.25+torchLv*.4:0;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;
  for(const o of EXP.ls){if(!o.visible||o.intensity<=0)continue;const w=o.matrixWorld.elements,dx=w[12]-cx,dy=w[13]-cy,dz=w[14]-cz,d2=dx*dx+dy*dy+dz*dz;if(d2<260)L+=o.intensity*.045/(1+d2*.6)}
  EXP.L=L;const tg=clamp(Math.pow(1.1/(L+.08),.45),.72,2.05);EXP.e+=(tg-EXP.e)*Math.min(1,dt*(tg>EXP.e?.4:2.8));
- R.toneMappingExposure=1.22*EXP.e;grain.uniforms.uGain.value=.012+Math.max(0,EXP.e-1)*.07}
+ R.toneMappingExposure=1.22*EXP.e;grain.uniforms.uGain.value=gfx.grain&&torchOn&&!hidden?.02:0}
 function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);R.setSize(w,h,false);comp.setSize(w,h);if(maskRT){const pr=R.getPixelRatio(),mw=Math.max(1,Math.round(w*pr)),mh=Math.max(1,Math.round(h*pr));maskRT.setSize(mw,mh);outline.uniforms.uPx.value.set(1/mw,1/mh)}cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -2433,7 +2481,7 @@ function updateFakes(){if(state!=='play')return;FAKES.forEach(f=>{if(f.turned)re
 function hangReal(){operatorRig.mode='hang';operatorRig.stride=operatorRig.run=operatorRig.alert=0;operatorRig.boots.forEach(b=>b.rotation.set(0,0,0));const h=HANG[EN.hangI];EN.x=h[0];EN.z=h[1];EN.ry=h[2];EN.st='hang';EN.relT=0;ent.visible=true}
 function releaseHang(t){EN.st='patrol';EN.relT=t;EN.wantRel=0;EN.hangNear=0;ent.position.y=0;if(AC&&eStepP){setP(eStepP,EN.x,.2,EN.z);thud(.45,eStepP)}eTimers();EN.cool=2;EN.peekT=t+18;EN.behT=t+40;const fx=Math.sin(EN.ry),fz=Math.cos(EN.ry);EN.x+=fx*.35;EN.z+=fz*.35;snapFree();patrolNext()}
 function eTimers(){const n=now();EN.epNext=n+7+Math.random()*6;EN.voiceT=n+2.5;EN.stumNext=n+4;EN.ep=0;EN.stum=0}
-function spawnEntity(x,z){EN.watch=EN.sweep=EN.trace=null;EN.checkUntil=EN.hearNext=0;ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext()}
+function spawnEntity(x,z){EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext()}
 function maskOut(t,peak,a,hold,rel){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.7;const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=900;pk.Q.value=1.4;pk.gain.value=6;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel);lp.connect(pk);pk.connect(g);g.connect(eBreathP);return lp}
 function breathAt(t,dur,f0,f1,peak,trem){const s=noiseSrc(t,dur+.1),bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.6;bp.frequency.setValueAtTime(f0,t);bp.frequency.linearRampToValueAtTime(f1,t+dur);s.connect(bp);let n=bp;if(trem){const am=AC.createGain();am.gain.value=.6;const l=AC.createOscillator();l.frequency.value=trem;const lg=AC.createGain();lg.gain.value=.4;l.connect(lg);lg.connect(am.gain);l.start(t);l.stop(t+dur+.1);bp.connect(am);n=am}n.connect(maskOut(t,peak,dur*.25,dur*.35,dur*.4))}
 // 제13 운전자. 길게 휘는 음 대신 필터를 통과하는 압력과 짧게 닫히는 금속 밸브.
@@ -2523,9 +2571,11 @@ function operatorTrace(t,x,z){
  EN.trace={x,z,dir,t}
 }
 function operatorSearch(t,x,z){
+ const pursue=EN.st==='chase'&&EN.lv>=2;
  EN.st='search';EN.look=0;EN.noWay=0;
  const p=EN.trace;
- EN.sweep={dir:p&&t-p.t<7?p.dir:Math.atan2(x-EN.x,z-EN.z),checked:false};
+ EN.sweep={dir:p&&t-p.t<7?p.dir:Math.atan2(x-EN.x,z-EN.z),checked:false,
+  feint:pursue&&t>=(EN.feintAfter||0)&&Math.random()<.64,goal:[x,z]};
  goTo(x,z)
 }
 function operatorInspect(t,dt){
@@ -2533,11 +2583,36 @@ function operatorInspect(t,dt){
  EN.look+=dt;
  if(s&&!s.checked&&EN.look>.78){
   s.checked=true;
+  // 마지막 목격 지점까지 실제로 도착한 경우에만 발길을 돌린다.
+  if(s.feint&&Math.hypot(EN.x-s.goal[0],EN.z-s.goal[1])<1.3){
+   for(const turn of [Math.PI,1.57,-1.57,0]){
+    const a=s.dir+turn,x=EN.x+Math.sin(a)*4.2,z=EN.z+Math.cos(a)*4.2;
+    if(!free(x,z)||!clearSeg(EN.x,EN.z,x,z))continue;
+    s.origin=[EN.x,EN.z];s.away=[x,z];EN.feintAfter=t+24;
+    EN.path=[[x,z]];EN.look=0;return
+   }
+  }
   // 진행 방향, 좌우 갈림길 순으로 통과 가능한 한 곳만 더 조사한다.
   for(const turn of [0,1.57,-1.57]){
    const a=s.dir+turn,x=EN.x+Math.sin(a)*2.35,z=EN.z+Math.cos(a)*2.35;
    if(!free(x,z)||!clearSeg(EN.x,EN.z,x,z))continue;
    EN.path=[[x,z]];EN.look=0;return
+  }
+ }
+ if(s?.away){
+  if(Math.hypot(EN.x-s.away[0],EN.z-s.away[1])>.65)s.away=null;
+  else{
+   // 멀어진 발걸음이 멎는다. 뒤를 돌아본 뒤 밸브가 걸리면 되짚어 온다.
+   const [x,z]=s.origin;
+   if(EN.look>.55){
+    const a=Math.atan2(x-EN.x,z-EN.z)-EN.ry;
+    EN.ry+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*4))
+   }
+   if(EN.look<1.55)return;
+   s.away=null;
+   if(free(x,z)&&clearSeg(EN.x,EN.z,x,z)){
+    eValveTick();s.returning=true;EN.path=[[x,z]];EN.look=0;return
+   }
   }
  }
  if(EN.look>(s?2.65:3.5)){
@@ -2623,10 +2698,20 @@ function updateEntity(t,dt){
   if(!(EN.keyGrace>0)&&lo&&EN.lv>=2&&(EN.st==='chase'||EN.st==='search')&&(hidden?hideSeen&&d<1.7:d<(lowAt(P.x,P.z)?.6:.95))&&!RG.load)catchPlayer(t)}
  // 걷기: 멈췄다가 튀듯 움직이고, 가끔 비틀거리거나 멈춰 흐느낀다
  const still=EN.st==='stare'||EN.st==='vanish'||EN.st==='behind'||(EN.st==='peek'&&EN.pk);
- let spd=EN.st==='chase'?3.05:EN.st==='search'?1.75:1.1;
+ let spd=EN.st==='chase'?3.05:EN.st==='search'?(EN.sweep?.returning?2.8:1.75):1.1;
  spd*=.82+.45*Math.max(0,Math.sin(t*1.7+Math.sin(t*.6)*2));if(EN.stum>0)spd*=.45;
+ // 달리는 표적을 오래 볼 때 쇳소리와 함께 멎은 뒤 한 번 몰아친다.
+ if(EN.st!=='chase'||EN.lost>0||EN.alarmT>0||EN.keyGrace>0||hidden){
+  EN.wind=EN.rush=0
+ }else if(!EN.rush){
+  EN.wind=runNow&&d>5.5&&lo?(EN.wind||0)+dt:0;
+  if(EN.wind>1.65&&t>=(EN.rushAfter||0)){
+   EN.wind=0;EN.rush=1.48;EN.rushAfter=t+12;eCrack()
+  }
+ }
  EN.jT-=dt;if(EN.jT<=0){const r=Math.random();EN.jT=.45+Math.random()*1.1;if(r<(EN.st==='chase'?.1:.35)){EN.jF=EN.st==='chase'?.06+Math.random()*.1:.16+Math.random()*.32;if(eDist()<9&&Math.random()<.22)eCrack()}else if(r<.62)EN.jB=.22+Math.random()*.22}
  if(EN.jF>0){EN.jF-=dt;spd=0}else if(EN.jB>0){EN.jB-=dt;spd*=1.85}
+ if(EN.rush>0){spd=EN.rush>.98?0:d>3?4.65:Math.min(spd,3.05);EN.rush=Math.max(0,EN.rush-dt)}
  if(EN.st==='chase'||EN.st==='behind')EN.ep=0;if(EN.ep>0){EN.ep-=dt;spd=0}
  else if(!EN.watch&&!EN.sweep&&(EN.st==='patrol'||EN.st==='search')&&!caught&&t>EN.epNext){EN.ep=3+Math.random()*2.5;EN.epNext=t+14+Math.random()*14;EN.epK=Math.random();EN.voiceT=t+EN.ep+1;eSob()}
  if(EN.watch&&EN.st==='patrol')spd=EN.watch.stepping?1.42:0;
@@ -2666,7 +2751,7 @@ function updateEntity(t,dt){
  const watchAngle=EN.watch?Math.atan2(EN.watch.x-EN.x,EN.watch.z-EN.z)-EN.ry:0;
  const scan=EN.st==='search'&&EN.sweep&&!EN.path.length;
  const lookBack=EN.st==='patrol'&&!EN.watch&&t<(EN.checkUntil||0);
- EN.head=((EN.st==='stare'||EN.st==='behind'||(EN.st==='peek'&&EN.pk))?toP:EN.watch&&EN.st==='patrol'?Math.atan2(Math.sin(watchAngle),Math.cos(watchAngle)):EN.st==='chase'&&!EN.lost?toP*.85:scan?Math.sin(EN.look*4.1)*.94:lookBack?EN.checkSide*Math.sin((EN.checkUntil-t)*Math.PI/1.2):Math.sin(t*(EN.st==='search'?.9:.4))*(EN.st==='search'?.7:.35))+EN.hy-(EN.st==='stare'?toP*stK:0);EN.head=clamp(EN.head,-1.15,1.15);
+ EN.head=((EN.st==='stare'||EN.st==='behind'||(EN.st==='peek'&&EN.pk))?toP:EN.watch&&EN.st==='patrol'?Math.atan2(Math.sin(watchAngle),Math.cos(watchAngle)):EN.st==='chase'&&!EN.lost?toP*.85:scan?(EN.sweep.away?0:EN.sweep.returning?Math.sin(EN.look*1.4)*.48:Math.sin(EN.look*4.1)*.94):lookBack?EN.checkSide*Math.sin((EN.checkUntil-t)*Math.PI/1.2):Math.sin(t*(EN.st==='search'?.9:.4))*(EN.st==='search'?.7:.35))+EN.hy-(EN.st==='stare'?toP*stK:0);EN.head=clamp(EN.head,-1.15,1.15);
  const adt=Math.min(.25,t-(EN.lastAp==null?t-dt:EN.lastAp));if(apply)EN.lastAp=t;
  if(!EN.bones){EN.bones=[eHead];eArms.forEach(q=>EN.bones.push(...q));EN.bPrev=new Float32Array(EN.bones.length*3)}
  if(apply)EN.bones.forEach((b,i)=>{EN.bPrev[i*3]=b.rotation.x;EN.bPrev[i*3+1]=b.rotation.y;EN.bPrev[i*3+2]=b.rotation.z});
@@ -2695,6 +2780,11 @@ function updateEntity(t,dt){
   window.__eLens.emissiveIntensity=torchLv*clamp((fw-.9)/.08,0,1)*clamp((fc-.2)/.5,0,1)*clamp(1-hd/22,0,1)*1.8*(Math.random()<.035?.15:1);
   const lit=torchOn?torchLv*clamp((fw-.8)/.15,0,1)*clamp((fc-.05)/.5,0,1)*clamp(1-hd/14,0,1):0,bp=Math.max(0,Math.sin(t*Math.PI*2*bf));eFogMat.opacity=lit*(.12+.5*bp*bp);
   eFx(t,dt,d,lit,bf,still||ep||caught)}
+ // 숨은 뒤 가까이서 들리던 발걸음이 실제로 멀어질 때만 한 번 금속음이 섞인다.
+ if(hidden&&moved>0){
+  if(d<4)hidden.listenNear=true;
+  if(hidden.listenNear&&d>6&&d<7){hidden.listenNear=false;eValveTick()}
+ }
  if(eStepP){setP(eStepP,EN.x,.2,EN.z);const hx=EN.x+Math.sin(EN.ry)*.2,hz=EN.z+Math.cos(EN.ry)*.2;setP(eBreathP,hx,1.75,hz);eBreathG.gain.value=still?(EN.st==='behind'?.35:0):EN.st==='chase'?.55:EN.ep>0?.42:.28;window.__eBL.frequency.value=EN.st==='chase'?.75:EN.st==='search'?.45:.3}
 }
 // 폰 진동: 지원하는 기기(주로 안드로이드)에서만, 짧고 무겁게. 잡힐 때, 그것에게 들켰을 때, 먼 충격, 정전
@@ -3015,7 +3105,7 @@ function brTick(dt,hidNear){
  BR.k=clamp(Math.max(exert,BR.fear),0,1);
  const hold=hidNear>.25;
  const ready=sbHas('binh','bexh','binhR','bexhR');
- if(brG)brG.gain.value=ready?0:hold?.012:.012+BR.k*.11;
+ if(brG)brG.gain.value=ready?0:hold?.012:(.012+BR.k*.11)*(runNow?.60:moving?.72:1);
  if(!ready)return;
  const pant=runNow||exert>(BR.mode==='pant'?.31:.58);
  const mode=hold?'hold':runNow?'pant':BR.fear>.35&&!moving?'tremble':
@@ -3038,6 +3128,7 @@ function brTick(dt,hidNear){
  }else if(mode==='hold'){
   gain=.035;gap=.32;period=3.7
  }
+ if(!hold&&moving)gain*=runNow?.60:.72;
  const di=brPlay(inhale,t+.012,gain*.91,rate);
  const de=brPlay(exhale,t+.012+di+gap,gain,rate);
  BR.next=t+Math.max(di+gap+de+.06,period*(.93+.14*Math.random()))
@@ -3198,7 +3289,7 @@ function r13Tick(t,dt){if(!R13.on){if(typeof EAST==='undefined'||!EAST.items||ty
   else{const f=R13.flood.filter(F=>F.o.visible&&Math.hypot(F.o.position.x-P.x,F.o.position.z-P.z)<F.w/2+F.h/2+6);if(f.length){const F=f[(Math.random()*f.length)|0],o=F.o;for(let k=0;k<4;k++){const x=o.position.x+(Math.random()-.5)*F.w*.95,z=o.position.z+(Math.random()-.5)*F.h*.95,d=Math.hypot(x-P.x,z-P.z);if(d<9&&d>1){r13Drop(x,o.position.y+.004,z,.4+Math.random()*.4,1.4,o);break}}}}}
  R13.rings.forEach(r=>{if(r.u>=1)return;if(r.surface)r.m.position.y=r.surface.position.y+.004;r.u=Math.min(1,r.u+dt/r.life);const e=1-Math.pow(1-r.u,2.2);r.m.scale.setScalar(.02+r.s*e);r.m.material.opacity=(1-r.u)*(r.u<.08?r.u/.08:1)*.9;if(r.u>=1)r.m.visible=false})}
 // 잘못 건드렸을 때: 그것이 보이지 않는 곳에 나타나 곧장 달려온다. 웅크려 흐느끼던 중이어도 바로 일어선 채로
-function enReset(keep){EN.watch=EN.sweep=EN.trace=null;EN.checkUntil=EN.hearNext=0;EN.ep=0;if(!keep)EN.epS=0;EN.stum=0;EN.jF=0;EN.jB=0;EN.vanish=0;EN.pk=0;EN.stare=0;EN.stSeen=0;EN.wantRel=0}
+function enReset(keep){EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;EN.ep=0;if(!keep)EN.epS=0;EN.stum=0;EN.jF=0;EN.jB=0;EN.vanish=0;EN.pk=0;EN.stare=0;EN.stSeen=0;EN.wantRel=0}
 // 목표에서 역으로 탐색한다. 막힌 방이나 다른 층의 순찰 지점은 쓰지 않는다.
 // 키패드 앞에서 한 번만 역탐색한다. 거리 누적은 방문 순서대로, 시야 검사는 최종 후보만.
 const alarmDistance=new Float32Array(GW*GH);
@@ -3389,7 +3480,7 @@ let hidden=null,hideSeen=false;
 function enterHide(h){
  if(hidden||RG.load||caught||ended||h.off?.())return;
  const seen=EN.st==='chase'&&Math.hypot(EN.x-P.x,EN.z-P.z)<11&&los(EN.x,EN.z,P.x,P.z)&&!crossesLocker(EN.x,EN.z,P.x,P.z);
- h.back=[P.x,P.z,crouch];relKeys();setCrouch(false);hidden=h;
+ h.listenNear=false;h.back=[P.x,P.z,crouch];relKeys();setCrouch(false);hidden=h;
  if(h.door)h.door.visible=false;
  if(!h.refuge)h.door.parent.children[0].visible=false;
  P.x=h.x;P.z=h.z;yaw=h.face??Math.PI;pitch=-.05;blinkT=Math.max(blinkT,.25);
@@ -3407,7 +3498,31 @@ function leaveHide(quiet){
 function setCrouch(v){if(v===crouch)return;if(!v&&!caught&&lowAt(P.x,P.z))return;crouch=v;if(v&&touch){joy.run=false;$('jb').classList.remove('run')}if(v&&running){running=false;const rb=document.getElementById('rb');if(rb)rb.classList.remove('on')}const cb=document.getElementById('cb');if(cb)cb.classList.toggle('on',v);rustle(v)}
 // 브라우저에서 Ctrl+W는 막을 수 없어서, 앉기는 누르고 있는 방식이 아니라 누를 때마다 바뀌게 한다 (C 키도 같음)
 const P={x:41.25,z:129.5};let camFY=LV;
-addEventListener('keydown',e=>{key[e.code]=true;
+function showGraphics(){
+ if(touch||gfxStart!==null||caught||ended||RG.load||state!=='play')return;
+ relKeys();document.exitPointerLock?.();
+ $('gfxFPS').value=String(gfx.fps);$('gfxScale').value=String(gfx.scale);
+ $('gfxBloom').checked=gfx.bloom;$('gfxGrain').checked=gfx.grain;
+ $('gfxPanel').showModal();gfxStart=now()
+}
+if(!touch){
+ $('gfxBtn').onclick=showGraphics;
+ $('gfxSave').onclick=()=>{
+  gfx=graphicsPrefs({fps:Number($('gfxFPS').value),scale:Number($('gfxScale').value),bloom:$('gfxBloom').checked,grain:$('gfxGrain').checked});
+  try{localStorage.setItem(gfxKey,JSON.stringify(gfx))}catch{}
+  maxPR=displayPR*gfx.scale;pixelRatio(maxPR);bloom.enabled=gfx.bloom;
+  slow=lowWindows=measured=fpsT=0;
+  $('gfxPanel').close();if(!reading)relock()
+ };
+ $('gfxPanel').onclose=()=>{
+  if(gfxStart===null)return;
+  pausedMs+=(now()-gfxStart)*1000;gfxStart=null;lastT=now();nextDraw=lastPeriod=0;relKeys();$('gfxBtn').blur()
+ }
+}
+addEventListener('keydown',e=>{
+ if(gfxStart!==null)return;
+ if(!touch&&e.code==='F2'){e.preventDefault();if(!e.repeat)showGraphics();return}
+ key[e.code]=true;
  if(state==='play'&&(e.ctrlKey||e.metaKey)&&['KeyS','KeyD','KeyF','KeyA','KeyE','KeyC'].includes(e.code))e.preventDefault();
  if(state!=='play')return;
  if(caught)return;
@@ -4402,7 +4517,7 @@ async function intro(){const tl=$('tl');tl.textContent='';
  $('ask').style.display='flex';if(!touch)$('ans').focus()}
 async function answer(){if(state!=='intro')return;state='opening';audio();blip(160);const v=$('ans').value.trim()||'…';$('ask').style.display='none';const tl=$('tl');
  for(const l of [`> "${v}"`,'> 응답 확인.','> B동 출입문 봉인 해제.']){for(const ch of l){tl.textContent+=ch;await wait(24)}tl.textContent+='\n';await wait(450)}
- await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';state='play';ev.playAt=now();setTimeout(()=>$('help').style.opacity=0,9000)},1400)}
+ await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';state='play';$('gfxBtn').hidden=touch;ev.playAt=now();setTimeout(()=>$('help').style.opacity=0,9000)},1400)}
 $('go').onclick=answer;$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();answer()}});
 
 function now0(){return performance.now()/1000}
@@ -4410,6 +4525,11 @@ function now0(){return performance.now()/1000}
 let roll=0,nextAmb=now0()+14,nextDrip=0,nextBeat=0,darkLv=0,shock=0;const ev={};
 let pausedMs=0,backgroundAt=null;
 const now=()=>((backgroundAt??performance.now())-pausedMs)/1000;const FCAP=navigator.userAgent==='node'?0:1/60;
+function framePeriod(){
+ if(!FCAP)return 0;
+ if(touch)return reading&&!RG.load?1/12:FCAP;
+ return gfx.fps?1/gfx.fps:0
+}
 let shadowAt=-1,shadowLit=false,nextDraw=0,lastPeriod=0;
 function drawDue(t,period){
  if(!period)return true;
@@ -4441,40 +4561,57 @@ function zoneInit(){FAKES.forEach(f=>{if(f.lying)return;try{mergeDeep(f.g,f.head
 // 전환 전에 다음 구역의 텍스처를 한 프레임에 한 장씩 준비한다.
 // 각 구역의 첫 렌더를 검은 전환 화면 안에서 나눈다. 게임 상태와 충돌은 건드리지 않는다.
 const staged=new Set(),textureQueue=new Map(),uploaded=new WeakSet();
-function textureList(group){
- const textures=new Set();
- group.traverse(o=>{
-  if(!o.material)return;
-  for(const m of Array.isArray(o.material)?o.material:[o.material]){
-   for(const key of ['map','bumpMap','normalMap','roughnessMap','emissiveMap','alphaMap']){
-    const tex=m[key];if(tex?.isTexture&&tex.image&&!uploaded.has(tex))textures.add(tex)
-   }
-  }
- });
- return [...textures]
-}
-function warmTextures(k){
- if(!R.initTexture||!k)return;
- if(!textureQueue.has(k))textureQueue.set(k,textureList(k==='actor'?ent:ZN.g[k]));
- const list=textureQueue.get(k);
- for(let i=0;i<6&&list.length;i++){
-  const tex=list.pop();if(uploaded.has(tex))continue;
-  uploaded.add(tex);try{R.initTexture(tex)}catch{}break
+// 이미 수행하는 거리 검사 초기화 때 재질을 색인한다. 문 앞에서 다시 순회하지 않는다.
+const indexed=new Map(),actorBatches=[],actorPrograms=new Map();
+function indexTextures(k,material){
+ if(Array.isArray(material)){for(const m of material)indexTextures(k,m);return}
+ if(!material)return;
+ if(!indexed.has(k)){indexed.set(k,new Set());textureQueue.set(k,[])}
+ const seen=indexed.get(k);
+ if(seen.has(material))return;
+ seen.add(material);
+ for(const key of ['map','bumpMap','normalMap','roughnessMap','emissiveMap','alphaMap']){
+  const tex=material[key];
+  if(tex?.isTexture&&tex.image&&!seen.has(tex)){seen.add(tex);textureQueue.get(k).push(tex)}
  }
 }
-const actorPrograms=new Set();
+function indexActor(){
+ const materials=new Set();
+ ent.traverse(o=>{
+  if(!o.material)return;
+  indexTextures('actor',o.material);
+  if(!o.isMesh)return;
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(!m||materials.has(m))continue;
+   materials.add(m);
+   if(!actorBatches.length||actorBatches.at(-1).children.length>=5)actorBatches.push(new T.Group());
+   actorBatches.at(-1).add(new T.Mesh(o.geometry,m))
+  }
+ })
+}
+function warmTextures(k){
+ const list=textureQueue.get(k);
+ if(!R.initTexture||!list)return;
+ for(let i=0;i<6&&list.length;i++){
+  const tex=list.pop();if(uploaded.has(tex))continue;
+  try{R.initTexture(tex);uploaded.add(tex)}catch{}break
+ }
+}
+let compilingActor=false;
 function warmNext(){
  if(RG.load){
-  // 검은 화면 중에만 현재 광원 구성에 맞춰 운전자 재질을 준비한다.
-  if(RG.load===2&&R.compileAsync&&!actorPrograms.has(LP.n)&&now()-RG.t0>.12){
-   actorPrograms.add(LP.n);
-   try{R.compileAsync(ent,cam,scene).catch(()=>{})}catch{}
+  // compileAsync도 첫 순회는 동기 실행이므로 검은 화면에서 소량씩만 요청한다.
+  const key=LP.n,idx=actorPrograms.get(key)||0;
+  if(RG.load===2&&R.compileAsync&&!compilingActor&&idx<actorBatches.length&&now()-RG.t0>.12){
+   actorPrograms.set(key,idx+1);compilingActor=true;
+   try{R.compileAsync(actorBatches[idx],cam,scene).catch(()=>{}).finally(()=>{compilingActor=false})}
+   catch{compilingActor=false}
    return
   }
   warmTextures(RG.want);return
  }
  if(EN.st==='chase')return;
- if(!textureQueue.has('actor')||textureQueue.get('actor').length){warmTextures('actor');return}
+ if(R.initTexture&&textureQueue.get('actor')?.length){warmTextures('actor');return}
  const next={top:'maze',maze:'lab',lab:'e5',e5:'e6',e6:BX.done?'e7':'b2',b2:'b3',b3:'e7'}[RG.cur];
  if(next&&!staged.has(next))warmTextures(next)
 }
@@ -4735,7 +4872,7 @@ function ambTick(t){if(state!=='play'||caught||ended||reading)return;if(ev.whT==
  if(t>ev.whT&&(EN.st==='patrol'||EN.st==='search')&&!hidden){const d=eDist();if(d>5&&d<20){ev.whT=t+50+Math.random()*55;eValveTick()}else ev.whT=t+6}
  if(EN.st!==EN.pst){if((EN.st==='stare'||EN.st==='behind')&&Math.random()<.85)setTimeout(eThroat,250+Math.random()*450);EN.pst=EN.st}}
 
-function optInit(){scene.updateMatrixWorld(true);paperCap();
+function optInit(){scene.updateMatrixWorld(true);paperCap();indexActor();
  // 1) 불빛 묶음: 맵에 달린 실제 불빛은 계산에서 빼고(층 2), 가까운 것 최대 8개만 같은 자리·같은 색으로 대신 켠다
  for(const k in ZN.L)ZN.L[k].forEach(o=>{if(o.isPointLight){o.userData.lpSrc=1;o.layers.set(2);LP.src.push(o)}});
  for(let i=0;i<8;i++){const l=new T.PointLight(0xffffff,0,9,2);l.position.set(0,-50,0);l.userData.lp=1;scene.add(l);LP.P.push({l,s:null,f:0,w:false})}
@@ -4751,6 +4888,7 @@ function optInit(){scene.updateMatrixWorld(true);paperCap();
  // 3) 멀고 작은 물건: 화면에서 몇 점보다 작아지면 그리지 않는다(층 0만 끈다)
  const skip=new Set([ent,figure,cam,...FAKES.map(f=>f.g)]);if(WING.refl)skip.add(WING.refl);
  const walk=(o,zk)=>{if(skip.has(o)||o.isLight)return;if(o.name&&o.name.startsWith('zone_'))zk=o.name.slice(5);
+  if(zk&&o.material)indexTextures(zk,o.material);
   if((o.isMesh&&!o.isInstancedMesh)||o.isSprite){if(o.frustumCulled!==false){let r=0;const c=new T.Vector3();if(o.isSprite){r=Math.max(o.scale.x,o.scale.y)}else{const g=o.geometry;if(g){if(!g.boundingSphere)g.computeBoundingSphere();r=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis();c.copy(g.boundingSphere.center)}}
    if(r>0&&r<1.2)FC.L.push({o,c,r,z:zk,off:false,oc:false,rh:false})}}
   o.children.forEach(k=>walk(k,zk))};
@@ -4804,22 +4942,22 @@ function pixelRatio(v){
 }
 // 선택형 성능 표시. 후처리와 그림자까지 합한 프레임별 WebGL 통계.
 const perfHUD=/(?:^|[?&])perf=1(?:&|$)/.test(location.search)&&R.info?document.createElement('pre'):null;
-let perfSeconds=0,perfCount=0,perfCalls=0,perfTris=0,perfCPU=0;
+let perfSeconds=0,perfCount=0,perfCalls=0,perfTris=0,perfCPU=0,perfPeak=0;
 if(perfHUD){
  perfHUD.style.cssText='position:fixed;bottom:8px;left:8px;z-index:50;background:#000c;color:#baffcd;font:11px/1.4 monospace;padding:6px;pointer-events:none';
  document.body.appendChild(perfHUD);R.info.autoReset=false
 }
 function samplePerf(dt,start){
  if(dt<=0||dt>.5)return;
- perfCount++;perfSeconds+=dt;perfCalls+=R.info.render.calls;perfTris+=R.info.render.triangles;perfCPU+=performance.now()-start;
+ perfPeak=Math.max(perfPeak,dt);perfCount++;perfSeconds+=dt;perfCalls+=R.info.render.calls;perfTris+=R.info.render.triangles;perfCPU+=performance.now()-start;
  if(perfSeconds<.75)return;
  let lights=0;scene.traverseVisible(o=>{if(o.isLight&&o.layers.test(cam.layers)&&o.intensity>0)lights++});
  const avg=x=>Math.round(x/perfCount);
  perfHUD.textContent=`${RG.cur}   ${(perfCount/perfSeconds).toFixed(1)} FPS   ${(1000*perfSeconds/perfCount).toFixed(1)} ms
-CPU ${(perfCPU/perfCount).toFixed(1)} ms   DPR ${PR.toFixed(2)}
+peak ${(1000*perfPeak).toFixed(1)} ms   CPU ${(perfCPU/perfCount).toFixed(1)} ms   DPR ${PR.toFixed(2)}
 calls ${avg(perfCalls)}   tris ${avg(perfTris)}
 lights ${lights}   textures ${R.info.memory.textures}`;
- perfCount=perfSeconds=perfCalls=perfTris=perfCPU=0
+ perfCount=perfSeconds=perfCalls=perfTris=perfCPU=perfPeak=0
 }
 function frameBudget(elapsed){
  if(document.hidden||state!=='play'||RG.load||reading||elapsed>.5){
@@ -4857,8 +4995,9 @@ function frameBudget(elapsed){
  }
 }
 function tick(stamp){requestAnimationFrame(tick);const t=now();
+ if(gfxStart!==null)return;
  if(document.hidden){lastT=t;nextDraw=lastPeriod=0;return}
- if(!drawDue(Number.isFinite(stamp)?stamp/1000:t,FCAP&&touch&&reading&&!RG.load?1/12:FCAP))return;
+ if(!drawDue(Number.isFinite(stamp)?stamp/1000:t,framePeriod()))return;
  const perfStart=perfHUD?performance.now():0;if(perfHUD)R.info.reset();
  hintUpd();if(!NAV)buildNav();const elapsed=t-lastT;let dt=Math.min(.05,elapsed);lastT=t;zoneTick(dt);optTick(dt);stairSensor(dt);eastTick(t,dt);bTick(t,dt);r13Tick(t,dt);
  // 이동
@@ -4940,7 +5079,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
   if(muff&&(frames%6)===0&&!caught){const fear=EN.st==='chase'?1:EN.st==='stare'||EN.st==='vanish'?.85:near*near;muff.frequency.setTargetAtTime(lerp(18000,1300,fear),AC.currentTime,.25)}
   if(EN.st==='patrol'&&ev.behindT&&t>ev.behindT){ev.behindT=t+30+Math.random()*25;if(ed>10)behindYou()}
  }
- spark.material.opacity*=Math.pow(.02,dt);shock*=Math.pow(.15,dt);grain.uniforms.uShock.value=shock;grain.uniforms.uDark.value=darkLv;autoExpo(dt);if(shaderBad===1)shaderFallback();if(E13.dots.length>1){const gl=Math.min(2,(window.__eLens&&window.__eLens.emissiveIntensity)||0),a=E13.dots[1].material,b=E13.dots[0].material;E13.lk=lerp(E13.lk||0,(EN.st==='chase'||EN.st==='stare')?1:EN.st==='behind'?.75:EN.st==='search'?.4:.25,Math.min(1,dt*(EN.st==='chase'||EN.st==='stare'?6:1.2)));a.opacity=.22+.6*E13.lk+.22*Math.sin(t*1.7)*(1-E13.lk*.8)+gl*.2;a.color.setRGB(.23+gl*.09,.39+gl*.15,.065);b.opacity=Math.random()<.04*(1-E13.lk*.9)?.05:.3+.55*E13.lk+.2*Math.sin(t*9.3)*(1-E13.lk*.7)+gl*.2;if(E13.glass){const fg=Math.pow(Math.max(0,Math.sin(t*Math.PI*2*(EN.bfq||.3))),2)*(EN.st==='off'||EN.st==='hang'?0:1);E13.glass.color.setRGB(.002+fg*.009,.004+fg*.011,.002+fg*.008);E13.glass.roughness=.06+fg*.5}ePrTick(t);b.color.copy(a.color);if(E13.plate)E13.plate.emissiveIntensity=.68+.06*Math.sin(t*.8)+(Math.random()<.01?-.15:0)}
+ spark.material.opacity*=Math.pow(.02,dt);shock*=Math.pow(.15,dt);grain.uniforms.uShock.value=shock*(hidden||!torchOn?.28:1);grain.uniforms.uDark.value=darkLv;autoExpo(dt);if(shaderBad===1)shaderFallback();if(E13.dots.length>1){const gl=Math.min(2,(window.__eLens&&window.__eLens.emissiveIntensity)||0),a=E13.dots[1].material,b=E13.dots[0].material;E13.lk=lerp(E13.lk||0,(EN.st==='chase'||EN.st==='stare')?1:EN.st==='behind'?.75:EN.st==='search'?.4:.25,Math.min(1,dt*(EN.st==='chase'||EN.st==='stare'?6:1.2)));a.opacity=.22+.6*E13.lk+.22*Math.sin(t*1.7)*(1-E13.lk*.8)+gl*.2;a.color.setRGB(.23+gl*.09,.39+gl*.15,.065);b.opacity=Math.random()<.04*(1-E13.lk*.9)?.05:.3+.55*E13.lk+.2*Math.sin(t*9.3)*(1-E13.lk*.7)+gl*.2;if(E13.glass){const fg=Math.pow(Math.max(0,Math.sin(t*Math.PI*2*(EN.bfq||.3))),2)*(EN.st==='off'||EN.st==='hang'?0:1);E13.glass.color.setRGB(.002+fg*.009,.004+fg*.011,.002+fg*.008);E13.glass.roughness=.06+fg*.5}ePrTick(t);b.color.copy(a.color);if(E13.plate)E13.plate.emissiveIntensity=.68+.06*Math.sin(t*.8)+(Math.random()<.01?-.15:0)}
  if((frames&3)===0){const id=staticPixels,d=id.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255*(blackT>0?.3:1);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}staticG.putImageData(id,0,0);staticTex.needsUpdate=true}
  // 비상등
  const red=redT>0?clamp((t-redT)/2,0,1):0;emg.forEach((e,i)=>{const b=red*(.6+.4*Math.max(0,Math.sin(t*3.2+i*1.6)));e.l.intensity=b*9;e.s.material.color.setRGB(.2+b*.8,.03+b*.1,.02)});grain.uniforms.uRed.value=red*.35;
@@ -4956,7 +5095,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
   if(outline.enabled&&useComp&&maskRT){cam.updateMatrixWorld();R.setRenderTarget(maskRT);R.setClearColor(0,0);R.clear();R.render(maskScene,cam);R.setRenderTarget(null);R.setClearColor(0x010302,1)}}
  grain.uniforms.uT.value=t%100;
  renderZone(t);
- if(reading?.lock)prepareKeypad();else if(RG.load||elapsed<.024)warmNext();
+ if(reading?.lock)prepareKeypad();else if(RG.load||elapsed<(gfx.fps===30?.039:.024))warmNext();
  // 느리면 자동으로 가볍게
  frames=(frames+1)%120;frameBudget(elapsed);if(perfHUD)samplePerf(elapsed,perfStart);
 }

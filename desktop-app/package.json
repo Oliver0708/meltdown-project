@@ -1,8 +1,53 @@
 {
- "name":"project-meltdown","productName":"Project Meltdown","version":"3.0.0-alpha.6","private":true,
- "description":"Project Meltdown Desktop Edition","author":"Karly & Elli Workshop",
- "main":"main.cjs",
- "scripts":{"prepare-game":"node prepare.cjs","test":"node prepare.cjs && node test.cjs","start":"node prepare.cjs && electron .","dist":"npm test && electron-builder --win nsis portable --x64 --publish never"},
- "devDependencies":{"electron":"45.8.2","electron-builder":"26.18.0"},
- "build":{"appId":"io.github.oliver0708.meltdown","asar":true,"files":["main.cjs","input.cjs","screen.cjs","preload.cjs","web/**/*"],"win":{"icon":"web/icons/icon-512.png"},"nsis":{"artifactName":"Project-Meltdown-Setup.exe","oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true},"portable":{"artifactName":"Project-Meltdown-Portable.exe"}}
+ "name": "project-meltdown",
+ "productName": "Project Meltdown",
+ "version": "3.0.0-alpha.7",
+ "private": true,
+ "description": "Project Meltdown Desktop Edition",
+ "author": "Karly & Elli Workshop",
+ "main": "main.cjs",
+ "scripts": {
+  "prepare-game": "node prepare.cjs",
+  "test": "node prepare.cjs && node test.cjs && node test-updates.cjs",
+  "start": "node prepare.cjs && electron .",
+  "dist": "npm test && electron-builder --win nsis portable --x64 --publish never"
+ },
+ "devDependencies": {
+  "electron": "45.8.2",
+  "electron-builder": "26.18.0"
+ },
+ "build": {
+  "appId": "io.github.oliver0708.meltdown",
+  "asar": true,
+  "files": [
+   "main.cjs",
+   "input.cjs",
+   "screen.cjs",
+   "preload.cjs",
+   "web/**/*",
+   "updates.cjs"
+  ],
+  "win": {
+   "icon": "web/icons/icon-512.png"
+  },
+  "nsis": {
+   "artifactName": "Project-Meltdown-Setup.exe",
+   "oneClick": false,
+   "perMachine": false,
+   "allowToChangeInstallationDirectory": true
+  },
+  "portable": {
+   "artifactName": "Project-Meltdown-Portable.exe"
+  },
+  "publish": {
+   "provider": "github",
+   "owner": "Oliver0708",
+   "repo": "meltdown-project",
+   "channel": "alpha",
+   "releaseType": "prerelease"
+  }
+ },
+ "dependencies": {
+  "electron-updater": "6.8.11"
+ }
 }

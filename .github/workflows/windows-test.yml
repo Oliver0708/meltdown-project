@@ -28,6 +28,7 @@ jobs:
           package-manager-cache: false
       - run: npm ci --no-audit --no-fund
       - run: npm run dist
+      - run: node verify-feed.cjs
       - name: Verify packages and generate checksums
         run: |
           foreach ($kind in 'Portable','Setup') {
@@ -46,7 +47,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: Project-Meltdown-Setup-x64
-          path: desktop-app/dist/Project-Meltdown-Setup.exe*
+          path: |
+            desktop-app/dist/Project-Meltdown-Setup.exe*
+            desktop-app/dist/alpha.yml
           compression-level: 0
           if-no-files-found: error
           retention-days: 30

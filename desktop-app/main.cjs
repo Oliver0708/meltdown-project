@@ -15,7 +15,21 @@ let prefs=config()
 try{prefs=config(JSON.parse(readFileSync(settings,'utf8')))}catch{}
 const activeVsync=prefs.vsync
 if(!activeVsync)app.commandLine.appendSwitch('disable-gpu-vsync')
-let win,view,previous,asking=false
+const {installed,updates}=require('./updates.cjs')
+let win,view,previous,asking=false,manager
+function updateState(){
+ return {current:app.getVersion(),...(manager?.status()||{phase:'manual'})}
+}
+async function confirmInstall(version){
+ if(asking)return false
+ asking=true
+ try{
+  send('pause')
+  const {response}=await dialog.showMessageBox(win,{type:'question',buttons:['나중에','설치 후 다시 시작'],cancelId:0,defaultId:0,
+   message:version+' 업데이트를 설치할까요?',detail:'앱을 종료하고 다시 시작합니다. 저장하지 않은 곡과 진행 중인 지하실 플레이는 사라집니다. 이 테스트판에는 코드 서명이 없습니다.'})
+  return response===1
+ }finally{asking=false}
+}
 function display(){return screen.getAllDisplays().find(d=>d.id===prefs.monitor)||screen.getPrimaryDisplay()}
 function state(){
  return {...prefs,monitor:display().id,activeVsync,displays:screen.getAllDisplays().map((d,i)=>({
@@ -46,7 +60,7 @@ function rebuild(){
  })
  current.on('blur',()=>{if(win===current)send('pause')})
  current.on('close',e=>{
-  if(win!==current)return
+  if(win!==current||manager?.status().phase==='installing')return
   e.preventDefault()
   if(asking)return
   asking=true
@@ -73,6 +87,16 @@ function launch(){
  function trusted(event){
   if(event.sender!==wc||event.senderFrame!==wc.mainFrame||event.senderFrame.url!==origin+'/shell.html')throw Error('Unexpected frame')
  }
+ if(installed(app)){
+  const {autoUpdater}=require('electron-updater')
+  manager=updates(autoUpdater,()=>send('update'),confirmInstall)
+  wc.once('did-finish-load',()=>setTimeout(()=>manager.run('check'),3500))
+ }
+ ipcMain.handle('pc-update',(e,action)=>{
+  trusted(e)
+  if(!asking&&['check','download','install'].includes(action))manager?.run(action)
+  return updateState()
+ })
  ipcMain.handle('pc-state',e=>{trusted(e);return state()})
  ipcMain.handle('pc-apply',(e,raw)=>{
   trusted(e)

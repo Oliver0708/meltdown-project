@@ -12,8 +12,12 @@ button,select{font:inherit;color:inherit;background:#121c17;border:1px solid #77
 button{cursor:pointer;min-width:96px}
 button:hover,:focus-visible,.primary{color:#15100a;background:#ffda94}
 p{font-size:13px;color:#c8c2a8}#msg{color:#ffc584;min-height:1.4em}
+#notice{position:fixed;bottom:18px;right:18px;padding:14px;background:#111c15;box-shadow:0 4px 24px #000;max-width:80vw}
+#patch{border-top:1px solid #675438;margin-top:16px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#patch span{font-size:13px;line-height:1.6}
 </style>
 <iframe id="game" title="Project Meltdown" allow="autoplay; fullscreen; clipboard-write"></iframe>
+<button id="notice" hidden></button>
 <dialog id="panel">
 <h2 id="heading">PC 설정</h2>
 <div id="options">
@@ -28,6 +32,7 @@ p{font-size:13px;color:#c8c2a8}#msg{color:#ffc584;min-height:1.4em}
 <h2>지하실 조작</h2><section id="keys"></section>
 <p>버튼을 선택한 뒤 영문 키, Space, Shift, Ctrl 중 하나를 누르세요. Esc로 취소합니다.</p>
 <button id="reset">기본 키 복원</button>
+<div id="patch"><span role="status" id="version"></span><button id="updateBtn">업데이트 확인</button></div>
 <p id="msg" role="status"></p>
 </div>
 <footer><button id="back">취소</button><button id="apply" class="primary">적용</button></footer>
@@ -97,6 +102,7 @@ function monitors(){
  $('monitor').value=cfg.monitor
 }
 function show(paused){
+ $('notice').hidden=true
  if(panel.open&&paused)return
  lab()?.pcPause?.(true)
  f.inert=true
@@ -129,7 +135,37 @@ $('apply').onclick=async()=>{
 window.pcSettings=()=>show(false)
 window.pcLostFocus=()=>{if(lab())show(true)}
 window.pcLabReady=()=>{if(panel.open)lab()?.pcPause?.(true);else if(!document.hasFocus())pcLostFocus()}
+let lastPhase
+async function update(action){
+ const {current,phase,version,percent}=await pc.update(action)
+ const entry={
+  manual:['무설치판 · 수동 업데이트'],idle:['설치판','업데이트 확인','check'],
+  checking:['새 버전 확인 중…'],current:['최신 버전입니다','다시 확인','check'],
+  available:[version+' 사용 가능','다운로드','download'],
+  loading:['다운로드 및 검증 중 · '+percent+'%'],
+  ready:[version+' 설치 준비 완료','설치 및 재시작','install'],
+  confirming:['설치 확인 중…'],installing:['재시작 중…'],
+  error:['업데이트 실패 · 연결 상태를 확인하세요','다시 확인','check']
+ }[phase]
+ $('version').textContent='v'+current+' · '+entry[0]
+ const b=$('updateBtn')
+ b.hidden=!entry[1]
+ b.textContent=entry[1]||''
+ b.onclick=()=>update(entry[2])
+ if(lastPhase!==phase){
+  lastPhase=phase
+  const n=$('notice')
+  n.hidden=panel.open||!['available','ready'].includes(phase)
+  if(!n.hidden){
+   n.textContent=entry[0]+' · F10 업데이트'
+   setTimeout(()=>{if(lastPhase===phase)n.hidden=true},15000)
+  }
+ }
+}
+$('notice').onclick=()=>show(false)
+update()
 pc.listen(async event=>{
+ if(event==='update')return update()
  if(!cfg)return
  if(event==='settings'&&!busy)panel.open&&!$('options').hidden?resume():show(false)
  if(event==='fullscreen'&&!panel.open)change({mode:cfg.mode==='full'?prior:'full'})

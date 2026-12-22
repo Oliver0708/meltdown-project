@@ -84,7 +84,7 @@ assert.equal(grain.material.fragmentShader.includes('vec2 bl='),!touch)
 assert(!grain.material.fragmentShader.includes('c.rgb+=(h')&&!GRAIN0.includes('c.rgb+=(h'))
 torchOn=false;autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)
 torchOn=true;hidden={};autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)
-hidden=null;autoExpo(.1);assert.equal(grain.uniforms.uGain.value,.02)
+hidden=null;torchLv=1;autoExpo(.1);assert.equal(grain.uniforms.uGain.value,touch?0:.012)
 if(!touch){
  const panel=$('gfxPanel')
  panel.showModal=()=>{};panel.close=()=>panel.onclose();$('gfxBtn').blur=()=>{}
@@ -101,6 +101,20 @@ if(!touch){
   assert.equal(draws,cap?cap*10:1440)
  }
 }
+let freed=0
+torch.shadow.map={dispose:()=>freed++}
+for(const name of ['low','balanced','high','low','high']){
+ const preset=quality[name]
+ applyGraphics({...preset,fps:60})
+ assert.equal(R.shadowMap.enabled,!!preset.shadow)
+ assert.equal(torch.castShadow,!!preset.shadow)
+ assert.equal(torch.shadow.mapSize.x,preset.shadow||512)
+ assert.equal(bloom.enabled,preset.bloom)
+ assert.equal(grain.enabled,preset.post)
+ assert.equal(PR,displayPR*preset.scale)
+ assert(LP.n<=preset.lights)
+}
+assert.equal(freed,1)
 console.log('PASS graphics settings, pause, timing, HUD, hidden tab and shader selection')
 `
 new Function(...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',run))(...Object.values(context))

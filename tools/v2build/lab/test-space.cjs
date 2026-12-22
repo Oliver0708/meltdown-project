@@ -21,7 +21,7 @@ function elem(tag){
 }
 const nodes={},document={body:elem('div'),createElement:elem,addEventListener:noop,getElementById:id=>nodes[id]??=elem('canvas'),querySelectorAll:()=>[]}
 const events={}
-const context={document,window,innerWidth:1024,innerHeight:768,matchMedia:()=>({matches:touch}),addEventListener:(k,fn)=>events[k]=fn,devicePixelRatio:2,navigator:{userAgent:'node'},requestAnimationFrame:noop,setTimeout:noop,location:{search:''},performance:{now:()=>ms}}
+const context={document,window,removeEventListener:(k,fn)=>{if(events[k]===fn)delete events[k]},innerWidth:1024,innerHeight:768,matchMedia:()=>({matches:touch}),addEventListener:(k,fn)=>events[k]=fn,devicePixelRatio:2,navigator:{userAgent:'node'},requestAnimationFrame:noop,setTimeout:noop,location:{search:''},performance:{now:()=>ms}}
 Object.assign(window,context)
 const html=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8')
 const js=html.split('<script src="../mdgl.js"></script>')[1].split('<script>')[1].split('</script>')[0]
@@ -79,7 +79,9 @@ assert(inSight({pos:new T.Vector3(82.5,1,59.2)}));
 assert.deepEqual(missed,[]);
 function travel(id,expected){
  const act=BX.acts.find(a=>a.id===id);
- assert(!act.off?.());act.fn();loadTick(now()+.3);loadTick(now()+1.2);loadTick(now()+1.8);
+ assert(!act.off?.());act.fn();loadTick(now()+.3);
+ for(let i=0;i<27;i++){const t=now()+.3+i/30;renderZone(t);loadTick(t)}
+ loadTick(now()+1.8);assert.equal(RG.load,0);
  assert.equal(RG.cur,expected);
  assert.deepEqual(ev.cp,[P.x,P.z,yaw]);
  assert.equal(REGOF(ev.cp[0],ev.cp[1]),expected)

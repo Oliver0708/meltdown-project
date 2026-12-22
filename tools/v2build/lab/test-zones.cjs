@@ -116,5 +116,45 @@ if(touch){
  slow();slow();assert(!bloom.enabled&&R.shadowMap.enabled)
  for(let i=0;i<3200;i++)frameBudget(1/60)
  assert(bloom.enabled&&R.getPixelRatio()===1.15)
-}else assert(!R.shadowMap.enabled&&!bloom.enabled)
+}else assert(R.shadowMap.enabled&&!bloom.enabled)
 console.log('PASS boundary hysteresis and quality levels')
+
+// node --expose-gc test-zones.cjs --soak
+// Repeat an hour of zone/light/visibility simulation without GPU or sound.
+if(process.argv.includes('--soak')){
+ assert(global.gc)
+ const sample=()=>{
+  const geo=new Set(),materials=new Set(),textures=new Set()
+  scene.traverse(o=>{
+   if(o.geometry)geo.add(o.geometry)
+   for(const m of [].concat(o.material||[]))if(!materials.has(m)){
+    materials.add(m)
+    for(const t of Object.values(m))if(t?.isTexture)textures.add(t.source)
+   }
+  })
+  return [count(),geo.size,materials.size,textures.size]
+ }
+ const route=Object.keys(ZN.g).map(k=>{
+  const spots=[]
+  MAP.forEach((row,r)=>Array.from(row).forEach((v,c)=>{
+   const x=c*S,z=r*S
+   if((v===','||v==='.')&&REGOF(x,z)===k&&(v===','||free(x,z)))spots.push([x,z])
+  }))
+  return [k,spots]
+ })
+ const resources=sample(),heap=[]
+ for(let pass=0;pass<10;pass++){
+  for(const [k,spots] of route){
+   regSet(k,true)
+   for(let i=0;i<2700;i++){
+    const [x,z]=spots[Math.floor(i/30)%spots.length]
+    P.x=x;P.z=z;cam.position.set(x,floorAt(x,z)+1.6,z)
+    ms+=1000/60;zoneTick(1/60);optTick(1/60)
+   }
+  }
+  assert.deepEqual(sample(),resources)
+  global.gc();heap.push(process.memoryUsage().heapUsed)
+ }
+ console.log('SOAK nodes, geometries, materials, textures',resources,'heap MiB',heap.map(n=>(n/1048576).toFixed(2)))
+ assert(heap.at(-1)-heap[1]<4*1048576)
+}

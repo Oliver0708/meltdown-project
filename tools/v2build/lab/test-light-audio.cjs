@@ -39,7 +39,7 @@ global.window={};require('../../../mdgl.js')
 const T=window.MDGL.THREE
 for(const HQ of [true,false]){
  const cam=new T.PerspectiveCamera()
- const torch=new Function('T','cam','HQ','cookieTex',cut('const torch=new T.SpotLight','const torchFill=')+'return torch')(T,cam,HQ,{})
+ const torch=new Function('T','cam','HQ','gfx','cookieTex',cut('const torch=new T.SpotLight','const torchFill=')+'return torch')(T,cam,HQ,{shadow:HQ?2048:512},{})
  assert.equal(torch.shadow.mapSize.width,HQ?2048:512)
  assert.equal(torch.shadow.camera.far,torch.distance)
 }

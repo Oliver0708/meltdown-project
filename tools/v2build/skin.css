@@ -1144,7 +1144,7 @@ body.lab-on{overflow:hidden}
 .ed-lay.off{opacity:.45;text-decoration:line-through}
 /* PC: 편집 탭은 넓은 작업 창 */
 @media (min-width:761px){
- body.ed-on.ed-wide .vpanel{left:16px;right:16px;width:auto;top:auto;bottom:112px;height:min(62vh,640px)}
+ body.ed-on.ed-wide .vpanel{left:16px;right:16px;width:auto;top:auto;bottom:112px;height:min(72vh,calc(100vh - 192px))}
 }
 /* 편집 탭 디테일 */
 .ed-lay{min-width:0;overflow-wrap:anywhere;line-height:1.25}
@@ -1222,9 +1222,18 @@ body:not(.easy) .md-easy{display:none!important}
 .ed-lvl i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#4f8 0 70%,#ff5 70% 90%,#f54 90%);transition:width .05s}
 .ed-lvl i.hot{box-shadow:0 0 6px #f54}
 .ed-db{min-width:7ch;text-align:right;opacity:.85}
-.ed-ruler{display:flex;height:14px;min-width:100%;font:9px/14px var(--mono,ui-monospace,Menlo,monospace);opacity:.65;margin-bottom:2px}
+#p-edit.ed-pro>.ed-tl{min-width:0;flex:none}
+#p-edit.ed-pro .ed-ruler,#p-edit.ed-pro .ed-tl-in{min-width:max(100%,calc(var(--ed-bars) * 12px))}
+#p-edit.ed-pro .ed-blk{min-width:0;padding:0;overflow:hidden}
+#p-edit.ed-pro .ed-blk>b,#p-edit.ed-pro .ed-blk>span{margin:0 5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-edit .ed-view>.ed-hint{margin:8px 0;line-height:1.6}
+#p-edit .ed-tools{row-gap:8px}
+#p-edit .ed-tools>*,#p-edit .ed-secbar>*{max-width:100%}
+body.ed-on .vpanel>.vseg,body.ed-on .vpanel>.vtbar{flex-shrink:0}
+body.ed-on .vbody{min-height:0}
+.ed-ruler{display:flex;height:18px;min-width:100%;font:10px/18px var(--mono,ui-monospace,Menlo,monospace);opacity:.82;margin-bottom:5px}
 .ed-ruler i{flex:1 0 0;border-left:1px solid rgba(125,255,154,.15);padding-left:2px;font-style:normal;overflow:visible;white-space:nowrap}
-.ed-ruler i.m{border-left-color:rgba(125,255,154,.55)}
+.ed-ruler i.ed-major{border-left-color:rgba(125,255,154,.55)}
 .ed-paste{min-height:30px;font-size:12px}
 .ed-ez .ed-blk{min-width:88px}
 @media(max-width:600px){.ed-ez .ed-tl-in{min-width:max-content}.ed-ez .ed-blk{flex-grow:0!important;flex-basis:calc(var(--b)*22px + 44px)!important}}

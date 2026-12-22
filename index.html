@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><script>// ---------- 소리 출력 장치 따라가기 (다른 어떤 스크립트보다 먼저) ----------
+<meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><script>// ---------- 소리 출력 장치 따라가기 (다른 어떤 스크립트보다 먼저) ----------
 // 스피커 ↔ 이어폰 · 헤드셋 · 블루투스로 바꾸면, 브라우저(특히 월페이퍼 엔진 · 일부 크롬 계열)는 이미 열린 Web Audio를
 // 옛 장치에 붙잡아 둠 → 소리가 안 나거나 스피커로 계속 나옴.
 // 그래서 만들어지는 모든 AudioContext를 기억해 두고, 장치가 바뀌면 새 기본 장치로 다시 연결함.
@@ -90,7 +90,7 @@
  })
 })();
 // 앱 설치 신호(beforeinstallprompt)는 페이지가 다 읽히기 전에 올 수 있어서 맨 처음에 받아 둠
-try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mdDIP=e});addEventListener('appinstalled',function(){window.__mdDIP=null})}catch(e){}
+try{window.__mdInstalled=['standalone','minimal-ui','window-controls-overlay'].some(m=>matchMedia('(display-mode: '+m+')').matches);window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mdDIP=e});addEventListener('appinstalled',function(){window.__mdInstalled=true;window.__mdDIP=null})}catch(e){}
 (function(){
  var LSg=function(k){try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}};
  var q=location.search,inFrame=top!==window&&/[?&]mdf=1/.test(q);
@@ -112,7 +112,7 @@ try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.pre
   addEventListener('pointerdown',g,true);addEventListener('keydown',g,true);
   return}
  var coarse=false;try{coarse=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches}catch(e){}
- var mode=LSg('disp')||'borderless';
+ var mode=LSg('disp16')||'win';
  if(window.MD_WP||/[?&]wallpaper\b/.test(q)||top!==window||coarse)return;
  // 나머지 HTML은 읽지 않음(게임은 틀 안에서 한 번만 돌아감)
  document.write('<plaintext id="mdDrop" style="display:none">');
@@ -120,7 +120,7 @@ try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.pre
   document.querySelectorAll('body>*:not(#mdHostF)').forEach(function(n){n.remove()});
   var st=document.createElement('style');st.textContent='html,body{margin:0;height:100%;background:#000;overflow:hidden}#mdHostF{position:fixed;left:50%;top:50%;border:0;background:#000;transform-origin:50% 50%;display:block}';document.head.appendChild(st);
   document.title='PROJECT MELTDOWN · 멜트다운 사운드 신시사이저';
-  [['manifest','manifest.webmanifest'],['icon','icons/favicon-64.png'],['apple-touch-icon','icons/apple-touch-icon.png']].forEach(function(x){var l=document.createElement('link');l.rel=x[0];l.href=x[1];document.head.appendChild(l)});
+  [['icon','icons/favicon-64.png'],['apple-touch-icon','icons/apple-touch-icon.png']].forEach(function(x){var l=document.createElement('link');l.rel=x[0];l.href=x[1];document.head.appendChild(l)});
   var f=document.createElement('iframe');f.id='mdHostF';f.title='PROJECT MELTDOWN';f.setAttribute('allow','fullscreen; autoplay; clipboard-write; pointer-lock; screen-wake-lock');
   const src=new URL(location.href);src.searchParams.set('mdf','1');f.src=src.href;document.body.appendChild(f);
   function dimensions(value){
@@ -130,34 +130,37 @@ try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.pre
   let chosen=dimensions(LSg('res')),active=false;
   function fit(){
    const win=mode==='win',w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
-   const boxW=win?Math.floor(w*.88):w,boxH=win?Math.floor(h*.88):h;
-   const [rw,rh]=chosen||[boxW,boxH];
-   const s=Math.min(boxW/rw,boxH/rh,win?1:Infinity);
+   // 창 모드는 OS의 창틀을 그대로 쓴다. 테두리 없음은 화면 비율에 맞게 다시 배치한다.
+   let [rw,rh]=chosen||[w,h];
+   const fluid=mode!=='full';
+   if(fluid&&chosen)rh=Math.max(1,Math.round(h*rw/w));
+   const sx=w/rw,sy=h/rh,s=Math.min(sx,sy);
    f.style.width=rw+'px';f.style.height=rh+'px';
-   f.style.transform='translate(-50%,-50%) scale('+s+')';
-   f.style.outline=win?'2px solid #54675a':'none';
+   f.style.transform='translate(-50%,-50%) scale('+(fluid?sx+','+sy:s)+')';
+   f.style.outline='none';
    document.body.style.background=win?'#101712':'#000';
    f.contentWindow.postMessage({md:'scale',s:chosen?1:s,fixed:!!chosen},'*')
   }
   const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
   function sync(){
    const on=!!fsEl();
-   if(active&&!on&&mode==='full')fallback();
+   if(active&&!on&&mode!=='win')fallback();
    active=on;fit();f.contentWindow.postMessage({md:'fsState',on},'*')
   }
   function fallback(){
-   mode='borderless';
-   try{localStorage.setItem('mdv2-disp',mode)}catch{}
+   mode='win';
+   try{localStorage.setItem('mdv2-disp16',mode)}catch{}
    f.contentWindow.postMessage({md:'modeChange',mode},'*');fit()
   }
   async function goFs(on){
    try{
     if(on&&!fsEl()){
      const root=document.documentElement;
-     await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+     if(root.requestFullscreen)await root.requestFullscreen({navigationUI:mode==='borderless'?'hide':'auto'});
+     else await root.webkitRequestFullscreen()
     }else if(!on&&fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
    }catch{
-    if(on&&mode==='full'){fallback();alert('전체화면을 사용할 수 없어 테두리 없는 모드로 돌아왔습니다.')}
+    if(on&&mode!=='win'){fallback();alert('브라우저에서 전체화면 요청을 허용하지 않아 창모드로 돌아왔습니다.')}
     else if(!on&&fsEl())alert('Esc로 전체화면을 종료해 주세요.')
    }
    sync()
@@ -165,9 +168,9 @@ try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.pre
   let first=true;
   window.mdApplyDisplay=(next,res)=>{
    if(!['win','full','borderless'].includes(next))return;
-   first=false;mode=next;chosen=dimensions(res);fit();goFs(mode==='full')
+   first=false;mode=next;chosen=dimensions(res);fit();goFs(mode!=='win')
   };
-  window.mdFirstGesture=()=>{if(first){first=false;if(mode==='full')goFs(true)}};
+  window.mdFirstGesture=()=>{if(first){first=false;if(mode!=='win')goFs(true)}};
   fit();addEventListener('resize',fit);f.addEventListener('load',()=>{sync();try{f.contentWindow.focus()}catch{}});
   document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
   addEventListener('message',e=>{
@@ -187,7 +190,7 @@ try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.pre
 <meta property="og:url" content="https://oliver0708.github.io/meltdown-project/"><meta property="og:image" content="https://oliver0708.github.io/meltdown-project/icons/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="녹색 원자로 노심과 PROJECT MELTDOWN 제목">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://oliver0708.github.io/meltdown-project/icons/og-image.png">
-<link rel="manifest" href="manifest.webmanifest">
+
 <link rel="icon" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -1421,7 +1424,7 @@ body.lab-on{overflow:hidden}
 .ed-lay.off{opacity:.45;text-decoration:line-through}
 /* PC: 편집 탭은 넓은 작업 창 */
 @media (min-width:761px){
- body.ed-on.ed-wide .vpanel{left:16px;right:16px;width:auto;top:auto;bottom:112px;height:min(62vh,640px)}
+ body.ed-on.ed-wide .vpanel{left:16px;right:16px;width:auto;top:auto;bottom:112px;height:min(72vh,calc(100vh - 192px))}
 }
 /* 편집 탭 디테일 */
 .ed-lay{min-width:0;overflow-wrap:anywhere;line-height:1.25}
@@ -1499,9 +1502,18 @@ body:not(.easy) .md-easy{display:none!important}
 .ed-lvl i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#4f8 0 70%,#ff5 70% 90%,#f54 90%);transition:width .05s}
 .ed-lvl i.hot{box-shadow:0 0 6px #f54}
 .ed-db{min-width:7ch;text-align:right;opacity:.85}
-.ed-ruler{display:flex;height:14px;min-width:100%;font:9px/14px var(--mono,ui-monospace,Menlo,monospace);opacity:.65;margin-bottom:2px}
+#p-edit.ed-pro>.ed-tl{min-width:0;flex:none}
+#p-edit.ed-pro .ed-ruler,#p-edit.ed-pro .ed-tl-in{min-width:max(100%,calc(var(--ed-bars) * 12px))}
+#p-edit.ed-pro .ed-blk{min-width:0;padding:0;overflow:hidden}
+#p-edit.ed-pro .ed-blk>b,#p-edit.ed-pro .ed-blk>span{margin:0 5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-edit .ed-view>.ed-hint{margin:8px 0;line-height:1.6}
+#p-edit .ed-tools{row-gap:8px}
+#p-edit .ed-tools>*,#p-edit .ed-secbar>*{max-width:100%}
+body.ed-on .vpanel>.vseg,body.ed-on .vpanel>.vtbar{flex-shrink:0}
+body.ed-on .vbody{min-height:0}
+.ed-ruler{display:flex;height:18px;min-width:100%;font:10px/18px var(--mono,ui-monospace,Menlo,monospace);opacity:.82;margin-bottom:5px}
 .ed-ruler i{flex:1 0 0;border-left:1px solid rgba(125,255,154,.15);padding-left:2px;font-style:normal;overflow:visible;white-space:nowrap}
-.ed-ruler i.m{border-left-color:rgba(125,255,154,.55)}
+.ed-ruler i.ed-major{border-left-color:rgba(125,255,154,.55)}
 .ed-paste{min-height:30px;font-size:12px}
 .ed-ez .ed-blk{min-width:88px}
 @media(max-width:600px){.ed-ez .ed-tl-in{min-width:max-content}.ed-ez .ed-blk{flex-grow:0!important;flex-basis:calc(var(--b)*22px + 44px)!important}}
@@ -4320,31 +4332,41 @@ if(WP.on)setTimeout(()=>{if(!WP.noBoot)wpBoot();setTimeout(()=>document.document
 $v('vTutAgain').addEventListener('click',()=>{vSheet(null);setTimeout(startTut,250)});
 
 // ── 앱으로 설치 (PWA)
-// 창모드 · 전체화면에서는 게임이 틀(iframe) 안에서 돌아서, 설치 신호는 바깥 틀이 받음 → 바깥 것을 씀
-const insW=()=>{try{if(window.__mdFrame&&parent!==window&&parent.location.host===location.host)return parent}catch(e){}return window};
-const isSA=()=>{const w=insW();return w.matchMedia('(display-mode: standalone)').matches||w.navigator.standalone===true};
-const getDIP=()=>insW().__mdDIP||window.__mdDIP||null;
-const clrDIP=()=>{try{insW().__mdDIP=null}catch(e){}window.__mdDIP=null};
-function insUpd(t){const b=$v('vInstall'),n=$v('vInstallNote');if(!b)return;const tr_=window.mdTr||(x=>x);if(isSA()){b.textContent=tr_('설치됨');b.disabled=true}if(t)n.textContent=[].concat(t).map(x=>tr_(x)).join(' ')}
-const onInst=()=>{clrDIP();insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')};
-addEventListener('appinstalled',onInst);try{if(insW()!==window)insW().addEventListener('appinstalled',onInst)}catch(e){}
+// 앱 설치 요청은 최상위 창에서 받은 일회용 이벤트만 쓴다.
+const insW=()=>window.__mdFrame&&parent!==window&&parent.location.origin===location.origin?parent:window;
+const appHost=insW(),installButton=$v('vInstall'),installNote=$v('vInstallNote');
+let installed=!!(appHost.__mdInstalled||appHost.navigator.standalone||appHost.mdDesktop),asking=false;
+function insUpd(message){
+ const ko=window.MD_LANG!=='en';
+ installButton.disabled=installed||asking;
+ installButton.textContent=installed?(ko?'설치됨':'Installed'):asking?'…':(ko?'설치':'Install');
+ if(installed)installNote.textContent=ko?'이미 앱으로 설치되어 있어요.':'This app is already installed.';
+ else if(message)installNote.textContent=message;
+}
+function installGuide(){
+ const ua=navigator.userAgent,ko=window.MD_LANG!=='en';
+ if(/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))
+  return ko?'Safari에서 공유 → 홈 화면에 추가를 선택해 주세요.':'In Safari, choose Share → Add to Home Screen.';
+ if(/Android/.test(ua))return ko?'브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택해 주세요.':'Open the browser menu and choose Install app or Add to Home screen.';
+ return ko?'설치 창을 열 수 없어요. Chrome 또는 Edge의 주소창 설치 아이콘이나 메뉴에서 앱 설치를 선택해 주세요. 이미 설치했다면 앱 목록에서 열어 주세요.':'Use Install in the Chrome or Edge address bar or menu. If already installed, open the app from your apps list.'
+}
+installNote.setAttribute('aria-live','polite');
+appHost.addEventListener('appinstalled',()=>{installed=true;insUpd()});
+appHost.addEventListener('beforeinstallprompt',()=>insUpd(window.MD_LANG==='en'?'Ready to install.':'설치할 준비가 됐어요.'));
 insUpd();
-$v('vInstall').addEventListener('click',async()=>{if(isSA())return;
- const d=getDIP();if(d){clrDIP();try{await d.prompt();const r=await d.userChoice;if(r&&r.outcome==='accepted')insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')}catch(e){}return}
- const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(ios){insUpd('Safari 아래쪽 공유 버튼 → "홈 화면에 추가"를 눌러 주세요');return}
- if(/Android/.test(ua)){insUpd('브라우저 메뉴 → "홈 화면에 추가"를 눌러 주세요');return}
- // 설치 창을 못 띄우는 브라우저: 바탕화면 바로가기 파일을 내려받게 함 (어느 브라우저든 됨)
- const SITE='https://oliver0708.github.io/meltdown-project/',url=/github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):SITE;
- const mac=/Mac OS X|Macintosh/.test(ua),lin=/Linux/.test(ua)&&!/Android/.test(ua),name='PROJECT MELTDOWN';
- const f=mac?[name+'.webloc','<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>'+url+'</string></dict></plist>\n','application/octet-stream']
-  :lin?[name+'.desktop','[Desktop Entry]\nType=Link\nName='+name+'\nURL='+url+'\nIcon=web-browser\n','application/octet-stream']
-  :[name+'.url','[InternetShortcut]\r\nURL='+url+'\r\n','application/octet-stream'];
- const blob=new Blob([f[1]],{type:f[2]}),done=()=>insUpd('바로가기 파일을 받았어요. 바탕화면으로 옮겨 두고 더블클릭하면 게임이 열려요');
- try{if(typeof DL!=='undefined'&&DL&&DL.save){await DL.save({filename:f[0],data:blob});done();return}}catch(e){if(e&&e.code==='declined')return}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f[0];document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);done()}catch(e){insUpd('사이트 주소(oliver0708.github.io/meltdown-project)에서 열어야 설치할 수 있어요')}});
-// 업데이트는 최상위 창에서만 관리
-
+installButton.addEventListener('click',async()=>{
+ if(installed||asking)return;
+ const event=appHost.__mdDIP;
+ if(!event){insUpd(installGuide());return}
+ appHost.__mdDIP=null;asking=true;insUpd();
+ let msg;
+ try{
+  const result=await event.prompt()||await event.userChoice;
+  if(result?.outcome==='accepted')msg=window.MD_LANG==='en'?'Installation requested.':'설치를 요청했어요.';
+  else msg=window.MD_LANG==='en'?'Installation cancelled.':'설치를 취소했어요.'
+ }catch{msg=installGuide()}
+ finally{asking=false;insUpd(msg)}
+});
 // ── 배경화면 추가 기능: 앨범 색 · 내 색 · 원형 스펙트럼 · 대기 화면 · 정각 이벤트 · 노심 위치/크기 · 마우스
 if(WP.on){
  const X={colMode:'preset',preset:null,custom:[255,120,60],album:null,cur:null,anim:0,
@@ -5793,15 +5815,15 @@ window.mdID3=function(title){
  const LSg=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem('mdv2-'+k,v)}catch(e){}};
  const RES=[['auto','AUTO'],['1280x720','1280 × 720'],['1600x900','1600 × 900'],['1920x1080','1920 × 1080'],['2560x1440','2560 × 1440']];
  const coarse=(()=>{try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches}catch(e){return false}})();
- let current=['win','full'].includes(LSg('disp'))?LSg('disp'):'borderless';
+ let current=['full','borderless'].includes(LSg('disp16'))?LSg('disp16'):'win';
  let resolution=RES.some(([v])=>v===LSg('res'))?LSg('res'):'auto';
  const D={RES,
   ok:()=>!coarse&&!window.MD_WP&&!/[?&]wallpaper\b/.test(location.search)&&!!window.__mdFrame,
   mode:()=>current,res:()=>resolution,
-  sync(mode){current=mode;LSs('disp',mode);paint();dispatchEvent(new Event('md-display'))},
+  sync(mode){current=mode;LSs('disp16',mode);paint();dispatchEvent(new Event('md-display'))},
   set(mode,res){
    if(res&&RES.some(([v])=>v===res)){resolution=res;LSs('res',res)}
-   if(mode&&['full','win','borderless'].includes(mode)){current=mode;LSs('disp',mode)}paint();
+   if(mode&&['full','win','borderless'].includes(mode)){current=mode;LSs('disp16',mode)}paint();
    if(window.__mdFrame&&parent.mdApplyDisplay)parent.mdApplyDisplay(current,resolution)
   }};
  window.mdDisp=D;
@@ -5811,7 +5833,7 @@ window.mdID3=function(title){
  function paint(){const box=document.getElementById('vDisp');if(!box)return;const m=D.mode();
   box.querySelectorAll('[data-dm]').forEach(b=>b.classList.toggle('on',b.dataset.dm===m));
   const se=box.querySelector('select');if(se){se.value=D.res();se.disabled=false}
-  const nt=box.querySelector('.vDispNote');if(nt)nt.textContent=L('창모드는 앱 안에 여백을 둡니다. 전체화면은 Esc로 나갑니다.','Windowed leaves a margin. Esc exits fullscreen.')}
+  const nt=box.querySelector('.vDispNote');if(nt)nt.textContent=L('창모드는 창에 맞춤 · 전체화면은 선택 비율 유지 · 테두리 없음은 화면을 가득 채움 (Esc로 복귀)','Windowed fits the window. Fullscreen keeps the selected aspect. Borderless fills the screen. Esc returns to windowed.')}
  function add(){if(!D.ok()||document.getElementById('vDisp'))return;const pane=document.querySelector('#vSetS .vspane[data-pane="gfx"]');if(!pane)return;
   const w=document.createElement('div');w.id='vDisp';
   w.innerHTML=`<div class="vsec">${L('화면','Display')}</div>
@@ -6056,8 +6078,8 @@ window.mdID3=function(title){
    <div class="ed-layers">${LAYERS.concat(['lead']).map(id=>{const on=q.on&&id in q.on?!!q.on[id]:null;return `<button class="ed-lay ${on===true?'on':on===false?'off':''}" data-lay="${id}">${id==='lead'?L('리드','Lead'):(window.MD_LANG==='ko'?NAME[id]:(window.mdX||String)(NAME[id]))}<small>${on===true?'ON':on===false?'OFF':L('그대로','as is')}</small></button>`}).join('')}</div>`}
  // ── 타임라인 (두 모드 공용) · 전문가는 마디 눈금도
  function tlHTML(e){const T=total(e),pro=!(window.mdEasy&&window.mdEasy());
-  const ruler=pro?`<div class="ed-ruler" aria-hidden="true">${Array.from({length:T},(_,b)=>`<i${b%4===0?' class="m"':''}>${b%4===0?b+1:''}</i>`).join('')}</div>`:'';
-  return `<div class="ed-tl" aria-label="${L('곡 구성','Arrangement')}">${ruler}<div class="ed-tl-in">${e.sec.map((q,i)=>`<div class="ed-blk${i===selI?' on':''}" data-i="${i}" style="flex:${q.bars} 0 0;--b:${q.bars};--c:${COLORS[q.c]};background-image:url(${thumb(q)})" draggable="true"><b>${q.fx>=0?'⚡ ':''}${esc(q.n)}</b><span>${q.bars}${window.MD_LANG==='ko'?'':' '}${L('마디','bars')}</span>${pro?`<i class="ed-rs" data-rs="${i}" title="${L('끌어서 길이 바꾸기','Drag to change length')}"></i>`:''}</div>`).join('')}<div class="ed-ph"></div></div></div>`}
+  const ruler=pro?`<div class="ed-ruler" aria-hidden="true">${Array.from({length:T},(_,b)=>`<i${b%4===0?' class="ed-major"':''}>${b%4===0?b+1:''}</i>`).join('')}</div>`:'';
+  return `<div class="ed-tl" style="--ed-bars:${T}" aria-label="${L('곡 구성','Arrangement')}">${ruler}<div class="ed-tl-in">${e.sec.map((q,i)=>`<div class="ed-blk${i===selI?' on':''}" data-i="${i}" style="flex:${q.bars} 0 0;--b:${q.bars};--c:${COLORS[q.c]};background-image:url(${thumb(q)})" draggable="true"><b>${q.fx>=0?'⚡ ':''}${esc(q.n)}</b><span>${q.bars}${window.MD_LANG==='ko'?'':' '}${L('마디','bars')}</span>${pro?`<i class="ed-rs" data-rs="${i}" title="${L('끌어서 길이 바꾸기','Drag to change length')}"></i>`:''}</div>`).join('')}<div class="ed-ph"></div></div></div>`}
  // ── 쉬운 편집: 칸을 찍지 않고, 구간 카드를 조립하고 패턴을 골라 끼움
  const hsh=v=>{const t=JSON.stringify(v||null);let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
  const rng=seed=>{let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -6319,7 +6341,13 @@ window.mdID3=function(title){
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#undo')&&!pane.hidden)setTimeout(render,30)});
  // 쉬움 ↔ 전문가: 숨는 도구의 값은 기본으로 돌리고, 숨은 화면에 있었다면 노트로
  function lvlSync(){if(!(window.mdEasy&&window.mdEasy()))return;if(view==='auto'){view='notes';if(REC)REC=null}zoom=1;nlen=1;follow=true}
- document.addEventListener('md-lvl',()=>{lvlSync();if(!pane.hidden)render()});
+ document.addEventListener('md-lvl',()=>{
+  lvlSync();if(pane.hidden)return;
+  drag=null;rs=null;dragI=-1;
+  render();
+  const body=document.getElementById('vBody');if(body)body.scrollTop=0;
+  requestAnimationFrame(()=>{if(!pane.hidden)drawCanvas()})
+ });
  window.edShow=function(){lvlSync();if(!window.edShow.did){window.edShow.did=1;let w='1';try{w=localStorage.getItem('mdv2-edWide')||'1'}catch(e){}if(innerWidth>760&&w!=='0')document.body.classList.add('ed-wide')}render();requestAnimationFrame(drawCanvas)};
  addEventListener('resize',()=>{if(!pane.hidden)drawCanvas()});
  let lastED=null;setInterval(()=>{if(!S.ED&&EDKEEP){S.ED=EDKEEP;remember()}else if(S.ED)EDKEEP=S.ED;if(pane.hidden){lastED=S.ED;return}if(S.ED!==lastED){lastED=S.ED;if(!drag&&!rs)render()}},700);
@@ -7683,7 +7711,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   gen:[{k:'sel',l:'언어',d:'LANGUAGE',get:()=>window.MD_LANG||'ko',o:(window.MD_LANGS||[['ko','한국어'],['en','English']]),set:v=>{window.mdSetLang&&window.mdSetLang(v)}},
    {k:'seg',l:'근무 모드',d:'화면 밝기와 섬광 세기',get:()=>{const b=$q('#vModes .vmode.on');return b?b.dataset.m:'0'},o:[['0','☀ 주간 근무'],['1','☾ 야간 근무']],set:v=>{const b=$q(`#vModes .vmode[data-m="${v}"]`);b&&b.click()}},
    {k:'sw',id:'vIntro',l:'시작할 때 인트로',d:'PROJECT MELTDOWN 부팅 화면'},{k:'sw',id:'vPet',l:'칼리 산책',d:'가끔 칼리가 화면을 돌아다녀요'}],
-  gfx:[{k:'seg',hide:()=>!(window.mdDisp&&mdDisp.ok()),l:'화면 모드',d:'창모드는 앱 안에 여백을 둡니다. 전체화면은 Esc로 나갑니다.',get:()=>window.mdDisp?mdDisp.mode():'borderless',o:[['full','전체화면'],['win','창모드'],['borderless','테두리 없는 창모드']],set:v=>{window.mdDisp&&mdDisp.set(v)}},{k:'sel',hide:()=>!(window.mdDisp&&mdDisp.ok()),l:'해상도',d:'게임 화면의 기준 크기 · AUTO는 창에 맞춤',get:()=>window.mdDisp?mdDisp.res():'auto',o:[['auto','AUTO'],['1280x720','1280 × 720'],['1600x900','1600 × 900'],['1920x1080','1920 × 1080'],['2560x1440','2560 × 1440']],set:v=>{window.mdDisp&&mdDisp.set(null,v)}},{k:'swatch',l:'모니터 색',d:'터미널 형광 색'},{k:'sw',id:'vCore3d',l:'3D 노심',d:'입체 원자로 · 끄면 가벼운 2D 노심'},{k:'seg',l:'성능',d:'버벅이면 낮춰 보세요 · 자동은 기기에 맞춰 조절',get:()=>window.MDP?MDP.mode:'auto',o:[['auto','자동'],['hi','높음'],['mid','보통'],['lo','가벼움']],set:v=>{window.MDP&&MDP.set(v);const b=document.querySelector(`#vPerf button[data-perf="${v}"]`);b&&b.classList.add('on')}},{k:'sw',id:'vScan',l:'CRT 화면 질감',d:'주사선 · 형광 무늬 · 둥근 유리 · 반사'},{k:'seg',l:'질감 세기',d:'옛날 모니터 느낌을 얼마나 진하게',get:()=>String(window.mdCrt?mdCrt.get():2),o:[['1','은은하게'],['2','보통'],['3','진하게']],set:v=>{window.mdCrt&&mdCrt.set(+v)}},{k:'sw',id:'vFx',l:'화면 흔들림',d:'폭발 · 경보 · 저음 때 화면이 흔들려요'},{k:'sw',id:'vFlash',l:'섬광',d:'폭발 · 경보 때 화면이 번쩍여요'},{k:'sw',id:'vRedFx',l:'붉은 경보 효과',d:'경고 띠 · 경광등 · 붉은 번쩍임 · 화면 간섭'},
+  gfx:[{k:'seg',hide:()=>!(window.mdDisp&&mdDisp.ok()),l:'화면 모드',d:'창모드는 창에 맞춤 · 전체화면은 선택 비율 유지 · 테두리 없음은 화면을 가득 채움 (Esc로 복귀)',get:()=>window.mdDisp?mdDisp.mode():'win',o:[['full','전체화면'],['win','창모드'],['borderless','테두리 없는 창모드']],set:v=>{window.mdDisp&&mdDisp.set(v)}},{k:'sel',hide:()=>!(window.mdDisp&&mdDisp.ok()),l:'해상도',d:'게임 화면의 기준 크기 · AUTO는 창에 맞춤',get:()=>window.mdDisp?mdDisp.res():'auto',o:[['auto','AUTO'],['1280x720','1280 × 720'],['1600x900','1600 × 900'],['1920x1080','1920 × 1080'],['2560x1440','2560 × 1440']],set:v=>{window.mdDisp&&mdDisp.set(null,v)}},{k:'swatch',l:'모니터 색',d:'터미널 형광 색'},{k:'sw',id:'vCore3d',l:'3D 노심',d:'입체 원자로 · 끄면 가벼운 2D 노심'},{k:'seg',l:'성능',d:'버벅이면 낮춰 보세요 · 자동은 기기에 맞춰 조절',get:()=>window.MDP?MDP.mode:'auto',o:[['auto','자동'],['hi','높음'],['mid','보통'],['lo','가벼움']],set:v=>{window.MDP&&MDP.set(v);const b=document.querySelector(`#vPerf button[data-perf="${v}"]`);b&&b.classList.add('on')}},{k:'sw',id:'vScan',l:'CRT 화면 질감',d:'주사선 · 형광 무늬 · 둥근 유리 · 반사'},{k:'seg',l:'질감 세기',d:'옛날 모니터 느낌을 얼마나 진하게',get:()=>String(window.mdCrt?mdCrt.get():2),o:[['1','은은하게'],['2','보통'],['3','진하게']],set:v=>{window.mdCrt&&mdCrt.set(+v)}},{k:'sw',id:'vFx',l:'화면 흔들림',d:'폭발 · 경보 · 저음 때 화면이 흔들려요'},{k:'sw',id:'vFlash',l:'섬광',d:'폭발 · 경보 때 화면이 번쩍여요'},{k:'sw',id:'vRedFx',l:'붉은 경보 효과',d:'경고 띠 · 경광등 · 붉은 번쩍임 · 화면 간섭'},
    {k:'lsw',key:'sigCss',inv:true,l:'3D 공방 시그니처',d:'끄면 가벼운 2D 버전으로 나와요'}],
   snd:[{k:'sw',id:'vSnd',l:'조작음',d:'버튼을 누를 때 옛날 키보드·확인음이 나요'},{k:'sw',id:'vSiren',l:'사이렌',d:'출력이 높을 때 울리는 경보 사이렌 소리'},{k:'rng',id:'vVolFx',l:'효과음 볼륨',d:'버튼 · 칼리 목소리 · 도시 소리'},{k:'rng',id:'vVolIdle',l:'대기 음악 볼륨',d:'멈춰 있을 때 흐르는 음악'},{k:'rng',id:'vVolIntro',l:'인트로 소리 볼륨',d:'부팅 음악과 효과음'}],
   info:[{k:'info'}]};

@@ -238,31 +238,41 @@ if(WP.on)setTimeout(()=>{if(!WP.noBoot)wpBoot();setTimeout(()=>document.document
 $v('vTutAgain').addEventListener('click',()=>{vSheet(null);setTimeout(startTut,250)});
 
 // ── 앱으로 설치 (PWA)
-// 창모드 · 전체화면에서는 게임이 틀(iframe) 안에서 돌아서, 설치 신호는 바깥 틀이 받음 → 바깥 것을 씀
-const insW=()=>{try{if(window.__mdFrame&&parent!==window&&parent.location.host===location.host)return parent}catch(e){}return window};
-const isSA=()=>{const w=insW();return w.matchMedia('(display-mode: standalone)').matches||w.navigator.standalone===true};
-const getDIP=()=>insW().__mdDIP||window.__mdDIP||null;
-const clrDIP=()=>{try{insW().__mdDIP=null}catch(e){}window.__mdDIP=null};
-function insUpd(t){const b=$v('vInstall'),n=$v('vInstallNote');if(!b)return;const tr_=window.mdTr||(x=>x);if(isSA()){b.textContent=tr_('설치됨');b.disabled=true}if(t)n.textContent=[].concat(t).map(x=>tr_(x)).join(' ')}
-const onInst=()=>{clrDIP();insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')};
-addEventListener('appinstalled',onInst);try{if(insW()!==window)insW().addEventListener('appinstalled',onInst)}catch(e){}
+// 앱 설치 요청은 최상위 창에서 받은 일회용 이벤트만 쓴다.
+const insW=()=>window.__mdFrame&&parent!==window&&parent.location.origin===location.origin?parent:window;
+const appHost=insW(),installButton=$v('vInstall'),installNote=$v('vInstallNote');
+let installed=!!(appHost.__mdInstalled||appHost.navigator.standalone||appHost.mdDesktop),asking=false;
+function insUpd(message){
+ const ko=window.MD_LANG!=='en';
+ installButton.disabled=installed||asking;
+ installButton.textContent=installed?(ko?'설치됨':'Installed'):asking?'…':(ko?'설치':'Install');
+ if(installed)installNote.textContent=ko?'이미 앱으로 설치되어 있어요.':'This app is already installed.';
+ else if(message)installNote.textContent=message;
+}
+function installGuide(){
+ const ua=navigator.userAgent,ko=window.MD_LANG!=='en';
+ if(/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))
+  return ko?'Safari에서 공유 → 홈 화면에 추가를 선택해 주세요.':'In Safari, choose Share → Add to Home Screen.';
+ if(/Android/.test(ua))return ko?'브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택해 주세요.':'Open the browser menu and choose Install app or Add to Home screen.';
+ return ko?'설치 창을 열 수 없어요. Chrome 또는 Edge의 주소창 설치 아이콘이나 메뉴에서 앱 설치를 선택해 주세요. 이미 설치했다면 앱 목록에서 열어 주세요.':'Use Install in the Chrome or Edge address bar or menu. If already installed, open the app from your apps list.'
+}
+installNote.setAttribute('aria-live','polite');
+appHost.addEventListener('appinstalled',()=>{installed=true;insUpd()});
+appHost.addEventListener('beforeinstallprompt',()=>insUpd(window.MD_LANG==='en'?'Ready to install.':'설치할 준비가 됐어요.'));
 insUpd();
-$v('vInstall').addEventListener('click',async()=>{if(isSA())return;
- const d=getDIP();if(d){clrDIP();try{await d.prompt();const r=await d.userChoice;if(r&&r.outcome==='accepted')insUpd('설치됐어요! 바탕화면이나 앱 목록에서 열 수 있어요')}catch(e){}return}
- const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(ios){insUpd('Safari 아래쪽 공유 버튼 → "홈 화면에 추가"를 눌러 주세요');return}
- if(/Android/.test(ua)){insUpd('브라우저 메뉴 → "홈 화면에 추가"를 눌러 주세요');return}
- // 설치 창을 못 띄우는 브라우저: 바탕화면 바로가기 파일을 내려받게 함 (어느 브라우저든 됨)
- const SITE='https://oliver0708.github.io/meltdown-project/',url=/github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):SITE;
- const mac=/Mac OS X|Macintosh/.test(ua),lin=/Linux/.test(ua)&&!/Android/.test(ua),name='PROJECT MELTDOWN';
- const f=mac?[name+'.webloc','<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>'+url+'</string></dict></plist>\n','application/octet-stream']
-  :lin?[name+'.desktop','[Desktop Entry]\nType=Link\nName='+name+'\nURL='+url+'\nIcon=web-browser\n','application/octet-stream']
-  :[name+'.url','[InternetShortcut]\r\nURL='+url+'\r\n','application/octet-stream'];
- const blob=new Blob([f[1]],{type:f[2]}),done=()=>insUpd('바로가기 파일을 받았어요. 바탕화면으로 옮겨 두고 더블클릭하면 게임이 열려요');
- try{if(typeof DL!=='undefined'&&DL&&DL.save){await DL.save({filename:f[0],data:blob});done();return}}catch(e){if(e&&e.code==='declined')return}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f[0];document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);done()}catch(e){insUpd('사이트 주소(oliver0708.github.io/meltdown-project)에서 열어야 설치할 수 있어요')}});
-if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)&&!window.MD_WP&&top===self)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-
+installButton.addEventListener('click',async()=>{
+ if(installed||asking)return;
+ const event=appHost.__mdDIP;
+ if(!event){insUpd(installGuide());return}
+ appHost.__mdDIP=null;asking=true;insUpd();
+ let msg;
+ try{
+  const result=await event.prompt()||await event.userChoice;
+  if(result?.outcome==='accepted')msg=window.MD_LANG==='en'?'Installation requested.':'설치를 요청했어요.';
+  else msg=window.MD_LANG==='en'?'Installation cancelled.':'설치를 취소했어요.'
+ }catch{msg=installGuide()}
+ finally{asking=false;insUpd(msg)}
+});
 // ── 배경화면 추가 기능: 앨범 색 · 내 색 · 원형 스펙트럼 · 대기 화면 · 정각 이벤트 · 노심 위치/크기 · 마우스
 if(WP.on){
  const X={colMode:'preset',preset:null,custom:[255,120,60],album:null,cur:null,anim:0,

@@ -3,15 +3,15 @@
  const LSg=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem('mdv2-'+k,v)}catch(e){}};
  const RES=[['auto','AUTO'],['1280x720','1280 × 720'],['1600x900','1600 × 900'],['1920x1080','1920 × 1080'],['2560x1440','2560 × 1440']];
  const coarse=(()=>{try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches}catch(e){return false}})();
- let current=['win','full'].includes(LSg('disp'))?LSg('disp'):'borderless';
+ let current=['full','borderless'].includes(LSg('disp16'))?LSg('disp16'):'win';
  let resolution=RES.some(([v])=>v===LSg('res'))?LSg('res'):'auto';
  const D={RES,
   ok:()=>!coarse&&!window.MD_WP&&!/[?&]wallpaper\b/.test(location.search)&&!!window.__mdFrame,
   mode:()=>current,res:()=>resolution,
-  sync(mode){current=mode;LSs('disp',mode);paint();dispatchEvent(new Event('md-display'))},
+  sync(mode){current=mode;LSs('disp16',mode);paint();dispatchEvent(new Event('md-display'))},
   set(mode,res){
    if(res&&RES.some(([v])=>v===res)){resolution=res;LSs('res',res)}
-   if(mode&&['full','win','borderless'].includes(mode)){current=mode;LSs('disp',mode)}paint();
+   if(mode&&['full','win','borderless'].includes(mode)){current=mode;LSs('disp16',mode)}paint();
    if(window.__mdFrame&&parent.mdApplyDisplay)parent.mdApplyDisplay(current,resolution)
   }};
  window.mdDisp=D;
@@ -21,7 +21,7 @@
  function paint(){const box=document.getElementById('vDisp');if(!box)return;const m=D.mode();
   box.querySelectorAll('[data-dm]').forEach(b=>b.classList.toggle('on',b.dataset.dm===m));
   const se=box.querySelector('select');if(se){se.value=D.res();se.disabled=false}
-  const nt=box.querySelector('.vDispNote');if(nt)nt.textContent=L('창모드는 앱 안에 여백을 둡니다. 전체화면은 Esc로 나갑니다.','Windowed leaves a margin. Esc exits fullscreen.')}
+  const nt=box.querySelector('.vDispNote');if(nt)nt.textContent=L('창모드는 창에 맞춤 · 전체화면은 선택 비율 유지 · 테두리 없음은 화면을 가득 채움 (Esc로 복귀)','Windowed fits the window. Fullscreen keeps the selected aspect. Borderless fills the screen. Esc returns to windowed.')}
  function add(){if(!D.ok()||document.getElementById('vDisp'))return;const pane=document.querySelector('#vSetS .vspane[data-pane="gfx"]');if(!pane)return;
   const w=document.createElement('div');w.id='vDisp';
   w.innerHTML=`<div class="vsec">${L('화면','Display')}</div>

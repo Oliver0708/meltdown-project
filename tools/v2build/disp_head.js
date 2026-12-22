@@ -44,7 +44,7 @@
  })
 })();
 // 앱 설치 신호(beforeinstallprompt)는 페이지가 다 읽히기 전에 올 수 있어서 맨 처음에 받아 둠
-try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mdDIP=e});addEventListener('appinstalled',function(){window.__mdDIP=null})}catch(e){}
+try{window.__mdInstalled=['standalone','minimal-ui','window-controls-overlay'].some(m=>matchMedia('(display-mode: '+m+')').matches);window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mdDIP=e});addEventListener('appinstalled',function(){window.__mdInstalled=true;window.__mdDIP=null})}catch(e){}
 (function(){
  var LSg=function(k){try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}};
  var q=location.search,inFrame=top!==window&&/[?&]mdf=1/.test(q);
@@ -66,7 +66,7 @@ try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.pre
   addEventListener('pointerdown',g,true);addEventListener('keydown',g,true);
   return}
  var coarse=false;try{coarse=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches}catch(e){}
- var mode=LSg('disp')||'borderless';
+ var mode=LSg('disp16')||'win';
  if(window.MD_WP||/[?&]wallpaper\b/.test(q)||top!==window||coarse)return;
  // 나머지 HTML은 읽지 않음(게임은 틀 안에서 한 번만 돌아감)
  document.write('<plaintext id="mdDrop" style="display:none">');
@@ -74,7 +74,7 @@ try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.pre
   document.querySelectorAll('body>*:not(#mdHostF)').forEach(function(n){n.remove()});
   var st=document.createElement('style');st.textContent='html,body{margin:0;height:100%;background:#000;overflow:hidden}#mdHostF{position:fixed;left:50%;top:50%;border:0;background:#000;transform-origin:50% 50%;display:block}';document.head.appendChild(st);
   document.title='PROJECT MELTDOWN · 멜트다운 사운드 신시사이저';
-  [['manifest','manifest.webmanifest'],['icon','icons/favicon-64.png'],['apple-touch-icon','icons/apple-touch-icon.png']].forEach(function(x){var l=document.createElement('link');l.rel=x[0];l.href=x[1];document.head.appendChild(l)});
+  [['icon','icons/favicon-64.png'],['apple-touch-icon','icons/apple-touch-icon.png']].forEach(function(x){var l=document.createElement('link');l.rel=x[0];l.href=x[1];document.head.appendChild(l)});
   var f=document.createElement('iframe');f.id='mdHostF';f.title='PROJECT MELTDOWN';f.setAttribute('allow','fullscreen; autoplay; clipboard-write; pointer-lock; screen-wake-lock');
   const src=new URL(location.href);src.searchParams.set('mdf','1');f.src=src.href;document.body.appendChild(f);
   function dimensions(value){
@@ -84,34 +84,37 @@ try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.pre
   let chosen=dimensions(LSg('res')),active=false;
   function fit(){
    const win=mode==='win',w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
-   const boxW=win?Math.floor(w*.88):w,boxH=win?Math.floor(h*.88):h;
-   const [rw,rh]=chosen||[boxW,boxH];
-   const s=Math.min(boxW/rw,boxH/rh,win?1:Infinity);
+   // 창 모드는 OS의 창틀을 그대로 쓴다. 테두리 없음은 화면 비율에 맞게 다시 배치한다.
+   let [rw,rh]=chosen||[w,h];
+   const fluid=mode!=='full';
+   if(fluid&&chosen)rh=Math.max(1,Math.round(h*rw/w));
+   const sx=w/rw,sy=h/rh,s=Math.min(sx,sy);
    f.style.width=rw+'px';f.style.height=rh+'px';
-   f.style.transform='translate(-50%,-50%) scale('+s+')';
-   f.style.outline=win?'2px solid #54675a':'none';
+   f.style.transform='translate(-50%,-50%) scale('+(fluid?sx+','+sy:s)+')';
+   f.style.outline='none';
    document.body.style.background=win?'#101712':'#000';
    f.contentWindow.postMessage({md:'scale',s:chosen?1:s,fixed:!!chosen},'*')
   }
   const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
   function sync(){
    const on=!!fsEl();
-   if(active&&!on&&mode==='full')fallback();
+   if(active&&!on&&mode!=='win')fallback();
    active=on;fit();f.contentWindow.postMessage({md:'fsState',on},'*')
   }
   function fallback(){
-   mode='borderless';
-   try{localStorage.setItem('mdv2-disp',mode)}catch{}
+   mode='win';
+   try{localStorage.setItem('mdv2-disp16',mode)}catch{}
    f.contentWindow.postMessage({md:'modeChange',mode},'*');fit()
   }
   async function goFs(on){
    try{
     if(on&&!fsEl()){
      const root=document.documentElement;
-     await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+     if(root.requestFullscreen)await root.requestFullscreen({navigationUI:mode==='borderless'?'hide':'auto'});
+     else await root.webkitRequestFullscreen()
     }else if(!on&&fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
    }catch{
-    if(on&&mode==='full'){fallback();alert('전체화면을 사용할 수 없어 테두리 없는 모드로 돌아왔습니다.')}
+    if(on&&mode!=='win'){fallback();alert('브라우저에서 전체화면 요청을 허용하지 않아 창모드로 돌아왔습니다.')}
     else if(!on&&fsEl())alert('Esc로 전체화면을 종료해 주세요.')
    }
    sync()
@@ -119,9 +122,9 @@ try{window.__mdDIP=null;addEventListener('beforeinstallprompt',function(e){e.pre
   let first=true;
   window.mdApplyDisplay=(next,res)=>{
    if(!['win','full','borderless'].includes(next))return;
-   first=false;mode=next;chosen=dimensions(res);fit();goFs(mode==='full')
+   first=false;mode=next;chosen=dimensions(res);fit();goFs(mode!=='win')
   };
-  window.mdFirstGesture=()=>{if(first){first=false;if(mode==='full')goFs(true)}};
+  window.mdFirstGesture=()=>{if(first){first=false;if(mode!=='win')goFs(true)}};
   fit();addEventListener('resize',fit);f.addEventListener('load',()=>{sync();try{f.contentWindow.focus()}catch{}});
   document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
   addEventListener('message',e=>{

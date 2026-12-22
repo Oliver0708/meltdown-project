@@ -1,5 +1,5 @@
 // 패치를 내려받은 뒤 사용자가 적용을 누르거나 모든 창을 닫을 때 교체한다.
-const V='md-lab-30f2e8063fd13865',CORE=['./','./index.html','./lab/index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./mdgl.js'];
+const V='md-lab-95bd80b57954a33f',CORE=['./','./index.html','./lab/index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./mdgl.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data?.md==='apply-patch')e.waitUntil(self.skipWaiting())});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

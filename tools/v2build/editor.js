@@ -230,8 +230,8 @@
    <div class="ed-layers">${LAYERS.concat(['lead']).map(id=>{const on=q.on&&id in q.on?!!q.on[id]:null;return `<button class="ed-lay ${on===true?'on':on===false?'off':''}" data-lay="${id}">${id==='lead'?L('리드','Lead'):(window.MD_LANG==='ko'?NAME[id]:(window.mdX||String)(NAME[id]))}<small>${on===true?'ON':on===false?'OFF':L('그대로','as is')}</small></button>`}).join('')}</div>`}
  // ── 타임라인 (두 모드 공용) · 전문가는 마디 눈금도
  function tlHTML(e){const T=total(e),pro=!(window.mdEasy&&window.mdEasy());
-  const ruler=pro?`<div class="ed-ruler" aria-hidden="true">${Array.from({length:T},(_,b)=>`<i${b%4===0?' class="m"':''}>${b%4===0?b+1:''}</i>`).join('')}</div>`:'';
-  return `<div class="ed-tl" aria-label="${L('곡 구성','Arrangement')}">${ruler}<div class="ed-tl-in">${e.sec.map((q,i)=>`<div class="ed-blk${i===selI?' on':''}" data-i="${i}" style="flex:${q.bars} 0 0;--b:${q.bars};--c:${COLORS[q.c]};background-image:url(${thumb(q)})" draggable="true"><b>${q.fx>=0?'⚡ ':''}${esc(q.n)}</b><span>${q.bars}${window.MD_LANG==='ko'?'':' '}${L('마디','bars')}</span>${pro?`<i class="ed-rs" data-rs="${i}" title="${L('끌어서 길이 바꾸기','Drag to change length')}"></i>`:''}</div>`).join('')}<div class="ed-ph"></div></div></div>`}
+  const ruler=pro?`<div class="ed-ruler" aria-hidden="true">${Array.from({length:T},(_,b)=>`<i${b%4===0?' class="ed-major"':''}>${b%4===0?b+1:''}</i>`).join('')}</div>`:'';
+  return `<div class="ed-tl" style="--ed-bars:${T}" aria-label="${L('곡 구성','Arrangement')}">${ruler}<div class="ed-tl-in">${e.sec.map((q,i)=>`<div class="ed-blk${i===selI?' on':''}" data-i="${i}" style="flex:${q.bars} 0 0;--b:${q.bars};--c:${COLORS[q.c]};background-image:url(${thumb(q)})" draggable="true"><b>${q.fx>=0?'⚡ ':''}${esc(q.n)}</b><span>${q.bars}${window.MD_LANG==='ko'?'':' '}${L('마디','bars')}</span>${pro?`<i class="ed-rs" data-rs="${i}" title="${L('끌어서 길이 바꾸기','Drag to change length')}"></i>`:''}</div>`).join('')}<div class="ed-ph"></div></div></div>`}
  // ── 쉬운 편집: 칸을 찍지 않고, 구간 카드를 조립하고 패턴을 골라 끼움
  const hsh=v=>{const t=JSON.stringify(v||null);let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
  const rng=seed=>{let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -493,7 +493,13 @@
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#undo')&&!pane.hidden)setTimeout(render,30)});
  // 쉬움 ↔ 전문가: 숨는 도구의 값은 기본으로 돌리고, 숨은 화면에 있었다면 노트로
  function lvlSync(){if(!(window.mdEasy&&window.mdEasy()))return;if(view==='auto'){view='notes';if(REC)REC=null}zoom=1;nlen=1;follow=true}
- document.addEventListener('md-lvl',()=>{lvlSync();if(!pane.hidden)render()});
+ document.addEventListener('md-lvl',()=>{
+  lvlSync();if(pane.hidden)return;
+  drag=null;rs=null;dragI=-1;
+  render();
+  const body=document.getElementById('vBody');if(body)body.scrollTop=0;
+  requestAnimationFrame(()=>{if(!pane.hidden)drawCanvas()})
+ });
  window.edShow=function(){lvlSync();if(!window.edShow.did){window.edShow.did=1;let w='1';try{w=localStorage.getItem('mdv2-edWide')||'1'}catch(e){}if(innerWidth>760&&w!=='0')document.body.classList.add('ed-wide')}render();requestAnimationFrame(drawCanvas)};
  addEventListener('resize',()=>{if(!pane.hidden)drawCanvas()});
  let lastED=null;setInterval(()=>{if(!S.ED&&EDKEEP){S.ED=EDKEEP;remember()}else if(S.ED)EDKEEP=S.ED;if(pane.hidden){lastED=S.ED;return}if(S.ED!==lastED){lastED=S.ED;if(!drag&&!rs)render()}},700);

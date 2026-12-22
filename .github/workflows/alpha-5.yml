@@ -1,0 +1,40 @@
+name: Publish Windows alpha 5
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/alpha-5.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Oliver0708/meltdown-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the original Windows archives
+        run: |
+          set -eu
+          gh api "repos/$GH_REPO/actions/artifacts/17563170255/zip" > Project-Meltdown-Setup-x64.zip
+          echo '925c719d8c0cfce58eacdaf0c9e35b798a0229b65ed43cfdfe4fa400f2d2f164  Project-Meltdown-Setup-x64.zip' | sha256sum -c -
+          unzip -tq Project-Meltdown-Setup-x64.zip
+          gh api "repos/$GH_REPO/actions/artifacts/17560968680/zip" > Project-Meltdown-Portable-x64.zip
+          echo '8e93eee27f9d03d537b22c4b12b207e90efdf4ee8ba8130420dbf128d436fc13  Project-Meltdown-Portable-x64.zip' | sha256sum -c -
+          unzip -tq Project-Meltdown-Portable-x64.zip
+      - name: Publish only the verified test packages
+        run: |
+          set -eu
+          cat >notes.md <<'NOTES'
+          인트로를 건너뛰면 노심의 시작음, 한 바퀴 도는 동안의 연속 전자음 25회, 마지막 두 음이 차례로 재생됩니다. 원래의 음색과 70ms 간격을 복원하고 완료음의 음량을 낮췄습니다. Alpha 4의 PC 설정은 그대로 유지됩니다.
+
+          Windows 10/11 x64 전용 테스트판입니다. 코드 서명이 없어 Windows에서 경고가 뜰 수 있습니다.
+          - 무설치판은 **Project-Meltdown-Portable-x64.zip**을 내려받고 압축을 풀어 Portable.exe로 끝나는 파일을 실행하세요.
+          - 설치판은 **Project-Meltdown-Setup-x64.zip**을 내려받고 압축을 풀어 Setup.exe로 끝나는 파일을 실행하세요.
+          - 둘 중 하나만 받으면 됩니다. Source code는 개발용입니다.
+          기존 웹 버전의 저장 데이터는 자동으로 옮겨지지 않습니다. 이 버전은 수동 업데이트가 필요합니다.
+          NOTES
+          gh release create v3.0.0-alpha.5 --target 1c94b9630e4458f6ffe335fd6a69577400f69313 --prerelease --latest=false --title 'Project Meltdown 3.0.0 Alpha 5 · Windows 테스트판' --notes-file notes.md Project-Meltdown-Portable-x64.zip Project-Meltdown-Setup-x64.zip
+          gh release view v3.0.0-alpha.5 --json isPrerelease,isDraft,assets --jq 'select(.isPrerelease and (.isDraft | not)) | .assets[].url'

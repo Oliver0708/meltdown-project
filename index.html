@@ -7703,7 +7703,20 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
    while(k<steps.length&&p>=(k+1)/(steps.length+.4)){const st_=steps[k++];sx('beep',/!!/.test(st_));ls.insertAdjacentHTML('beforeend',`<div>${(window.mdTr||(x=>x))(st_)}</div>`)}
    if(p<1)requestAnimationFrame(f);else res()})()});await Promise.race([fonts,new Promise(r=>setTimeout(r,800))]);if(!bad)sx('ready');finish()}
  // 로고가 나오는 동안 누르면 건너뜀 (전원은 켜지지 않음)
- let gated=false,ungAt=0,skipOk=false;let doneAt=0;const eat=e=>{if(document.getElementById('mdWarn')){if(e.type==='pointerdown'||e.type==='click'||e.type==='touchend')unlockA();return}if(done){if(doneAt&&performance.now()-doneAt<700){e.stopPropagation();e.preventDefault()}return}if(gated){if(e.type==='keydown'||e.type==='keyup'){e.stopPropagation();e.preventDefault();if(e.type==='keydown'){unlockA();ttKey(e)}}else if(e.type==='pointerup'||e.type==='touchend'||e.type==='click'||e.type==='pointerdown'||e.type==='touchstart')unlockA();return}e.stopPropagation();e.preventDefault();
+ let gated=false,ungAt=0,skipOk=false;let doneAt=0,skipPressed=false;
+ const eat=e=>{
+  // The logo fades before its click-through guard expires. Allow only a
+  // fresh press on the exposed intro button, never a release from the logo.
+  if(!gated&&(done||sp.classList.contains('out'))){
+   const skip=e.target?.id==='skipB';
+   if(e.type==='pointerdown'||e.type==='touchstart')skipPressed=skip;
+   if(skip&&(skipPressed||(e.type==='click'&&e.detail===0))){
+    if(!done)finish();
+    if(e.type==='click')skipPressed=false;
+    return
+   }
+  }
+  if(document.getElementById('mdWarn')){if(e.type==='pointerdown'||e.type==='click'||e.type==='touchend')unlockA();return}if(done){if(doneAt&&performance.now()-doneAt<700){e.stopPropagation();e.preventDefault()}return}if(gated){if(e.type==='keydown'||e.type==='keyup'){e.stopPropagation();e.preventDefault();if(e.type==='keydown'){unlockA();ttKey(e)}}else if(e.type==='pointerup'||e.type==='touchend'||e.type==='click'||e.type==='pointerdown'||e.type==='touchstart')unlockA();return}e.stopPropagation();e.preventDefault();
   if(ungAt){if(e.timeStamp<ungAt+250)return;if(e.type==='pointerdown'||e.type==='keydown'||e.type==='touchstart')skipOk=true;if(!skipOk)return}if(e.type!=='keyup'&&e.type!=='pointerup'&&e.type!=='touchend')finish()};
  ['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>addEventListener(t,eat,{capture:true,passive:false}));
  const off=()=>['pointerdown','pointerup','keydown','keyup','click','touchstart','touchend'].forEach(t=>removeEventListener(t,eat,{capture:true}));

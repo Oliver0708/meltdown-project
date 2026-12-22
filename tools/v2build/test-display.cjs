@@ -73,8 +73,17 @@ async function install(){
  const w={__mdFrame:true,MD_LANG:'ko'}
  vm.runInNewContext(block,{window:w,parent:host,location:host.location,navigator:host.navigator,$v:k=>k==='vInstall'?button:note})
  await ev.click();assert(note.textContent.includes('Edge'))
+ assert.equal(button.textContent,'설치 방법')
+ host.navigator.userAgent='Edg/140';await ev.click();assert(note.textContent.includes('기타 도구'))
+ host.navigator.userAgent='Chrome/140';await ev.click();assert(note.textContent.includes('전송'))
+ host.navigator.install=async()=>{throw {name:'AbortError'}}
+ await ev.click();assert(note.textContent.includes('취소'));assert(!button.disabled)
+ host.navigator.install=async()=>{}
+ await ev.click();assert(note.textContent.includes('열었어요'))
+ delete host.navigator.install
  let n=0
  host.__mdDIP={prompt:async()=>{n++;return {outcome:'dismissed'}}}
+ ev.beforeinstallprompt();assert.equal(button.textContent,'설치')
  await ev.click();assert(note.textContent.includes('취소'))
  await ev.click();assert.equal(n,1)
  host.__mdDIP={prompt:async()=>{throw Error('unsupported')}}

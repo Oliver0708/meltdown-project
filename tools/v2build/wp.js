@@ -242,19 +242,23 @@ $v('vTutAgain').addEventListener('click',()=>{vSheet(null);setTimeout(startTut,2
 const insW=()=>window.__mdFrame&&parent!==window&&parent.location.origin===location.origin?parent:window;
 const appHost=insW(),installButton=$v('vInstall'),installNote=$v('vInstallNote');
 let installed=!!(appHost.__mdInstalled||appHost.navigator.standalone||appHost.mdDesktop),asking=false;
+const canInstall=()=>typeof appHost.navigator.install==='function'||!!appHost.__mdDIP;
 function insUpd(message){
  const ko=window.MD_LANG!=='en';
  installButton.disabled=installed||asking;
- installButton.textContent=installed?(ko?'설치됨':'Installed'):asking?'…':(ko?'설치':'Install');
+ installButton.textContent=installed?(ko?'설치됨':'Installed'):asking?'…':canInstall()?(ko?'설치':'Install'):(ko?'설치 방법':'How to install');
  if(installed)installNote.textContent=ko?'이미 앱으로 설치되어 있어요.':'This app is already installed.';
  else if(message)installNote.textContent=message;
+ else if(!asking&&!canInstall())installNote.textContent=installGuide();
 }
 function installGuide(){
  const ua=navigator.userAgent,ko=window.MD_LANG!=='en';
  if(/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))
   return ko?'Safari에서 공유 → 홈 화면에 추가를 선택해 주세요.':'In Safari, choose Share → Add to Home Screen.';
  if(/Android/.test(ua))return ko?'브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택해 주세요.':'Open the browser menu and choose Install app or Add to Home screen.';
- return ko?'설치 창을 열 수 없어요. Chrome 또는 Edge의 주소창 설치 아이콘이나 메뉴에서 앱 설치를 선택해 주세요. 이미 설치했다면 앱 목록에서 열어 주세요.':'Use Install in the Chrome or Edge address bar or menu. If already installed, open the app from your apps list.'
+ if(/Edg\//.test(ua))return ko?'Edge 오른쪽 위 … → 기타 도구 → 앱 → 이 사이트를 앱으로 설치를 선택하세요.':'Edge → … → More tools → Apps → Install this site as an app.';
+ if(/Chrome\//.test(ua))return ko?'Chrome 오른쪽 위 ⋮ → 전송, 저장 및 공유 → 페이지를 앱으로 설치를 선택하세요.':'Chrome → ⋮ → Cast, save, and share → Install page as app.';
+ return ko?'Chrome 또는 Edge 일반 창에서 열어 주소창의 설치 아이콘을 선택하세요.':'Open this page in Chrome or Edge and use the install icon.'
 }
 installNote.setAttribute('aria-live','polite');
 appHost.addEventListener('appinstalled',()=>{installed=true;insUpd()});
@@ -263,6 +267,16 @@ insUpd();
 installButton.addEventListener('click',async()=>{
  if(installed||asking)return;
  const event=appHost.__mdDIP;
+ if(!event&&typeof appHost.navigator.install==='function'){
+  asking=true;insUpd();let status;
+  try{
+   await appHost.navigator.install();
+   status=window.MD_LANG==='en'?'App installed or opened.':'앱을 설치하거나 열었어요.'
+  }catch(err){
+   status=err?.name==='AbortError'?(window.MD_LANG==='en'?'Installation cancelled.':'설치를 취소했어요.'):installGuide()
+  }finally{asking=false;insUpd(status)}
+  return
+ }
  if(!event){insUpd(installGuide());return}
  appHost.__mdDIP=null;asking=true;insUpd();
  let msg;

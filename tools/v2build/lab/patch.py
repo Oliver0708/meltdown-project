@@ -22,7 +22,7 @@ rep('</style></head>','#labx{position:fixed;right:12px;top:10px;z-index:40;min-h
 rep('<div id="hud" class="glow">','<button id="labx" type="button" title="Esc로 마우스를 풀고 누르세요">↩ 제어실로</button>\n<div id="hud" class="glow">')
 rep("const now=()=>((backgroundAt??performance.now())-pausedMs)/1000;", "let exitWait=0;const now=()=>((backgroundAt??performance.now())-pausedMs-exitWait)/1000;")
 rep("$('again').onclick=()=>location.reload();",
- "$('again').onclick=()=>location.reload();\nfunction labExit(){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}try{AC&&AC.suspend&&AC.suspend()}catch(e){}if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-exit'},'*');else location.href='../'}\n$('back').onclick=labExit;")
+ "$('again').onclick=()=>location.reload();\nfunction labExit(){removeEventListener('beforeunload',guardLabExit);try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}try{AC&&AC.suspend&&AC.suspend()}catch(e){}if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-exit'},'*');else location.href='../'}\n$('back').onclick=labExit;")
 rep("$('back').onclick=labExit;", """$('back').onclick=labExit;
 $('labx').onclick=e=>{
  e.stopPropagation();relKeys();

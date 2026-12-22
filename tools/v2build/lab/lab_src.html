@@ -183,7 +183,8 @@ body.kpo #rimg{display:none!important}
 <div id="hud" class="glow"><b id="st">CORE-13 · 운영자 미등록</b><br><span id="cnt">단서 0/40</span><br><span id="goal">젖은 발자국을 따라가기</span><br><span id="code">출입 코드 _ _ _ _</span></div>
 <div id="cross"></div>
 <div id="prompt" class="glow"></div><div id="vent"><div class="w"></div><div class="g"></div></div>
-<div id="help">WASD 이동 · 마우스 시점(화면 클릭) · E 읽기, 숨기 · F 손전등 · J 수첩 · Shift 달리기 · Ctrl 앉기 · 뛰면 소리가 납니다</div>
+<div id="ctrlHint" hidden role="status" style="position:fixed;left:50%;top:19%;transform:translateX(-50%);z-index:60;padding:10px;background:#06100bf2;color:#f8e1a0;pointer-events:none">앉기 / 일어서기는 C 한 번 · Ctrl + W는 창 닫기</div>
+<div id="help">WASD 이동 · 마우스 시점(화면 클릭) · E 읽기, 숨기 · F 손전등 · J 수첩 · Shift 달리기 · C 앉기 / 일어서기 · 뛰면 소리가 납니다</div>
 
 <div id="read"><div class="p"><div id="rt" class="glow"></div><img id="rimg" alt="" style="display:none"><div id="rx"></div><div id="kp"><i class="rust"></i><i class="bolt b1"></i><i class="bolt b2"></i><div id="kh"><b id="khb">SEC-LOCK · B1 연구동</b><i id="kl"></i></div><div id="kd"></div><div id="kg"></div></div>
  <div class="f"><span id="rh">E 또는 ESC로 닫기</span><button id="rc">닫기</button></div></div></div>
@@ -3507,7 +3508,16 @@ function leaveHide(quiet){
  if(!quiet){blinkT=Math.max(blinkT,.2);if(!h.desk)lockerSnd(false)}
 }
 function setCrouch(v){if(v===crouch)return;if(!v&&!caught&&lowAt(P.x,P.z))return;crouch=v;if(v&&touch){joy.run=false;$('jb').classList.remove('run')}if(v&&running){running=false;const rb=document.getElementById('rb');if(rb)rb.classList.remove('on')}const cb=document.getElementById('cb');if(cb)cb.classList.toggle('on',v);rustle(v)}
-// 브라우저에서 Ctrl+W는 막을 수 없어서, 앉기는 누르고 있는 방식이 아니라 누를 때마다 바뀌게 한다 (C 키도 같음)
+// Ctrl+W는 브라우저가 먼저 처리할 수 있다. C만 앉기로 쓰고 진행 중 페이지 이탈을 보호한다.
+let ctrlHintTimer;
+function guardLabExit(e){
+ if(state!=='play'||ended)return;
+ relKeys();e.preventDefault();e.returnValue=true
+}
+function ctrlHint(){
+ const tip=$('ctrlHint');tip.hidden=false;
+ clearTimeout(ctrlHintTimer);ctrlHintTimer=setTimeout(()=>tip.hidden=true,3800)
+}
 const P={x:41.25,z:129.5};let camFY=LV;
 function showGraphics(){
  if(touch||gfxStart!==null||caught||ended||RG.load||state!=='play')return;
@@ -3539,7 +3549,8 @@ addEventListener('keydown',e=>{
  if(caught)return;
  if(reading&&reading.lock){const m=/^(Digit|Numpad)(\d)$/.exec(e.code);if(m){kpPress(m[2]);return}if(e.code==='Backspace'){e.preventDefault();kpPress('del');return}if(e.code==='Enter'||e.code==='NumpadEnter'){kpPress('ok');return}}
  if(e.code==='KeyF'&&!e.repeat)toggleTorch();
- if((e.code==='ControlLeft'||e.code==='ControlRight'||e.code==='KeyC')&&!e.repeat){e.preventDefault();if(!reading&&!hidden)setCrouch(!crouch)}
+ if((e.code==='ControlLeft'||e.code==='ControlRight')&&!e.repeat)ctrlHint();
+ if(e.code==='KeyC'&&!e.ctrlKey&&!e.metaKey&&!e.repeat){e.preventDefault();if(!reading&&!hidden)setCrouch(!crouch)}
  if(e.code==='KeyE'&&!e.repeat){if(reading)closeRead();else interact()}
  if((e.code==='KeyJ'||e.code==='KeyQ')&&!e.repeat&&!(reading&&reading.lock)){if(reading===BOOK)closeRead();else if(!reading)bookOpen(e.code==='KeyQ'?POCKET:null)}
  if(reading===BOOK&&(e.code==='ArrowUp'||e.code==='ArrowDown')){e.preventDefault();bookStep(e.code==='ArrowUp'?-1:1)}
@@ -4358,7 +4369,7 @@ function bTick(t,dt){if(BX.pud&&state==='play'&&t>(BX.dripT||0)){BX.dripT=t+1.1+
  // 열쇠를 꺼내고 몇 초 뒤, 멀찍한 보관함 하나가 저 혼자 열린다 (한 번만)
  if(BX.key&&!BX.lkS&&RG.cur==='b3'&&t>BX.blk+5&&EN.st!=='chase'){BX.lkS=1;let best=null,bd=0;BX.lk.forEach((L,i)=>{if(L.open||i===8)return;const x=121+i*1.5,d=Math.hypot(x-P.x,86.55-P.z);if(d>4&&d<16&&d>bd){bd=d;best=i}});
   if(best!==null){const L=BX.lk[best],a=BX.acts.find(q=>q.id==='K'+(best+1));L.open=.001;if(a&&a.glow)a.glow.visible=false;if(AC)oneShotAt(121+best*1.5,86.6,p=>farHit(AC.currentTime+.02,p,1));haptic([30,30,60])}}
- if(!ev.bduct&&RG.cur==='b2'&&!crouch&&Math.abs(P.x-112.5)<1.3&&P.z>57.6&&P.z<59.4){ev.bduct=1;eastMsg(touch?'앉기 버튼을 누르고 무너진 덕트 아래로 이동':'몸을 숙여 무너진 덕트 아래로 (Ctrl · 앉기)')}
+ if(!ev.bduct&&RG.cur==='b2'&&!crouch&&Math.abs(P.x-112.5)<1.3&&P.z>57.6&&P.z<59.4){ev.bduct=1;eastMsg(touch?'앉기 버튼을 누르고 무너진 덕트 아래로 이동':'몸을 숙여 무너진 덕트 아래로 (C · 앉기)')}
  // 계단문
  BX.sd=clamp(BX.sd+(bLock&&bLock.done&&t-BX.sdT>.6?dt*.45:0),0,1);BX.sDoor.position.y=1.15+BX.sd*2.25;
  // 관찰실 의자의 머리: 오래 보다가 눈을 돌리면 한 번 돌아본다
@@ -4463,7 +4474,7 @@ function eastTick(t,dt){const E5=EAST.E5,E6=EAST.E6;
  EAST.sluices[0].visible=sealed;
  EAST.sluices[1].scale.y=E5.dlv+.04;
  EAST.w5.position.y=EAST.w5b.position.y=E5.lv;EAST.wd.position.y=E5.dlv;obSet(EAST.dOB,sealed);
- if(!sealed&&!ev.duck){ev.duck=1;eastMsg(touch?'앉기 버튼을 누르고 낮은 통로로 이동':'몸을 숙여 낮은 통로로 (Ctrl · 앉기)')}
+ if(!sealed&&!ev.duck){ev.duck=1;eastMsg(touch?'앉기 버튼을 누르고 낮은 통로로 이동':'몸을 숙여 낮은 통로로 (C · 앉기)')}
  pumpTick(dt);
  // 송전 제어실: 18초마다 세 구역 불이 차례로 6초씩 꺼진다
  const in6=P.z>68.75&&P.z<81.25&&P.x>68.75&&P.x<101.25;if(in6&&!ev.e6){ev.e6=1;ev.cp=[82.5,71];eastMsg('중계기 선을 끊어 남쪽 문 열기')}
@@ -4584,7 +4595,7 @@ async function intro(){const tl=$('tl');tl.textContent='';
  $('ask').style.display='flex';if(!touch)$('ans').focus()}
 async function answer(){if(state!=='intro')return;state='opening';audio();blip(160);const v=$('ans').value.trim()||'…';$('ask').style.display='none';const tl=$('tl');
  for(const l of [`> "${v}"`,'> 응답 확인.','> B동 출입문 봉인 해제.']){for(const ch of l){tl.textContent+=ch;await wait(24)}tl.textContent+='\n';await wait(450)}
- await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';state='play';$('gfxBtn').hidden=touch;ev.playAt=now();setTimeout(()=>$('help').style.opacity=0,9000)},1400)}
+ await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';state='play';if(!touch)addEventListener('beforeunload',guardLabExit);$('gfxBtn').hidden=touch;ev.playAt=now();setTimeout(()=>$('help').style.opacity=0,9000)},1400)}
 $('go').onclick=answer;$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();answer()}});
 
 function now0(){return performance.now()/1000}

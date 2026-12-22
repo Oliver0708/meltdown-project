@@ -8,7 +8,7 @@
  function openLab(from,stay){if(open_)return;const susp=pauseMain();
   const w=document.createElement('div');w.id='mdLab';w.innerHTML='<div class="ml-fade"></div>';document.body.appendChild(w);
   requestAnimationFrame(()=>w.classList.add('on'));
-  const f=document.createElement('iframe');f.title='B-WING';f.setAttribute('allow','autoplay; fullscreen; pointer-lock');f.src='lab/index.html?from='+encodeURIComponent(from)+'&lang='+encodeURIComponent(window.MD_LANG||'ko');
+  const f=document.createElement('iframe');f.title='B-WING';f.setAttribute('allow','autoplay; fullscreen; pointer-lock');f.src='lab/index.html?fixed='+(window.mdDisp&&mdDisp.ok()&&mdDisp.res()!=='auto'?1:0)+'&from='+encodeURIComponent(from)+'&lang='+encodeURIComponent(window.MD_LANG||'ko');
   setTimeout(()=>{w.appendChild(f);f.addEventListener('load',()=>{w.classList.add('ready');try{f.focus()}catch(e){}})},900);
   let nw=false;try{nw=window.mdFound?mdFound(from):false}catch(e){}open_={w,f,from,susp,stay:!!stay,nw};document.body.classList.add('lab-on')}
  function closeLab(){if(!open_)return;const {w,from,susp,stay,nw}=open_;open_=null;w.classList.remove('ready');w.classList.add('out');

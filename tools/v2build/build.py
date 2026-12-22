@@ -284,6 +284,7 @@ s=s.replace(',dpr=devicePixelRatio||1;',',dpr=Math.min(2,devicePixelRatio||1);')
 _rm='prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}'
 assert s.count(_rm)==1,'reduced-motion rule'
 s=s.replace(_rm,'prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}')
+s=s.replace("if('serviceWorker' in navigator&&/github\\.io$/.test(location.hostname)&&!window.MD_WP&&top===self)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));",'// 업데이트는 최상위 창에서만 관리')
 open(OUT,'w').write(s)
 import wp_pack;print('wallpaper ->',wp_pack.make(OUT,B))
 print('built',OUT,len(s))

@@ -28,8 +28,9 @@ const js=html.split('<script src="../mdgl.js"></script>')[1].split('<script>')[1
 const test=`yaw=0;pitch=0;buildNav();zoneInit();eastTick(1,.016);bTick(1,.016);r13Tick(1,.016);
 state='play';scene.updateMatrixWorld(true);
 const all=clueAll(),by=k=>all.find(o=>o.id===k||o.title===k)
-assert.equal(all.length,45)
-assert.equal(new Set(all.map(o=>o.id)).size,45)
+assert.equal(all.length,40)
+assert(!all.some(o=>['EN7','EN15','EN16','EN17','EN19'].includes(o.id)))
+assert.equal(new Set(all.map(o=>o.id)).size,40)
 const reset=()=>{for(const o of all)o.read=false}
 for(const o of all){
  reset();assert(originalMemo(o),o.id);target=o;interact();assert(reading===o,o.id);closeRead()
@@ -57,8 +58,17 @@ assert(by('폴라로이드 · 승강기 당번').text.includes('△'))
 assert(by('보관함 지급 대장').text.includes('△  09'))
 assert.equal(REGOF(by('A').pos.x,by('A').pos.z),'lab')
 assert.equal(REGOF(by('F').pos.x,by('F').pos.z),'lab')
+const photos=all.filter(o=>o.photo);assert.equal(photos.length,6);for(const o of photos){bookShow(o,true);assert(!$('bflip').hidden);$('bflip').onclick();assert(!$('bback').hidden&&$('bback').textContent);$('bflip').onclick();assert($('bback').hidden)}
+for(const [k,[other,text]] of Object.entries(rubbings)){reset();by(k).read=true;bookShow(by(k),true);const first=$('bimg').src;assert(first.startsWith('data:image'));assert(!$('btrace').textContent);by(other).read=true;bookShow(by(k),true);assert.equal($('btrace').textContent,text);assert.notEqual(first,$('bimg').src)}
 reset();for(const o of [...all].reverse()){target=o;msAdvance(20);interact();closeRead()}
-assert.equal(clueN(),45);assert.equal(bookFound().length,46)
-console.log('PASS 45 records, 16 lining states, bidirectional notebook links, camera and duty roster')
+assert.equal(clueN(),40);assert.equal(bookFound().length,41)
+const w=EAST.E5.wheels[2]
+useValve(EAST.V[2]);useValve(EAST.V[2]);assert.deepEqual(EAST.E5.seq,[2])
+pumpTick(.41);assert(w.rotation.x>0&&w.userData.pump.spray.visible)
+pumpTick(1.3);assert.equal(w.rotation.x,5.35);assert(!w.userData.pump.spray.visible)
+useValve(EAST.V[1]);pumpTick(2);assert(Math.abs(w.rotation.x)<.001);assert.equal(EAST.E5.seq.length,0)
+for(const k of [2,0,1]){msAdvance(1400);useValve(EAST.V[k]);pumpTick(1.7)}
+assert(EAST.E5.drain>0);assert(EAST.E5.wheels.every(o=>Math.abs(o.rotation.x-5.35)<.001))
+console.log('PASS 40 records, 16 lining states, bidirectional notebook links, camera and duty roster')
 `
 new Function('msAdvance','events','assert',...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',test))(n=>{ms+=n},events,assert,...Object.values(context))

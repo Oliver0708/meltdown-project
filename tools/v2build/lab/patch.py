@@ -42,3 +42,11 @@ rep('<meta charset="utf-8">','<meta charset="utf-8"><script>'+open(os.path.join(
 os.makedirs(B+'/../../../lab',exist_ok=True)
 open(B+'/../../../lab/index.html','w',encoding='utf8').write(s)
 print('lab patched',len(s))
+# 지하만 다시 배포해도 설치 앱에 패치가 전달되도록 두 페이지가 같은 버전을 쓰게 한다.
+import hashlib
+root=os.path.abspath(os.path.join(B,'../../..'))
+main=os.path.join(root,'index.html')
+worker=os.path.join(B,'..','sw.js')
+if os.path.isfile(main) and os.path.isfile(worker):
+  stamp=hashlib.sha256(open(main,'rb').read()+s.encode()+open(worker,'rb').read()).hexdigest()[:16]
+  open(os.path.join(root,'sw.js'),'w',encoding='utf8').write(open(worker,encoding='utf8').read().replace('__VER__','lab-'+stamp))

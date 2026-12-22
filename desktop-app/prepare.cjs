@@ -6,7 +6,7 @@ function replace(text,from,to){
  return text.replace(from,()=>to)
 }
 function page(name){
- return fs.readFileSync('../'+name,'utf8').replace(/<link [^>]*href="https:\/\/fonts\.[^>]+>/g,'')
+ return fs.readFileSync('../'+name,'utf8').replace(/\r\n?/g,'\n').replace(/<link [^>]*href="https:\/\/fonts\.[^>]+>/g,'')
 }
 fs.mkdirSync('web/lab',{recursive:true})
 fs.mkdirSync('web/icons',{recursive:true})

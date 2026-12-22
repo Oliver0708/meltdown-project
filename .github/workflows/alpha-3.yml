@@ -1,0 +1,40 @@
+name: Publish Windows alpha 3
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/alpha-3.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Oliver0708/meltdown-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the original Windows archives
+        run: |
+          set -eu
+          gh api "repos/$GH_REPO/actions/artifacts/17528329648/zip" > Project-Meltdown-Setup-x64.zip
+          echo '49bab53180cceebdf74d259cc837861bcf571c9e0838a2d04e9b0f1d024d522a  Project-Meltdown-Setup-x64.zip' | sha256sum -c -
+          unzip -tq Project-Meltdown-Setup-x64.zip
+          gh api "repos/$GH_REPO/actions/artifacts/17530135983/zip" > Project-Meltdown-Portable-x64.zip
+          echo 'ffc1649d4833b59cdf6d06728e7ac3f56794d2b18f9b437795c7e407ed325bc0  Project-Meltdown-Portable-x64.zip' | sha256sum -c -
+          unzip -tq Project-Meltdown-Portable-x64.zip
+      - name: Publish only the verified test packages
+        run: |
+          set -eu
+          cat >notes.md <<'NOTES'
+          건너뛰기 후 사라진 노심 시동음과 대기 음악을 복원했습니다. 시동음은 한 번만 재생하고 완료음이 겹치지 않게 했습니다.
+
+          Windows 10/11 x64 전용 테스트판입니다. 코드 서명이 없어 Windows에서 경고가 뜰 수 있습니다.
+          - 무설치판은 **Project-Meltdown-Portable-x64.zip**을 내려받고 압축을 풀어 Portable.exe로 끝나는 파일을 실행하세요.
+          - 설치판은 **Project-Meltdown-Setup-x64.zip**을 내려받고 압축을 풀어 Setup.exe로 끝나는 파일을 실행하세요.
+          - 둘 중 하나만 받으면 됩니다. Source code는 개발용입니다.
+          기존 웹 버전의 저장 데이터는 자동으로 옮겨지지 않습니다. 이 버전은 수동 업데이트가 필요합니다.
+          NOTES
+          gh release create v3.0.0-alpha.3 --target 143a77184644d6e6e1e1baaa5249312a824f8c3b --prerelease --latest=false --title 'Project Meltdown 3.0.0 Alpha 3 · Windows 테스트판' --notes-file notes.md Project-Meltdown-Portable-x64.zip Project-Meltdown-Setup-x64.zip
+          gh release view v3.0.0-alpha.3 --json isPrerelease,isDraft,assets --jq 'select(.isPrerelease and (.isDraft | not)) | .assets[].url'

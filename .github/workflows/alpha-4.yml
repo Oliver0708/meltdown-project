@@ -1,0 +1,41 @@
+name: Publish Windows alpha 4
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/alpha-4.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Oliver0708/meltdown-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the original Windows archives
+        run: |
+          set -eu
+          gh api "repos/$GH_REPO/actions/artifacts/17530654886/zip" > Project-Meltdown-Setup-x64.zip
+          echo '7344b18a88fc5ef4bc3bfd25b523dae2df60b1358b3183145f45e16b12c4f4c6  Project-Meltdown-Setup-x64.zip' | sha256sum -c -
+          unzip -tq Project-Meltdown-Setup-x64.zip
+          gh api "repos/$GH_REPO/actions/artifacts/17533255127/zip" > Project-Meltdown-Portable-x64.zip
+          echo '5df68bb63e770bbcc1310ba91c6102a1fc1d5605725599e4dff18afd609970c7  Project-Meltdown-Portable-x64.zip' | sha256sum -c -
+          unzip -tq Project-Meltdown-Portable-x64.zip
+      - name: Publish only the verified test packages
+        run: |
+          set -eu
+          cat >notes.md <<'NOTES'
+          F10에서 모니터, 화면 모드, 기준 해상도, 수직 동기화, 지하실 FPS와 조작 키를 설정할 수 있습니다. 수직 동기화 변경은 재실행 후 적용됩니다.
+          F11 또는 Alt+Enter로 전체화면을 전환합니다. 지하실에서 다른 창으로 전환하면 일시정지됩니다. 90, 144, 165, 240 FPS 제한을 추가했습니다. 실제 성능은 기기 환경에 따라 달라집니다.
+
+          Windows 10/11 x64 전용 테스트판입니다. 코드 서명이 없어 Windows에서 경고가 뜰 수 있습니다.
+          - 무설치판은 **Project-Meltdown-Portable-x64.zip**을 내려받고 압축을 풀어 Portable.exe로 끝나는 파일을 실행하세요.
+          - 설치판은 **Project-Meltdown-Setup-x64.zip**을 내려받고 압축을 풀어 Setup.exe로 끝나는 파일을 실행하세요.
+          - 둘 중 하나만 받으면 됩니다. Source code는 개발용입니다.
+          기존 웹 버전의 저장 데이터는 자동으로 옮겨지지 않습니다. 이 버전은 수동 업데이트가 필요합니다.
+          NOTES
+          gh release create v3.0.0-alpha.4 --target 8afa800178bc9acefe6177aa4cce3104e3baf658 --prerelease --latest=false --title 'Project Meltdown 3.0.0 Alpha 4 · Windows 테스트판' --notes-file notes.md Project-Meltdown-Portable-x64.zip Project-Meltdown-Setup-x64.zip
+          gh release view v3.0.0-alpha.4 --json isPrerelease,isDraft,assets --jq 'select(.isPrerelease and (.isDraft | not)) | .assets[].url'

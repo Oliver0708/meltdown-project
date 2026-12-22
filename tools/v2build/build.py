@@ -144,7 +144,8 @@ intro=rep(intro,"addEventListener('keydown',e=>{if(introDone)return;if(!powered)
 ba=intro.index('async function boot(){');bb=intro.index('function ignite(){',ba)
 _boot=open(B+'prologue.js').read()+open(B+'boot_main.js').read();open(B+'boot.js','w').write(_boot)
 intro=intro[:ba]+_boot+intro[bb:]
-intro=rep(intro,'AM=AC.createGain();AM.gain.value=.55;','AM=AC.createGain();AM.gain.value=.55*VOL.intro;')   # 인트로 소리 음량
+intro=rep(intro,'let AC=null,AM=null,fan=null,booting=false;','let bootLimiter=null;let AC=null,AM=null,fan=null,booting=false;')
+intro=rep(intro,'AM=AC.createGain();AM.gain.value=.55;','bootLimiter=c;AM=AC.createGain();AM.gain.value=.55*VOL.intro;')   # 인트로 소리 음량
 intro=rep(intro,"setTimeout(()=>{try{AC.close()}catch(e){}},2600)","(EGG_LOCK&&setTimeout(()=>{try{AC.close()}catch(e){}},2600))")   # 인트로 소리판은 닫지 않음 (CORE-13 통신음이 재사용)
 intro=rep(intro,"let powered=false;function powerOn(withSound){if(powered)return;powered=true;","let powered=false;function powerOn(withSound){if(powered)return;powered=withSound?'snd':'mute';")
 intro=rep(intro,"function endIntro(){if(introDone)return;introDone=true;","function endIntro(){if(introDone)return;introDone=true;try{idleIntroEnd()}catch(e){}")

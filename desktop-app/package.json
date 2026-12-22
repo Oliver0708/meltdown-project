@@ -1,0 +1,8 @@
+{
+ "name":"project-meltdown","productName":"Project Meltdown","version":"3.0.0-alpha.1","private":true,
+ "description":"Project Meltdown Desktop Edition","author":"Karly & Elli Workshop",
+ "main":"main.cjs",
+ "scripts":{"prepare-game":"node prepare.cjs","test":"node prepare.cjs && node test.cjs","start":"node prepare.cjs && electron .","dist":"npm test && electron-builder --win nsis portable --x64 --publish never"},
+ "devDependencies":{"electron":"45.8.2","electron-builder":"26.18.0"},
+ "build":{"appId":"io.github.oliver0708.meltdown","asar":true,"files":["main.cjs","input.cjs","web/**/*"],"win":{"icon":"web/icons/icon-512.png"},"nsis":{"artifactName":"Project-Meltdown-Setup.exe","oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true},"portable":{"artifactName":"Project-Meltdown-Portable.exe"}}
+}

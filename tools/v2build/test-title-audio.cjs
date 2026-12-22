@@ -15,9 +15,26 @@ function scan(skipped){
  calls.length=0;env.coreReveal(.9,skipped)
  for(const t of [.1,.6,.85,.95,1.01])env.revealFx(ctx,50,50,30,t)
 }
-scan(true);assert.equal(calls.length,2);assert(calls[0][2]+calls[0][3]<calls[1][2]);assert(calls.every(c=>c[0]==='sine'&&c[4]<.05))
-scan(true);assert.equal(calls.length,0)
+let ignitions=0
+const master=env.AM
+env.S_.ignite=()=>{assert.equal(env.AM.gain.value,.16);ignitions++}
+scan(true);env.skipIgnition();assert.equal(ignitions,1);assert.equal(env.AM,master)
+assert.deepEqual(calls.map(c=>c[1]),[1800,1800,1800,990,1320])
+assert(calls.every((c,i)=>c[0]==='sine'&&c[4]<.09&&(!i||calls[i-1][2]+calls[i-1][3]<c[2])))
+env.skipIgnition();assert.equal(ignitions,1)
+scan(true);env.skipIgnition();assert.equal(calls.length,0)
 scan(false);assert.equal(calls.length,3)
-env.SND=false;scan(false);assert.equal(calls.length,0)
-env.AC=null;scan(true);assert.equal(calls.length,0)
-console.log('PASS title fade, skipped and normal scans, repeated skip, mute and missing audio')
+vm.runInNewContext('REV.ignited=false;REV.silent=false',env)
+env.SND=false;scan(false);env.skipIgnition();assert.equal(calls.length,0)
+env.SND=true;env.VOL.intro=0;env.skipIgnition();assert.equal(ignitions,1)
+env.AC=null;env.VOL.intro=1;env.skipIgnition();assert.equal(ignitions,1)
+const idle=fs.readFileSync(__dirname+'/idle.js','utf8').trim()
+assert(html.includes(idle))
+const bg={IDLE:{on:true,unlocked:false,mode:'idle',ac:{state:'running'}},introDone:false,ctx:null,document:{hidden:false,body:{classList:{contains:()=>false}}},idleSet:v=>bg.live=v}
+vm.runInNewContext(idle.slice(idle.indexOf('let titleWaiting'),idle.indexOf("['pointerdown','keydown']")),bg)
+bg.idleTitle();bg.idleUpdate();assert(bg.live)
+bg.document.hidden=true;bg.idleUpdate();assert(!bg.live)
+bg.document.hidden=false;bg.IDLE.on=false;bg.idleUpdate();assert(!bg.live)
+bg.IDLE.on=true;bg.introDone=true;bg.ctx={};bg.timer=1;bg.idleUpdate();assert(!bg.live)
+bg.timer=0;bg.idleUpdate();assert(bg.live)
+console.log('PASS single ignition, soft scan, mute, title music, background and playback transitions')

@@ -1,5 +1,5 @@
 {
- "name":"project-meltdown","productName":"Project Meltdown","version":"3.0.0-alpha.2","private":true,
+ "name":"project-meltdown","productName":"Project Meltdown","version":"3.0.0-alpha.3","private":true,
  "description":"Project Meltdown Desktop Edition","author":"Karly & Elli Workshop",
  "main":"main.cjs",
  "scripts":{"prepare-game":"node prepare.cjs","test":"node prepare.cjs && node test.cjs","start":"node prepare.cjs && electron .","dist":"npm test && electron-builder --win nsis portable --x64 --publish never"},

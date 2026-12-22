@@ -81,7 +81,7 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
   term.style.transform=''}
  // ── 7.75: 한 박자 완전한 정적 (음악도 비어 있음)
  buf='';draw(false);crt.classList.add('blank');crt.classList.remove('ig','ig1','ig2','c1','c2','c3');$('intro').classList.remove('igc');
- await waitAt(INTRO_P+8-1.32/BT);if(!booting)return;S_.ignite();
+ await waitAt(INTRO_P+8-1.32/BT);if(!booting)return;REV.ignited=true;S_.ignite();
  await waitAt(INTRO_P+8);if(!booting)return;crt.classList.remove('blank');crt.style.setProperty('--heat',0);buf='<span class="warn">IGNITION.</span>';draw(false);S_.count(1320);S_.fanOff();if(mus){idleStage(6);idleHit(IDLE.ac.currentTime+.01)}
  crt.classList.add('dim');document.body.classList.remove('sig-on');window.__mdSig=0;const it=$('intro');it.classList.add('lift');fitTitle();if(!fitTitle.on){fitTitle.on=1;addEventListener('resize',()=>{if(!introDone)fitTitle()})}it.classList.add('boom');setTimeout(()=>it.classList.remove('boom'),1600);coreReveal(BT*.5);
  const h=$('ih'),sub=it.querySelector('.ititle .sub2'),subT=sub.textContent;sub.textContent='';
@@ -92,13 +92,28 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
 // ---------- 노심 등장: CRT처럼 가로선 → 원 → 레이더가 한 바퀴 돌며 스캔 조립 → 잠김 ----------
 const REV={on:false,t0:0,A:.3,B:1,locked:false,pinged:null,pings:[],mc:null,n:0};
 // Short cues use the audio clock, independent of frame rate.
-function coreReadySound(){
+function coreReadySound(delay=0){
  if(!AC||!AM||!SND||VOL.intro<=0)return;
+ const t=now0()+delay;
+ tone('sine',990,t,.105,.082);
+ tone('sine',1320,t+.13,.17,.068)
+}
+function skipIgnition(){
+ if(REV.ignited||REV.silent||!AC||!AM||!SND||VOL.intro<=0)return;
+ REV.ignited=true;
+ // The normal boot schedules all its nodes synchronously. Only attenuate those nodes.
+ const output=AM,ignition=AC.createGain();
+ ignition.gain.value=.16;
+ ignition.connect(output);
+ try{AM=ignition;S_.ignite()}finally{AM=output}
  const t=now0();
- tone('sine',990,t,.085,.048);
- tone('sine',1320,t+.11,.11,.038)
+ for(const d of [.32,.53,.74])tone('sine',1800,t+d,.025,.032);
+ coreReadySound(.94)
 }
 function stopBootAudio(){
+ if(REV.ignited)return;
+ if(SND&&VOL.intro>0&&(!AC||AC.state==='closed'))aInit();
+ if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
  if(!AC||!AM)return;
  S_.fanOff();
  // Previously scheduled ignition and chime nodes still point to the old gain.
@@ -128,7 +143,7 @@ function revealFx(g,cx,cy,R,now){const t=now-REV.t0,A=REV.A,B=REV.B,a0=-Math.PI/
    REV.lastTick=t;if(SND)tone('sine',1800,now0(),.018,.032)
   }}})}
  REV.pings=REV.pings.filter(p=>{p.l-=.045;const rr=R*.062*(1+(1-p.l)*1.6);g.strokeStyle=p.c?`rgba(255,190,90,${p.l})`:`rgba(255,255,255,${p.l})`;g.lineWidth=1.6;g.beginPath();g.arc(p.x,p.y,rr,0,6.283);g.stroke();g.fillStyle=`rgba(${cs},${p.l*.35})`;g.fill();return p.l>0});
- if(t>=A+B&&!REV.locked){REV.locked=true;if(WP.on){kick=.55;ring(1);shake=.12;flash=.06}else{kick=1;ring(1);ring();shake=.45;flash=.3}if(!REV.silent&&(!introDone||WP.on))coreReadySound()}
+ if(t>=A+B&&!REV.locked){REV.locked=true;if(WP.on){kick=.55;ring(1);shake=.12;flash=.06}else{kick=1;ring(1);ring();shake=.45;flash=.3}if(!REV.skipped&&(!introDone||WP.on))coreReadySound()}
  if(REV.locked){const p=Math.min(1,(t-A-B)/.6);g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=3*(1-p)+1;g.beginPath();g.arc(0,0,R*(1.06+p*.9),0,6.283);g.stroke()}
  g.restore()}
 // ---------- 타이틀 해독: 빛줄기가 지나가며 기호가 찍히고, 하나씩 제자리를 찾아 박힘 ----------
@@ -158,7 +173,7 @@ function fitTitle(){const tt=document.querySelector('#intro .ititle');if(!tt)ret
 window.mdJumpTitle=function(){const it=$('intro');if(!it||introDone||it.classList.contains('s4'))return;
  try{window.__mdWalkStop&&window.__mdWalkStop()}catch(e){}
  booting=false;try{T.forEach(clearTimeout)}catch(e){}try{idleIntroEnd()}catch(e){}
- if(!powered)powered='mute';const pw=$('pwr');pw&&pw.classList.add('gone');
+ const silentBoot=powered==='mute';if(!powered)powered='mute';const pw=$('pwr');pw&&pw.classList.add('gone');
  ['arcSub','opBox'].forEach(id=>{const e=$(id);e&&e.classList.remove('on')});
  const crt=$('crt');crt.classList.remove('ig','ig1','ig2','c1','c2','c3','blank','brown','ask','sh1','sh2','off');crt.classList.add('on','dim');buf='';try{draw(false)}catch(e){}
  try{const tm=$('term');tm.style.transform='';const bg=$('crtBg'),g=bg&&bg.getContext('2d');g&&g.clearRect(0,0,bg.width,bg.height)}catch(e){}
@@ -166,6 +181,8 @@ window.mdJumpTitle=function(){const it=$('intro');if(!it||introDone||it.classLis
  const h=$('ih');h.classList.remove('slice');h.querySelectorAll('.dbeam,.dflare').forEach(e=>e.remove());
  h.querySelectorAll('.ch').forEach(c=>{if(c.dataset.o)c.textContent=c.dataset.o;c.classList.remove('dz','hot','nr','sp','dw','lk');c.classList.add('in');c.style.width='';c.style.textAlign=''});
  it.classList.remove('igc','boom');it.classList.add('lift','s2','s3','s4');fitTitle();
- try{stopBootAudio()}catch(e){}
- try{coreReveal(.9,true)}catch(e){IGN=1}
+ try{if(!silentBoot)stopBootAudio()}catch(e){}
+ try{idleTitle()}catch(e){console.warn('Idle music',e)}
+ try{coreReveal(1.32,true)}catch(e){IGN=1}
+ try{if(!silentBoot)skipIgnition()}catch(e){console.warn('Core ignition',e)}
  setTimeout(()=>{try{$('goB').focus({preventScroll:true})}catch(e){}},60)};

@@ -55,8 +55,22 @@ function idleSet(live){if(!IDLE.ac)return;const c=IDLE.ac,t=c.currentTime;if(liv
  IDLE.out.gain.cancelScheduledValues(t);IDLE.out.gain.setTargetAtTime(live?idleVol():0,t,live?.9:.18);
  if(live){if(c.state==='suspended')c.resume();if(IDLE.next<t+.08){const k=Math.ceil((t+.08-IDLE.next)/ISTEP);IDLE.next+=k*ISTEP;IDLE.step+=k}clearInterval(IDLE.timer);IDLE.timer=setInterval(idleSched,60)}
  else{clearInterval(IDLE.timer);setTimeout(()=>{if(!IDLE.live&&IDLE.ac&&IDLE.ac.state==='running')IDLE.ac.suspend()},1500)}}
-function idleUpdate(){const want=IDLE.on&&IDLE.unlocked&&(introDone||IDLE.mode==='intro'||IDLE.mode==='cine')&&!(ctx&&timer)&&!document.hidden;if(want&&!IDLE.ac&&!idleInit())return;idleSet(want)}
-function idleUnlock(){if(IDLE.unlocked||!introDone)return;IDLE.unlocked=true;if(IDLE.on){idleInit();if(IDLE.ac&&IDLE.ac.state==='suspended')IDLE.ac.resume()}idleUpdate()}
+// Keep the countdown-to-menu transition audible even before the first boot bar.
+let titleWaiting=false;
+function idleTitle(){
+ titleWaiting=true;
+ idleUnlock()
+}
+function idleUpdate(){const want=IDLE.on&&IDLE.unlocked&&(introDone||titleWaiting||IDLE.mode==='intro'||IDLE.mode==='cine')&&!(ctx&&timer)&&!document.hidden;if(want&&!IDLE.ac&&!idleInit())return;idleSet(want)}
+function idleUnlock(){
+ if(!introDone&&!titleWaiting)return;
+ IDLE.unlocked=true;
+ if(IDLE.on&&!document.hidden&&!(ctx&&timer)&&!document.body.classList.contains('lab-on')){
+  if(!IDLE.ac)idleInit();
+  if(IDLE.ac&&['suspended','interrupted'].includes(IDLE.ac.state))IDLE.ac.resume().catch(()=>{})
+ }
+ idleUpdate()
+}
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,idleUnlock,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',idleUpdate);setInterval(idleUpdate,250);
 function idleBtn(){const b=$v('vMusic');b.classList.toggle('off',!IDLE.on);b.setAttribute('aria-pressed',IDLE.on);b.title=IDLE.on?'대기 음악 끄기':'대기 음악 켜기'}

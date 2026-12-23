@@ -269,17 +269,23 @@ body.kpo #tc .run,body.kpo #tc .lite,body.kpo #tc .duck,body.kpo #tc .bag{visibi
 body.kpo #rimg{display:none!important}
 #gfxBtn{position:fixed;right:138px;top:10px;z-index:40;min-height:32px;padding:0 12px;font-size:12px;background:#07110edb;opacity:.75}
 #gfxBtn[hidden],#gfxPanel:not([open]){display:none}
-#gfxPanel{margin:auto;width:min(370px,90vw);padding:24px;color:#c2dfcf;background:#091310;border:1px solid #4e7865;font:14px/1.6 monospace;overflow:auto;color-scheme:dark}
+#gfxPanel{margin:auto;width:min(390px,92vw);padding:0;color:#c2dfcf;background:#091310;border:1px solid #4e7865;font:14px/1.6 monospace;overflow:hidden;color-scheme:dark}
 #gfxPanel::backdrop{background:#020806bc}
 #gfxPanel label{display:flex;justify-content:space-between;align-items:center;margin:15px 0}
 #gfxPanel select{padding:6px;background:#122920;color:#d8fce2;border:1px solid #47735f}
 #gfxPanel input{width:18px;height:18px;accent-color:#91ce9a}
 #gfxPanel small{display:block;color:#92ac9e;margin:14px 0}
-#gfxPanel button{width:48%;min-height:42px}
-#gfxPanel{max-height:90dvh;padding:18px 22px;border-radius:5px}
-#gfxPanel label{margin:0;border-bottom:1px solid #31504280;min-height:42px}
-#gfxSave{float:right;background:#afe3bf;color:#0b2119}
-#gfxTitle{display:block;color:#afe3bf;letter-spacing:2px;padding-bottom:10px}
+#gfxPanel[open]{display:flex;flex-direction:column;max-height:94vh;max-height:94dvh;border-radius:6px}
+#gfxPanel label{margin:0;border-bottom:1px solid #31504280;min-height:44px}
+#gfxPanel button{min-height:44px}
+#gfxHead,#gfxActions{display:flex;align-items:center;justify-content:space-between;flex:none}
+#gfxHead{padding:2px 8px 2px 16px;border-bottom:1px solid #315042}
+#gfxTitle{color:#afe3bf;letter-spacing:2px}
+#gfxPanel #gfxClose{width:44px;border:none;font-size:24px;background:transparent}
+#gfxOptions{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 16px}
+#gfxActions{padding:8px 12px;gap:8px;border-top:1px solid #315042}
+#gfxCancel{flex:1}
+#gfxSave{flex:2;background:#afe3bf;color:#0b2119}
 @media(pointer:coarse){#gfxBtn{font-size:11px;padding:0 7px;right:125px}}
 #book .br{background:repeating-linear-gradient(0deg,#563a1908 0 1px,transparent 1px 4px),linear-gradient(93deg,#8a7c60,#d1c4a5 8%,#d9cfaf 74%,#bfb293)}
 #bmeta{font:700 11px/1.6 monospace;letter-spacing:.12em;color:#655139;padding:4px 0;border-bottom:1px solid #73664d;margin-bottom:10px}
@@ -345,7 +351,8 @@ body.kpo #rimg{display:none!important}
 
 <button id="gfxBtn" hidden>그래픽 · F2</button>
 <dialog id="gfxPanel" aria-labelledby="gfxTitle">
-<strong id="gfxTitle">그래픽 설정</strong>
+<div id="gfxHead"><strong id="gfxTitle">그래픽 설정</strong><button id="gfxClose" aria-label="변경 취소하고 닫기" autofocus>×</button></div>
+<div id="gfxOptions">
 <label>품질 프리셋<select id="gfxPreset"><option value="low">성능 우선</option><option value="balanced">균형</option><option value="high">고화질</option><option value="custom">사용자 지정</option></select></label>
 <label>그림자<select id="gfxShadow"><option value="0">끄기</option><option value="512">낮음</option><option value="1024">중간</option><option value="2048">높음</option></select></label>
 <label>동적 조명<select id="gfxLights"><option value="3">낮음</option><option value="5">중간</option><option value="8">높음</option></select></label>
@@ -355,7 +362,8 @@ body.kpo #rimg{display:none!important}
 <label>빛 번짐<input type="checkbox" id="gfxBloom"></label>
 <label>필름 입자<input type="checkbox" id="gfxGrain"></label>
 <small>실제 프레임은 디스플레이 주사율과 기기 성능에 따라 달라집니다. Esc로 변경을 취소할 수 있습니다.</small>
-<button id="gfxCancel">취소</button><button id="gfxSave">적용하고 돌아가기</button>
+</div>
+<div id="gfxActions"><button id="gfxCancel">취소</button><button id="gfxSave">적용하고 돌아가기</button></div>
 </dialog>
 <button id="labx" type="button" title="Esc로 마우스를 풀고 누르세요">↩ 제어실로</button>
 <div id="hud" class="glow"><b id="st">CORE-13 · 운영자 미등록</b><br><span id="save11" role="status"></span><span id="cnt">단서 0/40</span><br><span id="goal">젖은 발자국을 따라가기</span><br><span id="code">출입 코드 _ _ _ _</span></div>
@@ -3858,13 +3866,13 @@ function showGraphics(){
  if(gfxStart!==null||caught||ended||RG.load||state!=='play')return;
  relKeys();document.exitPointerLock?.();
  $('gfxFPS').value=String(gfx.fps);graphicsForm(gfx);
- $('gfxPanel').showModal();gfxStart=now()
+ $('gfxPanel').showModal();$('gfxOptions').scrollTop=0;gfxStart=now()
 }
 {
  $('gfxBtn').onclick=showGraphics;
  $('gfxPreset').onchange=e=>graphicsForm(quality[e.target.value]||readGraphics());
  for(const k of ['Shadow','Lights','Scale','Bloom','Post','Grain'])$('gfx'+k).onchange=()=>graphicsForm(readGraphics());
- $('gfxCancel').onclick=()=>$('gfxPanel').close();
+ $('gfxClose').onclick=$('gfxCancel').onclick=()=>$('gfxPanel').close();
  $('gfxSave').onclick=()=>{
   applyGraphics(readGraphics());
   try{localStorage.setItem(gfxKey,JSON.stringify(gfx))}catch{}
@@ -3907,10 +3915,10 @@ addEventListener('mousemove',e=>{if(state!=='play'||reading||auto)return;if(docu
 // 터치: 왼쪽 조이스틱, 오른쪽 시점
 const joy={id:null,cx:0,cy:0,x:0,y:0,run:false},lk={id:null,x:0,y:0};
 if(touch){$('tc').style.display='block';$('jh').style.display='block';$('help').style.display='none';
- addEventListener('touchstart',e=>{if(state!=='play')return;for(const t of e.changedTouches){if(t.target.closest('button')||reading)continue;
+ addEventListener('touchstart',e=>{if(gfxStart!==null||state!=='play')return;for(const t of e.changedTouches){if(t.target.closest('button')||reading)continue;
   if(t.clientX<innerWidth*.45&&joy.id===null){joy.id=t.identifier;joy.cx=t.clientX;joy.cy=t.clientY;const b=$('jb');b.style.left=t.clientX+'px';b.style.top=t.clientY+'px';b.style.display='block';$('jh').style.display='none'}
   else if(lk.id===null){lk.id=t.identifier;lk.x=t.clientX;lk.y=t.clientY}}},{passive:true});
- addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){let dx=(t.clientX-joy.cx)/48,dy=(t.clientY-joy.cy)/48;const l=Math.hypot(dx,dy);const rn=!crouch&&(joy.run?l>.86:l>=1);if(rn!==joy.run){joy.run=rn;$('jb').classList.toggle('run',rn)}if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;$('jk').style.transform=`translate(${dx*36}px,${dy*36}px)`}
+ addEventListener('touchmove',e=>{if(gfxStart!==null)return;for(const t of e.changedTouches){if(t.identifier===joy.id){let dx=(t.clientX-joy.cx)/48,dy=(t.clientY-joy.cy)/48;const l=Math.hypot(dx,dy);const rn=!crouch&&(joy.run?l>.86:l>=1);if(rn!==joy.run){joy.run=rn;$('jb').classList.toggle('run',rn)}if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;$('jk').style.transform=`translate(${dx*36}px,${dy*36}px)`}
   if(t.identifier===lk.id&&!auto){yaw-=(t.clientX-lk.x)*.0055;pitch=clamp(pitch-(t.clientY-lk.y)*.0055,-1.3,1.3);lk.x=t.clientX;lk.y=t.clientY}}
   if(e.cancelable)e.preventDefault()},{passive:false});
  const endT=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;joy.run=false;$('jb').classList.remove('run');$('jb').style.display='none';$('jk').style.transform=''}if(t.identifier===lk.id)lk.id=null}};

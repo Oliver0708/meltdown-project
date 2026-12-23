@@ -19,7 +19,7 @@ function elem(tag){
  const o=tag==='canvas'?createCanvas(4,4):{style:{}}
  return Object.assign(o,{style:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,appendChild:noop,append:noop,setAttribute:noop,querySelector:()=>elem('div'),querySelectorAll:()=>[],children:[],dataset:{}})
 }
-const events={},nodes={},document={body:elem('div'),createElement:elem,addEventListener:(k,f)=>events[k]=f,getElementById:id=>nodes[id]??=elem('canvas'),querySelectorAll:()=>[]}
+const events={},nodes={},document={body:elem('div'),createElement:elem,addEventListener(k,f){const prev=events[k];events[k]=(...args)=>{prev?.(...args);f(...args)}},getElementById:id=>nodes[id]??=elem('canvas'),querySelectorAll:()=>[]}
 const context={document,window,innerWidth:1024,innerHeight:768,matchMedia:()=>({matches:touch}),addEventListener:noop,devicePixelRatio:2,navigator:{userAgent:'node'},requestAnimationFrame:noop,setTimeout:noop,location:{search:'?perf=1'},events,assert,advance:n=>ms+=n,performance:{now:()=>ms}}
 Object.assign(window,context)
 const html=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8')
@@ -85,6 +85,16 @@ assert(!grain.material.fragmentShader.includes('c.rgb+=(h')&&!GRAIN0.includes('c
 torchOn=false;autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)
 torchOn=true;hidden={};autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)
 hidden=null;torchLv=1;autoExpo(.1);assert.equal(grain.uniforms.uGain.value,touch?0:.012)
+{
+ const panel=$('gfxPanel')
+ panel.showModal=()=>{};panel.close=()=>panel.onclose();$('gfxBtn').blur=()=>{}
+ for(const button of ['gfxClose','gfxCancel']){
+  const before=now(),previous=gfx
+  showGraphics();assert.notEqual(gfxStart,null);advance(500)
+  $('gfxScale').value='0.75';$(button).onclick()
+  assert.equal(gfxStart,null);assert.equal(now(),before);assert.equal(gfx,previous)
+ }
+}
 if(!touch){
  const panel=$('gfxPanel')
  panel.showModal=()=>{};panel.close=()=>panel.onclose();$('gfxBtn').blur=()=>{}

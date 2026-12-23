@@ -23,7 +23,7 @@
  let EDKEEP=null;
  function ED(){if(!S.ED)S.ED=EDKEEP||newSong();EDKEEP=S.ED;return S.ED}
  window.edClean=function(o){if(!o||typeof o!=='object'||!isArr(o.sec))return undefined;
-  const out={bpm:clamp(+o.bpm||150,60,220),boom:o.boom?1:0,loop:o.loop?1:0,lead:{vol:clamp(+(o.lead&&o.lead.vol)||.5,0,1),wave:['sawtooth','square','triangle','sine'].includes(o.lead&&o.lead.wave)?o.lead.wave:'sawtooth'},prog:PROGS[o.prog]?o.prog:'dark',pad:{vol:clamp(+(o.pad&&o.pad.vol!=null?o.pad.vol:.45),0,1)},sec:[]};
+  const out={bpm:clamp(+o.bpm||150,60,220),boom:o.boom?1:0,loop:o.loop?1:0,lead:{vol:clamp(+(o.lead?.vol??.5),0,1),wave:['sawtooth','square','triangle','sine'].includes(o.lead&&o.lead.wave)?o.lead.wave:'sawtooth'},prog:Object.prototype.hasOwnProperty.call(PROGS,o.prog)?o.prog:'dark',pad:{vol:clamp(+(o.pad&&o.pad.vol!=null?o.pad.vol:.45),0,1)},sec:[]};
   if(o.swing!=null&&isFinite(+o.swing))out.swing=clamp(+o.swing,0,.75);
   if(['mine','light','full','custom'].includes(o.bg))out.bg=o.bg;if(o.bgOn&&typeof o.bgOn==='object'){out.bgOn={};LAYERS.forEach(id=>{if(id!=='bass'&&id!=='drums'&&o.bgOn[id])out.bgOn[id]=1})}
   let tot=0;
@@ -103,41 +103,56 @@
   return h+'</div>'}
  function bgLive(){if(playing()&&PL){PL.sg=buildSong();PL.cur=-1;PL.fired={}}}
  // ── 재생
- function buildSong(){const ed=ED();let b=0;const list=loopSel?[ed.sec[clamp(selI,0,ed.sec.length-1)]]:ed.sec;const sec=list.map(q=>{const x={n:q.n,bars:q.bars,b0:b,ed:q,set:{ON:Object.assign({},bgON(ed),q.on||{})},fx:q.fx>=0?[[0,q.fx]]:null};b+=q.bars;return x});
-  return {name:L('내 곡','My song'),bpm:ed.bpm,loop:loopSel||!!ed.loop,ed:true,boom:!loopSel&&!!ed.boom,sec,total:b}}
+ function buildSong(){const ed=ED();let b=0;const selection=loopSel&&EX?.phase!=='rec';const list=selection?[ed.sec[clamp(selI,0,ed.sec.length-1)]]:ed.sec;const sec=list.map(q=>{const x={n:q.n,bars:q.bars,b0:b,ed:q,set:{ON:Object.assign({},bgON(ed),q.on||{})},fx:q.fx>=0?[[0,q.fx]]:null};b+=q.bars;return x});
+  return {name:L('내 곡','My song'),bpm:ed.bpm,loop:EX?.phase!=='rec'&&(selection||!!ed.loop),ed:true,boom:!selection&&!!ed.boom,sec,total:b}}
  function playing(){return !!(PL&&PL.sg&&PL.sg.ed&&ctx)}
  function play(fromBar){if(playing()){stop();paintAll();return}
   const ed=ED();snap();if(ctx)stop();window.__edKeep=JSON.stringify(Object.assign({},S,{ED:undefined}));S.bpm=ed.bpm;if(ed.swing!=null)S.swing=ed.swing;S.mode='manual';S.chainOn=0;SOLO=null;window.__edBaseON=Object.assign({},S.ON);sync();refresh();
-  toggle();if(!ctx)return;const sg=buildSong();sbT=-1;PL={sg,k:'ed',cur:-1,fired:{},ending:false};
+  toggle();if(!ctx){window.edRestore();return}const sg=buildSong();sbT=-1;PL={sg,k:'ed',cur:-1,fired:{},ending:false};
   const off=clamp(fromBar|0,0,sg.total-1);if(off){const bd=4*60/sg.bpm;t0-=off*bd;stepI=off*STEPS}
   songUI();paintAll()}
  window.edPlay=play;
  // ── 완성곡 파일로 내보내기 (곡을 처음부터 끝까지 재생하며 녹음 → WAV 또는 MP3)
  let EX=null,expOpen=false;
  const fmtName=ext=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return `${L('내 곡','My song')} ${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`};
- function expStart(fmt){if(EX&&EX.phase==='rec')return;if(playing())stop();EX={fmt,L:[],R:[],n:0,phase:'rec'};play(0);if(!ctx||!N){EX=null;render();return}
+ function exportError(){
+  if(EX?.node){EX.node.onaudioprocess=null;EX.node.disconnect()}
+  EX={phase:'err',msg:L('내보내기를 완료하지 못했어요. 곡 길이와 오디오 장치를 확인하세요.','Export failed. Check song length and audio device.')};
+  render()
+ }
+ function expStart(fmt){
+  if(busy())return;
+  if(playing())stop();
+  if(EX?.url)URL.revokeObjectURL(EX.url);
+  REC=null;
+  const job=EX={fmt,L:[],R:[],n:0,phase:'rec'};
+  try{play(0);if(!ctx||!N||!PL?.sg?.ed)throw Error('audio');
   const sp=ctx.createScriptProcessor(4096,2,2),z=ctx.createGain();z.gain.value=0;N.clamp.connect(sp);sp.connect(z).connect(ctx.destination);EX.node=sp;EX.sr=ctx.sampleRate;
   EX.total=PL.sg.total*4*60/PL.sg.bpm+(PL.sg.boom?9:2);
-  sp.onaudioprocess=ev=>{if(!EX||EX.phase!=='rec')return;const b=ev.inputBuffer;EX.L.push(new Float32Array(b.getChannelData(0)));EX.R.push(new Float32Array(b.numberOfChannels>1?b.getChannelData(1):b.getChannelData(0)));EX.n+=b.length;if(EX.n>EX.sr*900)stop()};
-  render()}
- function expFinish(){if(!EX||EX.phase!=='rec')return;EX.phase='enc';try{EX.node&&EX.node.disconnect()}catch(_){}
+  const limit=Math.min(900,Math.floor(512*1024*1024/(EX.sr*16)));
+  if(EX.total>limit){sp.onaudioprocess=null;sp.disconnect();stop();EX={phase:'err',msg:L('이 장치의 녹음 한도는 ','Recording limit on this device · ')+fmtT(limit)};render();return}
+  sp.onaudioprocess=ev=>{if(EX!==job||EX.phase!=='rec')return;const b=ev.inputBuffer;EX.L.push(new Float32Array(b.getChannelData(0)));EX.R.push(new Float32Array(b.numberOfChannels>1?b.getChannelData(1):b.getChannelData(0)));EX.n+=b.length;if(EX.n>EX.sr*(EX.total+15)){exportError();stop()}};render()
+  }catch(_){exportError();if(ctx)stop()}
+ }
+ function expFinish(){try{encodeProject()}catch(_){exportError()}}
+ function encodeProject(){if(!EX||EX.phase!=='rec')return;EX.phase='enc';try{if(EX.node){EX.node.onaudioprocess=null;EX.node.disconnect();EX.node=null}}catch(_){}
   const n=EX.n,sr=EX.sr;if(n<sr*.5){EX={phase:'err',msg:L('녹음이 너무 짧아요','The recording is too short')};render();return}
   const Lc=new Float32Array(n),Rc=new Float32Array(n);let o=0;EX.L.forEach((c,i)=>{Lc.set(c,o);Rc.set(EX.R[i],o);o+=c.length});EX.L=EX.R=null;EX.sec=n/sr;EX.p=0;render();
-  if(EX.fmt==='wav'){setTimeout(()=>{let pk=0;for(let i=0;i<n;i++){const a=Math.abs(Lc[i]),b=Math.abs(Rc[i]);if(a>pk)pk=a;if(b>pk)pk=b}const g=pk>.98?.98/pk:1;
+  if(EX.fmt==='wav'){setTimeout(()=>{try{let pk=0;for(let i=0;i<n;i++){const a=Math.abs(Lc[i]),b=Math.abs(Rc[i]);if(a>pk)pk=a;if(b>pk)pk=b}const g=pk>.98?.98/pk:1;
     const buf=new ArrayBuffer(44+n*4),dv=new DataView(buf),w=(p,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(p+i,s.charCodeAt(i))};
     w(0,'RIFF');dv.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,2,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*4,true);dv.setUint16(32,4,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*4,true);
     const pcm=new Int16Array(buf,44);for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,Lc[i]*g)),y=Math.max(-1,Math.min(1,Rc[i]*g));pcm[i*2]=x<0?x*32768:x*32767;pcm[i*2+1]=y<0?y*32768:y*32767}
-    expDone(new Blob([buf],{type:'audio/wav'}),'wav')},30);return}
+    expDone(new Blob([buf],{type:'audio/wav'}),'wav')}catch(_){exportError()}},30);return}
   const ls=document.getElementById('lamesrc');if(!ls){EX={phase:'err',msg:L('이 브라우저에서는 MP3를 만들 수 없어요','MP3 is not available in this browser')};render();return}
   const src=ls.textContent+`;onmessage=function(e){var d=e.data,lj=(typeof lamejs=='function'&&!lamejs.Mp3Encoder)?new lamejs():lamejs,enc=new lj.Mp3Encoder(2,d.sr,192),n=d.L.length,B=1152,out=[],l=new Int16Array(B),r=new Int16Array(B),peak=0;for(var i=0;i<n;i++){var a=Math.abs(d.L[i]),b=Math.abs(d.R[i]);if(a>peak)peak=a;if(b>peak)peak=b}var g=peak>.98?.98/peak:1;for(var s=0;s<n;s+=B){var m=Math.min(B,n-s);for(var k=0;k<m;k++){var x=d.L[s+k]*g,y=d.R[s+k]*g;l[k]=x<0?x*32768:x*32767;r[k]=y<0?y*32768:y*32767}var buf=enc.encodeBuffer(m<B?l.subarray(0,m):l,m<B?r.subarray(0,m):r);if(buf.length)out.push(new Uint8Array(buf));if((s/B)%200==0)postMessage({p:s/n})}out.push(new Uint8Array(enc.flush()));postMessage({done:out})}`;
-  let wk;try{wk=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){EX={phase:'err',msg:L('이 브라우저에서는 MP3를 만들 수 없어요','MP3 is not available in this browser')};render();return}
+  let wk;try{const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));try{wk=new Worker(url)}finally{URL.revokeObjectURL(url)}}catch(e){EX={phase:'err',msg:L('이 브라우저에서는 MP3를 만들 수 없어요','MP3 is not available in this browser')};render();return}
   wk.onmessage=e=>{if(e.data.p!=null&&EX){EX.p=e.data.p;const b=pane.querySelector('.ed-expbar i');if(b)b.style.width=(EX.p*100)+'%';const t=pane.querySelector('.ed-expp');if(t)t.textContent=Math.round(EX.p*100)+'%'}
    if(e.data.done){wk.terminate();const head=window.mdID3?[mdID3(L('내 곡','My song')+' '+new Date().toISOString().slice(0,10))]:[];expDone(new Blob(head.concat(e.data.done),{type:'audio/mpeg'}),'mp3')}};
-  wk.onerror=()=>{EX={phase:'err',msg:L('MP3를 만드는 중에 문제가 생겼어요','Something went wrong while making the MP3')};render()};
-  wk.postMessage({L:Lc,R:Rc,sr},[Lc.buffer,Rc.buffer])}
+  wk.onerror=()=>{wk.terminate();EX={phase:'err',msg:L('MP3를 만드는 중에 문제가 생겼어요','Something went wrong while making the MP3')};render()};
+  try{wk.postMessage({L:Lc,R:Rc,sr},[Lc.buffer,Rc.buffer])}catch(e){wk.terminate();throw e}}
  function expDone(blob,ext){if(!EX)return;if(EX.url)URL.revokeObjectURL(EX.url);EX.blob=blob;EX.url=URL.createObjectURL(blob);EX.name=fmtName(ext);EX.phase='done';render();try{window.mdAch&&mdAch('mp3')}catch(_){}}
  function expHTML(){if(!expOpen&&!EX)return '';const e=ED(),len=total(e)*4*60/e.bpm+(e.boom?9:2);
-  if(!EX)return `<div class="ed-exp"><b>${L('완성곡을 파일로','Export the whole song')}</b><small>${L('곡을 처음부터 끝까지 재생하면서 녹음해요. 곡 길이만큼 걸려요','The song plays from start to end while it records, so it takes as long as the song')} (≈ ${fmtT(len)})</small>
+  if(!EX)return `<div class="ed-exp"><b>${L('완성곡을 파일로','Export the whole song')}</b><small>${L('반복 설정과 관계없이 전체 곡을 한 번 녹음해요. 녹음 중 정지하면 그 지점까지만 저장돼요','The song plays from start to end while it records, so it takes as long as the song')} (≈ ${fmtT(len)})</small>
    <div class="ed-expb"><button class="vbtn" data-a="exp-mp3">MP3 · 192kbps</button><button class="vbtn" data-a="exp-wav">WAV · ${L('무손실','lossless')}</button><button class="vbtn" data-a="exp-x">${L('닫기','Close')}</button></div></div>`;
   if(EX.phase==='rec')return `<div class="ed-exp on"><b>● ${L('녹음 중','Recording')} <span class="ed-expt">0:00</span> / ${fmtT(EX.total||len)}</b><div class="ed-expbar"><i></i></div><small>${L('끝나면 자동으로 파일을 만들어요. 정지를 누르면 거기까지만 저장해요','A file is made automatically at the end. Press Stop to keep what you have so far')}</small></div>`;
   if(EX.phase==='enc')return `<div class="ed-exp"><b>${EX.fmt==='wav'?'WAV':'MP3'} ${L('만드는 중','encoding')}… <span class="ed-expp">0%</span></b><div class="ed-expbar"><i></i></div><small>${(EX.sec||0).toFixed(1)}${L('초','s')}</small></div>`;
@@ -147,14 +162,95 @@
  // 곡 재생 중에 소리 설정을 통째로 바꾸는 단추를 누르면, 먼저 곡을 멈추고(설정 복원) 그 단추가 동작하게
  document.addEventListener('click',e=>{if(!playing())return;const t=e.target.closest&&e.target.closest('[data-p],[data-mode],#rnd,#undo,#reset,#ls [data-load]');if(t&&!pane.contains(t))stop()},true);
  // 곡 재생이 끝나면(어떻게 끝나든) 재생 전 소리 설정으로 되돌림 — 엔진 stop() 안에서 불림
- window.edRestore=function(){if(EX&&EX.phase==='rec')setTimeout(expFinish,0);const k=window.__edKeep;window.__edKeep=null;window.__edBaseON=null;REC=null;if(!k)return;const e=S.ED;try{S=Object.assign(JSON.parse(k),{ED:e})}catch(_){return}setTimeout(()=>{try{sync();refresh()}catch(_){}paintAll()},0)};
+ window.edRestore=function(){if(EX&&EX.phase==='rec'){const job=EX;setTimeout(()=>{if(EX===job)expFinish()},0)}const k=window.__edKeep;window.__edKeep=null;window.__edBaseON=null;REC=null;if(!k)return;const e=S.ED;try{S=Object.assign(JSON.parse(k),{ED:e})}catch(_){return}setTimeout(()=>{try{sync();refresh()}catch(_){}paintAll()},0)};
  // 곡 끝: 멜트다운으로 끝낼지, 그냥 멈출지 (엔진의 끝 처리 앞에서 불림)
- window.edEnd=function(){if(PL&&PL.sg&&PL.sg.ed&&!PL.sg.boom){PL.ending=true;for(const k in S.ON)S.ON[k]=0;S.ON.lead=0;setTimeout(()=>{try{if(PL&&PL.sg&&PL.sg.ed)stop();paintAll()}catch(e){}},1800);return true}return false};
+ window.edEnd=function(){if(PL&&PL.sg&&PL.sg.ed&&!PL.sg.boom){const ending=PL;PL.ending=true;for(const k in S.ON)S.ON[k]=0;S.ON.lead=0;setTimeout(()=>{try{if(PL===ending)stop();paintAll()}catch(e){}},1800);return true}return false};
  // ── 되돌리기 (편집 전용)
+ // Project files contain stable synth parameters and the arrangement, never playback automation.
+ const busy=()=>EX&&(EX.phase==='rec'||EX.phase==='enc');
+ const projectState=()=>Object.assign(window.__edKeep?JSON.parse(window.__edKeep):{},window.__edKeep?{}:S,{ED:S.ED||EDKEEP});
+ let statusText='',failed=false,dirty=false,slider=null;
+ function status(s,error=false){
+  statusText=s;failed=error;
+  const el=pane.querySelector('.ed-save-state');
+  if(el){el.textContent=s;el.classList.toggle('failed',error)}
+ }
+ window.edDirty=()=>{dirty=true;status(L('저장 중…','Saving…'))};
+ window.edFlush=()=>{
+  try{
+   const data=JSON.stringify(projectState());
+   localStorage.setItem('meltdown-now',data);
+   dirty=false;
+   status(L('자동 저장 · ','Autosaved · ')+new Date().toTimeString().slice(0,8))
+  }catch(_){status(L('자동 저장 실패 · 파일로 저장하세요','Autosave failed · save a file'),true)}
+ };
+ function flushPending(){if(dirty||drag||rs||REC)window.edFlush()}
+ addEventListener('pagehide',flushPending);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPending()});
+ function projectBar(){
+  return `<div class="ed-project"><strong>${L('프로젝트','Project')}</strong>
+   <button class="vbtn" data-a="project-save">${L('파일 저장','Save file')}</button>
+   <button class="vbtn" data-a="project-open">${L('불러오기','Open file')}</button>
+   <span role="status" class="ed-save-state${failed?' failed':''}">${esc(statusText)}</span></div>`
+ }
+ async function saveProject(){
+  try{
+   ED();
+   const data=new Blob([JSON.stringify({format:'project-meltdown',version:1,state:projectState()})],{type:'application/json'});
+   const filename=fmtName('meltdown.json').replace('.meltdown.json','-'+String(new Date().getSeconds()).padStart(2,'0')+'.meltdown.json');
+   if(data.size>4*1024*1024)throw Error('size');if(typeof DL!=='undefined'&&DL){await DL.save({filename,data});return}
+   const link=document.createElement('a'),url=URL.createObjectURL(data);
+   try{link.href=url;link.download=filename;document.body.appendChild(link);link.click()}
+   finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+  }catch(_){toast(L('프로젝트를 저장하지 못했어요','Project save failed'))}
+ }
+ function parseProject(text){
+  const doc=JSON.parse(text),s=doc.state,e=s?.ED;
+  if(doc.format!=='project-meltdown'||doc.version!==1||!Array.isArray(e?.sec)||!e.sec.length||e.sec.length>MAXSEC||
+     !Number.isFinite(e.bpm)||e.bpm<60||e.bpm>220||!Array.isArray(s.D)||!Array.isArray(s.B)||
+     e.sec.some(q=>!q||!Number.isInteger(q.bars)||q.bars<1||q.bars>MAXBARS||
+      !Array.isArray(q.D)||!Array.isArray(q.B)||!Array.isArray(q.L)||
+      q.L.some(n=>!Array.isArray(n)||n.length<3||!n.every(Number.isFinite)))||total(e)>MAXTOTAL)throw Error('format');
+  const result=clean(s);
+  if(!result?.ED||result.ED.sec.length!==e.sec.length||result.ED.sec.some((q,i)=>
+   ['D','B','L'].some(k=>q[k].length!==e.sec[i][k].length)))throw Error('incomplete');
+  return result
+ }
+ function openProject(){
+  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
+  input.onchange=async()=>{
+   const f=input.files[0];if(!f)return;
+   try{
+    if(f.size>4*1024*1024)throw Error('size');
+    const next=parseProject(await f.text());
+    if(busy()||!confirm(L('현재 작업을 바꿀까요? 편집에서 되돌릴 수 있어요.','Replace your work? You can undo this.')))return;
+    if(ctx)stop();
+    hist(true);applyEdit({state:next,index:0})
+   }catch(_){toast(L('프로젝트 형식 또는 용량을 확인하세요 (최대 4MB)','Check file format or size (4 MB max)'))}
+  };
+  input.click()
+ }
  const HIS=[],RED=[];
- function hist(){HIS.push(JSON.stringify(ED()));if(HIS.length>80)HIS.shift();RED.length=0}
- function undo(){if(!HIS.length){toast(L('더 되돌릴 게 없어요','Nothing to undo'));return}RED.push(JSON.stringify(ED()));S.ED=JSON.parse(HIS.pop());render();remember();if(playing()&&PL)PL.sg=buildSong()}
- function redo(){if(!RED.length)return;HIS.push(JSON.stringify(ED()));S.ED=JSON.parse(RED.pop());render();remember();if(playing()&&PL)PL.sg=buildSong()}
+ function snapshot(full){return JSON.stringify({index:selI,...(full?{state:projectState()}:{song:ED()})})}
+ function hist(full=false){HIS.push(snapshot(full===true));if(HIS.length>80)HIS.shift();RED.length=0}
+ function resetTools(){
+  drag=null;rs=null;dragI=-1;slider=null;REC=null;SEL.clear();selMode=false;cvState=null
+ }
+ function applyEdit(data){
+  resetTools();selI=data.index;
+  if(data.state){S=data.state;SOLO=null;loopSel=false;sync()}
+  else S.ED=data.song;
+  EDKEEP=S.ED;render();remember()
+ }
+ function historyStep(from,to){
+  if(!from.length||busy())return;
+  const data=JSON.parse(from.pop());
+  if(playing()||(data.state&&ctx))stop();
+  to.push(snapshot(!!data.state));applyEdit(data)
+ }
+ function undo(){historyStep(HIS,RED)}
+ function redo(){historyStep(RED,HIS)}
+
  // ── 화면
  let CLIP=null,cvState=null,selMode=false,selQ=null;const SEL=new Set();
  function selOf(){const q=sec();if(selQ!==q){SEL.clear();selQ=q}return SEL}
@@ -170,9 +266,14 @@
   g.globalAlpha=.35;const B=q.B.length?q.B:[S.B];for(let c=0;c<steps;c++){const v=B[Math.floor(c/STEPS)%B.length][c%STEPS];if(v>=0)g.fillRect(c/steps*W,H-4-v,Math.max(1,W/steps),1.5)}
   g.globalAlpha=.3;const D=q.D.length?q.D:[S.D];for(let c=0;c<steps;c++){if(D[Math.floor(c/STEPS)%D.length][0][c%STEPS])g.fillRect(c/steps*W,H-2,1,2)}
   const url=cv.toDataURL();if(TH.size>200)TH.clear();TH.set(key,url);return url}
- function render(){const ez=!!(window.mdEasy&&window.mdEasy());pane.classList.toggle('ed-ez',ez);pane.classList.toggle('ed-pro',!ez);if(ez)renderEasy();else renderPro()}
+ function render(){const ez=!!(window.mdEasy&&window.mdEasy());pane.classList.toggle('ed-ez',ez);pane.classList.toggle('ed-pro',!ez);if(ez)renderEasy();else renderPro();
+  if(EX?.phase==='rec'){
+   pane.querySelectorAll('button,input,select').forEach(el=>{if(el.dataset.a!=='play'&&el.dataset.a!=='project-save')el.disabled=true});
+   pane.querySelectorAll('canvas,.ed-blk').forEach(el=>el.inert=true)
+  }
+ }
  function renderPro(){const e=ED();
-  pane.innerHTML=`
+  pane.innerHTML=`${projectBar()}
   <div class="ed-top">
    <button class="vbtn ed-play" data-a="play">${playing()?'■ '+L('정지','Stop'):'▶ '+L('곡 재생','Play song')}</button>
    <button class="vbtn ed-lsel${loopSel?' on':''}" data-a="loopsel" title="${L('고른 구간만 계속 반복해서 들으며 편집','Loop only the selected section while you edit')}">⟳ ${L('이 구간만','This section')}</button>
@@ -274,7 +375,7 @@
   const grp=(f,title,extra)=>{const now=ezNow(q,f),hand=!now&&(f==='d'?q.D.length:f==='b'?q.B.length:f==='m'?q.L.length:q.auto.lever);
    return `<div class="ez-g"><b>${title}</b><div class="ez-cards">${C[f].map(([k,t])=>`<button class="ez-card${now===k?' on':''}" data-ez="${f}:${k}">${t}</button>`).join('')}${extra||''}</div>${hand?`<small class="ez-hand">✎ ${L('전문가 모드에서 직접 고친 상태예요. 카드를 누르면 새로 바뀌어요','Edited by hand in expert mode. Pick a card to replace it')}</small>`:''}</div>`};
   const grpS=(f,title,list)=>`<div class="ez-g"><b>${title}</b><div class="ez-cards">${list.map(([k,t])=>`<button class="ez-card${(q[f]||'none')===k?' on':''}" data-${f}="${k}">${t}</button>`).join('')}</div></div>`;
-  pane.innerHTML=`<div class="ez">
+  pane.innerHTML=`${projectBar()}<div class="ez">
   <div class="ez-top">
    <button class="vbtn ed-play ez-big" data-a="play">${playing()?'■ '+L('정지','Stop'):'▶ '+L('곡 재생','Play song')}</button>
    <button class="vbtn ed-lsel${loopSel?' on':''}" data-a="loopsel" title="${L('고른 구간만 계속 반복해서 들으며 편집','Loop only the selected section while you edit')}">⟳ ${L('이 구간만','This section')}</button>
@@ -404,6 +505,8 @@
  function changed(quick){drawCanvas();if(!quick){remember();if(playing()&&PL)PL.sg=Object.assign(buildSong(),{})}}
  // 버튼·입력
  pane.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],[data-inst],[data-col],[data-lay],[data-nlen],[data-bg],[data-bgl],.ed-blk');if(!t)return;const e2=ED(),q=sec(),a=t.dataset.a;
+  if(a==='project-save'){saveProject();return}
+  if(a==='project-open'){if(!busy())openProject();else toast(L('내보내기가 끝난 뒤 열어 주세요','Wait until export finishes'));return}
   if(t.dataset.bg){if((e2.bg||'mine')!==t.dataset.bg){hist();e2.bg=t.dataset.bg;if(e2.bg==='custom'&&!e2.bgOn)e2.bgOn={drone:1};try{snd('key')}catch(_){}render();remember();bgLive()}return}
   if(t.dataset.bgl){hist();const id=t.dataset.bgl;e2.bgOn=e2.bgOn||{};if(e2.bgOn[id])delete e2.bgOn[id];else e2.bgOn[id]=1;render();remember();bgLive();return}
   if(t.classList.contains('ed-blk')&&!e.target.classList.contains('ed-rs')){selI=+t.dataset.i;try{snd('key')}catch(_){}if(loopSel&&playing()&&PL){PL.sg=buildSong();PL.cur=-1;PL.fired={}}render();return}
@@ -411,16 +514,16 @@
   if(t.dataset.a==='gopro'){const c=document.getElementById('vModeChip');c&&c.click();return}
   if(t.dataset.inst){inst=t.dataset.inst;render();return}
   if(t.dataset.nlen){nlen=+t.dataset.nlen;render();return}
-  if(t.dataset.col!=null){q.c=+t.dataset.col;render();remember();return}
-  if(t.dataset.lay){const id=t.dataset.lay;q.on=q.on||{};const cur=id in q.on?q.on[id]:null;if(cur==null)q.on[id]=1;else if(cur===1)q.on[id]=0;else delete q.on[id];if(!Object.keys(q.on).length)q.on=null;render();remember();return}
+  if(t.dataset.col!=null){hist();q.c=+t.dataset.col;render();remember();return}
+  if(t.dataset.lay){hist();const id=t.dataset.lay;q.on=q.on||{};const cur=id in q.on?q.on[id]:null;if(cur==null)q.on[id]=1;else if(cur===1)q.on[id]=0;else delete q.on[id];if(!Object.keys(q.on).length)q.on=null;render();remember();return}
   if(a==='play'){play(0);return}
   if(a==='selmode'){selMode=!selMode;render();return}
   if(a==='sall'){const SS=selOf();q.L.forEach(n=>SS.add(n));render();return}
   if(a==='sdel'){selDel();return}if(a==='sdup'){selDup();return}
   if(a==='copy'){CLIP=JSON.parse(JSON.stringify(q));toast(L('구간을 복사했어요','Section copied')+': '+q.n);return}
-  if(a==='exp'){expOpen=!expOpen||!!EX;if(EX&&EX.phase!=='rec'&&EX.phase!=='enc'){EX=null;expOpen=true}render();return}
+  if(a==='exp'){expOpen=!expOpen||!!EX;if(EX&&EX.phase!=='rec'&&EX.phase!=='enc'){if(EX.url)URL.revokeObjectURL(EX.url);EX=null;expOpen=true}render();return}
   if(a==='exp-mp3'||a==='exp-wav'){expStart(a==='exp-wav'?'wav':'mp3');return}
-  if(a==='exp-x'){if(EX&&EX.url)URL.revokeObjectURL(EX.url);EX=null;expOpen=false;render();return}
+  if(a==='exp-x'){if(busy())return;if(EX&&EX.url)URL.revokeObjectURL(EX.url);EX=null;expOpen=false;render();return}
   if(a==='exp-save'){if(!EX||!EX.blob)return;(async()=>{if(typeof DL!=='undefined'&&DL){try{await DL.save({filename:EX.name,data:EX.blob});toast(L('저장했어요','Saved'))}catch(err){toast(err&&err.code==='declined'?L('저장을 취소했어요','Save cancelled'):L('여기서는 저장이 막혀 있어요. 플레이어 메뉴(⋮)의 다운로드를 눌러 보세요','Saving is blocked here. Try Download in the player menu (⋮)'))}return}const x=document.createElement('a');x.href=EX.url;x.download=EX.name;document.body.appendChild(x);x.click();x.remove();toast(L('다운로드 폴더를 확인해 보세요','Check your downloads folder'))})();return}
   if(a==='loopsel'){loopSel=!loopSel;if(playing()){stop();play(0)}else render();return}
   if(a==='tup'||a==='tdn'){hist();const d=a==='tup'?1:-1;if(inst==='lead'){if(q.L.some(n=>n[1]+d<0||n[1]+d>=LEADROWS)){toast(L('더 옮길 수 없어요','Can not move further'));HIS.pop();return}q.L.forEach(n=>n[1]+=d)}else{const B=q.B.length?q.B:[S.B.slice()];if(B.some(b=>b.some(v=>v>=0&&(v+d<0||v+d>=BASSROWS)))){toast(L('더 옮길 수 없어요','Can not move further'));HIS.pop();return}q.B=B.map(b=>b.map(v=>v<0?v:v+d))}changed();return}
@@ -440,9 +543,9 @@
   if(a==='clrdrums'){hist();q.D=[[0,1,2,3].map(()=>Array(16).fill(0))];changed();return}
   if(a==='cpdrums'){hist();q.D=[S.D.map(r=>r.slice())];changed();return}
   if(a==='clrlane'){hist();delete q.auto[lane];render();remember();return}
-  if(a==='rec'){if(REC){REC=null;render();remember();return}REC={lane,sec:null,last:null};if(!playing()){let b=0;for(let i=0;i<selI;i++)b+=e2.sec[i].bars;play(b)}render();toast(L('재생하면서 손잡이를 돌려 보세요. 다시 누르면 기록이 멈춰요.','Move the knob while it plays. Tap again to stop recording.'));return}});
+  if(a==='rec'){if(busy())return;if(REC){REC=null;render();remember();return}hist();REC={lane,sec:null,last:null};if(!playing()){let b=0;for(let i=0;i<selI;i++)b+=e2.sec[i].bars;play(b)}render();toast(L('재생하면서 손잡이를 돌려 보세요. 다시 누르면 기록이 멈춰요.','Move the knob while it plays. Tap again to stop recording.'));return}});
  pane.addEventListener('change',e=>{const t=e.target;if(t.dataset.chb!=null){const q=sec(),b=+t.dataset.chb;hist();q.ch=q.ch&&q.ch.length===q.bars?q.ch:Array.from({length:q.bars},(_,i)=>q.ch&&Number.isInteger(q.ch[i])?q.ch[i]:null);q.ch[b]=t.value===''?null:+t.value;if(q.ch.every(v=>v==null))q.ch=null;reChord([q]);render();remember();if(playing()&&PL)PL.sg=buildSong();return}
-  const a=t.dataset.a;if(!a)return;const e2=ED(),q=sec();if(a!=='lane'&&a!=='bars')hist();
+  const a=t.dataset.a;if(!a)return;const e2=ED(),q=sec();if(['lvol','pvol','swing'].includes(a)){slider=null;render();return}if(a!=='lane'&&a!=='bars')hist();
   if(a==='prog'){e2.prog=t.value;reChord(e2.sec)}
   else if(a==='pd'){q.pd=t.value}else if(a==='tr'){q.tr=t.value}
   else if(a==='paste'){const part=t.value;t.value='';if(!part){HIS.pop();return}if(!CLIP){HIS.pop();toast(L('먼저 가져올 구간에서 복사를 눌러 주세요','Press Copy on the section you want first'));return}const C=JSON.parse(JSON.stringify(CLIP));
@@ -456,14 +559,19 @@
   else if(a==='bars'){const nb=clamp(Math.round(+t.value||4),1,MAXBARS);if(total(e2)-q.bars+nb>MAXTOTAL){t.value=q.bars;return}hist();q.bars=nb;if(q.ch)q.ch=q.ch.slice(0,nb);q.L=q.L.filter(n=>n[0]<nb*STEPS).map(n=>[n[0],n[1],Math.min(n[2],nb*STEPS-n[0]),n[3]])}
   else if(a==='wave'){e2.lead.wave=t.value}else if(a==='lane'){lane=t.value;if(REC)REC.lane=lane}
   render();remember();if(playing()&&PL)PL.sg=buildSong()});
- pane.addEventListener('input',e=>{const a=e.target.dataset.a;if(a==='lvol'){ED().lead.vol=+e.target.value;remember()}
+ pane.addEventListener('input',e=>{const a=e.target.dataset.a;if(['lvol','pvol','swing'].includes(a)&&slider!==e.target){hist();slider=e.target}if(a==='lvol'){ED().lead.vol=+e.target.value;remember()}
   else if(a==='pvol'){const ed=ED();ed.pad=ed.pad||{};ed.pad.vol=+e.target.value;remember()}
   else if(a==='swing'){const ed=ED();ed.swing=+e.target.value;if(playing())S.swing=ed.swing;const o=pane.querySelector('.ed-swv');if(o)o.textContent=Math.round(ed.swing/.75*100)+'%';remember()}});
  // 타임라인 길이 끌기 · 순서 바꾸기
  let rs=null;
- pane.addEventListener('pointerdown',e=>{const h=e.target.closest('.ed-rs');if(!h)return;e.stopPropagation();e.preventDefault();const i=+h.dataset.rs,q=ED().sec[i],blk=h.parentElement;rs={i,x0:e.clientX,b0:q.bars,pxb:blk.offsetWidth/q.bars};h.setPointerCapture(e.pointerId);snap()},true);
- pane.addEventListener('pointermove',e=>{if(!rs)return;const e2=ED(),q=e2.sec[rs.i],nb=clamp(Math.round(rs.b0+(e.clientX-rs.x0)/rs.pxb),1,MAXBARS);if(nb!==q.bars&&total(e2)-q.bars+nb<=MAXTOTAL){q.bars=nb;selI=rs.i;render()}},true);
- pane.addEventListener('pointerup',()=>{if(rs){rs=null;remember();if(playing()&&PL)PL.sg=buildSong()}},true);
+ pane.addEventListener('pointerdown',e=>{const h=e.target.closest('.ed-rs');if(!h)return;e.stopPropagation();e.preventDefault();const i=+h.dataset.rs,q=ED().sec[i],blk=h.parentElement;rs={i,x0:e.clientX,b0:q.bars,pxb:blk.offsetWidth/q.bars};h.setPointerCapture(e.pointerId);hist()},true);
+ pane.addEventListener('pointermove',e=>{if(!rs)return;const e2=ED(),q=e2.sec[rs.i],nb=clamp(Math.round(rs.b0+(e.clientX-rs.x0)/rs.pxb),1,MAXBARS);if(nb!==q.bars&&total(e2)-q.bars+nb<=MAXTOTAL){q.bars=nb;selI=rs.i;const blk=e.target.closest('.ed-blk');if(blk)blk.style.flexGrow=nb}},true);
+ function finishResize(){if(rs){const q=ED().sec[rs.i];if(q.bars===rs.b0)HIS.pop();else{
+  q.L=q.L.filter(n=>n[0]<q.bars*STEPS).map(n=>[n[0],n[1],Math.min(n[2],q.bars*STEPS-n[0]),n[3]]);
+  if(q.ch)q.ch=q.ch.slice(0,q.bars);remember();if(playing()&&PL)PL.sg=buildSong()
+ }rs=null;render()}}
+ pane.addEventListener('pointerup',finishResize,true);
+ pane.addEventListener('pointercancel',finishResize,true);
  let dragI=-1;
  pane.addEventListener('dragstart',e=>{const b=e.target.closest('.ed-blk');if(!b)return;dragI=+b.dataset.i;try{e.dataTransfer.setData('text/plain',String(dragI))}catch(_){}});
  pane.addEventListener('dragover',e=>{if(dragI>=0&&e.target.closest('.ed-blk'))e.preventDefault()});
@@ -478,6 +586,10 @@
   const cv=pane.querySelector('.ed-cv');if(cv&&cvState&&cvState.kind!=='auto'){const x=sg.sec[PL.cur];if(x&&x.ed===sec()){const local=(bar-x.b0)*STEPS;let m=cv.parentElement.querySelector('.ed-cph');if(!m){m=document.createElement('i');m.className='ed-cph';cv.parentElement.appendChild(m)}m.style.left=(cvState.ox+local*cvState.cw-cv.parentElement.scrollLeft)+'px';m.style.display='block'}else{const m=cv.parentElement.querySelector('.ed-cph');if(m)m.style.display='none'}}})();
  // 탭 연결
  addEventListener('keydown',e=>{if(!document.body.classList.contains('ed-on')||pane.hidden)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(m&&(k==='s'||k==='o')){
+   e.preventDefault();e.stopImmediatePropagation();
+   if(!e.repeat&&!busy()){if(k==='s')saveProject();else openProject()}return
+  }
   if(m&&k==='z'){e.preventDefault();e.stopImmediatePropagation();e.shiftKey?redo():undo();return}if(m&&k==='y'){e.preventDefault();e.stopImmediatePropagation();redo();return}
   if(!(window.mdEasy&&window.mdEasy())&&view==='notes'&&inst==='lead'){const SS=selOf();
    if(m&&k==='a'){e.preventDefault();e.stopImmediatePropagation();sec().L.forEach(n=>SS.add(n));render();return}
@@ -495,8 +607,8 @@
  function lvlSync(){if(!(window.mdEasy&&window.mdEasy()))return;if(view==='auto'){view='notes';if(REC)REC=null}zoom=1;nlen=1;follow=true}
  document.addEventListener('md-lvl',()=>{
   lvlSync();if(pane.hidden)return;
-  drag=null;rs=null;dragI=-1;
-  render();
+  if(rs)finishResize();if(drag||REC)remember();
+  resetTools();render();
   const body=document.getElementById('vBody');if(body)body.scrollTop=0;
   requestAnimationFrame(()=>{if(!pane.hidden)drawCanvas()})
  });

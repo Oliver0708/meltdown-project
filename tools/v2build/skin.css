@@ -1340,3 +1340,15 @@ body.crt-lite .mon-glass::before{display:none}
 .ed-bgl{flex-basis:100%;margin-top:2px}
 /* 조작줄: '출력 (자동)'이 '출력 (자 / 동)'으로 끊기지 않게 */
 #vLvL{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* Project and transport controls share the same rows in both editor modes. */
+#p-edit .ed-project{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:8px 10px;margin-bottom:10px;background:rgba(0,0,0,.5);border:1px solid var(--vline);border-left:3px solid var(--acc);flex:none}
+#p-edit .ed-project strong{font:700 13px var(--mono);letter-spacing:.08em;color:var(--acc)}
+#p-edit .ed-project .vbtn{min-height:34px;font-size:13px}
+#p-edit .ed-save-state{margin-inline-start:auto;font:12px/1.6 var(--mono);font-variant-numeric:tabular-nums}
+#p-edit .ed-save-state.failed{color:#ffa885}
+#p-edit :is(.ed-hint,.ed-keys,.ed-bgh){font-size:12px;opacity:.88;line-height:1.65;overflow-wrap:anywhere}
+#p-edit .ed-keys{margin:6px 0}
+#p-edit .ed-secbar,#p-edit .ed-tools{padding-block:5px;gap:8px}
+#p-edit :is(button,select,input):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:540px){#p-edit .ed-save-state{width:100%}#p-edit .ed-project{gap:5px}#p-edit .ed-project .vbtn{min-height:40px}}

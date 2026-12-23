@@ -29,3 +29,36 @@ for(let i=0;i<4;i++){
  assert(!pane.innerHTML.includes('class="m"'))
 }
 console.log('PASS generated 36 bars, switched editor four times with all sections intact')
+
+// Run the same file parser, history, autosave and export planner used in the pane.
+const runner=js.replace('window.edShow=function()',`
+ window.check={parseProject,projectState,hist,applyEdit,undo,redo,
+  plan(rec){loopSel=true;EX=rec?{phase:'rec'}:null;return buildSong()},
+  status:()=>statusText};
+ window.edShow=function()`)
+h.clean=s=>({...s,ED:h.edClean(s.ED)})
+h.ctx=null;h.sync=noop;h.SOLO=null
+vm.runInNewContext(runner,h)
+h.edShow()
+const api=h.check
+const payload={format:'project-meltdown',version:1,state:JSON.parse(JSON.stringify(api.projectState()))}
+payload.state.ED.lead.vol=0
+payload.state.ED.loop=1
+payload.state.root=4
+const imported=api.parseProject(JSON.stringify(payload))
+assert.equal(imported.ED.lead.vol,0)
+assert.throws(()=>api.parseProject('{'))
+assert.throws(()=>api.parseProject(JSON.stringify({...payload,version:2})))
+assert.throws(()=>api.parseProject(JSON.stringify({...payload,state:{ED:{sec:[]}}})))
+api.hist(true);api.applyEdit({state:imported,index:0})
+api.undo();assert.equal(h.S.root,0);assert.deepEqual(JSON.parse(JSON.stringify(h.S.ED)),JSON.parse(song))
+api.redo();assert.equal(h.S.root,4);assert.equal(h.S.ED.lead.vol,0)
+assert.equal(api.plan(true).total,36);assert.equal(api.plan(true).loop,false)
+assert.equal(api.plan(false).loop,true)
+h.__edKeep=JSON.stringify({root:4});h.S.root=9
+let draft
+h.localStorage.setItem=(key,data)=>{if(key==='meltdown-now')draft=JSON.parse(data)}
+h.edFlush();assert.equal(draft.root,4);assert.equal(draft.ED.sec.length,6)
+h.localStorage.setItem=()=>{throw Error('quota')}
+h.edFlush();assert.match(api.status(),/저장 실패/)
+console.log('PASS project validation, import undo/redo, stable autosave, quota error and full export')

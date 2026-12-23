@@ -259,6 +259,7 @@ s=s.replace(_a,"navigator.share({title:window.MD_LANG==='ko'?'멜트다운 리�
 def _r(a,b):
   global s
   assert s.count(a)==1,('song share',a[:50]);s=s.replace(a,b)
+_r("let memT=0;function remember(){clearTimeout(memT);memT=setTimeout(()=>{updLink();try{localStorage.setItem('meltdown-now',JSON.stringify(S))}catch(e){}},300)}","let memT=0;function remember(){window.edDirty?.();clearTimeout(memT);memT=setTimeout(()=>{updLink();if(window.edFlush)return window.edFlush();try{localStorage.setItem('meltdown-now',JSON.stringify(S))}catch(e){}},300)}")
 _r("<button class=\"btn\" data-load=\"${i}\">불러오기</button><button class=\"btn\" data-del=\"${i}\">삭제</button>","<button class=\"btn\" data-load=\"${i}\">불러오기</button><button class=\"btn\" data-link=\"${i}\">링크</button><button class=\"btn\" data-del=\"${i}\">삭제</button>")
 _r("$('ls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=saved();","$('ls').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=saved();  if(b.dataset.link){const it=a[b.dataset.link],keep=S;let t='';try{S=clean(it.s)||keep;t=await packState()}catch(e2){}S=keep;if(t){shareLink(SITE+'#r='+t+'&n='+encodeURIComponent(it.n.slice(0,40)));if(window.mdAch)mdAch('share')}return}")
 _r("function shareLink(){const url=LINK;","function shareLink(u){const url=typeof u==='string'?u:LINK;")

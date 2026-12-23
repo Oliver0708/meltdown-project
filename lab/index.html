@@ -16,6 +16,12 @@
   const out={v:1,zone:x.zone,time:x.time,status:x.status,level:x.level,lockers:x.lockers,
    read:[...new Set(x.read)],archive:[...new Set([...x.archive,...x.read])]};
   for(const k of flags)out[k]=x[k];
+  // Alpha 12 has no ending ID. Bit 4 preserves the legacy completion without guessing the ending.
+  out.ledger=Number.isInteger(x.ledger)&&x.ledger>=0&&x.ledger<32?x.ledger:0;
+  if(x.complete&&!out.ledger)out.ledger=16;
+  out.second=!!out.ledger&&x.second===true;
+  out.heard=Number.isInteger(x.heard)&&x.heard>=0&&x.heard<=255?x.heard:0;
+  if([0,1,2].includes(x.channel))out.channel=x.channel;
   return out
  }
  function read(){
@@ -220,7 +226,21 @@ body.kpo #tc .run,body.kpo #tc .lite,body.kpo #tc .duck,body.kpo #tc .bag{visibi
 #fail p{color:#b98c86;max-width:30em}
 #flash{position:fixed;inset:0;z-index:24;pointer-events:none;background:#3a0000;opacity:0}
 #pick{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:16;display:none;opacity:0;transition:opacity 1s;flex-direction:column;gap:10px;width:min(360px,calc(100% - 32px))}
-#pick button{text-align:left}
+#pick button{text-align:left;min-height:44px}
+#pick{max-height:75dvh;overflow-y:auto;touch-action:pan-y}
+#p3{border-color:#cca96a;color:#f2d49c;background:#241d10}
+#p3[hidden]{display:none}
+#trace13{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:15%;width:max-content;max-width:74vw;text-align:center;background:#040b0ada;border-left:2px solid #b09a68;padding:5px 12px;letter-spacing:1px;color:#c6d6c8;font-size:13px;opacity:0;transition:opacity .65s;pointer-events:none}
+#coda13{color:var(--stamp);font-size:13px;letter-spacing:1px;min-height:1.6em;opacity:0;transition:opacity 2s}
+#end,#fail,#term .box{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain}
+#end>*,#fail>*{flex-shrink:0}
+@media(max-height:520px){
+ #end,#fail{padding:14px;gap:8px;justify-content:flex-start}
+ #end h1,#fail h1{font-size:24px}
+ #pick{top:50%;transform:translate(-50%,-50%);max-height:94dvh;gap:5px;background:#020704f5;padding:8px}
+ #pick button{font-size:14px;padding:6px 12px}
+}
+@media(prefers-reduced-motion:reduce){#trace13,#coda13{transition:none}}
 #load{position:fixed;inset:0;z-index:23;background:#000;display:none;opacity:0;transition:opacity .2s;align-items:flex-end;justify-content:flex-start;padding:0 0 9vh 7vw;pointer-events:none}
 #load .lw{display:flex;flex-direction:column;gap:12px}
 #lname{color:#6f9a7a;font-size:14px;letter-spacing:.12em}
@@ -379,9 +399,9 @@ body.kpo #rimg{display:none!important}
 
 <div id="flash"></div>
 <div id="fail"><h1>신호 끊김</h1><p id="fp">운영자 신호가 끊겼습니다.</p><button id="retry">다시 일어서기</button></div>
-<div id="pick"><button id="p0">지시대로 입력한다</button><button id="p1">부호 하나를 고쳐서 입력한다</button><button id="p2">아무것도 입력하지 않는다</button></div>
+<div id="trace13"></div><div id="pick"><button id="p0">지시대로 입력한다</button><button id="p1">부호 하나를 고쳐서 입력한다</button><button id="p2">아무것도 입력하지 않는다</button><button hidden id="p3">두 장을 포개 퇴실을 찍는다</button></div>
 <div id="load"><div class="lw"><div id="lname"></div><div class="lt"><div id="lbar"></div></div></div></div>
-<div id="end"><div id="receipt"></div><h1>PROJECT MELTDOWN</h1><p id="ep"></p>
+<div id="end"><div id="receipt"></div><h1>PROJECT MELTDOWN</h1><p id="ep"></p><div id="coda13"></div>
  <div class="b"><button id="again">처음부터 다시</button><button id="stay">계속 둘러보기</button><button id="back">제어실로 돌아가기</button></div></div>
 
 <div id="book"><div class="bk"><div class="bl"><div class="bhd">현장 수첩 <span id="folio"></span></div><div id="bn"></div></div><div class="br"><div id="bmeta"></div><div id="bt"></div><img id="bimg" alt="" style="display:none"><div id="bback" hidden></div><button type="button" id="bflip" hidden>사진 뒤집기</button><div id="bx"></div><div id="btrace"></div><div id="bmh">내 메모</div><div id="bm"></div><div id="threads"></div></div><div class="bf"><span id="bh">J 또는 ESC로 닫기 · ↑↓ 넘기기</span><button id="bc">닫기</button></div></div></div><div id="btoast"></div>
@@ -3040,6 +3060,7 @@ function updateEntity(t,dt){
  else if(!EN.watch&&!EN.sweep&&(EN.st==='patrol'||EN.st==='search')&&!caught&&t>EN.epNext){EN.ep=3+Math.random()*2.5;EN.epNext=t+14+Math.random()*14;EN.epK=Math.random();EN.voiceT=t+EN.ep+1;eSob()}
  if(EN.watch&&EN.st==='patrol')spd=EN.watch.stepping?1.42:0;
  if(EN.keyGrace>0)spd=Math.min(spd,1.35);
+ spd=pace13(t,dt,d,lo,lk,spd);
  if(caught||still)spd=0;
  let moved=0;if(EN.path.length&&spd>0){const [tx,tz]=EN.path[0];const ex=tx-EN.x,ez=tz-EN.z,el=Math.hypot(ex,ez);if(el<.15){EN.path.shift()}else{const m=Math.min(el,spd*dt),nx=EN.x+ex/el*m,nz=EN.z+ez/el*m;
    if(lockerBlocked(nx,nz)||crossesLocker(EN.x,EN.z,nx,nz)){
@@ -3099,7 +3120,7 @@ function updateEntity(t,dt){
   {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.02:.1)+gait.run*.1+impact*.09+stumP*.2+eK*(.38+sob*.03)+.07+EN.duckK*.26;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
   if(!stut&&!caught){const bk=1-Math.exp(-adt*(chG?16:11));EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev;r.x=o[i*3]+(r.x-o[i*3])*bk;r.y=o[i*3+1]+(r.y-o[i*3+1])*bk;r.z=o[i*3+2]+(r.z-o[i*3+2])*bk})}
   operatorFeet();operatorCables()}
- if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);eStepSound();
+ if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);if(t>=shift13.quiet||d<=6||hidden||EN.st!=='chase')eStepSound();
   if(hidden&&d<7){
    const side=(EN.x-P.x)*Math.cos(yaw)-(EN.z-P.z)*Math.sin(yaw);
    const el=$('footfall');el.textContent=(side<-.9?'‹  ':'')+(hidden.desk?'바닥의 울림':'철판의 떨림')+(side>.9?'  ›':'');
@@ -3119,9 +3140,11 @@ function updateEntity(t,dt){
 }
 // 폰 진동: 지원하는 기기(주로 안드로이드)에서만, 짧고 무겁게. 잡힐 때, 그것에게 들켰을 때, 먼 충격, 정전
 function haptic(p){if(!touch||!navigator.vibrate)return;try{navigator.vibrate(p)}catch(e){}}
-function catchPlayer(t){leaveHide(true);setCrouch(false);caught=true;caughtT=t;haptic([90,40,240]);stinger();eScreamClose();squelch();shock=1.2;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
+function catchPlayer(t){
+ CT.take=hidden?2:(shift13.channel+shift13.deaths)%2;shift13.deaths++;
+ $('trace13').style.opacity=0;leaveHide(true);setCrouch(false);caught=true;caughtT=t;haptic([90,40,240]);if(CT.take===0){stinger();eScreamClose();squelch()}else if(CT.take===1){eCrack();squelch()}else{eCrack();eScreamClose()}shock=CT.take===0?1.2:.65;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
  ctStart();
- setTimeout(()=>{$('fp').textContent=`운영자 신호가 끊겼습니다. 찾은 단서 ${clueN()}/${clueAll().length}개는 그대로 남아 있어요.`;$('fail').style.display='flex';if(!touch)$('retry').focus()},2900)}
+ setTimeout(()=>{$('fp').textContent=`${['운영자 신호가 끊겼습니다.','카메라에는 당신이 쓰러지기 전에 출입증부터 떨어졌다.','문을 열어 본 기록은 없다. 안쪽 손잡이에만 지문이 남았다.'][CT.take]} 찾은 단서 ${clueN()}/${clueAll().length}개는 그대로 남아 있어요.`;$('fail').style.display='flex';if(!touch)$('retry').focus()},2900)}
 $('retry').onclick=()=>{$('fail').style.display='none';ctReset();RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;if(!EAST.E6.solved){EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
  relKeys();target=null;cam.position.set(P.x,camFY+EYE,P.z);
  if(ev.cp){const zone=REGOF(P.x,P.z);if(zone&&zone!==RG.cur)regSet(zone,true)}
@@ -3482,7 +3505,7 @@ function spTick(t){if(!AC||!SB.pdrip||!SB.creak||state!=='play'||caught||ended||
 const CT={s:0,side:1};
 function ctStart(){CT.s=0;CT.side=Math.random()<.5?-1:1;const t=AC?AC.currentTime:0;
  if(AC){sbPlay('grab',t,.95,null,null,.4);if(!sbPlay('suffoc',t+.2,.8,null,null,.22))sbPlay('choke',t+.14,.62,null,null,.2);[0,.42,.8].forEach(d=>setTimeout(()=>{if(caught)beat(1)},d*1000))}
- blinkT=0;torchDip=1.1;const f=$('flash');f.style.transition='none';f.style.background='#3a0000';f.style.opacity=.8;requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=.22})}
+ blinkT=0;torchDip=1.1;const f=$('flash');f.style.transition='none';f.style.background=['#3a0000','#08141e','#171407'][CT.take];f.style.opacity=CT.take===0?.8:.52;requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=.22})}
 function ctCam(t,dt){const k=t-caughtT;
  if(CT.s===0&&k>1.15){CT.s=1;torchOn=false;const b=document.getElementById('fb');if(b)b.classList.remove('on');
   if(AC){const a=AC.currentTime;sbPlay('fall',a,.9,null,null,.5);sbPlay('tdrop',a+.12,.6,null,null,.6);haptic([60]);if(muff){muff.frequency.cancelScheduledValues(a);muff.frequency.setValueAtTime(muff.frequency.value||18000,a);muff.frequency.exponentialRampToValueAtTime(900,a+2.2)}if(AMB)AMB.gain.setTargetAtTime(.15,a,.4)}
@@ -3490,7 +3513,7 @@ function ctCam(t,dt){const k=t-caughtT;
  if(CT.s===1&&k>1.7){CT.s=2;if(AC){const a=AC.currentTime;sbPlay('tear',a,.3,null,null,.5);sbPlay('tear',a+.95,.18,null,null,.5)}setTimeout(()=>{if(caught)beat(.35)},350);setTimeout(()=>{if(caught)beat(.2)},1250)}
  const fall=clamp((k-1.15)/.45,0,1),fe=fall*fall*(3-2*fall),grab=clamp(k/.18,0,1),sh=k<1.15?.05*(1-k/1.5)+.02:k<1.6?.035:.004,R0=()=>(Math.random()-.5)*sh;
  cam.position.x+=R0();cam.position.z+=R0();cam.position.y+=R0()-fe*Math.max(0,eyeH-.3);
- cam.rotation.z+=fe*1.1*CT.side+(k<1.15?Math.sin(k*23)*.05:0);cam.rotation.x+=k<1.15?-.12*grab+Math.sin(k*17)*.035:-.12+fe*.55}
+ cam.rotation.z+=fe*[1.1,.22,.65][CT.take]*CT.side+(k<1.15?Math.sin(k*23)*.05:0);cam.rotation.x+=k<1.15?-.12*grab+Math.sin(k*17)*.035:-.12+fe*(CT.take===1?-.68:.55)}
 function ctReset(){CT.s=0;const f=$('flash');f.style.transition='none';f.style.opacity=0;f.style.background=''}
 // 샤워실 추격: 그것은 샤워실이 아니라 13~21미터 떨어진, 보이지 않는 곳에서 나타난다. 젖은 발소리와 숨소리도 그쪽에서 다가온다
 function shcSpot(){if(!NAV)buildNav();const c=wayG().map(w=>[w[1]*S,w[0]*S]).filter(([x,z])=>{const d=Math.hypot(x-P.x,z-P.z);return d>12&&d<22&&!los(x,z,P.x,P.z)});
@@ -3915,10 +3938,10 @@ addEventListener('mousemove',e=>{if(state!=='play'||reading||auto)return;if(docu
 // 터치: 왼쪽 조이스틱, 오른쪽 시점
 const joy={id:null,cx:0,cy:0,x:0,y:0,run:false},lk={id:null,x:0,y:0};
 if(touch){$('tc').style.display='block';$('jh').style.display='block';$('help').style.display='none';
- addEventListener('touchstart',e=>{if(gfxStart!==null||state!=='play')return;for(const t of e.changedTouches){if(t.target.closest('button')||reading)continue;
+ addEventListener('touchstart',e=>{if(gfxStart!==null||state!=='play'||caught||ended&&auto)return;for(const t of e.changedTouches){if(t.target.closest('button')||reading)continue;
   if(t.clientX<innerWidth*.45&&joy.id===null){joy.id=t.identifier;joy.cx=t.clientX;joy.cy=t.clientY;const b=$('jb');b.style.left=t.clientX+'px';b.style.top=t.clientY+'px';b.style.display='block';$('jh').style.display='none'}
   else if(lk.id===null){lk.id=t.identifier;lk.x=t.clientX;lk.y=t.clientY}}},{passive:true});
- addEventListener('touchmove',e=>{if(gfxStart!==null)return;for(const t of e.changedTouches){if(t.identifier===joy.id){let dx=(t.clientX-joy.cx)/48,dy=(t.clientY-joy.cy)/48;const l=Math.hypot(dx,dy);const rn=!crouch&&(joy.run?l>.86:l>=1);if(rn!==joy.run){joy.run=rn;$('jb').classList.toggle('run',rn)}if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;$('jk').style.transform=`translate(${dx*36}px,${dy*36}px)`}
+ addEventListener('touchmove',e=>{if(gfxStart!==null||state!=='play'||caught||ended&&auto)return;for(const t of e.changedTouches){if(t.identifier===joy.id){let dx=(t.clientX-joy.cx)/48,dy=(t.clientY-joy.cy)/48;const l=Math.hypot(dx,dy);const rn=!crouch&&(joy.run?l>.86:l>=1);if(rn!==joy.run){joy.run=rn;$('jb').classList.toggle('run',rn)}if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;$('jk').style.transform=`translate(${dx*36}px,${dy*36}px)`}
   if(t.identifier===lk.id&&!auto){yaw-=(t.clientX-lk.x)*.0055;pitch=clamp(pitch-(t.clientY-lk.y)*.0055,-1.3,1.3);lk.x=t.clientX;lk.y=t.clientY}}
   if(e.cancelable)e.preventDefault()},{passive:false});
  const endT=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;joy.run=false;$('jb').classList.remove('run');$('jb').style.display='none';$('jk').style.transform=''}if(t.identifier===lk.id)lk.id=null}};
@@ -4909,7 +4932,7 @@ function relock(){if(touch||state!=='play'||caught||ended||document.pointerLockE
 let auto=false,blackT=-1,redT=-1;
 async function type(el,txt,cls,sp){const d=document.createElement('div');if(cls)d.className=cls;el.appendChild(d);for(const ch of txt){d.textContent+=ch;if(ch!==' '&&Math.random()<.4)blip(cls?90:150);await wait(sp||28)}el.scrollTop=el.scrollHeight}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function runEnding(){ended=true;auto=true;EN.st='off';$('prompt').style.display='none';$('ab').style.display='none';if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
+async function runEnding(){$('trace13').style.opacity=0;ended=true;auto=true;EN.st='off';$('prompt').style.display='none';$('ab').style.display='none';if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
  // 경사로 꼭대기에 그것이 서 있다. 더는 다가오지 않는다
  const ex=78.2,ez=109.6;ent.position.set(ex,platY(ex,ez),ez);ent.rotation.y=Math.atan2(P.x-ex,P.z-ez);ent.visible=true;ev.lookYaw=Math.atan2(-(ex-P.x),-(ez-P.z));
  const n=items.filter(i=>i.read).length,c=$('con');c.style.display='block';c.textContent='';
@@ -4922,25 +4945,43 @@ async function runEnding(){ended=true;auto=true;EN.st='off';$('prompt').style.di
  await type(c,'> 노심실 안 생체 신호: 2.');await wait(1600);
  await type(c,`> 확인한 기록 ${clueN()}/${clueAll().length}.`);await wait(500);
  await type(c,'> 열세 번째 수식 입력 대기.');await wait(600);
+ const both=release13();$('p3').hidden=!both;
+ if(both){await type(c,'> 겹쳐진 카드 감지. 퇴실 단말기를 연결합니다.','w');await wait(850)}
  $('pick').style.display='flex';requestAnimationFrame(()=>$('pick').style.opacity=1)}
-// 세 가지 결말
+// Three orders and one counter-signature
 async function endPick(k){
- if(endPick.busy)return;
+ if(endPick.busy||![0,1,2,3].includes(k)||k===3&&!release13())return;
+ shift13.ledger|=1<<k;
  endPick.busy=true;ev.finished=true;if(typeof persist11==="function")persist11();
- const slips=['외부 수신 중단   /   마지막 송신   MELTDOWN','송전 차단   /   비상등 전원만 남음','교대 대장   /   퇴실란 미기입'];
+ const slips=['외부 수신 중단   /   마지막 송신   MELTDOWN','송전 차단   /   비상등 전원만 남음','교대 대장   /   퇴실란 미기입','동시 타각   /   잔류 인원  0'];
  $('receipt').textContent='CORE–13    //    0'+(k+1)+'    ·    '+slips[k];
- $('end').style.setProperty('--stamp',['#dc8769','#8bc4cf','#cebc83'][k]);
+ $('end').style.setProperty('--stamp',['#dc8769','#8bc4cf','#cebc83','#b2dfbc'][k]);
  const p=$('pick');p.style.opacity=0;setTimeout(()=>p.style.display='none',500);const c=$('con');let h='PROJECT MELTDOWN',txt='';
  if(k===0){await type(c,'> 열세 번째 수식 입력. 받은 그대로.','w');await wait(700);blackT=now();boom();await type(c,'> 냉각 정지. 노심 온도 상승.','w');redT=now();siren();await wait(900);await type(c,'> 작전명 확인: PROJECT MELTDOWN','w',60);await wait(2200);
   txt='지시는 끝까지 지켜졌다. 도시는 아침이 오기 전에 조용해졌다. 누가 끈 것인지 아는 사람은 위에만 있다.'}
  else if(k===1){await type(c,'> 열세 번째 수식 입력. 부호 하나 수정.');await wait(900);await type(c,'> 노심 냉각 시작.');await wait(900);blackT=now();thud(.6);await type(c,'> 외부 송전 종료. 3구역. 5구역. 7구역.','w');await wait(1400);await type(c,'> 노심 정지.');await wait(2200);
   h='CORE-13 정지';txt='노심은 식었다. 도시의 불도 함께 꺼졌다. 아무도 어디서 꺼졌는지 모른다.'}
+ else if(k===3){
+  await type(c,'> 두 출입증의 모서리를 맞췄다.');await wait(650);
+  await type(c,'> 1999.06.14   한서윤   퇴실');await wait(1100);
+  ev.slumpT=now();await type(c,'> 오늘   임시 운영자   퇴실');await wait(1150);
+  await type(c,'> 교대할 사람이 없습니다.');await wait(850);
+  blackT=now();await type(c,'> 지하 잔류 인원   0');await wait(1400);
+  h='동시 퇴실';txt='경비실을 지나자 뒤에서 한서윤이 내 소매를 놓았다. 한 번도 잡힌 줄 몰랐다. 문턱에는 젖은 발자국 두 줄이 나란히 남았다.'
+ }
  else{await type(c,'> 입력 없음.');await wait(1500);ev.slumpT=now();await type(c,'> 생체 신호: 1.');await wait(1500);await type(c,'> 새 운영자를 등록합니다.');$('st').textContent='CORE-13 · 운영자 등록됨';await wait(900);await type(c,'> 마지막 명령: WAIT UNTIL SOMEONE COMES.',null,60);await wait(2400);
   h='WAIT UNTIL SOMEONE COMES';txt='당신은 콘솔 앞에 남았다. 언젠가 계단 쪽에서 발소리가 들릴 것이다.'}
- await type(c,['> 퇴실 기록 복구 실패.','> 출입증 반납함 잠금 해제.','> 입실. 퇴실 기록 없음.'][k]);await wait(950);
+ await type(c,['> 퇴실 기록 복구 실패.','> 출입증 반납함 잠금 해제.','> 입실. 퇴실 기록 없음.','> B-4 녹화 재개. 빈 복도.'][k]);await wait(950);
  const e=$('end');e.querySelector('h1').textContent=h;$('ep').textContent=txt;e.style.display='flex';requestAnimationFrame(()=>e.style.opacity=1);
- if(sirenG&&AC)sirenG.gain.linearRampToValueAtTime(.015,AC.currentTime+3)}
-['p0','p1','p2'].forEach((id,k)=>{$(id).onclick=()=>endPick(k)});
+ if(sirenG&&AC)sirenG.gain.linearRampToValueAtTime(.015,AC.currentTime+3);
+ if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-receipt',k},'*');
+ setTimeout(()=>{
+  const note=$('coda13');
+  note.textContent=['02:40  /  불이 꺼진 경비실에서 먹지 한 장이 밀려 나왔다.','02:40  /  경비실. 전원 없는 타각기에 카드가 한 장 더 걸렸다.','02:40  /  누군가 경비실 기록부를 맨 뒤부터 넘긴다.','02:41  /  복도 끝에서 한 사람이 늦게 손을 흔든다.'][k];
+  note.style.opacity=1
+ },3500)
+}
+['p0','p1','p2','p3'].forEach((id,k)=>{$(id).onclick=()=>endPick(k)});
 $('again').onclick=()=>location.reload();
 function labExit(){if(!leave11())return;removeEventListener('beforeunload',guardLabExit);try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}try{AC&&AC.suspend&&AC.suspend()}catch(e){}if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-exit'},'*');else location.href='../'}
 $('back').onclick=labExit;
@@ -4974,10 +5015,87 @@ function checkpointZone(){
  if(z==='maze'&&P.z>103&&!ev.maze)return 'top';
  return z
 }
+// The ledger belongs to the checkpoint. Only a new shift after a conclusion can see carbon copies.
+const carbon13={
+ N1:['경비실 기록부','종이 아래에 먹지가 끼어 있다. 한서윤의 퇴실란에 눌린 건 글씨가 아니다. 카드 모서리 두 개다. 막다른 복도에서 본 것과 같은 크기.'],
+ N3:['복도의 출입증','두 장을 포개니 사진이 빠진 자리에 한 줄이 남는다. “먼저 찍힌 쪽이 다음 당번.” 뒷면에 B-4라고 긁혀 있다.'],
+ N5:['B-4 점검표','회수된 테이프의 마지막 소리를 받아 썼다. “하나씩 찍지 마. 둘이 같이 나가야 교대가 끝나.” 그 뒤로 타각기 두 대가 동시에 울렸다.']
+};
+const radio13=[
+ ['경비실 마이크  /  의자 끄는 소리','B-4  /  화면에 나만 두 번 지나갔다.','당직실  /  누가 내 이름으로 퇴근했다.'],
+ ['계단 인터폰  /  아래에서 문을 잡아 주고 있다.','B-4  /  녹화가 내 걸음보다 한 박자 빠르다.','당직실  /  빈 옷걸이 밑에 물이 고인다.'],
+ ['경비실  /  퇴실 도장이 아직 젖어 있다.','B-4  /  카메라가 벽을 보고 있다.','당직실  /  방금 벗어 둔 장갑이 따뜻하다.']
+];
+function shiftState13(d,resume){
+ const ledger=d?.ledger|| (d?.complete?16:0);
+ const prior=d?.channel;
+ const channel=resume&&prior!=null?prior:prior==null?Math.floor(Math.random()*3):(prior+1+Math.floor(Math.random()*2))%3;
+ return {ledger,channel,second:resume?!!d?.second:!!ledger,heard:resume?d?.heard||0:0,
+  deaths:0,mirror:false,hold:0,next:0,chase:false,feint:0,quiet:0,station:'',due:0}
+}
+let shift13=shiftState13(null,false);
+function copies13(){
+ const found=new Set(clueAll().filter(o=>o.read).map(o=>o.id));
+ return Object.keys(carbon13).filter(k=>found.has(k))
+}
+function release13(){return shift13.second&&copies13().length===3}
+function trace13(text,ms=3200){
+ const el=$('trace13');el.textContent=text;el.style.opacity=1;
+ clearTimeout(trace13.timer);trace13.timer=setTimeout(()=>el.style.opacity=0,ms)
+}
+function station13(t){
+ const s=shift13;
+ if(RG.load||auto||hidden||EN.st==='chase'||EN.st==='search'||(EN.st!=='off'&&eDist()<8)){
+  s.due=0;$('trace13').style.opacity=0;return
+ }
+ const i=['top','maze','lab','e5','e6','b2','b3','e7'].indexOf(RG.cur);
+ if(i<0||s.heard&(1<<i))return;
+ if(!s.due||s.station!==RG.cur){s.station=RG.cur;s.due=t+7+Math.random()*11}
+ if(t<s.due)return;
+ s.heard|=1<<i;s.due=0;
+ if(i===0&&s.second){trace13('복사본  /  경비실 출입 기록부부터 다시 읽어 봐.',4800);return}
+ if(i>0&&Math.random()>.52)return;
+ const line=i<3?radio13[s.channel][i]:['냉각실  /  배관 안에서 두드린다.','중계실  /  끊어진 선에서 응답이 왔다.','B2  /  출입 인원 1명. 반납할 출입증 2장.','B3  /  “지금 뒤에 선 사람도 같이 왔습니까?”','CORE  /  퇴실 처리 대기 중.'][i-3];
+ trace13(line,4200)
+}
+// A reflected step and a false stop use normal navigation. Never move the operator through a wall.
+function pace13(t,dt,d,lo,lk,speed){
+ const s=shift13,a=EN,chasing=a.st==='chase';
+ if(chasing&&!s.chase){s.chases=(s.chases||0)+1;s.feint=0;s.quiet=0}
+ s.chase=chasing;
+ if(caught||hidden||reading||a.alarmT>0||a.keyGrace>0||!lo||d<4.5||d>13){
+  s.feint=s.hold=0;s.quiet=0;return speed
+ }
+ if(chasing){
+  if(a.lost>0||a.rush>0){s.feint=0;return speed}
+  if(!s.feint&&t>s.next&&d>6&&lk>.78&&(s.chases+s.channel)%2===0){
+   s.feint=t+.78;s.next=t+24;eCrack()
+  }
+  if(t<s.feint)return 0;
+  if(s.feint)s.feint=0;
+  if(d>6&&lk<-.35&&!s.quiet){s.quiet=t+1.25}
+  if(t<s.quiet)return Math.min(speed,2.55);
+  return speed
+ }
+ s.feint=s.quiet=0;
+ if(a.st!=='patrol'||a.watch||a.ep>0||a.cool>0||lk<.87||torchOn||runNow){s.hold=0;return speed}
+ if(!s.mirror&&t>=s.next&&d>6){
+  s.next=t+18;
+  if(Math.random()<(s.second?.42:.22)){s.mirror=true;s.hold=t+3.6;eCrack()}
+ }
+ if(t<s.hold){
+  const angle=Math.atan2(P.x-a.x,P.z-a.z)-a.ry;
+  a.ry+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*3));
+  return moving?Math.min(speed,1.1):0
+ }
+ return speed
+}
+
 function snapshot11(status){
  const read=clueAll().filter(o=>o.read).sort((a,b)=>a.foundT-b.foundT).map(o=>o.id);
  read.forEach(k=>archive11.add(k));
- return {v:1,zone:checkpointZone(),status,read,archive:[...archive11],
+ const {ledger,second,channel,heard}=shift13;
+ return {v:1,ledger,second,channel,heard,zone:checkpointZone(),status,read,archive:[...archive11],
   door:!!LOCK.unlocked,east:!!EAST.open,water:!!EAST.E5.drain,relay:!!EAST.E6.solved,
   dev:!!BX.dev,stairs:!!bLock.done,seen:!!bLock.inspected,key:!!BX.key,lift:!!(BX.elev||BX.elT),
   done:!!BX.done,complete:!!ev.finished,lockers:BX.lk.filter(l=>l.open).map(l=>l.n),
@@ -5060,6 +5178,11 @@ function menu11(){
  const info=$('saveInfo');
  info.textContent=(previous11.damaged?'이전 백업 복구':d.status==='playing'?'중단된 작업 복구':d.complete?'결말 다시 선택':'최근 체크포인트')+' · '+RG.nm[d.zone]+' · 단서 '+d.read.length+'/'+clueAll().length+'\n'+new Date(d.time).toLocaleString('ko-KR');
  $('resume11').hidden=false;$('go').textContent='새 게임';
+ if(d.ledger||d.complete){
+  const stamps=['멜트다운','정지','교대','동시 퇴실'].filter((_,i)=>d.ledger&(1<<i));
+  info.textContent+='\n보관된 결말  /  '+(stamps.join(' · ')||'기존 근무 기록')+'\n새 근무 때 경비실 출입 기록부 뒷장을 확인해.';
+  $('go').textContent='다음 근무 시작'
+ }
  $('resume11').onclick=()=>answer(true);
  const archive=$('archive11');
  if(archive11.size){
@@ -5077,6 +5200,7 @@ async function intro(){const tl=$('tl');tl.textContent='';
  menu11();$('ask').style.display='flex';if(!touch)$(saveTime?'resume11':'ans').focus()}
 async function answer(resume=false){if(state!=='intro')return;
  if(!resume&&saveTime&&!window.confirm('새 게임은 현재 체크포인트를 교체합니다. 수집한 기록은 보관함에 남습니다. 시작할까요?'))return;
+ shift13=shiftState13(previous11?.data,resume);
  state='opening';$('resume11').hidden=true;$('archive11').hidden=true;audio();blip(160);const v=$('ans').value.trim()||'…';$('ask').style.display='none';const tl=$('tl');
  for(const l of resume?['> 저장 기록 확인.','> 현장 복귀 중…']:[`> "${v}"`,'> 응답 확인.','> B동 출입문 봉인 해제.']){for(const ch of l){tl.textContent+=ch;await wait(24)}tl.textContent+='\n';await wait(450)}
  await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';if(resume){
@@ -5389,6 +5513,11 @@ const parallels=[
 function memoOf(it){
  const lines=[originalMemo(it)];
  if(!it.read)return lines[0];
+ if(shift13.second&&carbon13[it.id]){
+  const keys=copies13(),missing=Object.keys(carbon13).filter(k=>!keys.includes(k));
+  lines.push('먹지에 남은 글씨  /  '+keys.length+' of 3\n'+carbon13[it.id][1]);
+  lines.push(missing.length?'대조할 기록  ·  '+missing.map(k=>carbon13[k][0]).join(' / '):'두 장을 포개고 노심실 콘솔에서 퇴실을 찍는다.')
+ }
  if(it.piece)lines.push('안감의 바느질 순서  '+liningDigits());
  if(it===BX.cctv&&bLock.inspected)lines.push('계단문에 찍힌 날짜와 카메라 번호가 같다. 문에는 시만, 사진에는 분이 남았다.');
  for(const [a,b,line] of parallels){
@@ -5781,7 +5910,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
   const nRead=items.filter(i=>i.read).length,fwx=-Math.sin(yaw);
   if(!ev.fig&&nRead>=1&&!reading&&!auto&&P.z>23.8&&P.z<28.7&&P.x>14&&P.x<21&&Math.abs(fwx)>.8){ev.fig=t;ev.figAw=0;const E=fwx>0;figure.position.set(E?44.4:4.6,0,E?25.7:26.6);figure.rotation.y=E?-Math.PI/2+.2:Math.PI/2-.15;figure.visible=true;ev.figL=E?WING.tB:null;if(ev.figL)ev.figL.flick=false;subDrop()}
   if(ev.fig&&figure.visible){const lk=lookAtAt(figure.position.x,figure.position.z),dd=Math.hypot(P.x-figure.position.x,P.z-figure.position.z);ev.figAw=lk<.55?ev.figAw+dt:0;if(!ev.figOut&&(t-ev.fig>(ev.figL?2.6:1.6)||dd<(ev.figL?15:9)||ev.figAw>.3)){ev.figOut=t;if(ev.figL){ev.figL.flick=true;ev.figL.kill=t+.55}}if(ev.figOut&&t-ev.figOut>(ev.figL?.12:0)){figure.visible=false;ev.figGone=t}}
-  {const dI=items.find(i=>i.id==='D');if(dI&&dI.read&&!ev.dAt)ev.dAt=t;if(ev.dAt&&!ev.water&&!reading&&!caught&&t-ev.dAt>12){const wd=Math.hypot(P.x-47.5,P.z-45.7),inRoom=P.x>38.75&&P.x<51.25&&P.z>31.25&&P.z<46.25;if(!inRoom&&wd>6&&wd<19){ev.water=t;waterStop()}}}shcTick(t,dt);ambTick(t);
+  {const dI=items.find(i=>i.id==='D');if(dI&&dI.read&&!ev.dAt)ev.dAt=t;if(ev.dAt&&!ev.water&&!reading&&!caught&&t-ev.dAt>12){const wd=Math.hypot(P.x-47.5,P.z-45.7),inRoom=P.x>38.75&&P.x<51.25&&P.z>31.25&&P.z<46.25;if(!inRoom&&wd>6&&wd<19){ev.water=t;waterStop()}}}shcTick(t,dt);ambTick(t);if(!caught&&!ended&&!reading)station13(t);
   if(ev.figGone&&!ev.figDone&&t-ev.figGone>(ev.figAw>.3?1.4:.5)){ev.figDone=1;junction.dead=true;spark.material.opacity=1;crackle();shock=ev.figAw>.3?.6:1;ev.spawnAt=t+9;ev.spawnX=figure.position.x}
   
   if(EN.st==='off'&&!ev.hung&&!ended){ev.hung=1;hangReal()}

@@ -16,6 +16,12 @@ run(require,__dirname,disk,`
  regSet('maze',true);P.z=100;PIECES[2].read=true;
  assert(persist11());assert.equal(disk.read().data.read.length,1);
  const saved=disk.read().data;
+ const legacy={...saved,complete:true};delete legacy.ledger;delete legacy.second
+ assert.equal(disk.validate(legacy).ledger,16)
+ shift13=shiftState13(legacy,false);shift13.heard=5
+ assert(persist11());const again=shiftState13(disk.read().data,true)
+ assert(again.second&&again.ledger===16&&again.heard===5&&again.channel===shift13.channel)
+
  for(const [zone,[x,z]] of Object.entries(entries11)){
    console.log(zone,x,z,free(x,z),lowAt(x,z))
    assert.equal(REGOF(x,z),zone)

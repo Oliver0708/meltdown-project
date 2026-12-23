@@ -74,6 +74,16 @@ pumpTick(1.3);assert.equal(w.rotation.x,5.35);assert(!w.userData.pump.spray.visi
 useValve(EAST.V[1]);pumpTick(2);assert(Math.abs(w.rotation.x)<.001);assert.equal(EAST.E5.seq.length,0)
 for(const k of [2,0,1]){msAdvance(1400);useValve(EAST.V[k]);pumpTick(1.7)}
 assert(EAST.E5.drain>0);assert(EAST.E5.wheels.every(o=>Math.abs(o.rotation.x-5.35)<.001))
+reset()
+shift13=shiftState13({complete:true,channel:0},false)
+for(const [id,title] of [['N1','출입 기록부'],['N3','떨어진 출입증 두 장'],['N5','카메라 점검표']]){
+ const clue=by(id);assert(clue.title.includes(title),clue.title)
+ assert(!release13());assert(!memoOf(clue).includes('먹지에 남은 글씨'))
+ target=clue;interact();closeRead();bookOpen(clue)
+ assert($('bm').textContent.includes('먹지에 남은 글씨'));closeRead()
+}
+assert(release13());assert(memoOf(by('N1')).includes('노심실 콘솔'))
+reset();assert(!release13())
 console.log('PASS 40 records, 16 lining states, bidirectional notebook links, camera and duty roster')
 `
 new Function('msAdvance','events','assert',...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',test))(n=>{ms+=n},events,assert,...Object.values(context))

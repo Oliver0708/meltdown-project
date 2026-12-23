@@ -15,6 +15,12 @@
   const out={v:1,zone:x.zone,time:x.time,status:x.status,level:x.level,lockers:x.lockers,
    read:[...new Set(x.read)],archive:[...new Set([...x.archive,...x.read])]};
   for(const k of flags)out[k]=x[k];
+  // Alpha 12 has no ending ID. Bit 4 preserves the legacy completion without guessing the ending.
+  out.ledger=Number.isInteger(x.ledger)&&x.ledger>=0&&x.ledger<32?x.ledger:0;
+  if(x.complete&&!out.ledger)out.ledger=16;
+  out.second=!!out.ledger&&x.second===true;
+  out.heard=Number.isInteger(x.heard)&&x.heard>=0&&x.heard<=255?x.heard:0;
+  if([0,1,2].includes(x.channel))out.channel=x.channel;
   return out
  }
  function read(){

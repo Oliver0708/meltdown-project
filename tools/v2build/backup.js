@@ -51,6 +51,7 @@
     const old=localStorage.getItem(k);localStorage.setItem(k,JSON.stringify(v));undo.push([k,old])
    }
    if(lab){
+    lab.ledger|=prev.lab?.ledger||0;
     lab.archive=[...new Set([...lab.archive,...(prev.lab?.archive||[])])];
     db.write({...lab,status:'left'},prev.lab?.time||0)
    }

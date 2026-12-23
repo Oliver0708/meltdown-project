@@ -48,7 +48,12 @@ for(let mask=0;mask<16;mask++){
 for(const [a,b,line] of parallels){
  for(const [x,y] of [[a,b],[b,a]]){
   reset();assert(by(x),x);by(x).read=true;assert(!memoOf(by(x)).includes(line))
+  const buttons=[];$('threads').appendChild=b=>buttons.push(b)
+  bookShow(by(x),true);assert.equal(buttons.length,0)
   by(y).read=true;assert(memoOf(by(x)).includes(line))
+  bookShow(by(x),true);assert.equal(buttons.length,1)
+  buttons[0].onclick({stopPropagation(){}});assert.equal(BOOK.sel,by(y))
+  $('threads').appendChild=()=>{}
  }
 }
 reset();BX.cctv.read=true

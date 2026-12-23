@@ -1,6 +1,6 @@
-# Project Meltdown Desktop 3.0.0-alpha.8
+# Project Meltdown Desktop 3.0.0-alpha.9
 
-Alpha 8 Windows x64 테스트판. 저장소의 웹 버전과 같은 게임 파일을 빌드 시점에 복사한다. GitHub Pages와 기존 설치형 웹앱에는 영향을 주지 않는다.
+Alpha 9 Windows x64 테스트판. 저장소의 웹 버전과 같은 게임 파일을 빌드 시점에 복사한다. GitHub Pages와 기존 설치형 웹앱에는 영향을 주지 않는다.
 
 ## Windows에서 빌드하기
 

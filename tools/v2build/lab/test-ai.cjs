@@ -61,5 +61,10 @@ for(const fps of [15,30,60,120]){
  ;[q.EN.x,q.EN.z]=q.EN.path[0];q.EN.path=[]
  for(let i=0;i<2*fps&&!q.EN.path.length;i++)q.inspect()
  assert.deepEqual(q.EN.path,[[0,6]]);assert(q.EN.sweep.returning&&!q.caught())
+ q=sim();q.EN.st='search';q.EN.look=0;q.EN.sweep={dir:0,listen:2.5,goal:[0,0]}
+ for(let i=0;i<2*fps;i++)q.inspect()
+ assert(q.EN.sweep.hushed&&!q.EN.path.length)
+ for(let i=0;i<fps&&!q.EN.path.length;i++)q.inspect()
+ assert(Math.abs(q.EN.path[0][0]-2.35)<.01)
  console.log('PASS perception, pursuit, search, gaze',fps)
 }

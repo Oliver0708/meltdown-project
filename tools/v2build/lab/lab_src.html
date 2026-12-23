@@ -126,8 +126,25 @@ body.kpo #tc .run,body.kpo #tc .lite,body.kpo #tc .duck,body.kpo #tc .bag{visibi
 #tc .duck{right:124px;bottom:26px;width:64px;height:64px;font-size:13px}
 #tc .lite{right:108px;bottom:110px;width:58px;height:58px;font-size:12px}
 #tc .bag{right:200px;bottom:30px;width:56px;height:56px;font-size:11px}
+#pressure,#footfall{position:fixed;pointer-events:none;z-index:5;opacity:0;transition:opacity .38s}
+#pressure{inset:0;background:radial-gradient(ellipse at center,transparent 54%,rgba(80,19,5,.44) 86%,#250d06)}
+#footfall{left:50%;top:66%;transform:translateX(-50%);color:#d5cdb7;text-shadow:0 1px 4px black;font-size:13px;letter-spacing:.16em;transition-duration:.18s;white-space:nowrap}
+#read.record .p{background:radial-gradient(ellipse at 95% 2%,#93644070,transparent 42%),repeating-linear-gradient(#0000 0 25px,#65533725 25px 26px),#d7ccb0;border:1px solid #b8a27c;box-shadow:inset 0 0 42px #67451954,0 12px 38px #0009}
+#read.record #rt{color:#462617;text-shadow:none;border-bottom:3px double #664d38;padding-bottom:10px}
+#read.record #rt:before{content:'B  /  현장 보존본';display:block;width:max-content;color:#873724;border:2px solid;padding:3px 7px;margin:2px 0 13px;transform:rotate(-2deg);font:700 12px monospace;letter-spacing:.16em}
+#read.record #rx{color:#211d17;line-height:26px}
+#read.record #rh{color:#55402e}
+#threads button{background:none;color:#742d1f;border:1px dashed currentColor;padding:9px;margin:8px 6px 0 0;text-align:left}
+#threads button:hover,#threads button:focus{background:#7b34161c}
+#end{overflow:auto;background:radial-gradient(ellipse at center,#101712,black 75%)}
+#receipt{color:var(--stamp);padding:10px;border-block:1px solid;letter-spacing:.15em;font:13px/1.7 monospace}
+@media(prefers-reduced-motion:no-preference){
+ #receipt{animation:printSlip 2.6s ease-out both}
+ #end #ep{animation:printSlip 1.8s .8s ease-out both}
+ @keyframes printSlip{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+}
 #vent{position:fixed;inset:0;z-index:4;display:none;pointer-events:none}
-#vent .w{position:absolute;left:50%;top:44%;width:min(58vw,700px);height:26vh;transform:translate(-50%,-50%);box-shadow:0 0 0 200vmax rgba(4,5,5,.975),inset 0 0 4vh 2vh rgba(4,5,5,.97);background:repeating-linear-gradient(to bottom,rgba(4,5,5,.97) 0 2.4vh,rgba(10,12,11,.55) 2.6vh,transparent 2.9vh 3.6vh,rgba(10,12,11,.6) 3.8vh)}
+#vent .w{position:absolute;left:50%;top:44%;width:min(66vw,860px);height:32vh;transform:translate(-50%,-50%);box-shadow:0 0 0 200vmax rgba(4,5,5,.975),inset 0 0 4vh 2vh rgba(4,5,5,.97);background:repeating-linear-gradient(to bottom,rgba(4,5,5,.97) 0 1.65vh,rgba(10,12,11,.55) 1.98vh,transparent 2.2vh 3.6vh,rgba(10,12,11,.6) 3.8vh)}
 #vent .g{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,transparent 30%,rgba(0,0,0,.5) 75%)}
 #jb{position:fixed;z-index:7;width:120px;height:120px;margin:-60px 0 0 -60px;border:1.5px solid rgba(170,255,195,.28);background:rgba(6,14,9,.18);border-radius:50%;display:none;pointer-events:none;transition:border-color .15s,box-shadow .15s}
 #jb.run{border-color:rgba(170,255,195,.75);box-shadow:0 0 14px rgba(125,255,154,.25)}
@@ -221,7 +238,7 @@ body.kpo #rimg{display:none!important}
 </dialog>
 <div id="hud" class="glow"><b id="st">CORE-13 · 운영자 미등록</b><br><span id="cnt">단서 0/40</span><br><span id="goal">젖은 발자국을 따라가기</span><br><span id="code">출입 코드 _ _ _ _</span></div>
 <div id="cross"></div>
-<div id="prompt" class="glow"></div><div id="vent"><div class="w"></div><div class="g"></div></div>
+<div id="prompt" class="glow"></div><div id="pressure"></div><div id="footfall"></div><div id="vent"><div class="w"></div><div class="g"></div></div>
 <div id="ctrlHint" hidden role="status" style="position:fixed;left:50%;top:19%;transform:translateX(-50%);z-index:60;padding:10px;background:#06100bf2;color:#f8e1a0;pointer-events:none">앉기 / 일어서기는 C 한 번 · Ctrl + W는 창 닫기</div>
 <div id="help">WASD 이동 · 마우스 시점(화면 클릭) · E 읽기, 숨기 · F 손전등 · J 수첩 · Shift 달리기 · C 앉기 / 일어서기 · 뛰면 소리가 납니다</div>
 
@@ -234,10 +251,10 @@ body.kpo #rimg{display:none!important}
 <div id="fail"><h1>신호 끊김</h1><p id="fp">운영자 신호가 끊겼습니다.</p><button id="retry">다시 일어서기</button></div>
 <div id="pick"><button id="p0">지시대로 입력한다</button><button id="p1">부호 하나를 고쳐서 입력한다</button><button id="p2">아무것도 입력하지 않는다</button></div>
 <div id="load"><div class="lw"><div id="lname"></div><div class="lt"><div id="lbar"></div></div></div></div>
-<div id="end"><h1>PROJECT MELTDOWN</h1><p id="ep"></p>
+<div id="end"><div id="receipt"></div><h1>PROJECT MELTDOWN</h1><p id="ep"></p>
  <div class="b"><button id="again">처음부터 다시</button><button id="stay">계속 둘러보기</button></div></div>
 
-<div id="book"><div class="bk"><div class="bl"><div class="bhd">현장 수첩 <span id="folio"></span></div><div id="bn"></div></div><div class="br"><div id="bmeta"></div><div id="bt"></div><img id="bimg" alt="" style="display:none"><div id="bback" hidden></div><button type="button" id="bflip" hidden>사진 뒤집기</button><div id="bx"></div><div id="btrace"></div><div id="bmh">내 메모</div><div id="bm"></div></div><div class="bf"><span id="bh">J 또는 ESC로 닫기 · ↑↓ 넘기기</span><button id="bc">닫기</button></div></div></div><div id="btoast"></div>
+<div id="book"><div class="bk"><div class="bl"><div class="bhd">현장 수첩 <span id="folio"></span></div><div id="bn"></div></div><div class="br"><div id="bmeta"></div><div id="bt"></div><img id="bimg" alt="" style="display:none"><div id="bback" hidden></div><button type="button" id="bflip" hidden>사진 뒤집기</button><div id="bx"></div><div id="btrace"></div><div id="bmh">내 메모</div><div id="bm"></div><div id="threads"></div></div><div class="bf"><span id="bh">J 또는 ESC로 닫기 · ↑↓ 넘기기</span><button id="bc">닫기</button></div></div></div><div id="btoast"></div>
 <div id="tc"><button class="act" id="ab">읽기</button><button class="run" id="rb">달리기</button><button class="lite on" id="fb">손전등</button><button class="duck" id="cb">앉기</button><button class="bag" id="qb">수첩</button></div>
 <div id="jb"><div id="jk"></div></div>
 <div id="jh" style="display:none">왼쪽을 끌어 이동 · 끝까지 밀면 달리기 · 오른쪽을 끌어 시점</div>
@@ -2586,7 +2603,7 @@ function updateFakes(){if(state!=='play')return;FAKES.forEach(f=>{if(f.turned)re
 function hangReal(){operatorRig.mode='hang';operatorRig.stride=operatorRig.run=operatorRig.alert=0;operatorRig.boots.forEach(b=>b.rotation.set(0,0,0));const h=HANG[EN.hangI];EN.x=h[0];EN.z=h[1];EN.ry=h[2];EN.st='hang';EN.relT=0;ent.visible=true}
 function releaseHang(t){EN.st='patrol';EN.relT=t;EN.wantRel=0;EN.hangNear=0;ent.position.y=0;if(AC&&eStepP){setP(eStepP,EN.x,.2,EN.z);thud(.45,eStepP)}eTimers();EN.cool=2;EN.peekT=t+18;EN.behT=t+40;const fx=Math.sin(EN.ry),fz=Math.cos(EN.ry);EN.x+=fx*.35;EN.z+=fz*.35;snapFree();patrolNext()}
 function eTimers(){const n=now();EN.epNext=n+7+Math.random()*6;EN.voiceT=n+2.5;EN.stumNext=n+4;EN.ep=0;EN.stum=0}
-function spawnEntity(x,z){EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext()}
+function spawnEntity(x,z){EN.listenAfter=0;EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext()}
 function maskOut(t,peak,a,hold,rel){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.7;const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=900;pk.Q.value=1.4;pk.gain.value=6;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel);lp.connect(pk);pk.connect(g);g.connect(eBreathP);return lp}
 function breathAt(t,dur,f0,f1,peak,trem){const s=noiseSrc(t,dur+.1),bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.6;bp.frequency.setValueAtTime(f0,t);bp.frequency.linearRampToValueAtTime(f1,t+dur);s.connect(bp);let n=bp;if(trem){const am=AC.createGain();am.gain.value=.6;const l=AC.createOscillator();l.frequency.value=trem;const lg=AC.createGain();lg.gain.value=.4;l.connect(lg);lg.connect(am.gain);l.start(t);l.stop(t+dur+.1);bp.connect(am);n=am}n.connect(maskOut(t,peak,dur*.25,dur*.35,dur*.4))}
 // 제13 운전자. 길게 휘는 음 대신 필터를 통과하는 압력과 짧게 닫히는 금속 밸브.
@@ -2633,7 +2650,7 @@ function behindYou(){if(!AC)return;const bx=P.x+Math.sin(yaw)*2.4,bz=P.z+Math.co
 // 들었을 때: 쇠 보조대가 한 박자 늦게 끌리는 소리. 봤을 때: 철 얼굴판 안에서 나는 낮은 지직 소리
 function eHeardCue(){if(AC&&eStepP)valvePair(AC.currentTime+.19,eStepP,1.12)}
 function eSeenCue(){if(!AC||!eBreathP)return;const t=AC.currentTime,s=noiseSrc(t,.75),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=480;s.connect(f);const am=AC.createGain();am.gain.value=.5;f.connect(am);const lfo=AC.createOscillator();lfo.type='square';lfo.frequency.value=34;const lg=AC.createGain();lg.gain.value=.5;lfo.connect(lg);lg.connect(am.gain);env(am,t,.01,.75,.62,eBreathP);lfo.start(t);lfo.stop(t+.8)}
-function eStepSound(){if(!AC||!eStepP)return;const t=AC.currentTime,s=noiseSrc(t,.2),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=300;s.connect(f);env(f,t,.006,.9,.18,eStepP);const o=AC.createOscillator();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(34,t+.14);env(o,t,.005,.35,.16,eStepP);o.start(t);o.stop(t+.2);if(Math.random()<.35){const c=noiseSrc(t+.05,.08),cf=AC.createBiquadFilter();cf.type='bandpass';cf.frequency.value=3200;c.connect(cf);env(cf,t+.05,.005,.08,.06,eStepP)}}
+function eStepSound(){if(!AC||!eStepP)return;const t=AC.currentTime,s=noiseSrc(t,.2),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=hidden?(hidden.desk?460:210):300;s.connect(f);env(f,t,.006,.9,.18,eStepP);const o=AC.createOscillator();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(34,t+.14);env(o,t,.005,.35,.16,eStepP);o.start(t);o.stop(t+.2);if(Math.random()<.35){const c=noiseSrc(t+.05,.08),cf=AC.createBiquadFilter();cf.type='bandpass';cf.frequency.value=3200;c.connect(cf);env(cf,t+.05,.005,.08,.06,eStepP)}}
 let caught=false,caughtT=0,stamina=6,winded=false,spd=2.1,exert=0,runNow=false,moving=false,splashNear=false;
 const PUD=[[17.2,31.6,1.3],[18.6,40,.9],[6.5,25.6,1.1],[27,26.8,1],[9,35.6,.7],[20,6.2,1.4],[17.6,19,.8]];
 // 제13 운전자: 손전등과 눈이 마주치면 굳었다가 마지막으로 본 쪽으로 한두 걸음.
@@ -2681,11 +2698,21 @@ function operatorSearch(t,x,z){
  const p=EN.trace;
  EN.sweep={dir:p&&t-p.t<7?p.dir:Math.atan2(x-EN.x,z-EN.z),checked:false,
   feint:pursue&&t>=(EN.feintAfter||0)&&Math.random()<.64,goal:[x,z]};
+ // 추격을 놓친 때에만 한 번 발을 멈추고 마지막 진행 방향으로 귀를 기울인다.
+ if(pursue&&!EN.sweep.feint&&t>=(EN.listenAfter||0)){
+  EN.sweep.listen=2.1+Math.random()*1.3;EN.listenAfter=t+32
+ }
  goTo(x,z)
 }
 function operatorInspect(t,dt){
  const s=EN.sweep;
  EN.look+=dt;
+ if(s?.listen&&!s.feint&&!s.checked&&EN.look<s.listen&&Math.hypot(EN.x-s.goal[0],EN.z-s.goal[1])<1.3){
+  if(!s.hushed){s.hushed=true;eValveTick()}
+  const a=s.dir-EN.ry;
+  EN.ry+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*2.5));
+  return
+ }
  if(s&&!s.checked&&EN.look>.78){
   s.checked=true;
   // 마지막 목격 지점까지 실제로 도착한 경우에만 발길을 돌린다.
@@ -2698,7 +2725,7 @@ function operatorInspect(t,dt){
    }
   }
   // 진행 방향, 좌우 갈림길 순으로 통과 가능한 한 곳만 더 조사한다.
-  for(const turn of [0,1.57,-1.57]){
+  for(const turn of (s.hushed?[1.57,-1.57,0]:[0,1.57,-1.57])){
    const a=s.dir+turn,x=EN.x+Math.sin(a)*2.35,z=EN.z+Math.cos(a)*2.35;
    if(!free(x,z)||!clearSeg(EN.x,EN.z,x,z))continue;
    EN.path=[[x,z]];EN.look=0;return
@@ -2784,7 +2811,7 @@ function updateEntity(t,dt){
   else if(see){EN.last=[P.x,P.z];if(!EN.noWay&&!(lowAt(P.x,P.z)&&d>1.6))EN.lost=0}
   else if(!hidden&&EN.lv>=1&&t>=(EN.hearNext||0)){
    const radius=runNow?13:moving?(wadeAt(P.x,P.z)?(crouch?5:9):(crouch?1.4:3.2)):0;
-   if(d<radius*(lo?1:.55)){
+   if(d<radius*(lo?1:.55)*(EN.st==="search"&&EN.sweep?.hushed&&!EN.sweep.checked&&!crouch?1.35:1)){
     EN.hearNext=t+(runNow?.48:.72);
     operatorTrace(t,P.x,P.z);
     if(EN.st==='chase'){EN.last=[P.x,P.z];EN.lost=0}
@@ -2856,7 +2883,7 @@ function updateEntity(t,dt){
  const watchAngle=EN.watch?Math.atan2(EN.watch.x-EN.x,EN.watch.z-EN.z)-EN.ry:0;
  const scan=EN.st==='search'&&EN.sweep&&!EN.path.length;
  const lookBack=EN.st==='patrol'&&!EN.watch&&t<(EN.checkUntil||0);
- EN.head=((EN.st==='stare'||EN.st==='behind'||(EN.st==='peek'&&EN.pk))?toP:EN.watch&&EN.st==='patrol'?Math.atan2(Math.sin(watchAngle),Math.cos(watchAngle)):EN.st==='chase'&&!EN.lost?toP*.85:scan?(EN.sweep.away?0:EN.sweep.returning?Math.sin(EN.look*1.4)*.48:Math.sin(EN.look*4.1)*.94):lookBack?EN.checkSide*Math.sin((EN.checkUntil-t)*Math.PI/1.2):Math.sin(t*(EN.st==='search'?.9:.4))*(EN.st==='search'?.7:.35))+EN.hy-(EN.st==='stare'?toP*stK:0);EN.head=clamp(EN.head,-1.15,1.15);
+ EN.head=((EN.st==='stare'||EN.st==='behind'||(EN.st==='peek'&&EN.pk))?toP:EN.watch&&EN.st==='patrol'?Math.atan2(Math.sin(watchAngle),Math.cos(watchAngle)):EN.st==='chase'&&!EN.lost?toP*.85:scan?(EN.sweep.hushed&&!EN.sweep.checked?.14*Math.sin(EN.look*2):EN.sweep.away?0:EN.sweep.returning?Math.sin(EN.look*1.4)*.48:Math.sin(EN.look*4.1)*.94):lookBack?EN.checkSide*Math.sin((EN.checkUntil-t)*Math.PI/1.2):Math.sin(t*(EN.st==='search'?.9:.4))*(EN.st==='search'?.7:.35))+EN.hy-(EN.st==='stare'?toP*stK:0);EN.head=clamp(EN.head,-1.15,1.15);
  const adt=Math.min(.25,t-(EN.lastAp==null?t-dt:EN.lastAp));if(apply)EN.lastAp=t;
  if(!EN.bones){EN.bones=[eHead];eArms.forEach(q=>EN.bones.push(...q));EN.bPrev=new Float32Array(EN.bones.length*3)}
  if(apply)EN.bones.forEach((b,i)=>{EN.bPrev[i*3]=b.rotation.x;EN.bPrev[i*3+1]=b.rotation.y;EN.bPrev[i*3+2]=b.rotation.z});
@@ -2880,7 +2907,13 @@ function updateEntity(t,dt){
   {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.02:.1)+gait.run*.1+impact*.09+stumP*.2+eK*(.38+sob*.03)+.07+EN.duckK*.26;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
   if(!stut&&!caught){const bk=1-Math.exp(-adt*(chG?16:11));EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev;r.x=o[i*3]+(r.x-o[i*3])*bk;r.y=o[i*3+1]+(r.y-o[i*3+1])*bk;r.z=o[i*3+2]+(r.z-o[i*3+2])*bk})}
   operatorFeet();operatorCables()}
- if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);eStepSound();eRustle(EN.stepPh);ePrint(EN.stepPh)}
+ if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);eStepSound();
+  if(hidden&&d<7){
+   const side=(EN.x-P.x)*Math.cos(yaw)-(EN.z-P.z)*Math.sin(yaw);
+   const el=$('footfall');el.textContent=(side<-.9?'‹  ':'')+(hidden.desk?'바닥의 울림':'철판의 떨림')+(side>.9?'  ›':'');
+   el.style.opacity=String(.92-d*.075);hidden.fadeAt=t+.32
+  }
+  eRustle(EN.stepPh);ePrint(EN.stepPh)}
  {const hx=EN.x-P.x,hz=EN.z-P.z,hd=Math.hypot(hx,hz)||1,cp=Math.cos(pitch),fw=(-Math.sin(yaw)*cp*hx-Math.cos(yaw)*cp*hz+Math.sin(pitch)*(1.7-eyeH))/Math.hypot(hd,1.7-eyeH);const fc=-(Math.sin(EN.ry+EN.head)*hx+Math.cos(EN.ry+EN.head)*hz)/hd;
   window.__eLens.emissiveIntensity=torchLv*clamp((fw-.9)/.08,0,1)*clamp((fc-.2)/.5,0,1)*clamp(1-hd/22,0,1)*1.8*(Math.random()<.035?.15:1);
   const lit=torchOn?torchLv*clamp((fw-.8)/.15,0,1)*clamp((fc-.05)/.5,0,1)*clamp(1-hd/14,0,1):0,bp=Math.max(0,Math.sin(t*Math.PI*2*bf));eFogMat.opacity=lit*(.12+.5*bp*bp);
@@ -3395,7 +3428,7 @@ function r13Tick(t,dt){if(!R13.on){if(typeof EAST==='undefined'||!EAST.items||ty
   else{const f=R13.flood.filter(F=>F.o.visible&&Math.hypot(F.o.position.x-P.x,F.o.position.z-P.z)<F.w/2+F.h/2+6);if(f.length){const F=f[(Math.random()*f.length)|0],o=F.o;for(let k=0;k<4;k++){const x=o.position.x+(Math.random()-.5)*F.w*.95,z=o.position.z+(Math.random()-.5)*F.h*.95,d=Math.hypot(x-P.x,z-P.z);if(d<9&&d>1){r13Drop(x,o.position.y+.004,z,.4+Math.random()*.4,1.4,o);break}}}}}
  R13.rings.forEach(r=>{if(r.u>=1)return;if(r.surface)r.m.position.y=r.surface.position.y+.004;r.u=Math.min(1,r.u+dt/r.life);const e=1-Math.pow(1-r.u,2.2);r.m.scale.setScalar(.02+r.s*e);r.m.material.opacity=(1-r.u)*(r.u<.08?r.u/.08:1)*.9;if(r.u>=1)r.m.visible=false})}
 // 잘못 건드렸을 때: 그것이 보이지 않는 곳에 나타나 곧장 달려온다. 웅크려 흐느끼던 중이어도 바로 일어선 채로
-function enReset(keep){EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;EN.ep=0;if(!keep)EN.epS=0;EN.stum=0;EN.jF=0;EN.jB=0;EN.vanish=0;EN.pk=0;EN.stare=0;EN.stSeen=0;EN.wantRel=0}
+function enReset(keep){EN.listenAfter=0;EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;EN.ep=0;if(!keep)EN.epS=0;EN.stum=0;EN.jF=0;EN.jB=0;EN.vanish=0;EN.pk=0;EN.stare=0;EN.stSeen=0;EN.wantRel=0}
 // 목표에서 역으로 탐색한다. 막힌 방이나 다른 층의 순찰 지점은 쓰지 않는다.
 // 키패드 앞에서 한 번만 역탐색한다. 거리 누적은 방문 순서대로, 시야 검사는 최종 후보만.
 const alarmDistance=new Float32Array(GW*GH);
@@ -3586,7 +3619,7 @@ let hidden=null,hideSeen=false;
 function enterHide(h){
  if(hidden||RG.load||caught||ended||h.off?.())return;
  const seen=EN.st==='chase'&&Math.hypot(EN.x-P.x,EN.z-P.z)<11&&los(EN.x,EN.z,P.x,P.z)&&!crossesLocker(EN.x,EN.z,P.x,P.z);
- h.listenNear=false;h.back=[P.x,P.z,crouch];relKeys();setCrouch(false);hidden=h;
+ $('footfall').style.opacity=0;h.fadeAt=0;h.listenNear=false;h.back=[P.x,P.z,crouch];relKeys();setCrouch(false);hidden=h;
  if(h.door)h.door.visible=false;
  if(!h.refuge)h.door.parent.children[0].visible=false;
  P.x=h.x;P.z=h.z;yaw=h.face??Math.PI;pitch=-.05;blinkT=Math.max(blinkT,.25);
@@ -3596,7 +3629,7 @@ function enterHide(h){
 function leaveHide(quiet){
  if(!hidden)return;
  const h=hidden;hidden=null;hideSeen=false;relKeys();
- if(h.door)h.door.visible=true;
+ $('footfall').style.opacity=0;if(h.door)h.door.visible=true;
  if(!h.refuge){h.door.parent.children[0].visible=true;h.door.rotation.y=h.dr}
  P.x=h.back[0];P.z=h.back[1];setCrouch(h.back[2]);$('vent').style.display='none';
  if(!quiet){blinkT=Math.max(blinkT,.2);if(!h.desk)lockerSnd(false)}
@@ -3669,7 +3702,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyF'&&!e.repeat)toggleTorch();
  if((e.code==='ControlLeft'||e.code==='ControlRight')&&!e.repeat)ctrlHint();
  if(e.code==='KeyC'&&!e.ctrlKey&&!e.metaKey&&!e.repeat){e.preventDefault();if(!reading&&!hidden)setCrouch(!crouch)}
- if(e.code==='KeyE'&&!e.repeat){if(reading)closeRead();else interact()}
+ if(e.code==='KeyE'&&!e.repeat){if(reading)closeRead();else useFocused()}
  if((e.code==='KeyJ'||e.code==='KeyQ')&&!e.repeat&&!(reading&&reading.lock)){if(reading===BOOK)closeRead();else if(!reading)bookOpen(e.code==='KeyQ'?POCKET:null)}
  if(reading===BOOK&&(e.code==='ArrowUp'||e.code==='ArrowDown')){e.preventDefault();bookStep(e.code==='ArrowUp'?-1:1)}
  if(e.code==='Escape'&&reading)closeRead()});
@@ -3700,7 +3733,7 @@ if(touch){$('tc').style.display='block';$('jh').style.display='block';$('help').
   if(e.cancelable)e.preventDefault()},{passive:false});
  const endT=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;joy.run=false;$('jb').classList.remove('run');$('jb').style.display='none';$('jk').style.transform=''}if(t.identifier===lk.id)lk.id=null}};
  addEventListener('touchend',endT);addEventListener('touchcancel',endT);
- $('ab').onclick=()=>{if(state!=='play'||caught)return;if(reading)closeRead();else interact()};
+ $('ab').onclick=()=>{if(state!=='play'||caught)return;if(reading)closeRead();else useFocused()};
  $('rb').onclick=()=>{running=!running;$('rb').classList.toggle('on',running);if(running)setCrouch(false)};$('cb').onclick=()=>{if(!hidden)setCrouch(!crouch)};
  $('fb').onclick=toggleTorch;$('qb').onclick=()=>{if(state!=='play'||caught)return;if(reading)closeRead();else bookOpen()};
 }
@@ -4663,14 +4696,21 @@ function inSight(it){
  return true
 }
 function findTarget(){if(hidden)return hidden;const f=new T.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));let best=null,bd=9;
- for(const it of [...items,...PIECES,...NOTES,...(LOCK.unlocked?[]:[lockItem]),consoleItem,...EAST.items,...(WING.hides||[]),...BX.acts,...(bLock&&!bLock.done?[bLock]:[])]){if(it.console&&ended)continue;if(it.off&&it.off())continue;const d=it.pos.clone().sub(cam.position);const dist=d.length();if(dist>(it.range||2.6))continue;d.normalize();
+ for(const it of [...items,...PIECES,...NOTES,...(LOCK.unlocked?[]:[lockItem]),consoleItem,...EAST.items,...(WING.hides||[]),...BX.acts,...(bLock&&!bLock.done?[bLock]:[])]){if(it.console&&ended)continue;if(it.off&&it.off())continue;const d=it.pos.clone().sub(cam.position);const dist=d.length();const control=it.lock||it.console||it.lever||it.valve!==undefined||(it.use&&!it.note&&!it.hide);
+  if(dist>(it.range||(control?(touch?2.45:2.28):2.6)))continue;d.normalize();
   const dot=d.dot(f),score=1-dot+.006*dist;
-  if(dot>=(it.aim||.82)&&score<bd&&inSight(it)){bd=score;best=it}}return best}
+  const aim=control?(dist<1.2?.89:touch?.924:.952):.82;
+  if(dot>=(it.aim||aim)&&score<bd&&inSight(it)){bd=score;best=it}}return best}
+// E 키와 터치 모두 직전 프레임의 표시 대상과 현재 조준 대상이 같은지 확인한다.
+function useFocused(){
+ if(RG.load||auto||!target||target!==findTarget())return;
+ interact()
+}
 function interact(){if(!target||ended)return;if(target.hide){if(hidden)leaveHide();else if(findTarget()===target)enterHide(target);target=null;return}if(target.use){if(target.off&&target.off())return;target.fn(target);return}blip(target.console?120:200);if(target.console){if(target.core){if(clueN()<clueAll().length)coreDeny();else runEnding()}else labConsole();return}if(target.valve!==undefined){useValve(target);return}if(target.lever){useLever(target);return}if(target.lock){if(target===lockItem)useLock();else useLock2(target);return}
- reading=target;$('rt').textContent=target.title;$('rx').textContent=target.text;bImg('rimg',target.photo);$('rh').textContent=touch?'':'E 또는 ESC로 닫기';$('read').style.display='flex';$('read').querySelector('.p').scrollTop=0;
+ $('read').classList.add('record');reading=target;$('rt').textContent=target.title;$('rx').textContent=target.text;bImg('rimg',target.photo);$('rh').textContent=touch?'':'E 또는 ESC로 닫기';$('read').style.display='flex';$('read').querySelector('.p').scrollTop=0;
  if(target.id==='B'&&!ev.memo)ev.memo=1;
  if(!target.read){target.read=true;target.foundT=now();target.newB=1;target.glow.material.opacity=.18;target.glow.children[0].visible=false;clueUpd();bToast('수첩에 적었다 · '+(touch?'수첩 버튼':'J'));if(target.note)return;if(target.piece){codeUpd();return}if(!EAST.open&&LOCK.unlocked&&items.every(i=>i.read))$('goal').textContent='제어 홀 단말 찾기'}}
-function closeRead(){if(BKV.tgt){BKV.tgt=0;bookSnd(0)}reading=null;const ri=$('rimg');if(ri)ri.style.display='none';$('read').style.display='none';$('book').style.display='none';$('kp').style.display='none';if(document.body.classList)document.body.classList.remove('kpo');relock()}
+function closeRead(){$('read').classList.remove('record');if(BKV.tgt){BKV.tgt=0;bookSnd(0)}reading=null;const ri=$('rimg');if(ri)ri.style.display='none';$('read').style.display='none';$('book').style.display='none';$('kp').style.display='none';if(document.body.classList)document.body.classList.remove('kpo');relock()}
 // 마우스 고정: 기록을 읽는 동안에도 풀지 않고, 풀렸으면 닫을 때 다시 잡는다
 function relock(){if(touch||state!=='play'||caught||ended||document.pointerLockElement)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 
@@ -4693,13 +4733,20 @@ async function runEnding(){ended=true;auto=true;EN.st='off';$('prompt').style.di
  await type(c,'> 열세 번째 수식 입력 대기.');await wait(600);
  $('pick').style.display='flex';requestAnimationFrame(()=>$('pick').style.opacity=1)}
 // 세 가지 결말
-async function endPick(k){const p=$('pick');p.style.opacity=0;setTimeout(()=>p.style.display='none',500);const c=$('con');let h='PROJECT MELTDOWN',txt='';
+async function endPick(k){
+ if(endPick.busy)return;
+ endPick.busy=true;
+ const slips=['외부 수신 중단   /   마지막 송신   MELTDOWN','송전 차단   /   비상등 전원만 남음','교대 대장   /   퇴실란 미기입'];
+ $('receipt').textContent='CORE–13    //    0'+(k+1)+'    ·    '+slips[k];
+ $('end').style.setProperty('--stamp',['#dc8769','#8bc4cf','#cebc83'][k]);
+ const p=$('pick');p.style.opacity=0;setTimeout(()=>p.style.display='none',500);const c=$('con');let h='PROJECT MELTDOWN',txt='';
  if(k===0){await type(c,'> 열세 번째 수식 입력. 받은 그대로.','w');await wait(700);blackT=now();boom();await type(c,'> 냉각 정지. 노심 온도 상승.','w');redT=now();siren();await wait(900);await type(c,'> 작전명 확인: PROJECT MELTDOWN','w',60);await wait(2200);
   txt='지시는 끝까지 지켜졌다. 도시는 아침이 오기 전에 조용해졌다. 누가 끈 것인지 아는 사람은 위에만 있다.'}
  else if(k===1){await type(c,'> 열세 번째 수식 입력. 부호 하나 수정.');await wait(900);await type(c,'> 노심 냉각 시작.');await wait(900);blackT=now();thud(.6);await type(c,'> 외부 송전 종료. 3구역. 5구역. 7구역.','w');await wait(1400);await type(c,'> 노심 정지.');await wait(2200);
   h='CORE-13 정지';txt='노심은 식었다. 도시의 불도 함께 꺼졌다. 아무도 어디서 꺼졌는지 모른다.'}
  else{await type(c,'> 입력 없음.');await wait(1500);ev.slumpT=now();await type(c,'> 생체 신호: 1.');await wait(1500);await type(c,'> 새 운영자를 등록합니다.');$('st').textContent='CORE-13 · 운영자 등록됨';await wait(900);await type(c,'> 마지막 명령: WAIT UNTIL SOMEONE COMES.',null,60);await wait(2400);
   h='WAIT UNTIL SOMEONE COMES';txt='당신은 콘솔 앞에 남았다. 언젠가 계단 쪽에서 발소리가 들릴 것이다.'}
+ await type(c,['> 퇴실 기록 복구 실패.','> 출입증 반납함 잠금 해제.','> 입실. 퇴실 기록 없음.'][k]);await wait(950);
  const e=$('end');e.querySelector('h1').textContent=h;$('ep').textContent=txt;e.style.display='flex';requestAnimationFrame(()=>e.style.opacity=1);
  if(sirenG&&AC)sirenG.gain.linearRampToValueAtTime(.015,AC.currentTime+3)}
 ['p0','p1','p2'].forEach((id,k)=>{$(id).onclick=()=>endPick(k)});
@@ -5134,11 +5181,25 @@ function bookEvidence(it){
  $('btrace').textContent=found?link[1]:'';
  $('bmeta').textContent=it===POCKET?'FIELD LOG   /   소지품':(RG.nm[REGOF(it.pos.x,it.pos.z)]||'')+'   /   '+(it.photo?'사진 원본':link?'현장 스케치':it.piece?'안감 조각':'기록 사본')
 }
+function bookThreads(it,found){
+ const box=$('threads');box.innerHTML='';
+ if(!it.read)return;
+ for(const [a,b] of parallels){
+  const key=it.id===a||it.title===a?b:it.id===b||it.title===b?a:null;
+  if(!key)continue;
+  const to=found.find(o=>o.read&&(o.id===key||o.title===key));
+  if(!to)continue;
+  const btn=document.createElement('button');
+  btn.textContent='↳ 대조  ·  '+(to.title||to.name);
+  btn.onclick=e=>{e.stopPropagation();bookShow(to)};
+  box.appendChild(btn)
+ }
+}
 function bookShow(it,quiet){
  const page=$('bx').parentNode,found=bookFound();
  $('folio').textContent=String(found.indexOf(it)+1).padStart(2,'0')+' / '+String(found.length).padStart(2,'0');
  if(page&&!quiet&&it!==BOOK.sel){page.classList.remove('turn');void page.offsetWidth;page.classList.add('turn')}
- BOOK.sel=it;it.newB=0;bookEvidence(it);$('bt').textContent=it===POCKET?'소지품':(it.title||it.name);$('bx').textContent=it.text;$('bm').textContent=memoOf(it);bookList();if(!quiet)pageSnd();const r=$('bx').parentNode;if(r)r.scrollTop=0}
+ BOOK.sel=it;it.newB=0;bookEvidence(it);bookThreads(it,found);$('bt').textContent=it===POCKET?'소지품':(it.title||it.name);$('bx').textContent=it.text;$('bm').textContent=memoOf(it);bookList();if(!quiet)pageSnd();const r=$('bx').parentNode;if(r)r.scrollTop=0}
 function bookOpen(sel){if(state!=='play'||caught||ended||hidden)return;if(reading)closeRead();reading=BOOK;$('book').style.display='flex';BKV.tgt=1;bookSnd(1);
  const f=bookFound();bookShow(sel||(f.length>1?f.slice(1).reduce((a,b)=>b.foundT>=a.foundT?b:a):POCKET),1);
  if(!touch&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
@@ -5177,7 +5238,28 @@ function eCrack(){if(!AC||!eStepP)return;let t=AC.currentTime+.02;const n=1+((Ma
 function eThroat(){if(!AC||!eBreathP||EN.st==='off'||EN.st==='hang')return;let t=AC.currentTime+.05;const n=10+((Math.random()*12)|0),f=800+Math.random()*350;for(let i=0;i<n;i++){const s=noiseSrc(t,.018),b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=f*(.9+Math.random()*.2);b.Q.value=7;s.connect(b);const u=i/n;env(b,t,.001,.16+.34*Math.sin(u*Math.PI),.022,eBreathP);t+=.032+Math.random()*.022+(Math.random()<.08?.18:0)}}
 // 정찰 중 들리는 짧은 배기음도 실제 운전자 위치에서만 들린다.
 function eValveTick(){if(AC&&eBreathP)valvePair(AC.currentTime+.05,eBreathP,.7)}
-function ambTick(t){if(state!=='play'||caught||ended||reading)return;if(ev.whT===undefined)ev.whT=t+70;
+// 발걸음을 멈춰도 직전의 박자가 한두 걸음 더 이어진다. 실제 발자국 위치만 사용한다.
+const echoTrail={next:0,last:-10};
+function rememberStride(t){
+ const a=echoTrail;
+ if(!a.next)a.next=t+25+Math.random()*32;
+ if(t-a.last<1.1){a.beat=clamp(t-a.last,.34,.86);a.x=a.prevX;a.z=a.prevZ}
+ else a.beat=0;
+ a.prevX=P.x;a.prevZ=P.z;a.last=t
+}
+function afterSteps(t){
+ const a=echoTrail;
+ if(!a.beat||t<a.next||t<a.last+a.beat+.14)return;
+ const beat=a.beat;a.beat=0;
+ if(!AC||t-a.last>1.35||moving||hidden||auto||RG.load||EN.st!=='patrol'||eDist()<10||Math.hypot(P.x-a.x,P.z-a.z)>4)return;
+ a.next=t+47+Math.random()*56;
+ oneShotAt(a.x,a.z,p=>{
+  const at=AC.currentTime+.02;
+  wetStep(p,at,.075);
+  if(Math.random()<.56)wetStep(p,at+beat,.042)
+ })
+}
+function ambTick(t){if(state!=='play'||caught||ended||reading)return;afterSteps(t);if(ev.whT===undefined)ev.whT=t+70;
  if(t>ev.whT&&(EN.st==='patrol'||EN.st==='search')&&!hidden){const d=eDist();if(d>5&&d<20){ev.whT=t+50+Math.random()*55;eValveTick()}else ev.whT=t+6}
  if(EN.st!==EN.pst){if((EN.st==='stare'||EN.st==='behind')&&Math.random()<.85)setTimeout(eThroat,250+Math.random()*450);EN.pst=EN.st}}
 
@@ -5304,11 +5386,15 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
  if(gfxStart!==null)return;
  if(document.hidden){lastT=t;nextDraw=lastPeriod=0;return}
  if(!drawDue(Number.isFinite(stamp)?stamp/1000:t,framePeriod()))return;
+ const tension=state==='play'&&EN.st==='chase'&&!reading&&!hidden&&!ended&&!caught&&!RG.load;
+ const level=tension?(EN.rush>0?3:eDist()<5?2:1):0;
+ if(tick.pressure!==level){tick.pressure=level;$('pressure').style.opacity=['0','.22','.43','.62'][level]}
  const workStart=performance.now(),perfStart=perfHUD?workStart:0;if(perfHUD)R.info.reset();
  hintUpd();if(!NAV)buildNav();const elapsed=t-lastT;let dt=Math.min(.05,elapsed);lastT=t;zoneTick(dt);optTick(dt);stairSensor(dt);eastTick(t,dt);bTick(t,dt);r13Tick(t,dt);
  // 이동
  moving=false;runNow=false;
- if(hidden){const face=hidden.face??Math.PI,limit=hidden.desk?1.05:.6;
+ if(hidden){if(hidden.fadeAt&&t>hidden.fadeAt){$('footfall').style.opacity=0;hidden.fadeAt=0}
+  const face=hidden.face??Math.PI,limit=hidden.desk?1.23:.76;
   const a=yaw-face;yaw=face+clamp(Math.atan2(Math.sin(a),Math.cos(a)),-limit,limit);pitch=clamp(pitch,-.4,.3)}
  if(state==='play'&&!reading&&!auto&&!caught&&!hidden&&!RG.load){let fx=0,fz=0;if(key.KeyW||key.ArrowUp)fz+=1;if(key.KeyS||key.ArrowDown)fz-=1;if(key.KeyA||key.ArrowLeft)fx-=1;if(key.KeyD||key.ArrowRight)fx+=1;
   if(joy.id!==null){fx+=joy.x;fz-=joy.y}const l=Math.hypot(fx,fz);if(l>1){fx/=l;fz/=l}
@@ -5319,7 +5405,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
   if(ok(P.x+mx,P.z))P.x+=mx;if(ok(P.x,P.z+mz))P.z+=mz;
   const moved=Math.hypot(P.x-beforeX,P.z-beforeZ);
   moving=moved>dt*.035;runNow=moving&&!!canRun;
-  if(moving){const b0=bob;bob+=moved*(crouch?6.6:lerp(5.15,4.55,runK));const ph=Math.floor((bob-4.712)/6.2832),st0=stepAcc>.45&&(4.712-b0%6.2832+6.2832)%6.2832>2.4;stepAcc=0;if(ph!==Math.floor((b0-4.712)/6.2832)||st0){splashNear=wadeAt(P.x,P.z)?2:PUD.some(q=>Math.hypot(P.x-q[0],P.z-q[1])<q[2])||MPUD.some(q=>Math.hypot(P.x-q[0],P.z-q[1])<q[2]);step(splashNear,runK>.5,crouch,surfAt(P.x,P.z));r13Feet()}}else stepAcc+=dt;
+  if(moving){const b0=bob;bob+=moved*(crouch?6.6:lerp(5.15,4.55,runK));const ph=Math.floor((bob-4.712)/6.2832),st0=stepAcc>.45&&(4.712-b0%6.2832+6.2832)%6.2832>2.4;stepAcc=0;if(ph!==Math.floor((b0-4.712)/6.2832)||st0){splashNear=wadeAt(P.x,P.z)?2:PUD.some(q=>Math.hypot(P.x-q[0],P.z-q[1])<q[2])||MPUD.some(q=>Math.hypot(P.x-q[0],P.z-q[1])<q[2]);rememberStride(t);step(splashNear,runK>.5,crouch,surfAt(P.x,P.z));r13Feet()}}else stepAcc+=dt;
   stamina=6;roll=lerp(roll,-fx*.025,dt*5)}
  const hidNear=hidden&&EN.st!=='off'&&EN.st!=='hang'?clamp(1-Math.hypot(EN.x-P.x,EN.z-P.z)/7,0,1):0;
  exert=lerp(exert,runNow?1:Math.max(clamp((6-stamina)/6,0,1)*.8,hidNear*.85),dt*(runNow?1.2:.35));

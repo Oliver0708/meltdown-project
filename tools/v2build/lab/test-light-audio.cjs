@@ -19,9 +19,11 @@ const simulate=new Function('fps','speed','blocked','crouch',`
  const P={x:0,z:0},dt=1/fps,lerp=(a,b,t)=>a+(b-a)*t,ok=()=>!blocked,
  PUD=[],MPUD=[],wadeAt=()=>false,surfAt=()=>'',canRun=speed>3,runK=canRun?1:0,
  r13Feet=()=>{contacts++},step=(s,h)=>{count++;assertRun=h}
+ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
+ ${cut("const echoTrail=","function ambTick(")}
  let stepAcc=1,bob=0,moving,runNow,splashNear,contacts=0,count=0,assertRun
  for(let i=0;i<fps*10;i++){
-  const mx=speed*dt,mz=0
+  const t=i*dt,mx=speed*dt,mz=0
   ${cut('const beforeX=P.x,beforeZ=P.z;', 'stamina=6;roll=')}
  }
  if(contacts!==count)throw Error("foot contact count mismatch")

@@ -1,0 +1,52 @@
+name: 버그 제보
+description: PROJECT MELTDOWN 공개 테스트 중 발견한 문제를 알려 주세요.
+title: "[버그] "
+body:
+  - type: markdown
+    attributes:
+      value: 공개 게시물입니다. 계정 이름, 개인 경로, 저장 파일, 원본 로그 등은 올리지 마세요.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 실행 환경
+      options:
+        - Windows 설치판
+        - Windows 무설치판
+        - PC 웹
+        - 휴대폰 웹 또는 홈 화면 앱
+        - 태블릿 웹 또는 홈 화면 앱
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 버전과 기기
+      placeholder: Alpha 12, Windows 11, GPU 또는 기기 모델, 브라우저 버전
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 영향
+      options:
+        - 실행 불가 또는 종료
+        - 진행 불가 또는 저장 문제
+        - 성능 및 표시 이상
+        - 소리 또는 편집 문제
+        - 기타
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 순서
+      description: 발생 구역, 조작 순서, 반복 빈도를 적어 주세요. 모바일이라면 화면 방향도 알려 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 기대한 결과와 실제 현상
+      description: 설정 → 정보의 오류 기록에서 개인 정보를 뺀 오류 종류와 줄 번호를 덧붙여도 좋습니다.
+    validations:
+      required: true

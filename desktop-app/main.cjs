@@ -11,14 +11,32 @@ app.setAppUserModelId('io.github.oliver0708.meltdown')
 const {config,bounds}=require('./screen.cjs')
 const {readFileSync,writeFileSync}=require('node:fs')
 const settings=path.join(app.getPath('userData'),'display.json')
+// Keep a bounded diagnostic trail outside the application bundle. Never store project data or paths.
+const faultFile=path.join(app.getPath('userData'),'faults.json')
+function recordFault(kind,reason,code){
+ try{
+  let rows=[]
+  try{const saved=JSON.parse(readFileSync(faultFile,'utf8'));if(Array.isArray(saved))rows=saved.slice(-29)}catch{}
+  rows.push({at:new Date().toISOString(),version:app.getVersion(),kind,
+   reason:String(reason||'unknown').replace(/[^a-z0-9_-]/gi,'').slice(0,40),code:Number(code)||0})
+  writeFileSync(faultFile,JSON.stringify(rows))
+ }catch{}
+}
+process.on('uncaughtExceptionMonitor',err=>recordFault('main',err.name))
+app.on('child-process-gone',(_,details)=>{if(details.reason!=='clean-exit')recordFault(details.type,details.reason,details.exitCode)})
 let prefs=config()
 try{prefs=config(JSON.parse(readFileSync(settings,'utf8')))}catch{}
 const activeVsync=prefs.vsync
 if(!activeVsync)app.commandLine.appendSwitch('disable-gpu-vsync')
 const {installed,updates}=require('./updates.cjs')
 let win,view,previous,asking=false,manager
+const {snapshot,previousFile}=require('./recovery.cjs')
+const recoveryRoot=path.join(app.getPath('userData'),'recovery')
+const recoveryPath=previousFile(recoveryRoot)
+const isRecovery=process.execPath.toLowerCase()===recoveryPath.toLowerCase()
+function canRecover(){return !isRecovery&&require('node:fs').existsSync(recoveryPath)}
 function updateState(){
- return {current:app.getVersion(),...(manager?.status()||{phase:'manual'})}
+ return {current:app.getVersion(),recoverable:canRecover(),isRecovery,...(manager?.status()||{phase:'manual'})}
 }
 async function confirmInstall(version){
  if(asking)return false
@@ -26,7 +44,7 @@ async function confirmInstall(version){
  try{
   send('pause')
   const {response}=await dialog.showMessageBox(win,{type:'question',buttons:['나중에','설치 후 다시 시작'],cancelId:0,defaultId:0,
-   message:version+' 업데이트를 설치할까요?',detail:'앱을 종료하고 다시 시작합니다. 저장하지 않은 곡과 진행 중인 지하실 플레이는 사라집니다. 이 테스트판에는 코드 서명이 없습니다.'})
+   message:version+' 업데이트를 설치할까요?',detail:'현재 버전의 실행 파일을 백업한 뒤 앱을 다시 시작합니다. 음악과 지하실 진행을 먼저 저장하세요. 미서명 테스트판입니다.'})
   return response===1
  }finally{asking=false}
 }
@@ -66,7 +84,7 @@ function rebuild(){
   asking=true
   send('pause')
   dialog.showMessageBox(current,{type:'question',buttons:['계속하기','종료'],cancelId:0,defaultId:0,
-   message:'프로젝트 멜트다운을 종료할까요?',detail:'저장하지 않은 작업과 진행 중인 게임은 사라집니다.'})
+   message:'프로젝트 멜트다운을 종료할까요?',detail:'저장하지 않은 작업은 사라집니다. 지하실은 마지막 체크포인트에서 이어집니다.'})
    .then(({response})=>{if(response===1){view.webContents.close();win.destroy()}})
    .finally(()=>{asking=false})
  })
@@ -87,13 +105,14 @@ function launch(){
  function trusted(event){
   if(event.sender!==wc||event.senderFrame!==wc.mainFrame||event.senderFrame.url!==origin+'/shell.html')throw Error('Unexpected frame')
  }
- if(installed(app)){
+ if(installed(app)&&!isRecovery){
   const {autoUpdater}=require('electron-updater')
-  manager=updates(autoUpdater,()=>send('update'),confirmInstall)
+  manager=updates(autoUpdater,()=>send('update'),confirmInstall,()=>snapshot(path.dirname(process.execPath),recoveryRoot,app.getVersion()))
   wc.once('did-finish-load',()=>setTimeout(()=>manager.run('check'),3500))
  }
  ipcMain.handle('pc-update',(e,action)=>{
   trusted(e)
+  if(action==='recovery'&&canRecover())shell.showItemInFolder(recoveryPath)
   if(!asking&&['check','download','install'].includes(action))manager?.run(action)
   return updateState()
  })
@@ -131,11 +150,13 @@ function launch(){
   event.preventDefault()
   if(action!=='block')send(action)
  })
+ wc.on('unresponsive',()=>recordFault('renderer','unresponsive'))
  wc.on('render-process-gone',(_,info)=>{
+  recordFault('renderer',info.reason,info.exitCode)
   if(win.isDestroyed())return
-  const restart=dialog.showMessageBoxSync(win,{type:'error',message:'화면 실행이 중단되었습니다.',detail:info.reason,buttons:['다시 시작','종료']})
+  const restart=dialog.showMessageBoxSync(win,{type:'error',message:'화면 실행이 중단되었습니다.',detail:info.reason,buttons:canRecover()?['다시 시작','종료','이전 버전 폴더 열기']:['다시 시작','종료'],cancelId:1})
   if(!restart)wc.reload()
-  else win.destroy()
+  else {if(restart===2&&canRecover())shell.showItemInFolder(recoveryPath);win.destroy()}
  })
  wc.loadURL(origin+'/shell.html')
 }

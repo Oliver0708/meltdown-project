@@ -21,6 +21,7 @@ fs.writeFileSync('web/index.html',main)
 let lab=page('lab/index.html')
 lab=replace(lab,'C 앉기 / 일어서기','Ctrl 누르는 동안 앉기 · C 앉기 전환')
 lab=replace(lab,"if(!touch)addEventListener('beforeunload',guardLabExit);",'')
+lab=replace(lab,'const mobileLab=!window.mdDesktop','const mobileLab=false')
 lab=replace(lab,'let ctrlHintTimer;',`let holdCtrl=false
 function releaseCtrl(){
  if(!holdCtrl)return
@@ -55,7 +56,7 @@ function pcCode(code){
  for(const action in pcKeys)if(pcKeys[action]===left)return action===left?code:action
  return pcKeys[left]?'':code
 }`)
-const i=lab.indexOf("document.addEventListener('visibilitychange',()=>{if(document.hidden){relKeys();backgroundAt")
+const i=lab.indexOf("document.addEventListener('visibilitychange',syncLandscape);")
 const j=lab.indexOf("['pointerdown','keydown','touchend']",i)
 if(i<0||j<i)throw Error('Missing lab focus')
 lab=lab.slice(0,i)+`
@@ -79,7 +80,7 @@ window.pcPause=on=>{
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)top.pcLostFocus()});
 `+lab.slice(j)
-lab=replace(lab,'if(document.hidden){lastT=t;', 'if(backgroundAt!==null||document.hidden){lastT=t;')
+lab=replace(lab,'if(turnBlocked||document.hidden){lastT=t;', 'if(backgroundAt!==null||document.hidden){lastT=t;')
 lab=replace(lab,'Ctrl 누르는 동안 앉기 · C 앉기 전환','F10 PC 설정 · 조작 키 변경')
 lab=replace(lab,"(touch?'':'E · ')","(touch?'':pcName('KeyE')+' · ')")
 lab=replace(lab,'function pcLoadKeys(){',`function pcName(action){return (pcKeys[action]||action).replace(/^Key|Left$/g,'')}

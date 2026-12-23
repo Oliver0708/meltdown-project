@@ -11,9 +11,22 @@
 html,body{height:100%;background:#000;color:var(--g);font:15px/1.6 'Nanum Gothic Coding',ui-monospace,Menlo,monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #v{position:fixed;inset:0;width:100%;height:100%;display:block}
 .glow{text-shadow:0 0 6px rgba(125,255,154,.5)}
+#turnGate{margin:auto;max-width:min(370px,86vw);background:#06100c;color:#dcf8e6;border:1px solid #3b6951;padding:26px 20px;text-align:center;line-height:1.7}
+#turnGate::backdrop{background:#020704}
+#turnGate[open]{display:grid;gap:13px;justify-items:center}
+#turnGate small{font:12px monospace;letter-spacing:.18em;color:#84dca3}
+#turnGate svg{width:100px;stroke:#8af7a9;fill:none;stroke-width:2}
+#turnGate p{font-size:14px;color:#a0bbaa;margin:0}
+#turnGate button{min-height:44px;padding:8px 14px}
 #term{position:fixed;inset:0;z-index:30;background:#000;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity 1.4s}
 #term::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
-#term .box{width:min(640px,100%)}
+#term .box{width:min(640px,100%);max-height:90dvh;overflow:auto;position:relative;z-index:1;padding:12px}
+#saveInfo:not(:empty){white-space:pre-line;margin:10px 0;padding:12px;border-left:2px solid var(--g);background:#06180d;line-height:1.65}
+#archive11{max-height:32vh;overflow:auto;margin:12px 0}
+#archive11 summary{padding:9px;cursor:pointer;border-bottom:1px solid var(--gd)}
+#archive11 p{padding:12px;white-space:pre-line;line-height:1.7;color:#cce5cf}
+#save11{opacity:0;transition:opacity .25s;font-size:12px;display:block}
+#resume11{color:#030904;background:var(--g);min-height:42px}
 #tl{white-space:pre-wrap;min-height:13em;font-size:clamp(15px,2.2vw,18px)}
 #ask{display:none;margin-top:14px;gap:10px;align-items:center;flex-wrap:wrap}
 #ask span{font-weight:700}
@@ -215,9 +228,18 @@ body.kpo #rimg{display:none!important}
 <body>
 <canvas id="v"></canvas>
 
+<dialog id="turnGate" aria-labelledby="turnTitle">
+ <small>B-WING &nbsp; / &nbsp; HOLD</small>
+ <svg viewBox="0 0 110 78" aria-hidden="true"><rect x="17" y="31" width="76" height="42" rx="6"/><path d="M85 48v9M31 20Q53 -5 79 21M78 9l2 13-14 -1"/></svg>
+ <strong id="turnTitle">기기를 가로로 돌려 주세요</strong>
+ <p>지하실은 가로 화면에서만 진행돼요.<br>화면이 그대로라면 회전 잠금을 풀고<br>앱을 넓게 열어 주세요.</p>
+ <button id="turnExit" type="button">제어실로 돌아가기</button>
+</dialog>
 <div id="term"><div class="box">
  <div id="tl" class="glow">CORE-13 AUTONOMOUS LOG
 불러오는 중…</div>
+ <div id="saveInfo"></div><button hidden id="resume11">이어하기</button>
+ <details id="archive11" hidden><summary>수집 기록</summary></details>
  <div id="ask"><span class="glow">&gt;</span><input id="ans" maxlength="40" autocomplete="off" placeholder="대답을 입력하고 Enter"><button id="go">대답하기</button></div>
  <p id="note">시제품입니다. 실제 앱에서는 60초 동안 아무 조작이 없을 때 나오는 CORE-13 이스터에그(LOG 01~09)가 끝난 뒤 이 화면이 이어집니다.</p>
 </div></div>
@@ -236,7 +258,7 @@ body.kpo #rimg{display:none!important}
 <small>실제 프레임은 디스플레이 주사율과 기기 성능에 따라 달라집니다. Esc로 변경을 취소할 수 있습니다.</small>
 <button id="gfxCancel">취소</button><button id="gfxSave">적용하고 돌아가기</button>
 </dialog>
-<div id="hud" class="glow"><b id="st">CORE-13 · 운영자 미등록</b><br><span id="cnt">단서 0/40</span><br><span id="goal">젖은 발자국을 따라가기</span><br><span id="code">출입 코드 _ _ _ _</span></div>
+<div id="hud" class="glow"><b id="st">CORE-13 · 운영자 미등록</b><br><span id="save11" role="status"></span><span id="cnt">단서 0/40</span><br><span id="goal">젖은 발자국을 따라가기</span><br><span id="code">출입 코드 _ _ _ _</span></div>
 <div id="cross"></div>
 <div id="prompt" class="glow"></div><div id="pressure"></div><div id="footfall"></div><div id="vent"><div class="w"></div><div class="g"></div></div>
 <div id="ctrlHint" hidden role="status" style="position:fixed;left:50%;top:19%;transform:translateX(-50%);z-index:60;padding:10px;background:#06100bf2;color:#f8e1a0;pointer-events:none">앉기 / 일어서기는 C 한 번 · Ctrl + W는 창 닫기</div>
@@ -280,6 +302,68 @@ try{
  break labBoot
 }
 const touch=matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
+// Mobile landscape gate. Pause the game clock and delayed events on the same boundary.
+function landscapeTimers(native,enabled){
+ if(!enabled)return {setTimeout:native.setTimeout,clearTimeout:native.clearTimeout,pause(){},resume(){}};
+ const pending=new Map();let stopped=false,serial=0;
+ function schedule(task){
+  task.start=performance.now();
+  task.timer=native.setTimeout(()=>{if(!pending.delete(task.id))return;task.fn(...task.args)},task.remaining)
+ }
+ return {
+  setTimeout(fn,ms,...args){
+   const task={id:++serial,remaining:ms||0,fn,args};pending.set(task.id,task);
+   if(!stopped)schedule(task);return task.id
+  },
+  clearTimeout(id){const task=pending.get(id);if(task){native.clearTimeout?.(task.timer);pending.delete(id)}},
+  pause(){if(stopped)return;stopped=true;
+   for(const task of pending.values()){
+    native.clearTimeout?.(task.timer);task.remaining=Math.max(0,task.remaining-(performance.now()-task.start))
+   }
+  },
+  resume(){if(!stopped)return;stopped=false;for(const task of pending.values())schedule(task)}
+ }
+}
+const mobileLab=!window.mdDesktop&&(touch||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+const labTimers=landscapeTimers(window,mobileLab);
+const setTimeout=(labTimers.setTimeout||globalThis.setTimeout).bind(window),clearTimeout=(labTimers.clearTimeout||globalThis.clearTimeout).bind(window);
+let turnBlocked=false;
+function syncLandscape(){
+ const gate=$('turnGate');
+ const vertical=mobileLab&&innerHeight>innerWidth;
+ if(vertical!==turnBlocked){
+  turnBlocked=vertical;
+  if(vertical){
+   relKeys();persist11();
+   if(gate.showModal)gate.showModal();else gate.setAttribute('open','')
+  }else{
+   if(gate.close)gate.close();else gate.removeAttribute('open');
+   resize()
+  }
+ }
+ if(turnBlocked||document.hidden){
+  relKeys();
+  if(backgroundAt===null)backgroundAt=performance.now();
+  labTimers.pause();
+  if(AC?.state==='running')AC.suspend().catch(()=>{})
+ }else if(backgroundAt!==null){
+  pausedMs+=performance.now()-backgroundAt;backgroundAt=null;
+  lastT=now();lastPeriod=nextDraw=0;frameBudget(1);labTimers.resume();wakeAudio()
+ }
+}
+function installLandscape(){
+ if(mobileLab)document.addEventListener("focusin",()=>{if(turnBlocked&&!$("turnGate").contains(document.activeElement))$("turnExit").focus()});
+ if(!mobileLab)return;
+ const gate=$('turnGate');
+ gate.addEventListener('cancel',e=>e.preventDefault());
+ $('turnExit').onclick=()=>$('labx')?.click();
+ addEventListener('resize',syncLandscape);
+ for(const name of ['keydown','keyup','touchstart','touchmove','pointerdown','pointermove','click']){
+  document.addEventListener(name,e=>{if(turnBlocked&&!gate.contains(e.target)){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}},{capture:true,passive:false})
+ }
+ syncLandscape()
+}
+
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 let consoleG=null,maskScene=null,maskMat=null;
 function maskInit(){if(!maskScene){maskScene=new T.Scene();maskMat=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide})}}
@@ -1752,7 +1836,7 @@ function kpCheck(){kpBusy=false;if(!reading||!reading.lock||kpDone())return;cons
  if(KP===(mine?lockCode():L.code)){kpSnd('ok');if(mine)unlockDoor();else L.ok();return}
  if(mine)kpBad++;else L.bad++;kpBusy=true;kpDraw('bad');kpLed('bad');buzz();$('rx').textContent=mine?lockText():L.txt();
  kpBusy=false;KP='';closeRead();puzzleAlarm(true);bToast('인증 실패. 금속 발소리가 가까워진다')}
-function unlockDoor(){LOCK.unlocked=true;LOCK.unT=now();kpLed('ok');setTimeout(()=>doorCreak(7*S,19.5*S,4.4),600);lockItem.lamp.color.set(0x2bd65a);lockItem.glow.material.opacity=.18;lockItem.glow.children[0].visible=false;if(sbHas('kok')){thud(.3);doorShud(7*S,19.5*S)}else{thud(.5);blip(520)}codeUpd();$('goal').textContent='연구동 기록을 살피고 제어 홀 단말 찾기';
+function unlockDoor(){LOCK.unlocked=true;persist11();LOCK.unT=now();kpLed('ok');setTimeout(()=>doorCreak(7*S,19.5*S,4.4),600);lockItem.lamp.color.set(0x2bd65a);lockItem.glow.material.opacity=.18;lockItem.glow.children[0].visible=false;if(sbHas('kok')){thud(.3);doorShud(7*S,19.5*S)}else{thud(.5);blip(520)}codeUpd();$('goal').textContent='연구동 기록을 살피고 제어 홀 단말 찾기';
  kpDraw('ok');$('rt').textContent='연구동 출입문';$('rx').textContent=`키패드가 한 번 울리고, 철문이 천천히 올라간다.
 장화 자국은 문 안쪽으로 이어진다.`;setTimeout(()=>{if(reading===lockItem){$('kp').style.display='none';if(document.body.classList)document.body.classList.remove('kpo')}},900)}
 function useLock(){reading=lockItem;KP='';kpBusy=false;{const kb=$('khb');if(kb)kb.textContent='SEC-LOCK · B1 연구동';const ri=$('rimg');if(ri)ri.style.display='none'}$('rh').textContent=touch?'':'숫자 키로 입력 · ESC로 닫기';$('rt').textContent='연구동 출입문 · 키패드';$('rx').textContent=lockText();
@@ -2930,7 +3014,7 @@ function haptic(p){if(!touch||!navigator.vibrate)return;try{navigator.vibrate(p)
 function catchPlayer(t){leaveHide(true);setCrouch(false);caught=true;caughtT=t;haptic([90,40,240]);stinger();eScreamClose();squelch();shock=1.2;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
  ctStart();
  setTimeout(()=>{$('fp').textContent=`운영자 신호가 끊겼습니다. 찾은 단서 ${clueN()}/${clueAll().length}개는 그대로 남아 있어요.`;$('fail').style.display='flex';if(!touch)$('retry').focus()},2900)}
-$('retry').onclick=()=>{$('fail').style.display='none';ctReset();RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
+$('retry').onclick=()=>{$('fail').style.display='none';ctReset();RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;if(!EAST.E6.solved){EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
  relKeys();target=null;cam.position.set(P.x,camFY+EYE,P.z);
  if(ev.cp){const zone=REGOF(P.x,P.z);if(zone&&zone!==RG.cur)regSet(zone,true)}
  stamina=6;winded=false;spd=2.1;torchOn=true;const b=document.getElementById('fb');if(b)b.classList.add('on');
@@ -3709,10 +3793,8 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{key[e.code]=false});
 // 창을 벗어나면 눌린 키를 풀어서 혼자 걸어가지 않게, 돌아오면 멈춘 소리를 다시 켠다
 function relKeys(){for(const k in key)key[k]=false;drag=false;if(typeof joy!=='undefined'){joy.id=null;joy.x=joy.y=0;joy.run=false;lk.id=null;const jb=document.getElementById('jb');if(jb)jb.style.display='none'}}
-function wakeAudio(){if(AC&&AC.state!=='running'&&AC.state!=='closed')try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-addEventListener('blur',relKeys);document.addEventListener('visibilitychange',()=>{if(document.hidden){relKeys();backgroundAt=performance.now()}
- else{if(backgroundAt!==null){pausedMs+=performance.now()-backgroundAt;backgroundAt=null}
-  lastT=now();lastPeriod=nextDraw=0;frameBudget(1);wakeAudio()}});
+function wakeAudio(){if(turnBlocked||document.hidden)return;if(AC&&AC.state!=='running'&&AC.state!=='closed')try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+addEventListener('blur',relKeys);document.addEventListener('visibilitychange',syncLandscape);
 ['pointerdown','keydown','touchend'].forEach(k=>addEventListener(k,wakeAudio,{passive:true}));
 let drag=false;
 cv.addEventListener('mousedown',()=>{if(!document.pointerLockElement)drag=true});addEventListener('mouseup',()=>{drag=false});
@@ -4246,7 +4328,7 @@ let bLock=null;
   add(g,new T.PlaneGeometry(.186,.27),new T.MeshStandardMaterial({map:kt,roughness:.6,metalness:.3,polygonOffset:true,polygonOffsetFactor:-2}),0,0,.0455);g.traverse(o=>o.userData.noCol=1);
   bLock={id:'L2',lock:true,name:'계단문 키패드',kpName:'계단문 키패드',tag:'SEC-LOCK · B2 계단',code:'0214',done:false,bad:0,lamp:lp,pos:new T.Vector3(108.95,1.35,74.55),
    txt(){return '계단문 · 지하 3층\n최종 개방  99-06-13  02:□□  ·  CAM 07\n※ 개방 시각 네 자리 (시·분)\n필름 인계처 ─ 암실\n'+(this.bad?'틀린 번호. 경고음이 층 전체에 울렸다.':'')},
-   ok(){this.done=true;BX.sdT=now();kpLed('ok');kpDraw('ok');this.lamp.color.set(0x2bd65a);this.glow.material.opacity=.18;this.glow.children[0].visible=false;thud(sbHas('kok')?.3:.5);doorShud(108.8,76.25);setTimeout(()=>doorCreak(108.8,76.25,3.6),500);eastMsg('계단문이 열렸다 · 지하 3층으로');
+   ok(){this.done=true;persist11();BX.sdT=now();kpLed('ok');kpDraw('ok');this.lamp.color.set(0x2bd65a);this.glow.material.opacity=.18;this.glow.children[0].visible=false;thud(sbHas('kok')?.3:.5);doorShud(108.8,76.25);setTimeout(()=>doorCreak(108.8,76.25,3.6),500);eastMsg('계단문이 열렸다 · 지하 3층으로');
     $('rt').textContent='계단문';$('rx').textContent='키패드가 한 번 울리고 잠금이 풀린다.\n문틈으로 찬 공기가 올라온다.';setTimeout(()=>{if(reading===bLock){$('kp').style.display='none';if(document.body.classList)document.body.classList.remove('kpo')}},900)}};
   bLock.glow=mkLed(bLock.pos,0);bLock.ol=mkOutline([g])}
  bAct({id:'Q3',verb:'계단으로 내려가기',ab:'내려가기',at:[109.05,1.3,76.25],off:()=>!bLock.done||BX.sd<.7,fn:()=>bWarp(111.2,90,-Math.PI/2,'b3',()=>{if(!BX.b3){BX.b3=1;eastMsg('지하 3층 · 승강기를 올려 보내기');setTimeout(()=>{if(!ended&&!caught&&AC){const w=bFar();oneShotAt(w[0],w[1],p=>farDrag(p))}},3000)}})},stairFrame);
@@ -4706,7 +4788,8 @@ function useFocused(){
  if(RG.load||auto||!target||target!==findTarget())return;
  interact()
 }
-function interact(){if(!target||ended)return;if(target.hide){if(hidden)leaveHide();else if(findTarget()===target)enterHide(target);target=null;return}if(target.use){if(target.off&&target.off())return;target.fn(target);return}blip(target.console?120:200);if(target.console){if(target.core){if(clueN()<clueAll().length)coreDeny();else runEnding()}else labConsole();return}if(target.valve!==undefined){useValve(target);return}if(target.lever){useLever(target);return}if(target.lock){if(target===lockItem)useLock();else useLock2(target);return}
+function interact(){try{interactNow()}finally{if(active11)persist11()}}
+function interactNow(){if(!target||ended)return;if(target.hide){if(hidden)leaveHide();else if(findTarget()===target)enterHide(target);target=null;return}if(target.use){if(target.off&&target.off())return;target.fn(target);return}blip(target.console?120:200);if(target.console){if(target.core){if(clueN()<clueAll().length)coreDeny();else runEnding()}else labConsole();return}if(target.valve!==undefined){useValve(target);return}if(target.lever){useLever(target);return}if(target.lock){if(target===lockItem)useLock();else useLock2(target);return}
  $('read').classList.add('record');reading=target;$('rt').textContent=target.title;$('rx').textContent=target.text;bImg('rimg',target.photo);$('rh').textContent=touch?'':'E 또는 ESC로 닫기';$('read').style.display='flex';$('read').querySelector('.p').scrollTop=0;
  if(target.id==='B'&&!ev.memo)ev.memo=1;
  if(!target.read){target.read=true;target.foundT=now();target.newB=1;target.glow.material.opacity=.18;target.glow.children[0].visible=false;clueUpd();bToast('수첩에 적었다 · '+(touch?'수첩 버튼':'J'));if(target.note)return;if(target.piece){codeUpd();return}if(!EAST.open&&LOCK.unlocked&&items.every(i=>i.read))$('goal').textContent='제어 홀 단말 찾기'}}
@@ -4735,7 +4818,7 @@ async function runEnding(){ended=true;auto=true;EN.st='off';$('prompt').style.di
 // 세 가지 결말
 async function endPick(k){
  if(endPick.busy)return;
- endPick.busy=true;
+ endPick.busy=true;ev.finished=true;if(typeof persist11==="function")persist11();
  const slips=['외부 수신 중단   /   마지막 송신   MELTDOWN','송전 차단   /   비상등 전원만 남음','교대 대장   /   퇴실란 미기입'];
  $('receipt').textContent='CORE–13    //    0'+(k+1)+'    ·    '+slips[k];
  $('end').style.setProperty('--stamp',['#dc8769','#8bc4cf','#cebc83'][k]);
@@ -4754,14 +4837,131 @@ $('again').onclick=()=>location.reload();
 $('stay').onclick=()=>{const e=$('end');e.style.opacity=0;setTimeout(()=>e.style.display='none',600);$('con').style.display='none';auto=false;$('goal').textContent='노심실을 둘러볼 수 있다'};
 
 // ───────── 인트로 터미널
+// Only use fixed, walkable entries. Never resume inside a locker, chase or moving door.
+const entries11={top:[41.25,129.5,0],maze:[41.25,100,0],lab:[17.5,45,0],
+ e5:[72.5,52,Math.PI],e6:[82.5,71,Math.PI],b2:[111.2,55,-Math.PI/2],
+ b3:[111.2,90,-Math.PI/2],e7:[82.5,88.5,Math.PI]};
+const disk=window.mdStorage;
+let previous11=disk?.read(),saveTime=previous11?.data?.time||0,archive11=new Set(previous11?.data?.archive||[]);
+let stamp11='',next11=0,active11=false,failed11=false;
+function checkpointZone(){
+ const z=RG.cur||'top';
+ if(z==='e5'&&!ev.e5b)return 'lab';
+ if(z==='lab'&&!LOCK.unlocked)return 'maze';
+ if(z==='maze'&&P.z>103&&!ev.maze)return 'top';
+ return z
+}
+function snapshot11(status){
+ const read=clueAll().filter(o=>o.read).sort((a,b)=>a.foundT-b.foundT).map(o=>o.id);
+ read.forEach(k=>archive11.add(k));
+ return {v:1,zone:checkpointZone(),status,read,archive:[...archive11],
+  door:!!LOCK.unlocked,east:!!EAST.open,water:!!EAST.E5.drain,relay:!!EAST.E6.solved,
+  dev:!!BX.dev,stairs:!!bLock.done,seen:!!bLock.inspected,key:!!BX.key,lift:!!(BX.elev||BX.elT),
+  done:!!BX.done,complete:!!ev.finished,lockers:BX.lk.filter(l=>l.open).map(l=>l.n),
+  awake:EN.st!=='off'&&EN.st!=='hang'||!!ended,level:Math.min(2,EN.lvMin||0)}
+}
+function persist11(status='playing'){
+ if(!disk||!active11||state!=='play')return true;
+ if(RG.load===1&&RG.warp)return true;
+ try{
+  const data=snapshot11(ev.finished?'ending':status),sig=JSON.stringify(data);
+  if(sig===stamp11)return true;
+  const saved=disk.write(data,saveTime);
+  saveTime=saved.time;stamp11=sig;
+  $('save11').textContent='✓ 저장됨';$('save11').style.opacity=1;
+  clearTimeout(persist11.timer);persist11.timer=setTimeout(()=>$('save11').style.opacity=0,1800);
+  failed11=false;return true
+ }catch(e){
+  if(!failed11)disk.record('checkpoint',e);
+  failed11=true;clearTimeout(persist11.timer);
+  $('save11').style.opacity=1;
+  $('save11').textContent=e.message==='conflict'?'다른 창에서 진행이 변경됨 · 저장 중지':'저장 실패 · 기기 저장 공간 확인';
+  return false
+ }
+}
+function leave11(){
+ if(!persist11('left')&&!window.confirm('저장하지 못했어요. 마지막 체크포인트 이후 진행을 잃을 수 있어요. 그래도 나갈까요?'))return false;
+ active11=false;return true
+}
+addEventListener('pagehide',()=>persist11('left'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persist11()});
+function restore11(d){
+ const t=now(),z=d.zone;
+ const mark=it=>{it.read=true;it.glow.material.opacity=.18;if(it.glow.children[0])it.glow.children[0].visible=false};
+ const all=clueAll();
+ d.read.forEach((id,i)=>{const o=all.find(q=>q.id===id);if(o){mark(o);o.foundT=t-d.read.length+i}});
+ if(d.door){LOCK.unlocked=true;LOCK.open=1;lockItem.lamp.color.set(0x2bd65a);mark(lockItem);doorTick(t,0)}
+ if(d.east){
+  mark(consoleItem);EAST.open=1;EAST.gate=1;
+  WAY.push([15,29],[22,30],[22,36],[25,38],[30,30],[30,37])
+ }
+ if(d.water){
+  EAST.E5.drain=t-30||-1;EAST.E5.seq=[2,0,1];ev.duck=1;
+  for(const w of EAST.E5.wheels){w.rotation.x=5.35;w.userData.pump.age=1.65;w.userData.pump.needle.rotation.x=-1.5}
+ }
+ if(d.relay){
+  EAST.E6.solved=1;EAST.E6.seq=[7,5,3];EAST.d6.position.y=4.5;
+  EAST.relayLed.material.color.setHex(0x221010);EAST.L.forEach(l=>l.arm.rotation.z=-.9)
+ }
+ if(d.dev){
+  BX.dev=BX.pop=1;BX.sheet.visible=false;BX.cctvM.visible=true;BX.cctv.glow.visible=true;
+  BX.safeV.dead=true;BX.safeV.on=0;BX.safe.color.setHex(0x1a0604)
+ }
+ bLock.inspected=d.seen;
+ if(d.stairs){bLock.done=true;BX.sd=1;BX.sdT=t-5;bLock.lamp.color.set(0x2bd65a);mark(bLock)}
+ for(const l of BX.lk)if(d.lockers.includes(l.n)||l.n===9&&d.key){
+  l.open=1;l.dp.rotation.y=-1.75;BX.acts.find(a=>a.id==='K'+l.n).glow.visible=false
+ }
+ if(d.lockers.length||d.key)refreshLockerNav();
+ BX.key=+d.key;BX.lk[8].key.visible=!d.key;BX.pickup.glow.visible=!d.key&&BX.lk[8].open===1;
+ if(d.lift){BX.elev=BX.eo=1;BX.eLed.color.set(0x2bd65a)}
+ if(d.done){BX.done=1;EAST.d7.position.y=4.5;WAY.push([38,30],[38,37],[42,33])}
+ BX.b2=+(z==='b2'||d.stairs);BX.b3=+(z==='b3'||d.key);
+ ev.e5=ev.e5b=+(z==='e5'||d.water);ev.e6=+(z==='e6'||d.relay);ev.e7=+(z==='e7');
+ if(d.door)ev.labAt=t;if(d.awake)ev.figDone=ev.fig=1;
+ const cp=entries11[z].slice();
+ if(z==='e6'&&d.relay)cp[1]=79;
+ if(z==='maze'&&d.door){cp[0]=17.5;cp[1]=52}
+ if(z!=='top')ev.cp=cp;
+ [P.x,P.z,yaw]=cp;pitch=0;camFY=floorAt(P.x,P.z);cam.position.set(P.x,camFY+EYE,P.z);
+ RG.lp[0]=P.x;RG.lp[1]=P.z;regSet(z,true);
+ eastTick(t,0);bTick(t,0);
+ EN.lvMin=d.level;
+ if(d.awake){ev.hung=1;spawnEntity(...bFar());EN.cool=6;EN.calm=10}
+ clueUpd();codeUpd();
+ if(d.door)$('goal').textContent=d.done?'노심실 콘솔로':d.key?'승강기로 이동':z==='b3'?'승강기 열쇠 찾기':d.stairs?'지하 3층으로 이동':z==='b2'?'아래로 내려가는 계단 찾기':d.relay?'비상계단으로 이동':d.water?'송전 제어실 중계기 차단':d.east?'냉각수 구역 배수':'제어 홀 단말 찾기'
+}
+function menu11(){
+ const d=previous11?.data;
+ if(!d){if(previous11?.blocked||previous11?.damaged)$('saveInfo').textContent='저장 기록을 읽지 못했어요. 저장 공간과 백업을 확인하세요.';return}
+ const info=$('saveInfo');
+ info.textContent=(previous11.damaged?'이전 백업 복구':d.status==='playing'?'중단된 작업 복구':d.complete?'결말 다시 선택':'최근 체크포인트')+' · '+RG.nm[d.zone]+' · 단서 '+d.read.length+'/'+clueAll().length+'\n'+new Date(d.time).toLocaleString('ko-KR');
+ $('resume11').hidden=false;$('go').textContent='새 게임';
+ $('resume11').onclick=()=>answer(true);
+ const archive=$('archive11');
+ if(archive11.size){
+  archive.hidden=false;archive.querySelector('summary').textContent='수집 기록 보관함 · '+archive11.size;
+  for(const o of clueAll())if(archive11.has(o.id)){
+   const entry=document.createElement('details'),label=document.createElement('summary'),body=document.createElement('p');
+   label.textContent=o.title||o.name;body.textContent=o.text;entry.append(label,body);archive.appendChild(entry)
+  }
+ }
+}
+
 async function intro(){const tl=$('tl');tl.textContent='';
  const L=['CORE-13 AUTONOMOUS LOG','> LOG 09 재생 완료.','> 마지막 명령: WAIT UNTIL SOMEONE COMES.','',`> 경과: ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?'];
  for(const l of L){for(const ch of l){tl.textContent+=ch;await wait(22)}tl.textContent+='\n';await wait(l?380:200)}
- $('ask').style.display='flex';if(!touch)$('ans').focus()}
-async function answer(){if(state!=='intro')return;state='opening';audio();blip(160);const v=$('ans').value.trim()||'…';$('ask').style.display='none';const tl=$('tl');
- for(const l of [`> "${v}"`,'> 응답 확인.','> B동 출입문 봉인 해제.']){for(const ch of l){tl.textContent+=ch;await wait(24)}tl.textContent+='\n';await wait(450)}
- await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';state='play';if(!touch)addEventListener('beforeunload',guardLabExit);$('gfxBtn').hidden=false;if(touch){$('gfxBtn').textContent='그래픽';for(const o of $('gfxFPS').options||[])if(+o.value>60||+o.value===0)o.disabled=true}ev.playAt=now();setTimeout(()=>$('help').style.opacity=0,9000)},1400)}
-$('go').onclick=answer;$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();answer()}});
+ menu11();$('ask').style.display='flex';if(!touch)$(saveTime?'resume11':'ans').focus()}
+async function answer(resume=false){if(state!=='intro')return;
+ if(!resume&&saveTime&&!window.confirm('새 게임은 현재 체크포인트를 교체합니다. 수집한 기록은 보관함에 남습니다. 시작할까요?'))return;
+ state='opening';$('resume11').hidden=true;$('archive11').hidden=true;audio();blip(160);const v=$('ans').value.trim()||'…';$('ask').style.display='none';const tl=$('tl');
+ for(const l of resume?['> 저장 기록 확인.','> 현장 복귀 중…']:[`> "${v}"`,'> 응답 확인.','> B동 출입문 봉인 해제.']){for(const ch of l){tl.textContent+=ch;await wait(24)}tl.textContent+='\n';await wait(450)}
+ await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';if(resume){
+  try{restore11(previous11.data)}
+  catch(err){disk.record('restore',err);window.alert('복구 중 오류가 발생했어요. 기존 기록은 유지됩니다.');location.reload();return}
+ }
+ state='play';active11=true;persist11();if(!touch)addEventListener('beforeunload',guardLabExit);$('gfxBtn').hidden=false;if(touch){$('gfxBtn').textContent='그래픽';for(const o of $('gfxFPS').options||[])if(+o.value>60||+o.value===0)o.disabled=true}ev.playAt=now();setTimeout(()=>$('help').style.opacity=0,9000)},1400)}
+$('go').onclick=()=>answer(false);$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();answer()}});
 
 function now0(){return performance.now()/1000}
 // ───────── 루프
@@ -4901,7 +5101,7 @@ const RNB={lab:{maze:()=>LOCK.open>.02&&zSee(51.3,16.3,18.7),e5:()=>EAST.gate>.0
 function loadTick(t){const el=$('load');
  if(RG.load===1&&t-RG.t0>.22){RG.load=2;if(RG.warp){const w=RG.warp;RG.warp=null;P.x=w[0];P.z=w[1];camFY=floorAt(P.x,P.z);yaw=w[2];pitch=0;cam.position.set(P.x,camFY+eyeH,P.z);RG.lp[0]=P.x;RG.lp[1]=P.z;if(crouch&&!lowAt(P.x,P.z))setCrouch(false);ev.cp=[P.x,P.z,yaw];if(w[3])w[3]();bEnt()}regSet(RG.want);RG.t0=t}
  else if(RG.load===2&&t-RG.t0>.75&&(staged.has(RG.cur)||t-RG.t0>1.5)){RG.load=3;RG.t0=t;el.style.opacity=0}
- else if(RG.load===3&&t-RG.t0>.4){RG.load=0;el.style.display='none'}
+ else if(RG.load===3&&t-RG.t0>.4){RG.load=0;el.style.display='none';persist11()}
  if(RG.load)$('lbar').style.transform=`scaleX(${RG.load===1?.15:RG.load===2?clamp(.15+(t-RG.t0)/.75*.85,0,1):1})`}
 function zoneTick(dt){if(!ZN.on){if(NAV)zoneInit();return}const t=now();loadTick(t);
  // 지금 맵 정하기: 경계에서 0.8m 넘게 들어가야 바뀐다 (문턱에서 왔다 갔다 해도 깜빡이지 않게)
@@ -5384,13 +5584,13 @@ function frameBudget(elapsed){
 }
 function tick(stamp){requestAnimationFrame(tick);const t=now();
  if(gfxStart!==null)return;
- if(document.hidden){lastT=t;nextDraw=lastPeriod=0;return}
+ if(turnBlocked||document.hidden){lastT=t;nextDraw=lastPeriod=0;return}
  if(!drawDue(Number.isFinite(stamp)?stamp/1000:t,framePeriod()))return;
  const tension=state==='play'&&EN.st==='chase'&&!reading&&!hidden&&!ended&&!caught&&!RG.load;
  const level=tension?(EN.rush>0?3:eDist()<5?2:1):0;
  if(tick.pressure!==level){tick.pressure=level;$('pressure').style.opacity=['0','.22','.43','.62'][level]}
  const workStart=performance.now(),perfStart=perfHUD?workStart:0;if(perfHUD)R.info.reset();
- hintUpd();if(!NAV)buildNav();const elapsed=t-lastT;let dt=Math.min(.05,elapsed);lastT=t;zoneTick(dt);optTick(dt);stairSensor(dt);eastTick(t,dt);bTick(t,dt);r13Tick(t,dt);
+ hintUpd();if(!NAV)buildNav();const elapsed=t-lastT;let dt=Math.min(.05,elapsed);lastT=t;zoneTick(dt);optTick(dt);if(active11&&t>=next11&&!RG.load){next11=t+(failed11?8:1);persist11()}stairSensor(dt);eastTick(t,dt);bTick(t,dt);r13Tick(t,dt);
  // 이동
  moving=false;runNow=false;
  if(hidden){if(hidden.fadeAt&&t>hidden.fadeAt){$('footfall').style.opacity=0;hidden.fadeAt=0}
@@ -5503,6 +5703,7 @@ function texSlim(){if(HQ)return;const SL=new Map();let saved=0;
   const e={o:im,g,w,h:hh,ts:new Set([t])};SL.set(im,e);SL.set(c,e);t.image=c;patch(t,e);t.needsUpdate=true;saved+=im.width*im.height-w*hh}});
  window.__slim=saved}
 texSlim();
+installLandscape();
 yaw=0;pitch=0;tick();intro();
 const refont=()=>fontTex.forEach(t=>{const u=t.userData;u.g.clearRect(0,0,u.c.width,u.c.height);u.draw(u.g,u.c.width,u.c.height);t.needsUpdate=true;if(u.wm)try{wetMaps(t)}catch(e){}});
 if(document.fonts)Promise.all([document.fonts.load('700 54px "Nanum Gothic Coding"','에너지는모두의것보안검문소'),document.fonts.load('400 16px "Nanum Gothic Coding"','가'),document.fonts.load('110px "Nanum Brush Script"','그것은빛을따라온다불끈건우리아니13정비라고했다끄면지나간에너지는모두의것')]).then(refont).catch(()=>{});

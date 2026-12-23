@@ -15,6 +15,7 @@ p{font-size:13px;color:#c8c2a8}#msg{color:#ffc584;min-height:1.4em}
 #notice{position:fixed;bottom:18px;right:18px;padding:14px;background:#111c15;box-shadow:0 4px 24px #000;max-width:80vw}
 #patch{border-top:1px solid #675438;margin-top:16px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 #patch span{font-size:13px;line-height:1.6}
+#meter{width:100%;accent-color:#f1c07a;margin:8px 0}#changes{margin:10px 0;font-size:14px}#changes summary{cursor:pointer}#notes{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}#patch{flex-wrap:wrap}
 </style>
 <iframe id="game" title="Project Meltdown" allow="autoplay; fullscreen; clipboard-write"></iframe>
 <button id="notice" hidden></button>
@@ -33,7 +34,10 @@ p{font-size:13px;color:#c8c2a8}#msg{color:#ffc584;min-height:1.4em}
 <p>버튼을 선택한 뒤 영문 키, Space, Shift, Ctrl 중 하나를 누르세요. Esc로 취소합니다.</p>
 <button id="reset">기본 키 복원</button>
 <div id="patch"><span role="status" id="version"></span><button id="updateBtn">업데이트 확인</button></div>
-<p id="msg" role="status"></p>
+<progress hidden id="meter" max="100" aria-label="패치 다운로드"></progress>
+<details id="changes"><summary>패치 노트</summary><p id="notes"></p></details>
+<button hidden id="recover">이전 버전 폴더 열기</button>
+<p id="msg"  role="status"></p>
 </div>
 <footer><button id="back">취소</button><button id="apply" class="primary">적용</button></footer>
 </dialog>
@@ -137,17 +141,22 @@ window.pcLostFocus=()=>{if(lab())show(true)}
 window.pcLabReady=()=>{if(panel.open)lab()?.pcPause?.(true);else if(!document.hasFocus())pcLostFocus()}
 let lastPhase
 async function update(action){
- const {current,phase,version,percent}=await pc.update(action)
+ const {current,phase,version,percent,notes,size,recoverable,isRecovery}=await pc.update(action)
  const entry={
-  manual:['무설치판 · 수동 업데이트'],idle:['설치판','업데이트 확인','check'],
+  manual:[isRecovery?'복구용 이전 버전 · 업데이트 중지':'무설치판 · 수동 업데이트'],idle:['설치판','업데이트 확인','check'],
   checking:['새 버전 확인 중…'],current:['최신 버전입니다','다시 확인','check'],
   available:[version+' 사용 가능','다운로드','download'],
   loading:['다운로드 및 검증 중 · '+percent+'%'],
   ready:[version+' 설치 준비 완료','설치 및 재시작','install'],
-  confirming:['설치 확인 중…'],installing:['재시작 중…'],
-  error:['업데이트 실패 · 연결 상태를 확인하세요','다시 확인','check']
+  backup:['이전 버전 백업 중…'],confirming:['설치 확인 중…'],installing:['재시작 중…'],
+  error:['업데이트 실패 · 연결과 디스크 여유 공간을 확인하세요','다시 확인','check']
  }[phase]
  $('version').textContent='v'+current+' · '+entry[0]
+ $('meter').hidden=phase!=='loading'
+ $('meter').value=Number(percent)||0
+ $('recover').hidden=!recoverable
+ $('notes').textContent=version?(version+' · '+(size?(size/1048576).toFixed(1)+' MiB':'')+'\n'+(notes||'릴리스 페이지에서 이번 변경 사항을 확인하세요.')):'Alpha 12 · 저장과 배포\n지하실 체크포인트와 이어하기, 웹 데이터 이전, 오류 기록 및 이전 버전 백업을 지원합니다.'
+ if(lastPhase!==phase&&phase==='available')$('changes').open=true
  const b=$('updateBtn')
  b.hidden=!entry[1]
  b.textContent=entry[1]||''
@@ -162,6 +171,7 @@ async function update(action){
   }
  }
 }
+$('recover').onclick=()=>update('recovery')
 $('notice').onclick=()=>show(false)
 update()
 pc.listen(async event=>{

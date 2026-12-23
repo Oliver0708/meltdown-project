@@ -616,5 +616,9 @@
  addEventListener('resize',()=>{if(!pane.hidden)drawCanvas()});
  let lastED=null;setInterval(()=>{if(!S.ED&&EDKEEP){S.ED=EDKEEP;remember()}else if(S.ED)EDKEEP=S.ED;if(pane.hidden){lastED=S.ED;return}if(S.ED!==lastED){lastED=S.ED;if(!drag&&!rs)render()}},700);
  window.__md={S:()=>S,PL:()=>PL,ctx:()=>ctx,pack:()=>packState(),unpack:t=>unpackState(t)};
+ window.mdWorkState=projectState;
+ window.mdApplyWork=work=>{
+  hist(true);EDKEEP=null;applyEdit({state:work,index:0})
+ };
  window.edReset=function(){S.ED=newSong();selI=0;render();remember()};
 })();

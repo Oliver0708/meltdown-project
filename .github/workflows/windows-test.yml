@@ -31,9 +31,14 @@ jobs:
       - run: node verify-feed.cjs
       - name: Verify packages and generate checksums
         run: |
+          $size = (Get-ChildItem dist/win-unpacked -Recurse -File | Measure-Object Length -Sum).Sum
+          Write-Host "Unpacked bytes: $size"
           foreach ($kind in 'Portable','Setup') {
             $file = Get-Item "dist/Project-Meltdown-$kind.exe" -ErrorAction Stop
             if ($file.Length -lt 60MB) { throw "Unexpected package size" }
+            $signature = Get-AuthenticodeSignature -FilePath $file.FullName
+            Write-Host "$kind Authenticode $($signature.Status)"
+            if ($signature.Status -notin 'NotSigned','Valid') { throw "Invalid signature" }
             $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
             "$hash  $($file.Name)" | Set-Content "$($file.FullName).sha256" -Encoding ascii
           }

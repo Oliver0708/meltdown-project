@@ -22,23 +22,24 @@ rep('</style></head>','#labx{position:fixed;right:12px;top:10px;z-index:40;min-h
 rep('<div id="hud" class="glow">','<button id="labx" type="button" title="Esc로 마우스를 풀고 누르세요">↩ 제어실로</button>\n<div id="hud" class="glow">')
 rep("const now=()=>((backgroundAt??performance.now())-pausedMs)/1000;", "let exitWait=0;const now=()=>((backgroundAt??performance.now())-pausedMs-exitWait)/1000;")
 rep("$('again').onclick=()=>location.reload();",
- "$('again').onclick=()=>location.reload();\nfunction labExit(){removeEventListener('beforeunload',guardLabExit);try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}try{AC&&AC.suspend&&AC.suspend()}catch(e){}if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-exit'},'*');else location.href='../'}\n$('back').onclick=labExit;")
+ "$('again').onclick=()=>location.reload();\nfunction labExit(){if(!leave11())return;removeEventListener('beforeunload',guardLabExit);try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}try{AC&&AC.suspend&&AC.suspend()}catch(e){}if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-exit'},'*');else location.href='../'}\n$('back').onclick=labExit;")
 rep("$('back').onclick=labExit;", """$('back').onclick=labExit;
 $('labx').onclick=e=>{
  e.stopPropagation();relKeys();
  const start=performance.now();
  let leave=false;
  try{
-  leave=window.confirm('제어실로 돌아갈까요?\\n지하에서 모은 단서와 체크포인트가 사라집니다. 계속 플레이하려면 취소를 누르세요.')
+  leave=window.confirm('제어실로 돌아갈까요?\\n수집한 기록과 체크포인트를 저장합니다. 계속 플레이하려면 취소를 누르세요.')
  }finally{
   exitWait+=performance.now()-start;
   $('labx').blur();
  }
- if(leave){$('labx').disabled=true;labExit()}
+ if(leave){labExit()}
  else if(state==='play'&&!reading&&!caught&&!ended)relock();
 };""")
 # 소리 출력 장치가 바뀌면(스피커 ↔ 이어폰) 다시 연결 — 본편과 같은 스크립트를 맨 앞에
 rep('<meta charset="utf-8">','<meta charset="utf-8"><script>'+open(os.path.join(B,'..','audio_route.js'),encoding='utf8').read()+'</script>')
+rep('<meta charset="utf-8">','<meta charset="utf-8"><script>'+open(os.path.join(B,'..','storage.js'),encoding='utf8').read()+'</script>')
 os.makedirs(B+'/../../../lab',exist_ok=True)
 open(B+'/../../../lab/index.html','w',encoding='utf8').write(s)
 print('lab patched',len(s))

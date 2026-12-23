@@ -9,15 +9,17 @@ async function verify(file,expected){
 function installed(app,platform=process.platform,env=process.env){
  return platform==='win32'&&app.isPackaged&&!env.PORTABLE_EXECUTABLE_FILE&&!env.PORTABLE_EXECUTABLE_DIR
 }
-function updates(updater,notify,confirm){
+function updates(updater,notify,confirm,backup=async()=>{}){
+ let notes='',size=0
  let status={phase:'idle'},expected,file
  function set(phase,data={}){
   status={phase,...data}
+  if(data.version)Object.assign(status,{notes,size})
   notify()
  }
  function fail(err){
   console.error('Windows update:',err.message)
-  set('error')
+  set('error',{stage:status.phase})
  }
  updater.autoDownload=false
  updater.autoInstallOnAppQuit=false
@@ -26,7 +28,7 @@ function updates(updater,notify,confirm){
  updater.disableDifferentialDownload=true
  updater.on('error',fail)
  updater.on('download-progress',p=>{
-  const percent=Math.max(0,Math.min(100,Math.floor(p.percent)))
+  const percent=Math.max(0,Math.min(100,Math.floor(Number(p.percent)||0)))
   if(status.phase==='loading'&&percent!==status.percent)set('loading',{version:status.version,percent})
  })
  async function run(action){
@@ -40,6 +42,8 @@ function updates(updater,notify,confirm){
     const setup=files?.find(f=>f.url===name)
     if(!setup||!setup.sha512||files.length!==1)throw Error('Unexpected installer metadata')
     expected=setup.sha512
+    size=Number(setup.size)||0
+    notes=String(result.updateInfo.releaseNotes||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().slice(0,700)
     set('available',{version})
    }else if(action==='download'&&status.phase==='available'){
     const {version}=status
@@ -51,6 +55,9 @@ function updates(updater,notify,confirm){
     const {version}=status
     set('confirming',{version})
     if(!await confirm(version))return set('ready',{version})
+    await verify(file,expected)
+    set('backup',{version})
+    await backup()
     await verify(file,expected)
     set('installing',{version})
     updater.quitAndInstall(true,true)

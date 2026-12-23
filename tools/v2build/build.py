@@ -288,6 +288,8 @@ assert s.count(_rm)==1,'reduced-motion rule'
 s=s.replace(_rm,'prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}')
 _mf='<link rel="manifest" href="manifest.webmanifest">'
 s=s.replace(_mf,'').replace('<meta charset="utf-8">','<meta charset="utf-8">'+_mf,1)
+s=rep(s,_mf,_mf+'<script>'+open(B+'storage.js').read()+'</script>')
+s=rep(s,open(B+'editor.js').read(),open(B+'editor.js').read()+'\n'+open(B+'backup.js').read())
 open(OUT,'w').write(s)
 import wp_pack;print('wallpaper ->',wp_pack.make(OUT,B))
 print('built',OUT,len(s))

@@ -1,7 +1,7 @@
 {
  "name": "project-meltdown",
  "productName": "Project Meltdown",
- "version": "3.0.0-alpha.10",
+ "version": "3.0.0-alpha.12",
  "private": true,
  "description": "Project Meltdown Desktop Edition",
  "author": "Karly & Elli Workshop",
@@ -25,7 +25,8 @@
    "screen.cjs",
    "preload.cjs",
    "web/**/*",
-   "updates.cjs"
+   "updates.cjs",
+   "recovery.cjs"
   ],
   "win": {
    "icon": "web/icons/icon-512.png"

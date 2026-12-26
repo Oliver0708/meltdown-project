@@ -1,0 +1,46 @@
+name: Publish Windows alpha 16
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/alpha-16.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Oliver0708/meltdown-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the original Windows archives
+        run: |
+          set -eu
+          gh api "repos/$GH_REPO/actions/artifacts/17905807462/zip" > Project-Meltdown-Setup-x64.zip
+          echo '1d8e5fe9757619ccc6427a7681c0db88c4a3be026de4f0b9297d1a4d950d6542  Project-Meltdown-Setup-x64.zip' | sha256sum -c -
+          unzip -tq Project-Meltdown-Setup-x64.zip
+          gh api "repos/$GH_REPO/actions/artifacts/17906081625/zip" > Project-Meltdown-Portable-x64.zip
+          echo 'e9d1964e1960725d14adb2c459ff5a12a6dfba7b2ad49ccb609909b00e8959fe  Project-Meltdown-Portable-x64.zip' | sha256sum -c -
+          unzip -tq Project-Meltdown-Portable-x64.zip
+      - name: Publish only the verified test packages
+        run: |
+          set -eu
+          unzip -j Project-Meltdown-Setup-x64.zip Project-Meltdown-Setup.exe alpha.yml
+          sed -i "s/\\r$//" alpha.yml
+          test "$(openssl dgst -sha512 -binary Project-Meltdown-Setup.exe | base64 -w0)" = "$(awk '/sha512:/ {print $2; exit}' alpha.yml)"
+          grep -Fx 'version: 3.0.0-alpha.16' alpha.yml
+          cat >notes.md <<'NOTES'
+          조작과 접근성 · 지하실 설정(F2)에서 시야각, 감도, 흔들림, 점멸, 소리 자막과 터치 배치를 조절할 수 있습니다. 표준 게임패드와 한국어·영어·일본어로 주요 안내와 문서 본문을 지원합니다. 일부 이미지와 보조 문구는 한국어입니다. https://oliver0708.github.io/meltdown-project/download/
+          Alpha 7부터 Windows 설치판은 시작할 때 새 버전을 확인합니다. F10에서 확인과 다운로드를 할 수 있습니다. 곡을 저장하고 설치 및 재시작을 승인하세요. 진행 중인 지하실 플레이는 종료됩니다.
+
+          Windows 10/11 x64 전용 테스트판입니다. 코드 서명이 없어 Windows에서 경고가 뜰 수 있습니다.
+          - 무설치판은 **Project-Meltdown-Portable-x64.zip**을 내려받고 압축을 풀어 Portable.exe로 끝나는 파일을 실행하세요.
+          - 설치판은 **Project-Meltdown-Setup-x64.zip**을 내려받고 압축을 풀어 Setup.exe로 끝나는 파일을 실행하세요.
+          - 설치판은 아래 Project-Meltdown-Setup.exe 파일을 바로 받아도 됩니다. alpha.yml은 자동 업데이트용입니다. Source code는 개발용입니다.
+          기존 웹 버전의 저장 데이터는 자동으로 옮겨지지 않습니다. Alpha 6 이하는 이번에 Setup.exe를 직접 실행해야 합니다. 무설치판은 계속 수동 업데이트합니다.
+          NOTES
+          gh release create v3.0.0-alpha.16 --target b38159210c72a20beb96beb97344d1c71c117b5c --draft --prerelease --latest=false --title 'Project Meltdown 3.0.0 Alpha 16 · Windows 테스트판' --notes-file notes.md Project-Meltdown-Portable-x64.zip Project-Meltdown-Setup-x64.zip Project-Meltdown-Setup.exe alpha.yml
+          gh release edit v3.0.0-alpha.16 --draft=false --prerelease --latest=false
+          gh release view v3.0.0-alpha.16 --json isPrerelease,isDraft,assets --jq 'select(.isPrerelease and (.isDraft | not)) | .assets[].url'

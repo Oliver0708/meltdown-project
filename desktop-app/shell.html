@@ -4,6 +4,8 @@
 body{margin:0;overflow:hidden;background:#010402;color:#fce1ac;font:15px system-ui}
 iframe{position:fixed;left:50%;top:50%;border:0}
 dialog{background:#09120f;color:inherit;border:1px solid #987441;width:min(630px,85vw);padding:22px;max-height:80vh;overflow:auto}
+footer{position:sticky;bottom:-22px;background:#09120f;padding:10px 0;z-index:2}
+@media(max-width:620px){section{grid-template-columns:1fr}dialog{padding:12px}footer{bottom:-12px}}
 dialog::backdrop{background:#010402ce}
 h2{font-size:19px;margin:0 0 18px;letter-spacing:2px}
 section{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px}
@@ -155,7 +157,7 @@ async function update(action){
  $('meter').hidden=phase!=='loading'
  $('meter').value=Number(percent)||0
  $('recover').hidden=!recoverable
- $('notes').textContent=version?(version+' · '+(size?(size/1048576).toFixed(1)+' MiB':'')+'\n'+(notes||'릴리스 페이지에서 이번 변경 사항을 확인하세요.')):'Alpha 15 · 사운드 랙\n샘플러와 악기, 믹서, MIDI 입력, 경비실 라디오와 프로젝트 파일 공유를 추가했습니다.'
+ $('notes').textContent=version?(version+' · '+(size?(size/1048576).toFixed(1)+' MiB':'')+'\n'+(notes||'릴리스 페이지에서 이번 변경 사항을 확인하세요.')):'Alpha 16 · 접근성\n지하실 F2 설정에서 시야각, 감도, 흔들림, 점멸, 자막, 언어와 터치 배치를 바꿀 수 있습니다.'
  if(lastPhase!==phase&&phase==='available')$('changes').open=true
  const b=$('updateBtn')
  b.hidden=!entry[1]

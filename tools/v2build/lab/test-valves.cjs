@@ -5,7 +5,7 @@ const script=html.split('<script src="../mdgl.js"></script>')[1].split('<script>
 const source=script.replace('yaw=0;pitch=0;tick();intro();','')
 function cut(a,b){const i=source.indexOf(a),j=source.indexOf(b,i);assert(i>=0&&j>i);return source.slice(i,j)}
 const line=name=>cut('function '+name+'(', '\n')
-const code=[cut('function maskOut(', 'function eScreamClose('),cut('function stinger()', 'function boom()'),
+const code=['const EN={x:0,z:0},caption16=()=>{};',cut('function maskOut(', 'function eScreamClose('),cut('function stinger()', 'function boom()'),
  ...['env','noiseSrc','thud','eHeardCue','eSeenCue','squelch','eValveTick','farScream','farWail','farGrowl','groan'].map(line),cut('function farScrape(', 'function farWail(')].join('\n')
 const destinations=new Set(),osc=[],buffers=[]
 function check(v,t){assert(Number.isFinite(v)&&t>=1&&t<6)}

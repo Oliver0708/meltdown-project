@@ -29,7 +29,7 @@ $('labx').onclick=e=>{
  const start=performance.now();
  let leave=false;
  try{
-  leave=window.confirm('제어실로 돌아갈까요?\\n수집한 기록과 체크포인트를 저장합니다. 계속 플레이하려면 취소를 누르세요.')
+  leave=window.confirm(tr16('제어실로 돌아갈까요?\\n수집한 기록과 체크포인트를 저장합니다. 계속 플레이하려면 취소를 누르세요.'));
  }finally{
   exitWait+=performance.now()-start;
   $('labx').blur();

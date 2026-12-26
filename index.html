@@ -1218,6 +1218,10 @@ body.wp.gfx-log #vLog{font-size:11px;opacity:.55;z-index:23}
 /* 처음 모드 고르기 */
 #vModePick{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);padding:16px}
 #vModePick[hidden]{display:none}
+.vmp-card{max-height:calc(100dvh - 36px);overflow:auto;touch-action:pan-y}
+.vmp-card .vtbar{position:sticky;top:0;z-index:1;background:var(--bg,#0d130e)}
+#vModePick .vx{min-height:40px;min-width:44px}
+#vExpS .vtbar,#vSetS .vtbar{flex:none}
 .vmp-card{width:min(640px,100%);padding:10px;animation:vmpIn .35s cubic-bezier(.2,1.2,.4,1)}
 @keyframes vmpIn{from{transform:scale(.92);opacity:0}}
 .vmp-top{display:flex;align-items:center;gap:14px;margin:6px 6px 14px}
@@ -5539,13 +5543,20 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
 
  // ── 처음 들어왔을 때: 어떤 모드로 시작할지 고르기
  const pick=document.createElement('div');pick.id='vModePick';pick.hidden=true;
- pick.innerHTML=`<div class="vmp-card vwin"><div class="vtbar"><span><b>SETUP.EXE</b>&nbsp; ${L('시작 방법','Getting started')}</span></div>
+ pick.innerHTML=`<div class="vmp-card vwin"><div class="vtbar"><span><b>SETUP.EXE</b>&nbsp; ${L('시작 방법','Getting started')}</span><button class="ctl vx" type="button" data-later aria-label="${L('닫기','Close')}">×</button></div>
   <div class="vmp-top"><canvas class="vmp-kar" width="16" height="18"></canvas><div class="vmp-say">${L('안녕하세요, 칼리예요! 🐾 어떻게 시작해 볼까요?','Hi, I\'m Karly! 🐾 How would you like to start?')}</div></div>
   <div class="vmp-opts"><button class="vmp-o" data-v="easy"><span class="vmp-ic">●</span><b>${L('쉬움 모드','Easy mode')}</b><small>${L('처음이에요. 분위기 고르고, 재생하고, 손잡이만 돌릴래요.','First time. Pick a mood, press play, turn a few knobs.')}</small><em>${L('추천','Recommended')}</em></button>
    <button class="vmp-o" data-v="pro"><span class="vmp-ic">◆</span><b>${L('전문가 모드','Expert mode')}</b><small>${L('비트 시퀀서, 원곡 수식, 소리별 세부 값, 필터까지 직접 만질래요.','Step sequencer, formulas, per-sound values and filters.')}</small></button></div>
   <div class="vmp-note">${L('위쪽 모드 단추로 언제든 바꿀 수 있어요.','You can switch anytime from the mode button at the top.')}</div></div>`;
  B.appendChild(pick);
  let after=null;
+ function later16(){
+  if(pick.hidden)return;
+  pick.hidden=true;B.classList.remove('vmp-on');
+  const next=after;after=null;if(next)setTimeout(next,0)
+ }
+ pick.querySelector('[data-later]').onclick=later16;
+ addEventListener('keydown',e=>{if(!pick.hidden&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();later16()}},true);
  pick.addEventListener('click',e=>{const b=e.target.closest('.vmp-o');if(!b)return;try{snd('open')}catch(_){}try{localStorage.setItem('mdv2-modeChosen','1')}catch(_){}apply(b.dataset.v,false);pick.hidden=true;B.classList.remove('vmp-on');const f=after;after=null;f&&setTimeout(f,250)});
  window.mdModeGate=function(next){let chosen=false;try{chosen=!!localStorage.getItem('mdv2-modeChosen')}catch(e){}
   if(chosen||(typeof WP!=='undefined'&&WP.on)){next&&next();return}
@@ -5809,6 +5820,7 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
  el.addEventListener('mousemove',e=>{const b=e.target.closest('.mp-i');if(b&&+b.dataset.i!==sel){sel=+b.dataset.i;el.querySelectorAll('.mp-i').forEach((x,i)=>x.classList.toggle('on',i===sel));b.focus({preventScroll:true})}});
  const blocked=()=>!B.classList.contains('ui-in')||window.__mdTitle||B.classList.contains('lab-on')||B.classList.contains('vshow')||B.classList.contains('show')||(typeof tutOn!=='undefined'&&tutOn)||document.querySelector('dialog[open]')||document.getElementById('mdWarn')||(typeof introDone!=='undefined'&&!introDone);
  addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]'))return;
   if(!el.hidden){
    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(view==='keys')act('back');else close();return}
    if(view==='menu'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();e.stopImmediatePropagation();const n=items().length;sel=(sel+(e.key==='ArrowDown'?1:-1)+n)%n;el.querySelectorAll('.mp-i').forEach((x,i)=>x.classList.toggle('on',i===sel));const b=el.querySelector('.mp-i.on');b&&b.focus({preventScroll:true});try{snd('key')}catch(_){}return}

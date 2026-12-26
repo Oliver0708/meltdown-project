@@ -46,7 +46,7 @@ for(const HQ of [true,false]){
  assert.equal(torch.shadow.camera.far,torch.distance)
 }
 const tick=new Function('T','VL','VPOOL','solidP',`
-const P={x:0,z:0},EN={st:'off'},cam={position:{y:2}},blackT=0,
+const ux16={flash:100},P={x:0,z:0},EN={st:'off'},cam={position:{y:2}},blackT=0,
  SURFACE={family:()=> 'flood'},REGOF=()=> 'e5',lerp=(a,b,t)=>a+(b-a)*t
  ${cut('function lightPath(', 'l.v.on*l.fade})}')+'l.v.on*l.fade})}'}
  return vlTick`)

@@ -877,6 +877,10 @@ body.wp.gfx-log #vLog{font-size:11px;opacity:.55;z-index:23}
 /* 처음 모드 고르기 */
 #vModePick{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);padding:16px}
 #vModePick[hidden]{display:none}
+.vmp-card{max-height:calc(100dvh - 36px);overflow:auto;touch-action:pan-y}
+.vmp-card .vtbar{position:sticky;top:0;z-index:1;background:var(--bg,#0d130e)}
+#vModePick .vx{min-height:40px;min-width:44px}
+#vExpS .vtbar,#vSetS .vtbar{flex:none}
 .vmp-card{width:min(640px,100%);padding:10px;animation:vmpIn .35s cubic-bezier(.2,1.2,.4,1)}
 @keyframes vmpIn{from{transform:scale(.92);opacity:0}}
 .vmp-top{display:flex;align-items:center;gap:14px;margin:6px 6px 14px}

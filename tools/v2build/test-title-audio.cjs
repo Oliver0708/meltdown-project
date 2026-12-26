@@ -13,7 +13,7 @@ const old=env.AM
 env.stopBootAudio();assert.notEqual(env.AM,old);assert.deepEqual([...old.gain.ramp],[0,.09])
 function scan(skipped){
  calls.length=0;env.coreReveal(.9,skipped)
- for(const t of [.1,.6,.85,.95,1.01])env.revealFx(ctx,50,50,30,t)
+ for(const t of [.1,.6,.85,.95,1.01])env.revealFx(ctx,50,50,130,t)
 }
 let ignitions=0
 const master=env.AM

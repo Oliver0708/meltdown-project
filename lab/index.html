@@ -639,7 +639,7 @@ const ANI=Math.min(8,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisot
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.22;R.setClearColor(0x010302,1);
 const scene=new T.Scene();scene.fog=new T.FogExp2(0x010403,.013);
 const cam=new T.PerspectiveCamera(72,1,.05,400);cam.rotation.order='YXZ';
-scene.add(new T.HemisphereLight(0x6f8f78,0x050806,.42));
+const ceiling14=new T.HemisphereLight(0x6f8f78,0x050806,.42);scene.add(ceiling14);
 
 // ───────── 캔버스 텍스처
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping}t.anisotropy=ANI;t.userData={c,g,draw};return t}
@@ -987,8 +987,35 @@ function batchFurniture(g){
  g.sightParts=parts.filter(m=>!m.parent&&['BoxGeometry','RoundedBoxGeometry'].includes(m.geometry.type));
  return g
 }
+// Small personal objects use the desk's existing materials. Keep the central reading area free.
+function remnants14(g,x,z){
+ const part=(shape,mat,a,b,c,rx,ry,rz)=>{
+  const o=add(g,shape,mat,a,b,c,rx,ry,rz);o.userData.noCol=1;return o
+ };
+ const tau=Math.PI*2;
+ if(![30,53.6,122.2,126.2,112.2,5].includes(x))return;
+ const px=x===112.2?-.58:.56,pz=-.18;
+ if(x===53.6||x===122.2||x===5){
+  // enamel mug, tea left in the bottom, folded wire handle and two drying rings
+  part(new T.CylinderGeometry(.057,.046,.104,14,1,true),M.steel,px,.837,pz);
+  part(new T.TorusGeometry(.057,.004,4,16),M.metal,px,.889,pz,Math.PI/2);
+  part(new T.CylinderGeometry(.051,.051,.006,14),M.dark,px,.859,pz);
+  part(new T.TorusGeometry(.033,.006,4,12,Math.PI*1.32),M.steel,px+.064,.837,pz,0,0,-2.06);
+  for(let i=0;i<2;i++)part(new T.TorusGeometry(.05,.0016,3,18,tau*.79),M.dark,px-.108+i*.012,.786,pz+.095,Math.PI/2,0,i*1.7);
+ }else{
+  // Worn cassette with the leader pulled out, two hubs and four screws.
+  part(new T.BoxGeometry(.128,.018,.082),M.dark,px,.795,pz);
+  part(new T.BoxGeometry(.11,.002,.049),M.steel,px,.805,pz);
+  for(const side of [-1,1]){
+   part(new T.CylinderGeometry(.013,.013,.003,10),M.metal,px+side*.028,.808,pz);
+   part(new T.CylinderGeometry(.006,.006,.003,6),M.dark,px+side*.028,.81,pz);
+   for(const end of [-1,1])part(new T.CylinderGeometry(.002,.002,.002,5),M.metal,px+side*.058,.805,pz+end*.034)
+  }
+  part(new T.TorusGeometry(.053,.002,3,20,4.8),M.dark,px,.788,pz+.076,Math.PI/2,0,-.85)
+ }
+}
 function desk(x,z,ry,clean){const g=grp(x,0,z,ry);add(g,RB(1.6,.05,.8,.015),M.steel,0,.76,0);add(g,RB(.45,.7,.74,.015),cabMats,.55,.37,0);[[-.75,-.35],[-.75,.35]].forEach(p=>add(g,new T.BoxGeometry(.05,.74,.05),M.dark,p[0],.37,p[1]));add(g,new T.BoxGeometry(1.1,.45,.02),M.steel,-.2,.5,-.37);
- if(!clean){add(g,new T.CylinderGeometry(.04,.034,.1,14),M.plastic,-.5,.83,.18);add(g,new T.CylinderGeometry(.008,.008,.14,6),M.dark,-.2,.79,.25,Math.PI/2,.6,0)}return batchFurniture(g)}
+ remnants14(g,x,z);if(!clean&&x!==5&&x!==53.6&&x!==122.2){add(g,new T.CylinderGeometry(.04,.034,.1,14),M.plastic,-.5,.83,.18);add(g,new T.CylinderGeometry(.008,.008,.14,6),M.dark,-.2,.79,.25,Math.PI/2,.6,0)}return batchFurniture(g)}
 function chair(x,z,ry,fallen){const g=grp(x,0,z,ry);add(g,RB(.48,.07,.46,.03),M.cloth,0,.47,0);add(g,RB(.46,.5,.06,.03),M.cloth,0,.78,-.21,-.1);add(g,new T.CylinderGeometry(.025,.025,.36,8),M.steel,0,.27,0);
  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;add(g,new T.BoxGeometry(.04,.03,.3),M.dark,Math.sin(a)*.15,.07,Math.cos(a)*.15,0,a,0);add(g,new T.SphereGeometry(.025,6,5),M.rubber,Math.sin(a)*.29,.03,Math.cos(a)*.29)}
  [-1,1].forEach(sg=>{add(g,new T.BoxGeometry(.035,.2,.035),M.dark,sg*.25,.58,0);add(g,RB(.06,.03,.3,.012),M.rubber,sg*.25,.69,0)});if(fallen){g.rotation.set(0,ry||0,Math.PI/2,'YXZ');g.position.y=.3}return batchFurniture(g)}
@@ -2115,6 +2142,55 @@ const torchFill=new T.PointLight(0xc9d6c4,0,4.5,1.5);torchFill.position.set(0,-.
 let blinkT=0,nearK=1,torchOn=true,torchLv=0,torchDip=0,pyaw=0,ppit=0,swX=0,swY=0;
 const TQ={k:1,tgt:1,pend:false},BKV={k:0,tgt:0};
 function fbSet(){const b=document.getElementById('fb');if(b)b.classList.toggle('on',torchOn)}
+// One point batch for suspended dust. The grid stays in world space when the camera turns.
+const air14=(()=>{
+ const n=touch?176:420,geo=new T.BufferGeometry(),points=new Float32Array(n*3),light=new Float32Array(n*3);
+ geo.setAttribute('position',new T.BufferAttribute(points,3));
+ geo.setAttribute('color',new T.BufferAttribute(light,3));
+ const mat=new T.PointsMaterial({size:.027,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+ const cloud=new T.Points(geo,mat);cloud.frustumCulled=false;cloud.visible=false;cloud.userData.noCol=1;cam.add(cloud);
+ const haze=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,depthWrite:false,transparent:true,color:0xb3c8b4}));
+ haze.visible=false;haze.userData.noCol=1;cam.add(haze);
+ // upper light, fog tint, density, airborne particulate level
+ const profiles={
+  top:[0x78899a,0x030509,.014,.67],maze:[0x839875,0x040804,.020,1.12],
+  lab:[0x719283,0x020805,.012,.82],e5:[0x67919e,0x030a0e,.022,1.22],
+  e6:[0xa68561,0x0d0703,.016,.96],b2:[0x948d75,0x080704,.018,.88],
+  b3:[0x727e9c,0x05050d,.023,1.16],e7:[0x5d9a87,0x020b08,.015,1.04]
+ };
+ for(const v of Object.values(profiles)){v[0]=new T.Color(v[0]);v[1]=new T.Color(v[1])}
+ // Precompute independent positions so slow sideways motion never reveals rows of points.
+ const seeds=new Float32Array(n*3);
+ let seed14=407;
+ for(let i=0;i<seeds.length;i++){seed14=(Math.imul(seed14,1664525)+1013904223)>>>0;seeds[i]=seed14/536870912}
+ const inverse=cam.quaternion.clone(),offset=new T.Vector3(),wrap=v=>v-8*Math.floor((v+4)/8);
+ function update(t,dt,clearance){
+  const [sky,fog,density,amount]=profiles[RG.cur]||profiles.top,k=1-Math.exp(-dt*1.8);
+  ceiling14.color.lerp(sky,k);scene.fog.color.lerp(fog,k);scene.fog.density+=(density-scene.fog.density)*k;
+  cloud.visible=haze.visible=false;
+  if(!torchOn||torchLv<.03||hidden||caught||ended||reading||RG.load||clearance<.55||gfx.lights<=3)return;
+  const intensity=amount*nearK*torchLv;
+  haze.visible=gfx.post;haze.material.opacity=.047*intensity;
+  const h=Math.min(clearance*.7,1.45);
+  haze.position.set(.12,-.15,-h);haze.scale.set(h*1.55,h*1.23,1);
+  inverse.copy(cam.quaternion).invert();
+  const limit=gfx.lights<8?Math.floor(n*.6):n;
+  let count=0;
+  for(let i=0;i<limit;i++){
+   offset.set(wrap(seeds[i*3]+t*.024-cam.position.x),wrap(seeds[i*3+1]-t*(.022+.006*(i%5))-cam.position.y),wrap(seeds[i*3+2]+t*.017-cam.position.z)).applyQuaternion(inverse);
+   const d=-offset.z;
+   if(d<.72||d>3.9||d>clearance+.4)continue;
+   const x=offset.x-.26*(1-d/8),y=offset.y+.30-.025*d;
+   const falloff=1-(x*x+y*y)/(.37*d*d);
+   if(falloff<=0)continue;
+   const j=count++*3,b=.48*intensity*falloff*falloff*Math.min(1,(d-.72)*3,(3.9-d)*2);
+   offset.toArray(points,j);light[j]=b;light[j+1]=b*.97;light[j+2]=b*.83
+  }
+  geo.setDrawRange(0,count);cloud.visible=count>0;
+  if(count){geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true}
+ }
+ return {update,cloud,haze,profiles}
+})();
 function toggleTorch(){if(TQ.pend){TQ.pend=false;TQ.tgt=0;pocketSnd(0);return}
  if(torchOn){torchOn=false;torchClk(0);fbSet();TQ.tgt=0;setTimeout(()=>pocketSnd(0),110)}else{TQ.tgt=1;TQ.pend=true;pocketSnd(1)}}
 // 작업복 주머니에서 천이 스치는 소리 (꺼낼 때는 지퍼 고리에 금속이 한 번 닿는다)
@@ -2637,6 +2713,12 @@ function operatorMotion(t,dt,moved,still,chase){
  r.stride+=((walk?1:0)-r.stride)*(1-Math.exp(-dt*(walk?12:16)));
  r.run+=((chase?1:0)-r.run)*(1-Math.exp(-dt*7));
  r.snap=Math.sin(Math.PI*r.alert)*r.alert;
+ // The braced leg takes the load later. Follow actual displacement, not elapsed frames.
+ const load=r.stride*Math.max(0,Math.cos(EN.ph-.23))**4;
+ r.load=(r.load||0)+(load-(r.load||0))*(1-Math.exp(-dt*16));
+ const delta=EN.ry-(r.lastYaw??EN.ry);r.lastYaw=EN.ry;
+ const turn=clamp(Math.atan2(Math.sin(delta),Math.cos(delta))/Math.max(.008,dt),-3,3);
+ r.bank=(r.bank||0)+(turn*.052*r.stride-(r.bank||0))*(1-Math.exp(-dt*7));
  r.breath=Math.sin(t*Math.PI*2*EN.bfq);
  const lag=1-Math.exp(-dt*5);
  r.tails.rotation.z+=(Math.sin(EN.ph-.8)*.16*r.stride+.016*r.breath-r.tails.rotation.z)*lag;
@@ -2666,7 +2748,7 @@ function operatorFeet(){
  for(let i=0;i<2;i++){
   const hip=eLegs[i][0],knee=eLegs[i][1],ankle=r.boots[i];
   const phase=EN.ph+i*Math.PI,swing=Math.max(0,-Math.sin(phase));
-  const lift=r.stride*swing*swing*((i?.047:.103)+r.run*.085);
+  const lift=r.stride*swing*swing*((i?.047:.103)+r.run*.085)*(1+(i?.18:-.13)*Math.cos(phase));
   const stride=r.stride*(.31+.064*r.run);
   const step=stride*Math.cos(phase)+(i?.023:-.023)*(1-r.stride);
   const side=hip.position.x;
@@ -3107,12 +3189,16 @@ function updateEntity(t,dt){
    else if(EN.st==='chase'){s.rotation.x=(i?sw:-sw)*.42+.2+dr;s.rotation.z=sd*.17;e.rotation.x=-.35-Math.max(0,(i?-sw:sw))*.25}
    else{s.rotation.x=(i?sw:-sw)*.16+.06+dr-stumP*.5;s.rotation.z=sd*(.14+Math.abs(sw)*.03);e.rotation.x=-.06}
    if(EN.reachK>.01){s.rotation.x=lerp(s.rotation.x,-1.15-(i?.12:0)+dr,EN.reachK);s.rotation.z=lerp(s.rotation.z,sd*.06,EN.reachK);e.rotation.x=lerp(e.rotation.x,-.3,EN.reachK)}s.position.y=1.54+heave*(i?1:.8)+sd*.023*sw-(i?.036:0);
-   s.rotation.y=sd*(.066*sw-.14*impact);if(i)s.rotation.x-=.22*impact;
+   const lag=Math.sin(EN.ph-(i?.52:.28))*gait.stride*(1-EN.reachK);
+   e.rotation.x-=Math.max(0,lag*sd)*(.13+.11*gait.run);
+   e.rotation.z=sd*(.035*gait.stride+.08*gait.load);
+   s.position.y-=gait.load*(i?.038:.009);
+   s.rotation.y=sd*(.066*sw-.14*impact)+gait.bank*.7;if(i)s.rotation.x-=.22*impact;
    s.scale.y=(s.userData.bs||1);if(EN.strI===i)s.rotation.z+=sd*.38*EN.strK;if(EN.bendI===i&&EN.bendK>0)e.rotation.x=lerp(e.rotation.x,.85,EN.bendK)});
   EN.fcT=(EN.fcT||0)-dt;if(EN.fcT<=0){EN.fcT=1+Math.random()*3;EN.fcI=(Math.random()*eFing.length)|0;EN.fcK=1}EN.fcK=Math.max(0,(EN.fcK||0)-dt*3);
   eFing.forEach(([f,b,tp,tb],k)=>{const n=Math.max(0,Math.sin(t*(6+k*1.7)+k*2.3)*Math.sin(t*1.3+k*.7)),tw=(still||ep)?n*.35:n*.1,sp=(k===EN.fcI?EN.fcK:0)*.9,gr=EN.reachK*Math.max(0,Math.sin(t*8+k*.9));f.rotation.x=b*(1-EN.reachK*.75)+tw+sp+gr*.45;tp.rotation.x=tb*(1-EN.reachK*.6)+tw*.8+sp*.8+gr*.6});
   let pkS=0;if(EN.leanK>.01&&EN.pkDoor){pkS=Math.sign((EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry))||1}
-  eHead.position.set(0,1.64+.025*EN.neckK-EN.duckK*.05,.19+EN.duckK*.05);eHead.rotation.y=EN.head*.6;eHead.rotation.z=(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-EN.fixation*.29-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=(EN.st==='chase'?.07:lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21-EN.fixation*.32;
+  eHead.position.set(0,1.64+.025*EN.neckK-EN.duckK*.05,.19+EN.duckK*.05);eHead.rotation.y=EN.head*.6-gait.bank;eHead.rotation.z=gait.load*.067+gait.bank*.45+(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-EN.fixation*.29-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=(EN.st==='chase'?.07:lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21-EN.fixation*.32;
   const px=Math.cos(EN.ry),pz=-Math.sin(EN.ry),wob=-Math.sin(EN.ph)*gait.stride*(.043-.021*gait.run);
   ent.position.set(EN.x+px*wob,operatorBaseY(EN.x,EN.z)+(.038-.084*Math.cos(EN.ph)**2)*gait.stride-stumP*.06-eK*.04+sob*.012,EN.z+pz*wob);
   let roll=0;if(EN.leanK>.01&&EN.pkDoor){const lx=(EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry);roll=-Math.sign(lx)*.5*EN.leanK}
@@ -3555,6 +3641,12 @@ function r13Nrm(N,seed,amp){const c=document.createElement('canvas');c.width=c.h
 // 물에 비치는 것: 어두운 천장과 멀리 늘어선 형광등 몇 줄 (물만 이것을 비춘다)
 function r13Env(){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#0d1210');gr.addColorStop(.45,'#060908');gr.addColorStop(.55,'#020302');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,256,128);
  [[22,20,1],[84,30,.7],[140,16,.9],[200,34,.6],[238,22,.8]].forEach(([x,y,a])=>{const s=g.createRadialGradient(x,y,0,x,y,24);s.addColorStop(0,`rgba(200,225,210,${a})`);s.addColorStop(.3,`rgba(150,185,168,${a*.35})`);s.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(x,y);g.scale(1.9,.3);g.translate(-x,-y);g.fillStyle=s;g.fillRect(x-48,y-30,96,60);g.restore()});
+ // Reflected fluorescent housings, transverse braces and a distant warning lamp.
+ for(const x of [18,82,137,195,234]){
+  const y=25+(x%17);g.fillStyle='#1d2c2a';g.fillRect(x-12,y-3,25,7);
+  for(const k of [-1,1]){g.fillStyle=x===195?'#e38242':'#cae4dc';g.fillRect(x-10,y+k,21,1)}
+  g.fillStyle='#080e0c';g.fillRect(x-1,y-3,2,7)
+ }
  const t=new T.CanvasTexture(c);t.mapping=303;t.colorSpace=T.SRGBColorSpace;return t}
 function r13Ring(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.clearRect(0,0,128,128);
  [[.9,.75,3],[.66,.35,2],[.45,.18,1.6]].forEach(([r,a,w])=>{for(let k=0;k<6;k++){g.strokeStyle=`rgba(255,255,255,${a*(1-k/6)*.6})`;g.lineWidth=w+k*1.6;g.beginPath();g.arc(64,64,r*60,0,6.2832);g.stroke()}});
@@ -3564,6 +3656,19 @@ function r13Init(){if(R13.on)return;R13.on=1;const sv=[seed,seed2,ms];
  // 1) 웅덩이와 젖은 자리: 검게 젖고, 잔물결에 손전등이 부서져 번들거린다
  const nrm=r13Nrm(128,9127,2.4),env=r13Env();R13.nrm=nrm;R13.env=env;
  const wet=m=>{if(!m||m.userData.r13)return;m.userData.r13=1;m.normalMap=nrm;m.normalScale=new T.Vector2(.45,.45);m.envMap=env;m.envMapIntensity=.85;m.roughness=Math.min(m.roughness,.12);m.metalness=0;if(m.color)m.color.multiplyScalar(.55);m.needsUpdate=true;R13.wMats.push(m)};
+ // A low contrast breakup mask for the long highlights. Puddle alpha still clips the entire footprint.
+ M.puddle.emissiveMap=ctex(128,128,(g,w,h)=>{
+  g.fillStyle='#020405';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y++){
+   const bend=1.3*Math.sin(y*.13)+.58*Math.sin(y*.57)+.54*Math.sin(y*2.14);
+   for(const x of [36,44,88,94]){
+    const k=(.51+.24*Math.sin(y*.19+x*2.1)+.21*Math.cos(y*.76+x))*(x<60?1:.48);
+    g.fillStyle='rgba(154,195,189,'+k*.17+')';g.fillRect(x+bend-5,y,13,1);
+    g.fillStyle='rgba(204,243,228,'+k*.8+')';g.fillRect(x+bend,y,3,1)
+   }
+  }
+ },true);
+ M.puddle.emissive.setHex(0x829697);
  M.puddle.color.setHex(0x030605);M.puddle.opacity=1;wet(M.puddle);
  const isFlat=o=>Math.abs(Math.abs(o.rotation.x)-Math.PI/2)<.02&&o.geometry&&o.geometry.type==='PlaneGeometry';
  scene.traverse(o=>{if(!o.isMesh||!isFlat(o))return;const m=o.material;if(!m||!m.isMeshStandardMaterial||!m.transparent||m.depthWrite!==false)return;
@@ -3612,6 +3717,31 @@ function r13Items(){
    dm.updateMatrixWorld(true);pl.updateMatrixWorld(true);
    const dy=nt.glow.position.y-nt.pos.y;nt.pos.set(wx-.2,.66,75);nt.at=[nt.pos.x,nt.pos.y,nt.pos.z];nt.glow.position.set(nt.pos.x,nt.pos.y+dy,nt.pos.z);reOl(nt,[pl,dm]);R13.label=dm}}}
 // 동심원 하나: 웅덩이 위, 고인 물 위, 발밑
+// Only one suspended drop at a time. Its endpoint follows draining water until impact.
+const drop14=(()=>{
+ const m=new T.Mesh(new T.SphereGeometry(1,6,4),new T.MeshBasicMaterial({color:0xb8d5da,transparent:true,opacity:.5,depthWrite:false}));
+ m.userData.noCol=1;m.visible=false;
+ let active=null;
+ function start(x,y,z,s,life,surface){
+  if(gfx.lights<=3||active){r13Drop(x,y,z,s,life,surface);return}
+  if(!m.parent)scene.add(m);
+  active={x,y,z,s,life,surface,start:y+1.94,age:0};
+  m.position.set(x,active.start,z);m.scale.set(.009,.013,.009);m.visible=true
+ }
+ function tick(dt){
+  const d=active;if(!d)return;
+  if(RG.load||d.surface&&(!d.surface.visible||d.surface.position.y<.01)||Math.hypot(d.x-P.x,d.z-P.z)>12){
+   active=null;m.visible=false;return
+  }
+  const end=d.surface?d.surface.position.y+.004:d.y;
+  d.age+=dt;m.position.y=d.start-4.905*d.age*d.age;
+  m.scale.y=.014+.056*d.age;m.material.opacity=torchOn?.15+.44*torchLv:.08;
+  if(m.position.y<=end){
+   active=null;m.visible=false;r13Drop(d.x,end,d.z,d.s,d.life,d.surface)
+  }
+ }
+ return {start,tick,m}
+})();
 function r13Drop(x,y,z,s,life,surface){
  if(surface){
   const p=surface.position,b=surface.geometry.parameters;
@@ -3634,13 +3764,21 @@ function r13Feet(){const fy=cam.position.y-eyeH;if(wadeAt(P.x,P.z)){
  }
 }
 function r13Tick(t,dt){if(!R13.on){if(typeof EAST==='undefined'||!EAST.items||typeof BX==='undefined')return;r13Init();indexFurniture()}
+ drop14.tick(dt);
  R13.t+=dt;if(R13.nrm){R13.nrm.offset.x=R13.t*.011;R13.nrm.offset.y=R13.t*.007}if(R13.fN){R13.fN.offset.x=R13.t*.02;R13.fN.offset.y=-R13.t*.013}
- const ek=.35+.65*(torchOn?torchLv:0);R13.wMats.forEach(m=>m.envMapIntensity=(m===M.puddle?.85:1)*ek);
+ const ek=(.31+.69*(torchOn?torchLv:0))*(blackT>0?.25:1);
+ R13.wMats.forEach(m=>{m.envMapIntensity=(m===M.puddle?1.07:1.14)*ek});
+ if(M.puddle.emissiveMap){
+  M.puddle.emissiveMap.offset.x=.023*Math.sin(R13.t*.91)+.009*Math.sin(R13.t*3.2);
+  M.puddle.emissiveMap.offset.y=.018*Math.cos(R13.t*1.5);
+  M.puddle.emissiveIntensity=ek*(gfx.lights>3?.16:.085)
+ }
+ if(R13.fN)R13.fN.rotation=Math.sin(R13.t*.32)*.009;
  // 천장에서 떨어지는 물방울: 앞쪽 가까운 웅덩이에 가끔
  R13.amb-=dt;if(R13.amb<=0){R13.amb=.6+Math.random()*1.3;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),fy=cam.position.y-eyeH;
   const c=R13.pud.filter(q=>{const dx=q[0]-P.x,dz=q[2]-P.z,d=Math.hypot(dx,dz);return d>1.2&&d<10&&(dx*fx+dz*fz)/d>.35&&Math.abs(q[1]-fy)<1.2});
-  if(c.length){const q=c[(Math.random()*c.length)|0],a=Math.random()*6.283,rr=Math.random()*q[3]*.7;r13Drop(q[0]+Math.cos(a)*rr,q[1],q[2]+Math.sin(a)*rr,.32+Math.random()*.25,1.1+Math.random()*.4)}
-  else{const f=R13.flood.filter(F=>F.o.visible&&Math.hypot(F.o.position.x-P.x,F.o.position.z-P.z)<F.w/2+F.h/2+6);if(f.length){const F=f[(Math.random()*f.length)|0],o=F.o;for(let k=0;k<4;k++){const x=o.position.x+(Math.random()-.5)*F.w*.95,z=o.position.z+(Math.random()-.5)*F.h*.95,d=Math.hypot(x-P.x,z-P.z);if(d<9&&d>1){r13Drop(x,o.position.y+.004,z,.4+Math.random()*.4,1.4,o);break}}}}}
+  if(c.length){const q=c[(Math.random()*c.length)|0],a=Math.random()*6.283,rr=Math.random()*q[3]*.7;drop14.start(q[0]+Math.cos(a)*rr,q[1],q[2]+Math.sin(a)*rr,Math.min(.32+Math.random()*.25,(q[3]-rr)*1.9),1.1+Math.random()*.4)}
+  else{const f=R13.flood.filter(F=>F.o.visible&&Math.hypot(F.o.position.x-P.x,F.o.position.z-P.z)<F.w/2+F.h/2+6);if(f.length){const F=f[(Math.random()*f.length)|0],o=F.o;for(let k=0;k<4;k++){const x=o.position.x+(Math.random()-.5)*F.w*.95,z=o.position.z+(Math.random()-.5)*F.h*.95,d=Math.hypot(x-P.x,z-P.z);if(d<9&&d>1){drop14.start(x,o.position.y+.004,z,.4+Math.random()*.4,1.4,o);break}}}}}
  R13.rings.forEach(r=>{if(r.u>=1)return;if(r.surface)r.m.position.y=r.surface.position.y+.004;r.u=Math.min(1,r.u+dt/r.life);const e=1-Math.pow(1-r.u,2.2);r.m.scale.setScalar(.02+r.s*e);r.m.material.opacity=(1-r.u)*(r.u<.08?r.u/.08:1)*.9;if(r.u>=1)r.m.visible=false})}
 // 잘못 건드렸을 때: 그것이 보이지 않는 곳에 나타나 곧장 달려온다. 웅크려 흐느끼던 중이어도 바로 일어선 채로
 function enReset(keep){EN.listenAfter=0;EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;EN.ep=0;if(!keep)EN.epS=0;EN.stum=0;EN.jF=0;EN.jB=0;EN.vanish=0;EN.pk=0;EN.stare=0;EN.stSeen=0;EN.wantRel=0}
@@ -4220,6 +4358,52 @@ function lowAt(x,z){return (x>81.25&&x<83.75&&z>59.4&&z<68.1)||(x>111.25&&x<113.
  {const cx=83.75,cz=97.5;const coreGlow=new T.MeshStandardMaterial({color:0x0b120d,emissive:0x2f9a50,emissiveIntensity:.5,roughness:.35,metalness:.3});
   nc(add(scene,new T.CylinderGeometry(1.9,2.1,.4,32),M.steel,cx,.2,cz));nc(add(scene,new T.CylinderGeometry(1.5,1.5,2.6,32,1,true),coreGlow,cx,1.7,cz));nc(add(scene,new T.CylinderGeometry(1.9,1.9,.3,32),M.steel,cx,3.05,cz));
   const ringM=new T.MeshBasicMaterial({color:0x7dff9a});EAST.rings=[0,1,2].map(i=>nc(add(scene,new T.TorusGeometry(1.75+i*.12,.03,6,64),ringM,cx,.9+i*.7,cz,Math.PI/2,0,0)));
+  // Wrapped heat shielding. One repeat per pressure segment. Keep the ribs on the seams.
+  const plating=ctex(128,256,(g,w,h)=>{
+   g.fillStyle='#090f0f';g.fillRect(0,0,w,h);
+   const grad=g.createLinearGradient(0,0,0,h);
+   for(const [p,c] of [[0,'#182527'],[.19,'#8ea998'],[.53,'#efffe6'],[.85,'#739c88'],[1,'#0a1611']])grad.addColorStop(p,c);
+   for(const x of [21,52,83]){
+    g.fillStyle='#2a3a3a';g.fillRect(x-4,25,31,205);
+    g.fillStyle='#000';g.fillRect(x-1,27,25,201);
+    g.fillStyle=grad;g.fillRect(x+2,31,19,193);
+    g.fillStyle='#ecfff2';g.fillRect(x+6,43,3,170);
+    for(let y=34;y<224;y+=9){g.fillStyle='rgba(0,0,0,.43)';g.fillRect(x+2,y,19,2)}
+   }
+   for(const y of [10,72,118,179,233]){
+    g.fillStyle='#151b1a';g.fillRect(0,y,128,10);
+    g.fillStyle='#52615c';g.fillRect(0,y,128,2);
+    for(let x=12;x<127;x+=34){g.fillStyle='#829090';g.fillRect(x,y+3,4,4)}
+   }
+   g.fillStyle='#bcc6b7';
+   for(let x=22;x<110;x+=6)g.fillRect(x,20,3,x%4===0?6:3);
+  },true);
+  plating.repeat.x=13;coreGlow.map=coreGlow.emissiveMap=plating;
+  coreGlow.color.setHex(0x23342c);coreGlow.emissive.setHex(0x47cc92);
+  coreGlow.roughness=.61;coreGlow.metalness=.16;
+  // Thirteen retaining shoes, each with a rib and two axial fasteners.
+  const cage=nc(new T.Group());cage.position.set(cx,0,cz);scene.add(cage);
+  const rib=new T.BoxGeometry(.099,2.54,.11),shoe=new T.BoxGeometry(.31,.16,.25),bolt=new T.CylinderGeometry(.035,.035,.075,6);
+  for(let i=0;i<13;i++){
+   const a=i*2*Math.PI/13,x=Math.sin(a),z=Math.cos(a);
+   add(cage,rib,M.steel,x*1.535,1.67,z*1.535,0,a);
+   for(const y of [.48,2.82]){
+    add(cage,shoe,M.metal,x*1.57,y,z*1.57,0,a);
+    add(cage,bolt,M.steel,x*1.70,y,z*1.70,Math.PI/2,a,0).rotation.order='YXZ'
+   }
+  }
+  mergeKids(cage);
+  EAST.coreShell=coreGlow;EAST.cage=cage;
+  for(const [i,ring] of EAST.rings.entries()){
+   const r=1.75+i*.12,mark=new T.InstancedMesh(new T.BoxGeometry(.13,.082,.145),M.metal,13);
+   const obj=new T.Object3D();
+   for(let j=0;j<13;j++){
+    const a=j*Math.PI*2/13;
+    obj.position.set(r*Math.cos(a),r*Math.sin(a),0);obj.rotation.z=a;
+    obj.scale.y=j===0?3:1;obj.updateMatrix();mark.setMatrixAt(j,obj.matrix)
+   }
+   mark.userData.noCol=1;ring.add(mark)
+  }
   EAST.coreL=new T.PointLight(0x7dff9a,0,22,2);EAST.coreL.position.set(cx,2.2,cz);scene.add(EAST.coreL);
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2;nc(add(scene,new T.BoxGeometry(.05,1,.05),M.metal,cx+Math.cos(a)*2.9,.5,cz+Math.sin(a)*2.9))}
   EAST.coreOB=[cx-3,cz-3,cx+3,cz+3];OB.push(EAST.coreOB);
@@ -4849,7 +5033,13 @@ function eastTick(t,dt){const E5=EAST.E5,E6=EAST.E6;
  obSet(EAST.d6OB,!E6.solved||EAST.d6.position.y<3.33);
  // 노심실
  EAST.d7.position.y=lerp(EAST.d7.position.y,BX.done?4.5:1.52,dt*1.2);obSet(EAST.d7OB,!BX.done||EAST.d7.position.y<3.33);
- if(EAST.coreL){const near=P.z>84&&P.x>68&&P.x<101.25;EAST.coreL.intensity=near?14+Math.sin(t*1.7)*3:0;EAST.rings.forEach((r,i)=>r.rotation.z=t*(.15+i*.07))}
+ if(EAST.coreL){const near=P.z>84&&P.x>68&&P.x<101.25;if(near&&EAST.start14==null)EAST.start14=t;
+ const age=near?t-EAST.start14:0,warm=clamp(age/2.6,0,1),on=blackT>0?clamp(1-(t-blackT)*.65,0,1):1;
+ const pulse=Math.sin(t*1.7);
+ EAST.coreL.intensity=near?(4+(10+3*pulse)*warm)*on:0;
+ EAST.coreShell.emissiveIntensity=(.14+warm*(.36+.065*pulse))*on;
+ EAST.rings[0].material.color.setHex(0x7dff9a).multiplyScalar((.18+.54*warm)*on);
+ if(near)EAST.rings.forEach((r,i)=>{const u=Math.max(0,age-i*.54);r.rotation.z=(i===1?-1:1)*(u-(1-Math.exp(-u*2))*.5)*(.15+i*.07)})}
  if(P.z>86.5&&P.x>68.75&&P.x<101.25&&!ev.e7){ev.e7=1;ev.cp=[82.5,88.5];eastMsg('노심실 콘솔로')}
  if(platY(P.x,P.z)>.12&&!ev.m7&&!ended){ev.m7=1;setTimeout(()=>{if(!ended&&!caught)summon(71.5,89,true)},700);thud(.7)}
  if(ev.slumpT){const k=clamp((t-ev.slumpT)/1.8,0,1),e=k*k*(3-2*k);ent.rotation.x=-e*.5;ent.position.y=platY(ent.position.x,ent.position.z)-e*.55}}
@@ -5888,6 +6078,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
  const reach=clamp((wd-.3)/.92,0,1);
  torch.position.set(.105+.165*reach,-.18-.12*reach,-.1-.52*reach);
  torchFill.position.z=-.13-reach*.92;
+ air14.update(t,dt,wd);
  torch.intensity=43*torchLv*nearK;torchFill.intensity=1.95*torchLv*(.25+.75*nearK);
  // 정지 중에도 움직이는 적과 문은 실시간 그림자를 유지한다.
  const activeShadow=moving||caught||auto||Math.abs(yaw-pyaw)+Math.abs(pitch-ppit)>.0002||

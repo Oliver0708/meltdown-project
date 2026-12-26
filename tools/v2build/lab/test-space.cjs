@@ -27,6 +27,32 @@ const html=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8')
 const js=html.split('<script src="../mdgl.js"></script>')[1].split('<script>')[1].split('</script>')[0]
 const test=`yaw=0;pitch=0;buildNav();zoneInit();eastTick(1,.016);bTick(1,.016);r13Tick(1,.016);
 state='play';scene.updateMatrixWorld(true);
+// The new effects must not change collision, survive a blackout or create a second renderer.
+{
+ const prevG=gfx,prevTorch=torchOn,prevLv=torchLv,prevZone=RG.cur;
+ assert.equal(EAST.rings.length,3);
+ for(const ring of EAST.rings)assert.equal(ring.children[0].count,13)
+ assert.equal(EAST.coreShell.emissiveMap.repeat.x,13);
+ assert.equal(Object.keys(air14.profiles).length,8);
+ gfx=graphicsPrefs(quality.high);torchOn=true;torchLv=1;
+ for(const zone of Object.keys(air14.profiles)){
+  RG.cur=zone;air14.update(1,1/60,2.5);
+  assert(Number.isFinite(scene.fog.density));assert(air14.haze.visible)
+ }
+ assert(air14.cloud.geometry.drawRange.count<=420)
+ torchOn=false;air14.update(1,.02,2.5);assert(!air14.haze.visible&&!air14.cloud.visible)
+ torchOn=true;gfx=graphicsPrefs(quality.low);air14.update(1,.02,2.5);assert(!air14.haze.visible&&!air14.cloud.visible)
+ gfx=graphicsPrefs(quality.high);RG.cur=prevZone;
+ const [x,y,z]=R13.pud.find(q=>Math.hypot(q[0]-P.x,q[2]-P.z)<11)||R13.pud[0]
+ const pos=[P.x,P.z];P.x=x;P.z=z;
+ drop14.start(x,y,z,.3,1);drop14.tick(.3);
+ assert(drop14.m.visible&&drop14.m.position.y>y);
+ drop14.tick(.38);assert(!drop14.m.visible);
+ assert(R13.rings.some(r=>r.u===0&&r.m.position.y===y))
+ P.x=pos[0];P.z=pos[1];gfx=prevG;torchOn=prevTorch;torchLv=prevLv
+ console.log('PASS core sectors, zone fog, torch cut-off and drop contact')
+}
+
 const list=[...items,...PIECES,...NOTES,lockItem,consoleItem,...EAST.items,...WING.hides,...BX.acts,bLock];
 for(const g of Object.values(ZN.g))g.visible=true;
 assert(sightBins.size);

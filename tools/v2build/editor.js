@@ -16,6 +16,329 @@
  const PROGS={dark:[0,5,3,4],bright:[2,6,0,5],tense:[0,1,0,6],dreamy:[3,5,0,2],epic:[0,6,5,4]},PDK=['none','pad','stab','arp'],TRK=['none','riser','gap','fill'];
  const EZK={d:['none','basic','rush','break','half','house'],b:['none','root','bounce','walk'],m:['none','calm','bounce','fast'],p:['quiet','normal','strong','boom']};
  const isArr=Array.isArray;
+ // Studio data is embedded in the project. No paths or MIDI identifiers are serialized.
+ const RATE15=22050,LIMIT15=RATE15*5,CH15=['lead','pad','bass','drums'];
+ const tones15={classic:['기본 파형','Classic'],glass:['유리 건반','Glass keys'],felt:['펠트 피아노','Felt keys'],pluck:['짧은 현','Plucked string'],iron:['금속 타격','Steel mallet'],reed:['리드 오르간','Reed organ']};
+ function studio15(raw){
+  const num=(v,min,max,f)=>Number.isFinite(v)?clamp(v,min,max):f;
+  const slots=[0,1,2].map(i=>{
+   const a=raw?.slots?.[i];if(!a||typeof a.pcm!=='string'||a.pcm.length>294000||a.pcm.length%4||!a.pcm.length||/[^A-Za-z0-9+/=]/.test(a.pcm))return null;
+   try{
+    const len=atob(a.pcm).length;if(len%2||len<882||len>LIMIT15*2)return null;
+    const from=num(a.from,0,len/2-441,0)|0;
+    return {name:String(a.name||'Sample').slice(0,64),pcm:a.pcm,root:Math.round(num(a.root,24,96,60)),from,to:num(a.to,from+441,len/2,len/2)|0}
+   }catch(_){return null}
+  });
+  const sound=raw?.sound;
+  return {slots,sound:typeof sound==='string'&&(Object.hasOwn(tones15,sound)||/^s[012]$/.test(sound)&&slots[+sound[1]])?sound:'classic',
+   mix:CH15.map((_,i)=>{const a=raw?.mix?.[i];return {gain:num(a?.gain,0,1.5,1),pan:num(a?.pan,-1,1,0),mute:a?.mute===true,solo:a?.solo===true}})}
+ }
+ function rack15(){const e=ED();return e.studio||(e.studio=studio15())}
+ const sampleBuffers15=new WeakMap();
+ function decode15(ac,a){
+  let b=sampleBuffers15.get(a);if(b)return b;
+  const bytes=atob(a.pcm);b=ac.createBuffer(1,bytes.length/2,RATE15);
+  const ch=b.getChannelData(0);
+  for(let j=0;j<ch.length;j++)ch[j]=((bytes.charCodeAt(j*2)|(bytes.charCodeAt(j*2+1)<<8))<<16>>16)/32768;
+  sampleBuffers15.set(a,b);return b
+ }
+ function encode15(data){
+  let raw='';
+  for(const v of data){const x=Math.round(clamp(v,-1,1)*32767);raw+=String.fromCharCode(x&255,(x>>8)&255)}
+  return btoa(raw)
+ }
+ function mix15(ac,n,ed){
+  if(!n.studio15){
+   const g=()=>ac.createGain();
+   if(!n.leadG)n.leadG=g();else n.leadG.disconnect(n.pre);
+   if(!n.padG)n.padG=g();else n.padG.disconnect(n.pre);
+   n.kb.disconnect(n.pre);n.bb.disconnect(n.pre);
+   n.studio15=[n.leadG,n.padG,n.bb,n.kb].map(src=>{
+    const level=g(),pan=ac.createStereoPanner?.();src.connect(level);
+    if(pan)level.connect(pan).connect(n.pre);else level.connect(n.pre);
+    return {level,pan}
+   })
+  }
+  const mix=ed.studio?.mix;if(!mix)return;
+  const solo=mix.some(q=>q.solo);
+  n.studio15.forEach(({level,pan},i)=>{
+   const q=mix[i];level.gain.setTargetAtTime(q.mute||solo&&!q.solo?0:q.gain,ac.currentTime,.008);
+   if(pan)pan.pan.setTargetAtTime(q.pan,ac.currentTime,.008)
+  })
+ }
+ function voice15(ac,dest,a,key,t,dur,vel,wave){
+  const env=ac.createGain(),sources=[],p=env.gain;
+  env.connect(dest);p.setValueAtTime(0,t);
+  const f=440*2**((key-69)/12);
+  let length=dur;
+  if(a?.pcm){
+   const src=ac.createBufferSource(),speed=clamp(2**((key-a.root)/12),.0625,16);
+   src.buffer=decode15(ac,a);src.playbackRate.value=speed;src.connect(env);
+   length=Math.min(dur,(a.to-a.from)/RATE15/speed);
+   src.start(t,a.from/RATE15);sources.push(src);
+   p.linearRampToValueAtTime(vel*.86,t+Math.min(.004,length*.2));
+   p.setValueAtTime(vel*.86,t+length*.75)
+  }else{
+   const [shape,ratio,weight,decay]=({glass:['sine',3,.22,.24],felt:['triangle',2,.16,.18],pluck:['triangle',3,.24,.069],iron:['sine',2.71,.46,.095],reed:['sawtooth',1.004,.35,2]})[a]||[wave,1.006,.45,.45];
+   for(const [m,w] of [[1,1],[ratio,weight]]){
+    if(f*m>=ac.sampleRate*.47)continue;
+    const src=ac.createOscillator(),level=ac.createGain();src.type=m===1?shape:'sine';src.frequency.value=f*m;
+    level.gain.value=w;src.connect(level).connect(env);src.start(t);sources.push(src)
+   }
+   p.linearRampToValueAtTime(.56*vel,t+.005);p.setTargetAtTime(.0001,t+.006,decay);
+   p.setValueAtTime(.56*vel*Math.exp(-Math.max(0,dur-.006)/decay),t+dur);
+   length+=.05
+  }
+  p.linearRampToValueAtTime(0,t+length);
+  for(const src of sources)src.stop(t+length+.003);
+  return ()=>{const now=ac.currentTime;p.cancelScheduledValues(now);p.setTargetAtTime(0,now,.008);sources.forEach(src=>{try{src.stop(now+.045)}catch(_){}})}
+ }
+ let preview15=null,port15=null,access15=null,writing15=false,cursor15=0,dialog15=null,slot15=0,tab15='sound';
+ const held15=new Map();
+ function engine15(){
+  if(!preview15||preview15.state==='closed')preview15=new (window.AudioContext||window.webkitAudioContext)();
+  if(preview15.state==='suspended')preview15.resume().catch(()=>{});
+  return preview15
+ }
+ function quiet15(){held15.forEach(f=>f());held15.clear()}
+ function listen15(key,vel,dur,id){
+  const a=rack15(),ac=engine15(),sample=a.slots[+a.sound[1]];
+  if(held15.has(id))held15.get(id)();
+  if(held15.size>=12){const first=held15.keys().next().value;held15.get(first)();held15.delete(first)}
+  const release=voice15(ac,ac.destination,sample||a.sound,key,ac.currentTime+.005,dur,vel*.22*ED().lead.vol,ED().lead.wave);
+  held15.set(id,release)
+ }
+ function midi15({data}){
+  const [cmd,key,v]=data,kind=cmd&240,id=128*(cmd&15)+key;
+  if(kind===176&&(key===120||key===123)){quiet15();return}
+  if(kind===128||kind===144&&!v){held15.get(id)?.();held15.delete(id);return}
+  if(kind!==144||pane.hidden||document.hidden||!dialog15?.open||busy()||document.body.classList.contains('lab-on'))return;
+  listen15(key,v/127,8,id);
+  if(writing15&&!playing()){
+   const q=sec();let degree=0;
+   const note=i=>57+S.root+deg2semi(i);
+   for(let j=1;j<LEADROWS;j++)if(Math.abs(note(j)-key)<Math.abs(note(degree)-key))degree=j;
+   if(q.L.length>=1024||cursor15>=q.bars*16){writing15=false;show15();return}
+   hist();q.L=q.L.filter(n=>n[0]!==cursor15||n[1]!==degree);
+   const len=Math.min(nlen,q.bars*16-cursor15);
+   q.L.push([cursor15,degree,len,Math.max(.1,v/127)]);q.L.sort((a,b)=>a[0]-b[0]);
+   cursor15+=len;changed();if(cursor15>=q.bars*16){writing15=false;cursor15=0}
+   show15()
+  }
+  const out=dialog15.querySelector('[data-last]');if(out)out.textContent='MIDI '+key+'  /  '+v
+ }
+ function bind15(p){
+  quiet15();writing15=false;if(port15)port15.onmidimessage=null;
+  port15=p||null;if(p)p.onmidimessage=midi15
+ }
+ async function connect15(){
+  if(!navigator.requestMIDIAccess)return tell15(L('이 환경은 MIDI를 지원하지 않아요. PC Chrome 또는 Edge를 이용하세요.','Use desktop Chrome or Edge for MIDI.'));
+  engine15();
+  try{
+   access15=await navigator.requestMIDIAccess({sysex:false});
+   const refresh=()=>{
+    const list=[...access15.inputs.values()].filter(p=>p.state!=='disconnected');
+    if(!list.includes(port15))bind15(list[0]);
+    if(dialog15.open&&tab15==='midi')show15()
+   };
+   access15.onstatechange=refresh;refresh()
+  }catch(_){tell15(L('MIDI 접근 권한을 확인하세요.','Check MIDI permission.'))}
+ }
+ function tell15(s){const el=dialog15?.querySelector('[data-msg]');if(dialog15?.open&&el)el.textContent=s;else toast(s)}
+ function radioDB15(action,value){
+  return new Promise((resolve,reject)=>{
+   const req=indexedDB.open('meltdown-radio',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('tape');
+   req.onerror=()=>reject(req.error);
+   req.onsuccess=()=>{
+    const db=req.result;db.onversionchange=()=>db.close();
+    const tx=db.transaction('tape',action==='read'?'readonly':'readwrite'),store=tx.objectStore('tape');
+    const result=action==='read'?store.get('guard'):action==='clear'?store.delete('guard'):store.put(value,'guard');
+    tx.oncomplete=()=>{db.close();resolve(result.result)};
+    tx.onabort=()=>{db.close();reject(tx.error)}
+   }
+  })
+ }
+ let tape15='',ticket15=0;
+ async function radio15(action,blob,name){
+  if(action==='put'&&(!blob||blob.size>64*1024*1024))return tell15(L('64MB 이하의 WAV 또는 MP3를 선택하세요.','Choose WAV or MP3 up to 64 MB.'));
+  const id=++ticket15;
+  try{
+   const result=await radioDB15(action,action==='put'?{blob,name}:null);
+   if(id!==ticket15)return;
+   tape15=action==='read'?result?.name||'':action==='clear'?'':name;
+   if(dialog15?.open&&tab15==='radio')show15();
+   if(action!=='read')tell15(tape15?L('경비실 라디오에 저장했어요.','Saved to the guard radio.'):L('라디오를 비웠어요.','Radio cleared.'))
+  }catch(_){tell15(L('라디오 저장 공간을 확인하세요.','Check local radio storage.'))}
+ }
+ let importing15=false;
+ function pick15(radio){
+  const input=document.createElement('input');input.type='file';input.accept=radio?'.wav,.mp3,audio/wav,audio/mpeg':'audio/*';
+  const current=ED(),slot=slot15;
+  input.onchange=async()=>{
+   const file=input.files[0];if(!file||importing15)return;
+   if(radio){
+    if(!/\.(wav|mp3)$/i.test(file.name))return tell15('WAV / MP3');
+    if(!file.size||file.size>64*1024*1024)return tell15('WAV / MP3 · 1 B – 64 MB');
+    const probe=new Audio(),url=URL.createObjectURL(file),job=++ticket15;
+    try{
+     await new Promise((ok,fail)=>{
+      const timer=setTimeout(fail,10000);
+      probe.onloadedmetadata=()=>{clearTimeout(timer);ok()};
+      probe.onerror=()=>{clearTimeout(timer);fail()};
+      probe.preload='metadata';probe.src=url
+     });
+     if(job===ticket15)return radio15('put',file,file.name)
+    }catch(_){tell15(L('재생할 수 없는 파일입니다.','Cannot play this file.'))}
+    finally{probe.removeAttribute('src');probe.load();URL.revokeObjectURL(url)}
+    return
+   }
+   if(file.size>12*1024*1024)return tell15(L('12MB 이하의 짧은 파일을 선택하세요.','Choose a short file up to 12 MB.'));
+   importing15=true;tell15(L('음원 분석 중…','Decoding…'));
+   try{
+    const offline=new OfflineAudioContext(1,1,RATE15);
+    const raw=await offline.decodeAudioData(await file.arrayBuffer());
+    if(raw.length<441)throw Error('short');
+    let start=0;
+    if(raw.length>LIMIT15){
+     const text=prompt(L('최대 5초를 가져옵니다. 시작 시간(초)을 입력하세요.','Start time in seconds for a 5-second clip.')+' 0 – '+(raw.duration-.02).toFixed(2),'0');
+     if(text===null){tell15(L('취소됨','Canceled'));return}
+     start=Math.round(Number(text)*RATE15);
+     if(!Number.isFinite(start)||start<0||start>raw.length-441)throw Error('start')
+    }
+    const buf=new Float32Array(Math.min(raw.length-start,LIMIT15));
+    for(let i=0;i<raw.numberOfChannels;i++){const d=raw.getChannelData(i);for(let j=0;j<buf.length;j++)buf[j]+=d[j+start]/raw.numberOfChannels}
+    if(current!==ED()||busy()||!dialog15.open)return;
+    const r=rack15();
+    if(r.slots[slot]&&!confirm(L('이 슬롯의 샘플을 교체할까요?','Replace this sample?')))return;
+    hist();quiet15();r.slots[slot]={pcm:encode15(buf),from:0,to:buf.length,root:60,name:file.name.slice(0,64)};
+    slot15=slot;r.sound='s'+slot;remember();show15();tell15(L('리드에 적용했어요.','Applied to the lead.'))
+   }catch(_){tell15(L('음원 형식 또는 시작 시간을 확인하세요.','Check audio format or start time.'))}finally{importing15=false}
+  };
+  input.click()
+ }
+ function open15(){
+  if(!dialog15){
+   const d=dialog15=document.createElement('dialog');d.id='studio15';d.setAttribute('aria-label',L('사운드 랙','Sound rack'));
+   document.body.appendChild(d);
+   d.addEventListener('close',()=>{quiet15();writing15=false;preview15?.suspend().catch(()=>{});render()});
+   d.onclick=click15;d.oninput=input15;d.onchange=change15;
+   d.addEventListener('keydown',ev=>ev.stopPropagation());
+   addEventListener('blur',quiet15);
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet15()})
+  }
+  if(!dialog15.open){cursor15=0;show15();dialog15.showModal();radio15('read')}
+ }
+ function show15(){
+  const r=rack15(),s=r.slots[slot15],d=dialog15;
+  const btn=(act,name,on=false,disabled=false)=>`<button type="button" data-do="${act}" class="${on?'picked':''}" ${disabled?'disabled':''}>${name}</button>`;
+  const range=(key,label,v,min,max,step=1,unit='')=>`<label>${label}<input data-v15="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><output data-unit="${unit}">${v}${unit}</output></label>`;
+  const tabs={sound:L('악기 · 샘플','Instruments'),mix:L('믹서 · EQ','Mixer · EQ'),midi:'MIDI',radio:L('경비실 라디오','Guard radio')};
+  let body='';
+  if(tab15==='sound'){
+   body=`<h3>${L('리드 악기','Lead instrument')}</h3><div class="s15row">${Object.entries(tones15).map(([k,v])=>btn('voice:'+k,L(...v),r.sound===k)).join('')}</div>
+    <h3>${L('샘플러','Sampler')} · 22.05 kHz / MONO</h3>
+    <div class="s15row">${r.slots.map((a,i)=>btn('slot:'+i,(r.sound==='s'+i?'● ':'')+'0'+(i+1)+' · '+esc(a?.name||L('비어 있음','Empty')),slot15===i)).join('')}</div>
+    <p>${L('파일당 최대 12MB. 최대 5초를 잘라 리드 음표에 적용해요. 슬롯을 누르면 악기가 바뀝니다.','Up to 12 MB per file. Select a clip up to 5 seconds for the lead. Select a slot to use it.')}</p>
+    <div class="s15row">${btn('import',L('음원 불러오기','Import audio'))}${s?btn('delete',L('슬롯 비우기','Clear slot')):''}</div>
+    ${s?'<canvas width="650" height="76"></canvas>'+range('from',L('시작','Start'),Math.round(s.from/RATE15*1000),0,Math.round(atob(s.pcm).length/2/RATE15*1000)-20,1,' ms')+range('to',L('끝','End'),Math.round(s.to/RATE15*1000),20,Math.round(atob(s.pcm).length/2/RATE15*1000),1,' ms')+range('root',L('기준음','Root MIDI'),s.root,24,96):''}
+    <div class="s15row">${btn('listen',L('▶ 악기 미리 듣기','▶ Audition'))}${btn('quiet',L('멈춤','Silence'))}</div>`
+  }else if(tab15==='mix'){
+   const names=[L('리드','Lead'),L('패드','Pad'),L('베이스','Bass'),L('드럼','Drums')];
+   body=`<div class="s15row">${btn('play',playing()?L('■ 정지','■ Stop'):L('▶ 곡 재생','▶ Play'))}${btn('flat',L('믹서 · EQ 초기화','Reset mixer · EQ'))}</div>
+   <p>${L('M 음소거 · S 단독 재생 · 팬은 좌우 위치입니다.','M mute · S solo · Pan left or right.')}</p>
+   <div class="s15grid">${r.mix.map((q,i)=>'<section><div class="s15row"><b>'+names[i]+'</b>'+btn('mute:'+i,'M',q.mute)+btn('solo:'+i,'S',q.solo)+'</div>'+range('gain:'+i,L('볼륨','Level'),Math.round(q.gain*100),0,150,1,'%')+range('pan:'+i,L('팬','Pan'),Math.round(q.pan*100),-100,100)+'</section>').join('')}</div>
+   <h3>MASTER EQ</h3><div class="s15row">${[L('평탄','Flat'),L('저음 강조','Deep'),L('선명하게','Presence'),L('라디오','Radio')].map((v,i)=>btn('eq:'+i,v)).join('')}</div>
+   <div class="s15grid">${EQF.map((f,i)=>range('eq:'+i,(f>=1000?f/1000+'k':f)+' Hz',S.EQ[i],-15,15,.5,' dB')).join('')}</div>`
+  }else if(tab15==='midi'){
+   const list=access15?[...access15.inputs.values()].filter(p=>p.state!=='disconnected'):[];
+   body=`<h3>MIDI IN</h3><div class="s15row">${btn('connect',L('건반 연결','Connect MIDI'))}
+   <select aria-label="MIDI input" data-device>${list.map((p,i)=>'<option value="'+esc(p.id)+'" '+(port15===p?'selected':'')+'>'+esc(p.name||'MIDI '+(i+1))+'</option>').join('')||'<option>—</option>'}</select>${btn('disconnect',L('해제','Disconnect'))}</div>
+   <p>${access15&&!list.length?L('연결된 MIDI 입력이 없습니다.','No MIDI inputs.'):L('이 창에서 건반을 누르면 현재 리드 음색으로 연주합니다.','Play the lead while this panel is open.')}</p>
+   <h3>${esc(sec().n)} · <span id="step15">${cursor15+1}</span> / ${sec().bars*16}</h3>
+   ${range('cursor',L('입력 칸','Step'),cursor15+1,1,sec().bars*16)}
+   <div class="s15row">${btn('record',writing15?L('● 기록 중','● Armed'):L('스텝 기록','Step record'),writing15,!port15||playing())}${btn('quiet',L('멈춤','Silence'))}<output data-last></output></div>
+   <p>${L('재생을 멈춘 뒤 기록을 켜면 건반을 누를 때마다 음 길이만큼 전진합니다. 현재 음계의 가장 가까운 음으로 입력하며 건반 세기도 기록해요.','Stop playback to arm. Each note advances one note length and snaps to the nearest scale pitch. Velocity is recorded.')}</p>`
+  }else{
+   body=`<h3>B-WING · 01</h3><b>${esc(tape15||L('등록된 곡 없음','No track'))}</b>
+   <p>${L('완성곡을 내보낸 뒤 경비실 라디오 버튼을 누르거나 WAV·MP3 파일을 등록하세요. 지하실 입구 경비 책상 근처에서 한 곡이 작게 반복됩니다. 이 기기에만 저장되며 프로젝트 공유 시 제외됩니다.','Export a track and use Guard radio, or choose WAV/MP3. One track loops quietly near the guard desk. Local only, excluded from sharing.')}</p>
+   <div class="s15row">${btn('radio-file',L('곡 등록 · 64MB 이하','Choose track · 64 MB max'))}${btn('radio-off',L('라디오 비우기','Clear radio'),false,!tape15)}</div>`
+  }
+  const y=d.querySelector('main')?.scrollTop||0;
+  d.innerHTML=`<header><b>STUDIO / 15</b>${btn('close',L('닫기 ×','Close ×'))}</header><nav>${Object.keys(tabs).map(k=>btn('tab:'+k,tabs[k],tab15===k)).join('')}</nav><main>${body}</main><footer data-msg role="status"></footer>`;
+  d.querySelector('main').scrollTop=y;
+  if(tab15==='sound'&&s)wave15(s)
+ }
+ function wave15(s){
+  const c=dialog15.querySelector('canvas');if(!c)return;
+  const g=c.getContext('2d'),data=(sampleBuffers15.get(s)||decode15(new OfflineAudioContext(1,1,RATE15),s)).getChannelData(0);
+  g.fillStyle='#071310';g.fillRect(0,0,650,76);g.fillStyle='#183a2e';g.fillRect(s.from*650/data.length,0,(s.to-s.from)*650/data.length,76);
+  for(let i=0;i<650;i++){
+   const x=Math.floor(data.length*i/650);let peak=0;
+   for(let j=x;j<data.length*(i+1)/650;j++)peak=Math.max(peak,Math.abs(data[j]));
+   g.fillStyle=x<s.from||x>=s.to?'#475951':'#a1e6bb';g.fillRect(i,38-peak*37,1,Math.max(1,peak*74))
+  }
+ }
+ function apply15(){
+  if(playing()){
+   mix15(ctx,N,ED());
+   if(window.__edKeep){const base=JSON.parse(window.__edKeep);base.EQ=S.EQ;window.__edKeep=JSON.stringify(base)}
+  }
+  remember()
+ }
+ function click15(ev){
+  const el=ev.target.closest('[data-do]');if(!el)return;
+  const [act,key]=el.dataset.do.split(':'),r=rack15();
+  if(act==='close'){dialog15.close();return}
+  if(act==='tab'){quiet15();writing15=false;tab15=key;dialog15.querySelector('main').scrollTop=0;show15();return}
+  if(act==='play'){play(0);show15();return}
+  if(act==='connect'){connect15();return}
+  if(act==='disconnect'){if(access15)access15.onstatechange=null;access15=null;bind15(null);show15();return}
+  if(act==='record'){writing15=!writing15;show15();return}
+  if(act==='quiet'){quiet15();return}
+  if(act==='import'||act==='radio-file'){pick15(act==='radio-file');return}
+  if(act==='radio-off'){radio15('clear');return}
+  if(act==='listen'){
+   quiet15();const s=r.slots[+r.sound[1]];listen15(s?.root||60,1,s?5:.9,'preview');return
+  }
+  if(act==='slot'){slot15=+key;if(!r.slots[slot15]){show15();return}}
+  hist(act==='eq'||act==='flat');quiet15();
+  if(act==='voice')r.sound=key;
+  if(act==='slot')r.sound='s'+slot15;
+  if(act==='delete'){r.slots[slot15]=null;if(r.sound==='s'+slot15)r.sound='classic'}
+  if(act==='mute'||act==='solo')r.mix[+key][act]=!r.mix[+key][act];
+  if(act==='flat')r.mix=studio15().mix;
+  if(act==='eq'||act==='flat'){
+   S.EQ=[[0,0,0,0,0,0,0,0],[4,3,1,0,0,-1,-1,0],[-2,-1,-2,0,2,3,2,1],[-12,-8,-2,3,4,1,-8,-14]][+key||0].slice();syncEq()
+  }
+  apply15();show15()
+ }
+ const touched15=new WeakSet();
+ function input15(ev){
+  const el=ev.target;if(!el.dataset.v15)return;
+  const [k,i]=el.dataset.v15.split(':'),v=+el.value;
+  if(k==='cursor'){cursor15=v-1;dialog15.querySelector("#step15").textContent=v;return}
+  if(!touched15.has(el)){hist(k==='eq');touched15.add(el)}
+  const r=rack15();
+  if(k==='eq'){S.EQ[+i]=v;syncEq()}
+  else if(k==='gain'||k==='pan')r.mix[+i][k]=v/100;
+  else{
+   const s=r.slots[slot15];
+   if(k==='root')s.root=v;
+   else{
+    const x=Math.round(v*RATE15/1000);
+    s[k]=k==='from'?Math.min(s.to-441,x):Math.min(atob(s.pcm).length/2,Math.max(s.from+441,x));
+    el.value=Math.round(s[k]*1000/RATE15);wave15(s)
+   }
+  }
+  const out=el.nextElementSibling;out.textContent=el.value+out.dataset.unit;apply15()
+ }
+ function change15(ev){
+  const el=ev.target;
+  if(el.hasAttribute('data-device')){bind15(access15?.inputs.get(el.value));show15()}
+  else touched15.delete(el)
+ }
+
  // ── 데이터
  function newSec(n,bars){return {n:n||'A',bars:bars||4,c:0,D:[S.D.map(r=>r.slice())],B:[S.B.slice()],L:[],auto:{},on:null,fx:-1,pd:'none',tr:'none',ch:null}}
  function newSong(){return {bpm:S.bpm,boom:1,loop:0,prog:'dark',swing:0,pad:{vol:.45},lead:{vol:.5,wave:'sawtooth'},sec:[newSec(L('인트로','Intro'),4)]}}
@@ -24,6 +347,7 @@
  function ED(){if(!S.ED)S.ED=EDKEEP||newSong();EDKEEP=S.ED;return S.ED}
  window.edClean=function(o){if(!o||typeof o!=='object'||!isArr(o.sec))return undefined;
   const out={bpm:clamp(+o.bpm||150,60,220),boom:o.boom?1:0,loop:o.loop?1:0,lead:{vol:clamp(+(o.lead?.vol??.5),0,1),wave:['sawtooth','square','triangle','sine'].includes(o.lead&&o.lead.wave)?o.lead.wave:'sawtooth'},prog:Object.prototype.hasOwnProperty.call(PROGS,o.prog)?o.prog:'dark',pad:{vol:clamp(+(o.pad&&o.pad.vol!=null?o.pad.vol:.45),0,1)},sec:[]};
+  if(o.studio)out.studio=studio15(o.studio);
   if(o.swing!=null&&isFinite(+o.swing))out.swing=clamp(+o.swing,0,.75);
   if(['mine','light','full','custom'].includes(o.bg))out.bg=o.bg;if(o.bgOn&&typeof o.bgOn==='object'){out.bgOn={};LAYERS.forEach(id=>{if(id!=='bass'&&id!=='drums'&&o.bgOn[id])out.bgOn[id]=1})}
   let tot=0;
@@ -54,6 +378,10 @@
  function leadNote(t,deg,dur,vel){if(!ctx||!N)return;const ed=ED(),f=220*2**((S.root+deg2semi(deg))/12);
   if(!N.leadG){N.leadG=ctx.createGain();N.leadG.gain.value=1;N.leadG.connect(N.pre)}
   N.leadG.gain.setTargetAtTime((S.ON.lead===0?0:1)*ed.lead.vol*.22,t,.02);
+  if(ed.studio&&ed.studio.sound!=='classic'){
+   const a=ed.studio,k=a.sound;
+   voice15(ctx,N.leadG,a.slots[+k[1]]||k,57+S.root+deg2semi(deg),t,dur,vel,ed.lead.wave);return
+  }
   const o=ctx.createOscillator(),o2=ctx.createOscillator(),fl=ctx.createBiquadFilter(),a=ctx.createGain();o.type=o2.type=ed.lead.wave;o.frequency.value=f;o2.frequency.value=f*1.006;
   fl.type='lowpass';fl.Q.value=4;const pk=1200+3800*(N.curP||0);fl.frequency.setValueAtTime(pk*1.8,t);fl.frequency.exponentialRampToValueAtTime(Math.max(300,pk*.5),t+Math.min(dur,.35));
   a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.55*vel,t+.008);a.gain.setTargetAtTime(.32*vel,t+.02,.08);a.gain.setTargetAtTime(0,t+dur,.05);
@@ -108,7 +436,7 @@
  function playing(){return !!(PL&&PL.sg&&PL.sg.ed&&ctx)}
  function play(fromBar){if(playing()){stop();paintAll();return}
   const ed=ED();snap();if(ctx)stop();window.__edKeep=JSON.stringify(Object.assign({},S,{ED:undefined}));S.bpm=ed.bpm;if(ed.swing!=null)S.swing=ed.swing;S.mode='manual';S.chainOn=0;SOLO=null;window.__edBaseON=Object.assign({},S.ON);sync();refresh();
-  toggle();if(!ctx){window.edRestore();return}const sg=buildSong();sbT=-1;PL={sg,k:'ed',cur:-1,fired:{},ending:false};
+  toggle();if(!ctx){window.edRestore();return}mix15(ctx,N,ed);const sg=buildSong();sbT=-1;PL={sg,k:'ed',cur:-1,fired:{},ending:false};
   const off=clamp(fromBar|0,0,sg.total-1);if(off){const bd=4*60/sg.bpm;t0-=off*bd;stepI=off*STEPS}
   songUI();paintAll()}
  window.edPlay=play;
@@ -157,7 +485,7 @@
   if(EX.phase==='rec')return `<div class="ed-exp on"><b>● ${L('녹음 중','Recording')} <span class="ed-expt">0:00</span> / ${fmtT(EX.total||len)}</b><div class="ed-expbar"><i></i></div><small>${L('끝나면 자동으로 파일을 만들어요. 정지를 누르면 거기까지만 저장해요','A file is made automatically at the end. Press Stop to keep what you have so far')}</small></div>`;
   if(EX.phase==='enc')return `<div class="ed-exp"><b>${EX.fmt==='wav'?'WAV':'MP3'} ${L('만드는 중','encoding')}… <span class="ed-expp">0%</span></b><div class="ed-expbar"><i></i></div><small>${(EX.sec||0).toFixed(1)}${L('초','s')}</small></div>`;
   if(EX.phase==='err')return `<div class="ed-exp"><b>${esc(EX.msg)}</b><div class="ed-expb"><button class="vbtn" data-a="exp-x">${L('닫기','Close')}</button></div></div>`;
-  return `<div class="ed-exp"><b>${L('완성','Done')}: ${esc(EX.name)} · ${(EX.blob.size/1048576).toFixed(1)}MB</b><audio controls src="${EX.url}"></audio><div class="ed-expb"><button class="vbtn hot" data-a="exp-save">${L('파일 저장','Save file')}</button><button class="vbtn" data-a="exp-x">${L('닫기','Close')}</button></div></div>`}
+  return `<div class="ed-exp"><b>${L('완성','Done')}: ${esc(EX.name)} · ${(EX.blob.size/1048576).toFixed(1)}MB</b><audio controls src="${EX.url}"></audio><div class="ed-expb"><button class="vbtn" data-a="to-radio">${L('경비실 라디오에 등록','Use on guard radio')}</button><button class="vbtn hot" data-a="exp-save">${L('파일 저장','Save file')}</button><button class="vbtn" data-a="exp-x">${L('닫기','Close')}</button></div></div>`}
  setInterval(()=>{if(!EX||EX.phase!=='rec'||pane.hidden)return;const t=pane.querySelector('.ed-expt'),b=pane.querySelector('.ed-expbar i'),sec=EX.n/(EX.sr||48000);if(t)t.textContent=fmtT(sec);if(b)b.style.width=Math.min(100,sec/(EX.total||1)*100)+'%'},250);
  // 곡 재생 중에 소리 설정을 통째로 바꾸는 단추를 누르면, 먼저 곡을 멈추고(설정 복원) 그 단추가 동작하게
  document.addEventListener('click',e=>{if(!playing())return;const t=e.target.closest&&e.target.closest('[data-p],[data-mode],#rnd,#undo,#reset,#ls [data-load]');if(t&&!pane.contains(t))stop()},true);
@@ -189,16 +517,28 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPending()});
  function projectBar(){
   return `<div class="ed-project"><strong>${L('프로젝트','Project')}</strong>
+   <button class="vbtn" data-a="studio15">${L('악기 · 믹서 · MIDI','Instruments · Mixer · MIDI')}</button>
+   <button class="vbtn" data-a="share15">${L('작품 공유','Share project')}</button>
    <button class="vbtn" data-a="project-save">${L('파일 저장','Save file')}</button>
    <button class="vbtn" data-a="project-open">${L('불러오기','Open file')}</button>
    <span role="status" class="ed-save-state${failed?' failed':''}">${esc(statusText)}</span></div>`
  }
- async function saveProject(){
+ window.shareStudio15=state=>saveProject(true,state);
+ async function saveProject(share=false,state=null){
   try{
    ED();
-   const data=new Blob([JSON.stringify({format:'project-meltdown',version:1,state:projectState()})],{type:'application/json'});
+   const data=new Blob([JSON.stringify({format:'project-meltdown',version:1,state:state||projectState()})],{type:'application/json'});
    const filename=fmtName('meltdown.json').replace('.meltdown.json','-'+String(new Date().getSeconds()).padStart(2,'0')+'.meltdown.json');
-   if(data.size>4*1024*1024)throw Error('size');if(typeof DL!=='undefined'&&DL){await DL.save({filename,data});return}
+   if(data.size>4*1024*1024)throw Error('size');
+   if(share){
+    if(!confirm(L('프로젝트에 넣은 샘플 음원도 함께 전달됩니다. 공유할 권한이 있는 파일만 사용하세요. 계속할까요?','This file includes your samples. Only share audio you have permission to distribute. Continue?')))return;
+    const file=new File([data],filename,{type:data.type});
+    if(navigator.share&&navigator.canShare?.({files:[file]})){
+     try{await navigator.share({title:'PROJECT MELTDOWN',files:[file]});return}catch(e){if(e.name==='AbortError')return}
+    }
+    toast(L('저장한 .meltdown.json 파일을 전달하세요. 상대방은 편집 → 불러오기로 엽니다.','Send the saved .meltdown.json file. Open it in Edit → Open file.'))
+   }
+   if(typeof DL!=='undefined'&&DL){await DL.save({filename,data});return}
    const link=document.createElement('a'),url=URL.createObjectURL(data);
    try{link.href=url;link.download=filename;document.body.appendChild(link);link.click()}
    finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
@@ -212,6 +552,8 @@
       !Array.isArray(q.D)||!Array.isArray(q.B)||!Array.isArray(q.L)||
       q.L.some(n=>!Array.isArray(n)||n.length<3||!n.every(Number.isFinite)))||total(e)>MAXTOTAL)throw Error('format');
   const result=clean(s);
+  if(e.studio&&(!Array.isArray(e.studio.slots)||e.studio.slots.length!==3||
+     e.studio.slots.some((a,i)=>a&&!result?.ED?.studio?.slots[i])||e.studio.sound!==result?.ED?.studio?.sound))throw Error('sample');
   if(!result?.ED||result.ED.sec.length!==e.sec.length||result.ED.sec.some((q,i)=>
    ['D','B','L'].some(k=>q[k].length!==e.sec[i][k].length)))throw Error('incomplete');
   return result
@@ -231,7 +573,13 @@
   input.click()
  }
  const HIS=[],RED=[];
- function snapshot(full){return JSON.stringify({index:selI,...(full?{state:projectState()}:{song:ED()})})}
+ function snapshot(full){
+  const data={index:selI,...(full?{state:projectState()}:{song:ED()})};
+  // Share immutable PCM strings between history entries, not the editable trims or notes.
+  const blobs=[];
+  const json=JSON.stringify(data,(k,v)=>k==='pcm'&&typeof v==='string'?blobs.push(v)-1:v);
+  return {json,blobs}
+ }
  function hist(full=false){HIS.push(snapshot(full===true));if(HIS.length>80)HIS.shift();RED.length=0}
  function resetTools(){
   drag=null;rs=null;dragI=-1;slider=null;REC=null;SEL.clear();selMode=false;cvState=null
@@ -244,7 +592,7 @@
  }
  function historyStep(from,to){
   if(!from.length||busy())return;
-  const data=JSON.parse(from.pop());
+  const {json,blobs}=from.pop(),data=JSON.parse(json,(k,v)=>k==='pcm'?blobs[v]:v);
   if(playing()||(data.state&&ctx))stop();
   to.push(snapshot(!!data.state));applyEdit(data)
  }
@@ -505,6 +853,9 @@
  function changed(quick){drawCanvas();if(!quick){remember();if(playing()&&PL)PL.sg=Object.assign(buildSong(),{})}}
  // 버튼·입력
  pane.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],[data-inst],[data-col],[data-lay],[data-nlen],[data-bg],[data-bgl],.ed-blk');if(!t)return;const e2=ED(),q=sec(),a=t.dataset.a;
+  if(a==='studio15'){if(!busy())open15();else toast(L('내보내기가 끝난 뒤 열어 주세요','Wait for export'));return}
+  if(a==='share15'){saveProject(true);return}
+  if(a==='to-radio'&&EX?.blob){radio15('put',EX.blob,EX.name);return}
   if(a==='project-save'){saveProject();return}
   if(a==='project-open'){if(!busy())openProject();else toast(L('내보내기가 끝난 뒤 열어 주세요','Wait until export finishes'));return}
   if(t.dataset.bg){if((e2.bg||'mine')!==t.dataset.bg){hist();e2.bg=t.dataset.bg;if(e2.bg==='custom'&&!e2.bgOn)e2.bgOn={drone:1};try{snd('key')}catch(_){}render();remember();bgLive()}return}
@@ -557,7 +908,7 @@
   else if(a==='bpm'){e2.bpm=clamp(Math.round(+t.value||150),60,220);if(playing()){S.bpm=e2.bpm;try{ui('bpm')}catch(_){}}}
   else if(a==='name'){q.n=t.value.slice(0,24)||'?'}
   else if(a==='bars'){const nb=clamp(Math.round(+t.value||4),1,MAXBARS);if(total(e2)-q.bars+nb>MAXTOTAL){t.value=q.bars;return}hist();q.bars=nb;if(q.ch)q.ch=q.ch.slice(0,nb);q.L=q.L.filter(n=>n[0]<nb*STEPS).map(n=>[n[0],n[1],Math.min(n[2],nb*STEPS-n[0]),n[3]])}
-  else if(a==='wave'){e2.lead.wave=t.value}else if(a==='lane'){lane=t.value;if(REC)REC.lane=lane}
+  else if(a==='wave'){e2.lead.wave=t.value;if(e2.studio)e2.studio.sound='classic'}else if(a==='lane'){lane=t.value;if(REC)REC.lane=lane}
   render();remember();if(playing()&&PL)PL.sg=buildSong()});
  pane.addEventListener('input',e=>{const a=e.target.dataset.a;if(['lvol','pvol','swing'].includes(a)&&slider!==e.target){hist();slider=e.target}if(a==='lvol'){ED().lead.vol=+e.target.value;remember()}
   else if(a==='pvol'){const ed=ED();ed.pad=ed.pad||{};ed.pad.vol=+e.target.value;remember()}
@@ -585,7 +936,7 @@
   if(follow&&!loopSel&&!drag&&!rs&&PL.cur>=0){const x=sg.sec[PL.cur];const idx=x?ED().sec.indexOf(x.ed):-1;if(idx>=0&&idx!==selI&&!pane.contains(document.activeElement&&document.activeElement.tagName==='INPUT'?document.activeElement:null)){selI=idx;render()}}
   const cv=pane.querySelector('.ed-cv');if(cv&&cvState&&cvState.kind!=='auto'){const x=sg.sec[PL.cur];if(x&&x.ed===sec()){const local=(bar-x.b0)*STEPS;let m=cv.parentElement.querySelector('.ed-cph');if(!m){m=document.createElement('i');m.className='ed-cph';cv.parentElement.appendChild(m)}m.style.left=(cvState.ox+local*cvState.cw-cv.parentElement.scrollLeft)+'px';m.style.display='block'}else{const m=cv.parentElement.querySelector('.ed-cph');if(m)m.style.display='none'}}})();
  // 탭 연결
- addEventListener('keydown',e=>{if(!document.body.classList.contains('ed-on')||pane.hidden)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ addEventListener('keydown',e=>{if(dialog15?.open||!document.body.classList.contains('ed-on')||pane.hidden)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(m&&(k==='s'||k==='o')){
    e.preventDefault();e.stopImmediatePropagation();
    if(!e.repeat&&!busy()){if(k==='s')saveProject();else openProject()}return

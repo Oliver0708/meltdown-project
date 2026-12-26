@@ -162,7 +162,10 @@ function launch(){
 }
 app.whenReady().then(()=>{
  Menu.setApplicationMenu(null)
- session.defaultSession.setPermissionRequestHandler((wc,permission,callback)=>callback(wc===view?.webContents&&['pointerLock','fullscreen','clipboard-sanitized-write'].includes(permission)))
+ session.defaultSession.setPermissionRequestHandler((wc,permission,callback,details)=>{
+  const editor=details?.requestingUrl?.split(/[?#]/)[0]===origin+'/index.html'
+  callback(wc===view?.webContents&&(['pointerLock','fullscreen','clipboard-sanitized-write'].includes(permission)||(permission==='midi'&&editor)))
+ })
  protocol.handle('meltdown',async request=>{
   const url=new URL(request.url),file=url.pathname==='/'?'/index.html':url.pathname
   if(url.host!=='game'||!assets.has(file))return new Response('',{status:404})

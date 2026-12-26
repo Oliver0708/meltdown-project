@@ -1352,3 +1352,28 @@ body.crt-lite .mon-glass::before{display:none}
 #p-edit .ed-secbar,#p-edit .ed-tools{padding-block:5px;gap:8px}
 #p-edit :is(button,select,input):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(max-width:540px){#p-edit .ed-save-state{width:100%}#p-edit .ed-project{gap:5px}#p-edit .ed-project .vbtn{min-height:40px}}
+
+#studio15{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;background:#08120f;color:#d8e8db;border:1px solid #678475;border-radius:8px;width:min(760px,95vw);max-height:92vh;max-height:92dvh;box-shadow:0 10px 60px #000b;overflow:hidden;font:14px/1.55 system-ui,sans-serif;touch-action:auto;color-scheme:dark}
+#studio15[open]{display:flex;flex-direction:column}
+#studio15::backdrop{background:#000b}
+#studio15 header,#studio15 footer,#studio15 nav,#studio15 .s15row{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#studio15 header,#studio15 nav,#studio15 footer{padding:9px 16px;flex:none}
+#studio15 header{justify-content:space-between;color:#a2edbd;letter-spacing:.11em;font:700 14px monospace}
+#studio15 nav{border-block:1px solid #304d40;flex-wrap:nowrap;overflow:auto}
+#studio15 nav button{flex:1 0 auto}
+#studio15 main{display:block;padding:16px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0}
+#studio15 footer{color:#fed390;min-height:8px;letter-spacing:0}
+#studio15 button,#studio15 select{background:#11211a;color:#cee0d4;border:1px solid #466354;border-radius:4px;min-height:37px;padding:6px 12px;font:inherit;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
+#studio15 button.picked,#studio15 button:hover{background:#a9e6c2;color:#102219}
+#studio15 button:disabled{opacity:.5}
+#studio15 h3{margin:12px 0;font-size:14px;letter-spacing:.05em;color:#b7efcb}
+#studio15 p{color:#b0c1b8;line-height:1.65;margin:12px 0}
+#studio15 label{display:grid;grid-template-columns:54px minmax(72px,1fr) 70px;align-items:center;min-height:36px;font-size:13px}
+#studio15 input{width:100%;accent-color:#a9e6c2;touch-action:none}
+#studio15 canvas{display:block;width:100%;height:76px;margin:12px 0}
+#studio15 output{text-align:right;font-variant-numeric:tabular-nums}
+#studio15 .s15grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+#studio15 section{display:block;border:1px solid #354c41;padding:10px;border-radius:5px}
+#studio15 section b{margin-right:auto}
+#studio15 b{overflow-wrap:anywhere}
+@media(max-height:480px){#studio15 header,#studio15 footer,#studio15 nav{padding:4px 10px}#studio15 main{padding:8px 12px}}

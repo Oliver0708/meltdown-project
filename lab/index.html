@@ -5384,14 +5384,63 @@ function menu11(){
  }
 }
 
-async function intro(){const tl=$('tl');tl.textContent='';
+// A local tape stays in this origin. Stream it through the game audio bus, never through a second output.
+const guard15=(()=>{
+ let tape=null,url=null,media=null,level=null,source=null,active=false,blocked=false;
+ function load(){
+  if(!window.indexedDB)return;
+  try{
+   const req=indexedDB.open('meltdown-radio',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('tape');
+   req.onsuccess=()=>{
+    const db=req.result;db.onversionchange=()=>db.close();
+    const read=db.transaction('tape').objectStore('tape').get('guard');db.close();
+    read.onsuccess=()=>{const blob=read.result?.blob;if(blob instanceof Blob&&blob.size<=64*1024*1024){tape=blob;if(AC)start()}}
+   }
+  }catch(_){}
+ }
+ function start(){
+  if(!tape||media||!AC||!MG)return;
+  try{
+   media=new Audio();media.loop=true;media.preload='metadata';
+   url=URL.createObjectURL(tape);media.src=url;
+   const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=3600;
+   level=AC.createGain();level.gain.value=0;
+   source=AC.createMediaElementSource(media);source.connect(f).connect(level).connect(panner(53.5,LV+1.12,124.05,2.4,1.3));
+   play()
+  }catch(_){dispose()}
+ }
+ function play(){
+  if(!media)return;active=true;blocked=false;
+  media.play().catch(()=>{active=false;blocked=true})
+ }
+ function update(){
+  if(!level)return;
+  const near=RG.cur==='top'&&state==='play'&&!hidden&&!caught&&!ended&&!RG.load&&!reading&&EN.st!=='chase'&&!turnBlocked&&!document.hidden&&gfxStart===null;
+  const dist=near?Math.hypot(P.x-53.5,P.z-124.05):25;
+  const audible=dist<19,volume=audible?.15*Math.min(1,(19-dist)/7):0;
+  if(audible&&!active&&!blocked)play();
+  if(level.last15!==volume){level.gain.setTargetAtTime(volume,AC.currentTime,.09);level.last15=volume}
+  if(!audible&&active&&level.gain.value<.001){media.pause();active=false}
+ }
+ function dispose(){
+  media?.pause();source?.disconnect();level?.disconnect();
+  if(url)URL.revokeObjectURL(url);url=tape=source=media=level=null;active=false
+ }
+ addEventListener('pointerdown',()=>{if(blocked&&RG.cur==='top')play()},{passive:true});
+ addEventListener('pagehide',e=>{if(!e.persisted)dispose()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&media){media.pause();active=false}})
+ return {load,start,update}
+})();
+
+async function intro(){guard15.load();const tl=$('tl');tl.textContent='';
  const FROM=new URLSearchParams(location.search).get('from');const L=FROM==='sensor'?['CORE-13 FIELD CHECK','> SENSOR #4 응답 없음 · 재시도 3/3 실패.','> 신호 위치: B동 지하.','> 정비 인원 호출… 응답 없음.','',`> 마지막 점검 이후 ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?']:FROM==='karly'?['B-WING MAINTENANCE HATCH','> 출입 감지: 소형 생체 신호 1 · 네 발.','> 정비 해치 잠금… 해제되어 있음.','',`> 마지막 출입 이후 ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?']:FROM==='melt'?['*** EMERGENCY POWER 1% ***','> 노심 용융 이후 전 구역 정전.','> 살아 있는 회선: B동 비상 채널 1개.','',`> 경과: ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?']:['CORE-13 AUTONOMOUS LOG','> LOG 09 재생 완료.','> 마지막 명령: WAIT UNTIL SOMEONE COMES.','',`> 경과: ${DAYS.toLocaleString()}일.`,'> 누군가 있습니까?'];
  for(const l of L){for(const ch of l){tl.textContent+=ch;await wait(22)}tl.textContent+='\n';await wait(l?380:200)}
  menu11();$('ask').style.display='flex';if(!touch)$(saveTime?'resume11':'ans').focus()}
 async function answer(resume=false){if(state!=='intro')return;
  if(!resume&&saveTime&&!window.confirm('새 게임은 현재 체크포인트를 교체합니다. 수집한 기록은 보관함에 남습니다. 시작할까요?'))return;
  shift13=shiftState13(previous11?.data,resume);
- state='opening';$('resume11').hidden=true;$('archive11').hidden=true;audio();blip(160);const v=$('ans').value.trim()||'…';$('ask').style.display='none';const tl=$('tl');
+ state='opening';$('resume11').hidden=true;$('archive11').hidden=true;audio();guard15.start();blip(160);const v=$('ans').value.trim()||'…';$('ask').style.display='none';const tl=$('tl');
  for(const l of resume?['> 저장 기록 확인.','> 현장 복귀 중…']:[`> "${v}"`,'> 응답 확인.','> B동 출입문 봉인 해제.']){for(const ch of l){tl.textContent+=ch;await wait(24)}tl.textContent+='\n';await wait(450)}
  await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';if(resume){
   try{restore11(previous11.data)}
@@ -6024,7 +6073,7 @@ function frameBudget(elapsed){
  slow=2;bloom.enabled=false;
  // Preserve the selected shadow shader. Reduce only its refresh rate under load.
 }
-function tick(stamp){requestAnimationFrame(tick);const t=now();
+function tick(stamp){requestAnimationFrame(tick);guard15.update();const t=now();
  if(gfxStart!==null)return;
  if(turnBlocked||document.hidden){lastT=t;nextDraw=lastPeriod=0;return}
  if(!drawDue(Number.isFinite(stamp)?stamp/1000:t,framePeriod()))return;

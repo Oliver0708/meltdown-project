@@ -1377,3 +1377,8 @@ body.crt-lite .mon-glass::before{display:none}
 #studio15 section b{margin-right:auto}
 #studio15 b{overflow-wrap:anywhere}
 @media(max-height:480px){#studio15 header,#studio15 footer,#studio15 nav{padding:4px 10px}#studio15 main{padding:8px 12px}}
+
+#clipStart15{position:fixed;inset:0;margin:auto;padding:20px;max-width:88vw;max-height:90vh;overflow:auto;color:#dbf4e6;background:#0a1714;border:1px solid #69897c;border-radius:8px;font:15px/1.55 system-ui;color-scheme:dark;touch-action:auto}
+#clipStart15::backdrop{background:#000b}
+#clipStart15 input,#clipStart15 button{width:auto;max-width:125px;padding:9px 14px;border:1px solid #547864;border-radius:4px;background:#11261d;color:inherit;font-size:16px;touch-action:manipulation}
+#clipStart15 button[value=ok]{background:#aaebc6;color:#061a0e}

@@ -172,6 +172,19 @@
   }catch(_){tell15(L('라디오 저장 공간을 확인하세요.','Check local radio storage.'))}
  }
  let importing15=false;
+ function clipStart15(duration){
+  return new Promise(resolve=>{
+   const d=document.createElement('dialog'),max=Math.floor((duration-.02)*100)/100;
+   d.id='clipStart15';
+   d.innerHTML=`<form method="dialog"><strong>${L('샘플 가져오기','Import sample')} · ${duration.toFixed(2)} s</strong>
+    <p>${L('선택한 위치부터 최대 5초를 가져옵니다.','Import up to 5 seconds from the selected position.')}</p>
+    <label>${L('시작 시간(초)','Start (seconds)')} <input required type="number" min="0" max="${max}" step="0.01" value="0" autofocus></label>
+    <p><button value="ok">${L('가져오기','Import')}</button> <button value="cancel" formnovalidate>${L('취소','Cancel')}</button></p></form>`;
+   d.onkeydown=e=>e.stopPropagation();
+   d.onclose=()=>{const value=d.returnValue==='ok'?d.querySelector('input').value:null;d.remove();resolve(value)};
+   document.body.appendChild(d);d.showModal()
+  })
+ }
  function pick15(radio){
   const input=document.createElement('input');input.type='file';input.accept=radio?'.wav,.mp3,audio/wav,audio/mpeg':'audio/*';
   const current=ED(),slot=slot15;
@@ -201,7 +214,8 @@
     if(raw.length<441)throw Error('short');
     let start=0;
     if(raw.length>LIMIT15){
-     const text=prompt(L('최대 5초를 가져옵니다. 시작 시간(초)을 입력하세요.','Start time in seconds for a 5-second clip.')+' 0 – '+(raw.duration-.02).toFixed(2),'0');
+     if(!dialog15.open||current!==ED())return;
+     const text=await clipStart15(raw.duration);
      if(text===null){tell15(L('취소됨','Canceled'));return}
      start=Math.round(Number(text)*RATE15);
      if(!Number.isFinite(start)||start<0||start>raw.length-441)throw Error('start')

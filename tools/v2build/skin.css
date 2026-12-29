@@ -1516,3 +1516,7 @@ body.md-ui-motion #karPet .kpb{transition:opacity .18s ease,transform .24s cubic
 @media(prefers-reduced-motion:reduce){
  :is(#vPanel,.vtab) .vseg .ind,.vsheet,#vVeil,#karPet .kpb{transition:none!important}
 }
+
+/* Karly hitches a ride on the cursor, but never consumes the real mouse click. */
+#karPet.k-cling,#karPet.k-tumble,#karPet.k-cling *,#karPet.k-tumble *{pointer-events:none!important}
+#karPet.k-cling canvas{filter:drop-shadow(0 0 3px var(--acc)) drop-shadow(0 2px 2px rgba(0,0,0,.65))}

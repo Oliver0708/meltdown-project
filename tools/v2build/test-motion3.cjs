@@ -17,13 +17,25 @@ function verifyUI(){
  console.log('PASS UI entry, stagger, press, disabled controls, reduced motion, hidden tab and calm preference');
 }
 function verifyKarly(){
- const listeners={},calls=[];const PET={on:true,mode:'off',next:99,x:80,y:120,dir:1,act:0,bob:0};let time=10;const mq={matches:false};
- const h={PET,WP:{on:false},introDone:true,tutOn:false,document:{hidden:false,body:{classList:cl()},addEventListener(k,f){listeners[k]=f}},window:{mdFx:{calm:()=>false}},matchMedia:()=>mq,performance:{now:()=>time*1000},PS:4,PH:54,kick:0,isPlaying:()=>true,KL:(ko,en)=>ko,KR:a=>a[0],petSay:(...v)=>calls.push(v),requestAnimationFrame:f=>f()};
+ const listeners={},calls=[];const PET={on:true,mode:'off',next:99,x:80,y:120,dir:1,act:0,bob:0,life:20,t:1,el:{classList:cl(),style:{setProperty(){}}}};let time=10;const mq={matches:false};
+ const h={PET,WP:{on:false},introDone:true,tutOn:false,document:{hidden:false,body:{classList:cl()},getElementById:()=>null,addEventListener(k,f){listeners[k]=f}},window:{mdFx:{calm:()=>false}},matchMedia:()=>mq,performance:{now:()=>time*1000},addEventListener(){},innerWidth:1200,innerHeight:800,petFloorAt:()=>({y:800}),PS:4,PW:64,PH:54,kick:0,isPlaying:()=>true,KL:(ko,en)=>ko,KR:a=>a[0],petSay:(...v)=>calls.push(v),requestAnimationFrame:f=>f()};
  const src=read('karly.js').split('// ---------- 3.0 Karly:')[1];vm.createContext(h);vm.runInContext('// ---------- 3.0 Karly:'+src,h);
  const run=e=>vm.runInContext(e,h);assert.equal(run("pet3Action('edit',100,10)"),false);assert.equal(run("pet3Action('run',120,10)"),true);assert.equal(PET.next,11.3);assert.equal(run("pet3Action('mix',120,11)"),false);
  PET.mode='idle';time=12;assert.equal(run("pet3Update(12,'stand')"),'happy');assert.equal(PET.dir,1);assert.equal(calls.length,1);assert.equal(calls[0][2],true);assert.equal(run("pet3Update(14,'stand')"),'stand');
  h.kick=.9;PET.expression=null;run("pet3Update(14.1,'stand')");h.kick=0;run("pet3Update(14.2,'stand')");assert(PET.bob>0);PET.bob=0;mq.matches=true;h.kick=.9;run("pet3Update(15,'stand')");assert.equal(PET.bob,0);
  PET.on=false;assert.equal(run("pet3Action('run',120,20)"),false);PET.on=true;h.WP.on=true;assert.equal(run("pet3Action('run',120,20)"),false);h.WP.on=false;PET.drag={};assert.equal(run("pet3Action('run',120,20)"),false);
  console.log('PASS Karly context, cooldown, RUN appearance, quiet expression, audio reaction, calm, disabled and drag/wallpaper guards');
+ // Desktop hover and a gentle/strong shake: old pet controls remain independent.
+ PET.drag=null;PET.mode='idle';PET.expression=null;PET.x=300;PET.y=450;PET.act=2;mq.matches=false;time=30;
+ run("PETC.next=0;PETC.cursor=petCSample(null,320,420,30,false)");assert.equal(run("petCUpdate(30,'stand')"),'wow');assert(run('!!PETC.watch'));
+ const until=run('PETC.watch.until');run("petCUpdate(PETC.watch.until,'stand')");assert.equal(PET.mode,'cling');assert(PET.el.classList.contains('k-cling'));run("petCUpdate(PETC.cling.begin+.35,'held')");assert(run('PETC.cling.latched'));
+ run("PETC.cursor=petCSample(null,320,420,PETC.cling.begin+.6);PETC.cursor=petCSample(PETC.cursor,333,420,PETC.cling.begin+.65);petCUpdate(PETC.cling.begin+.65,'held')");assert(run('PETC.cling.noticed'));assert.equal(PET.mode,'cling');
+ run("PETC.cursor=petCSample(PETC.cursor,435,420,PETC.cling.begin+.67);petCUpdate(PETC.cling.begin+.67,'held')");assert.equal(PET.mode,'fall');assert(!PET.el.classList.contains('k-cling'));assert(PET.el.classList.contains('k-tumble'));assert(run('!!PETC.tumble'));
+ const begin=run('PETC.tumble.begin');PET.mode='idle';run(`petCUpdate(${begin+1},'stand')`);assert.equal(PET.mode,'tumble');run(`petCUpdate(${begin+1.65},'sit')`);assert(PET.el.classList.contains('k-tumble'));run(`petCUpdate(${begin+1.95},'wow')`);assert.equal(PET.mode,'idle');assert(!PET.el.classList.contains('k-tumble'));assert(!run('PETC.tumble'));const said=calls.length;run(`petCUpdate(${begin+4.55},'stand')`);assert.equal(calls.length,said+1);assert.equal(PET.mode,'walk');assert(!run('PETC.grumble'));
+ const cooldown=run('PETC.next');assert(cooldown>begin+30);assert.equal(run("petCUpdate(35,'stand')"),null);
+ // Reduced motion, disabled pet and leaving the view safely prevent a cursor ride.
+ run('PETC.next=0;PETC.attempts=0;PET.expression=null;PETC.cursor=petCSample(null,PET.x,PET.y-30,100,false)');mq.matches=true;assert.equal(run("petCUpdate(100,'stand')"),null);assert(!run('PETC.watch'));mq.matches=false;run('PETC.cursor=petCSample(null,PET.x,PET.y-30,101,true)');assert.equal(run("petCUpdate(101,'stand')"),null);
+ run('PETC.cursor=petCSample(null,PET.x,PET.y-30,102,false);petCStart(102,PETC.cursor)');assert(PET.el.classList.contains('k-cling'));run('petCReset(103)');assert.equal(PET.mode,'idle');assert(!PET.el.classList.contains('k-cling'));
+ console.log('PASS cursor gaze, latch, gentle anxiety, fast shake, fall, recovery, grumble, cooldown and reset');
 }
 verifyUI();verifyKarly();

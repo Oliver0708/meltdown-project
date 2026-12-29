@@ -1858,6 +1858,10 @@ body.md-ui-motion #karPet .kpb{transition:opacity .18s ease,transform .24s cubic
  :is(#vPanel,.vtab) .vseg .ind,.vsheet,#vVeil,#karPet .kpb{transition:none!important}
 }
 
+/* Karly hitches a ride on the cursor, but never consumes the real mouse click. */
+#karPet.k-cling,#karPet.k-tumble,#karPet.k-cling *,#karPet.k-tumble *{pointer-events:none!important}
+#karPet.k-cling canvas{filter:drop-shadow(0 0 3px var(--acc)) drop-shadow(0 2px 2px rgba(0,0,0,.65))}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -4827,7 +4831,7 @@ function petChime(h){const t=KL(h+'시예요!',(h%12||12)+(h<12?' AM':' PM')+'!'
 window.petChime=petChime;
 function petMood(){if(!WP.on||PET.mode==='off'||PET.mode==='held')return;const lit=document.body.classList.contains('wpcity-lit');if(window.__wpCity&&PET.lit!==undefined&&lit!==PET.lit)petSay(lit?KR([KL('불이 들어왔어요!','Lights on!'),KL('도시가 깨어났어요','The city woke up'),'💡']):KR([KL('다시 비가 와요…','Raining again…'),'☔']),1500);PET.lit=lit}
 setInterval(petMood,500);
-function petHide(){if(PET.el)PET.el.classList.remove('on');PET.mode='off';PET.next=performance.now()/1000+(WP.on?(20+Math.random()*25)*(PET.freq||1):60+Math.random()*60)}
+function petHide(){petCReset();if(PET.el)PET.el.classList.remove('on');PET.mode='off';PET.next=performance.now()/1000+(WP.on?(20+Math.random()*25)*(PET.freq||1):60+Math.random()*60)}
 let petPrev=performance.now()/1000;
 function petTick(){requestAnimationFrame(petTick);const now=performance.now()/1000,dt=Math.min(.05,now-petPrev);petPrev=now;
  const labOn=document.body.classList.contains('lab-on');
@@ -4845,7 +4849,7 @@ function petTick(){requestAnimationFrame(petTick);const now=performance.now()/10
  PET.bob=mus&&PET.mode!=='held'&&PET.mode!=='fall'&&PET.mode!=='hop'?Math.max(0,1-(now-WP.beat)/.22)*(PET.mode==='dance'?6:2)*(PS/4):0;
  if(PET.mode==='held'){fr='held';if(PET.el)PET.el.style.setProperty('--sw',(Math.sin(now*9)*6).toFixed(1)+'deg')}
  else{if(PET.el)PET.el.style.setProperty('--sw','0deg')}
- if(PET.mode==='fall'||PET.mode==='hop'){PET.vy+=G_*dt;if(PET.vx){PET.x+=PET.vx*dt;if(PET.x<PW/2||PET.x>innerWidth-PW/2){PET.x=Math.max(PW/2,Math.min(innerWidth-PW/2,PET.x));PET.vx*=-.5}PET.vx*=Math.pow(.995,dt*60)}const ny=PET.y+PET.vy*dt,f=petFloorAt(PET.x,PET.y);if(PET.vy>0&&ny>=f.y){PET.y=f.y;PET.floor=f;if(PET.mode==='fall'&&PET.vy>380){PET.vy=-PET.vy*.25;PET.vx=(PET.vx||0)*.4;petSay(['콩!','착지!'][Math.random()*2|0],900)}else{PET.vy=0;PET.vx=0;PET.mode='idle';PET.act=.6+Math.random()}}else PET.y=ny;fr=PET.vy<0?'happy':'held'}
+ if(PET.mode==='fall'||PET.mode==='hop'){PET.vy+=G_*dt;if(PET.vx){PET.x+=PET.vx*dt;if(PET.x<PW/2||PET.x>innerWidth-PW/2){PET.x=Math.max(PW/2,Math.min(innerWidth-PW/2,PET.x));PET.vx*=-.5}PET.vx*=Math.pow(.995,dt*60)}const ny=PET.y+PET.vy*dt,f=petFloorAt(PET.x,PET.y);if(PET.vy>0&&ny>=f.y){PET.y=f.y;PET.floor=f;if(PET.mode==='fall'&&PET.vy>380){PET.vy=-PET.vy*.25;PET.vx=(PET.vx||0)*.4;if(!PETC.tumble)petSay(['콩!','착지!'][Math.random()*2|0],900)}else{PET.vy=0;PET.vx=0;PET.mode='idle';PET.act=.6+Math.random()}}else PET.y=ny;fr=PET.vy<0?'happy':'held'}
  else if(PET.mode==='walk'||PET.mode==='exit'){const sp=PET.mode==='exit'?42:30;PET.x+=PET.dir*sp*dt;fr=Math.floor(PET.t*6)%2?'walk1':'walk2';const f=PET.floor||petFloorAt(PET.x,PET.y);
    if(PET.mode==='exit'){if(PET.x<-PW||PET.x>innerWidth+PW){petHide();return}if(!f.scr&&(PET.x<f.l||PET.x>f.r)){PET.mode='fall';PET.vy=0}}
    else{if(PET.x<f.l+8||PET.x>f.r-8){if(f.scr||Math.random()<.65){PET.dir=PET.x<f.l+8?1:-1;PET.x=Math.max(f.l+9,Math.min(f.r-9,PET.x))}else{PET.mode='fall';PET.vy=0}}
@@ -4879,7 +4883,7 @@ function pet3Words(kind){
  const q=W[kind];if(!q)return null;const pair=KR(q);return KL(pair[0],pair[1]);
 }
 function pet3Action(kind,x,now=performance.now()/1000){
- if(!pet3Ready()||now<PET3.nextTalk||PET.drag||PET.mode==='exit')return false;
+ if(!pet3Ready()||now<PET3.nextTalk||PET.drag||(PET.mode==='exit'||PETC.cling||PETC.tumble||PETC.watch))return false;
  const words=pet3Words(kind);if(!words)return false;
  // Only RUN may bring a sleeping/off-screen pet into view; other controls don't summon it.
  if(PET.mode==='off'&&kind!=='run')return false;
@@ -4888,6 +4892,7 @@ function pet3Action(kind,x,now=performance.now()/1000){
  return true;
 }
 function pet3Update(now,fr){
+ const cursorFace=petCUpdate(now,fr);if(cursorFace!==null)return cursorFace;
  if(!pet3Ready()){PET3.pending=null;PET3.beatHigh=false;PET3.beatAt=-10;return fr}
  if(PET3.pending&&PET3.pending.until<now)PET3.pending=null;
  if(PET3.pending&&pet3Ground()){
@@ -4920,7 +4925,94 @@ document.addEventListener('click',e=>{
  else if(b.id==='vExp')pet3Action('export',x);
  else if(b.closest('#vSeg1,#vSeg2')&&['edit','play'].includes(b.dataset.t))pet3Action(b.dataset.t,x);
 },{passive:true});
-document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&pet3Ready()&&PET.mode!=='off'){const now=performance.now()/1000;if(!PET3.look||now-PET3.look.at>.12)PET3.look={x:e.clientX,y:e.clientY,at:now}}},{passive:true});
+
+// ---------- 3.0 cursor mischief: observe the mouse, not the user's clicks ----------
+const PETC={cursor:null,watch:null,cling:null,tumble:null,grumble:null,next:0,attempts:0};
+const petCClamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+function petCSample(prev,x,y,now,blocked=false){
+ if(!prev||now-prev.at>.35||now<=prev.at)return {x,y,at:now,vx:0,vy:0,speed:0,fast:0,turns:0,turnAt:0,blocked,strong:false};
+ const dt=Math.max(.012,now-prev.at),vx=(x-prev.x)/dt,vy=(y-prev.y)/dt,speed=Math.hypot(vx,vy);
+ const dot=vx*prev.vx+vy*prev.vy;const reversed=speed>420&&prev.speed>420&&dot<-.45*speed*prev.speed;
+ const turns=(now-prev.turnAt<.46?prev.turns:0)+(reversed?1:0),turnAt=reversed?now:prev.turnAt;
+ const fast=speed>1050?prev.fast+1:0;
+ const strong=speed>1800||(speed>1050&&fast>=2)||(turns>=2&&speed>420);
+ return {x,y,at:now,vx,vy,speed,fast,turns,turnAt,blocked,strong};
+}
+function petCClass(name,on){PET.el?.classList.toggle(name,on)}
+function petCReset(now=performance.now()/1000,clearCursor=true){
+ const busy=PETC.cling||PETC.tumble||PET.mode==='cling'||PET.mode==='tumble';
+ PETC.watch=PETC.cling=PETC.tumble=PETC.grumble=null;if(clearCursor)PETC.cursor=null;
+ if(!busy)return;
+ petCClass('k-cling',false);petCClass('k-tumble',false);
+ if(busy&&!PET.drag&&PET.mode!=='off'){
+  PET.floor=petFloorAt(PET.x,PET.y);PET.y=petCClamp(PET.floor.y,PH,innerHeight);PET.vx=PET.vy=0;PET.mode='idle';PET.act=1.5;PET.bob=0;
+  PET.el?.style.setProperty('--sw','0deg');PETC.next=now+30;
+ }
+}
+function petCStart(now,c){
+ PETC.watch=null;PETC.cling={begin:now,startX:PET.x,startY:PET.y,latched:false,noticed:false};
+ PET.mode='cling';PET.vx=PET.vy=0;PET.bob=0;PET.expression=null;PET.life=Math.max(PET.life||0,PET.t+16);
+ petCClass('k-cling',true);petCClass('k-tumble',false);PETC.grumble=null;PET.dir=c.x<PET.x?-1:1;
+ petSay(KL('잡았다!','Gotcha!'),1000,true);
+}
+function petCDrop(now,c,thrown){
+ const grip=PETC.cling;if(!grip)return;PETC.cling=null;PETC.watch=null;PET.mode='fall';PET.bob=0;
+ PET.vx=thrown?petCClamp((c?.vx||0)*.44,-500,500):0;PET.vy=thrown?Math.min(-100,Math.max(-280,(c?.vy||0)*.22-120)):-35;
+ petCClass('k-cling',false);PETC.next=now+(thrown?38:28)+Math.random()*18;
+ if(thrown){PETC.tumble={begin:now,land:0,sign:PET.vx<0?-1:1};PET.life=Math.max(PET.life||0,PET.t+9);petCClass('k-tumble',true);petSay(KL('으아앗!','Aaaah!'),700,true)}
+ else petSay(KL('이제 내려갈래요…','I’m getting down…'),1000,true);
+}
+function petCUpdate(now,fr){
+ const c=PETC.cursor;
+ if(!pet3Ready()||!pet3Motion()||document.getElementById('vVeil')?.classList.contains('on')){petCReset(now,!pet3Ready());return null}
+ if(PETC.tumble){
+  const t=PETC.tumble;PET.bob=0;
+  if(!t.land&&pet3Ground()){t.land=now;PET.mode='tumble';PET.vx=PET.vy=0;PET.act=1.6}
+  if(!t.land){const deg=t.sign*Math.min(270,(now-t.begin)*520);PET.el?.style.setProperty('--sw',deg+'deg');return 'held'}
+  const age=now-t.land;
+  if(age<.48){PET.el?.style.setProperty('--sw',t.sign*78+'deg');return 'sit'}
+  if(age<.82){const a=(age-.48)/.34;PET.el?.style.setProperty('--sw',(t.sign*78*(1-a)*(1-a)).toFixed(1)+'deg');return 'wow'}
+  PETC.tumble=null;petCClass('k-tumble',false);PET.el?.style.setProperty('--sw','0deg');PET.mode='idle';PET.act=1.8;PET.expression={face:'wow',until:now+1.3};
+  petSay(KR([KL('너무 세게 흔들었잖아요!','You shook me way too hard!'),KL('흥! 진짜 너무해요.','Hmph! That was mean.'),KL('다음엔 살살 흔들어요!','Be gentle next time!')]),2400,true);PETC.grumble={at:now+2.5,expires:now+5};return 'wow';
+ }
+ if(PETC.cling){
+  const g=PETC.cling;if(!c){petCReset(now);return null}
+  const fresh=now-c.at<.22;
+  if(g.latched&&fresh&&c.strong){petCDrop(now,c,true);return 'held'}
+  if(now-g.begin>9){petCDrop(now,c,false);return 'held'}
+  const tx=petCClamp(c.x+8,PW*.32,innerWidth-PW*.32),ty=petCClamp(c.y+PH*.72,PH,innerHeight);
+  const p=petCClamp((now-g.begin)/.28,0,1),ease=1-(1-p)**3;
+  PET.x=g.startX+(tx-g.startX)*ease;PET.y=g.startY+(ty-g.startY)*ease-Math.sin(p*Math.PI)*18;PET.y=petCClamp(PET.y,PH,innerHeight);
+  if(p>=1)g.latched=true;
+  const wiggle=g.latched&&fresh?petCClamp(-c.vx/55,-16,16):0;PET.el?.style.setProperty('--sw',wiggle.toFixed(1)+'deg');
+  if(g.latched&&fresh&&c.speed>135&&!g.noticed&&now-g.begin>.5){g.noticed=true;petSay(KL('앗, 잠깐만…!','Wait, wait…!'),1500,true)}
+  return 'held';
+ }
+ if(PETC.grumble){const g=PETC.grumble;if(now>g.expires||PET.drag||PET3.pending)PETC.grumble=null;else if(now>=g.at&&pet3Ground()){PETC.grumble=null;PET.mode='walk';PET.act=1.3;PET.dir=c?(c.x<PET.x?1:-1):-PET.dir;petSay(KR([KL('…다음엔 더 꽉 잡을 거예요.','…Next time I’m holding on tighter.'),KL('쳇… 놀려먹을 생각만 하다니.','Tsk… always teasing me.'),KL('…그래도 또 놀 거예요.','…But I’ll play again.')]),1800,true);return 'wow'}}
+ if(PETC.watch){
+  if(!c||c.blocked||!pet3Ground()||Math.hypot(c.x-PET.x,c.y-(PET.y-PH*.55))>125||(now-c.at<.25&&c.speed>280)){
+   PETC.watch=null;PETC.next=now+4;return null;
+  }
+  PET.dir=c.x<PET.x?-1:1;PET.mode='idle';PET.act=Math.max(PET.act,.6);
+  if(now>=PETC.watch.until){petCStart(now,c);return 'held'}return 'wow';
+ }
+ if(!c||c.blocked||!pet3Ground()||PET.expression||PET3.pending||now<PETC.next)return null;
+ const near=Math.hypot(c.x-PET.x,c.y-(PET.y-PH*.55))<95,slow=now-c.at>.2||c.speed<100;
+ if(!near||!slow)return null;
+ // First encounter is discoverable; subsequent encounters are occasional and have a cooldown.
+ if(PETC.attempts++>0&&Math.random()>.42){PETC.next=now+8+Math.random()*7;return null}
+ PETC.watch={until:now+.85+Math.random()*.55};PET.mode='idle';PET.act=Math.max(PET.act,1.6);PET.dir=c.x<PET.x?-1:1;return 'wow';
+}
+function petCMove(e){
+ if(e.pointerType!=='mouse'||!pet3Ready()||PET.mode==='off')return;
+ const now=performance.now()/1000,block=!!e.target?.closest?.('button,input,select,textarea,a,[role="button"],.vsheet');
+ const c=petCSample(PETC.cursor,e.clientX,e.clientY,now,block);PETC.cursor=c;
+ if(!PET3.look||now-PET3.look.at>.12)PET3.look={x:c.x,y:c.y,at:now};
+}
+document.addEventListener('pointermove',petCMove,{passive:true});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!e.relatedTarget)petCReset()},{passive:true});
+addEventListener('blur',()=>petCReset());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)petCReset()});
 
 // ---------- 카를리&엘리 공방 시그니처 · WebGL 장면 ----------
 // mdSigGL(host,{q,bad,onCue}) → {renderAt(t), play(k), stop(), dur}

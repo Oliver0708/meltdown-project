@@ -68,6 +68,8 @@ R.compile=()=>full++
 R.compileAsync=async o=>{if(o===ent||o===api.scene||!o.children.length||o.children.length>5)full++;compiles++}
 for(const k of ['maze','lab','e5','e6','b2','b3','e7','top']){
  staged.delete(k);regSet(k,false);RG.want=k;RG.load=2;RG.t0=ms/1000
+ // Slow frames cannot uncover only the first batch of objects.
+ ms+=1600;loadTick(ms/1000);assert.equal(RG.load,2);
  const roots=ZN.g[k].children,original=roots.map(o=>o.visible),counts=[]
  comp.render=()=>counts.push(roots.filter(o=>o.visible).length)
  for(let j=0;j<34;j++){

@@ -91,6 +91,20 @@ if(touch){
 }
 const old=now();document.hidden=true;events.visibilitychange();advance(90000);tick()
 assert.equal(now(),old);document.hidden=false;events.visibilitychange();assert.equal(now(),old)
+// The AA pass follows the real composer resolution, independent of the grain setting.
+assert.equal(edgeAA.uniforms.uPx.value.x,1/Math.floor(innerWidth*PR));
+assert.equal(edgeAA.uniforms.uPx.value.y,1/Math.floor(innerHeight*PR));
+assert(edgeAA.material.fragmentShader.includes('hi-lo<max')&&edgeAA.material.fragmentShader.includes('dir*.28'));
+torchLv=1;torch.shadow.needsUpdate=false;shadowLit=false;shadowAt=-1;
+shadowFrame(10,false);assert(torch.shadow.autoUpdate);
+shadowFrame(10.005,false);assert(!torch.shadow.autoUpdate);
+shadowFrame(10.006,true);assert(torch.shadow.autoUpdate);
+ZN.rev++;shadowFrame(10.007,false);assert(torch.shadow.autoUpdate);
+shadowFrame(10.008,false);assert(!torch.shadow.autoUpdate);
+shadowFrame(10.05,false);assert(torch.shadow.autoUpdate);
+torchLv=0;shadowFrame(10.06,true);assert(!torch.shadow.autoUpdate);
+torchLv=1;shadowFrame(10.061,false);assert(torch.shadow.autoUpdate);
+console.log('PASS resolution-aware AA and same-frame shadow scheduling');
 assert(!grain.material.fragmentShader.includes('undefined'))
 // Full-color sampling and no camera-space dust/haze: prevent purple specks on both display paths.
 for(const sh of [grain.material.fragmentShader,GRAIN0]){

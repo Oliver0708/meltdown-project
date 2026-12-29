@@ -363,6 +363,40 @@ body.kpo #rimg{display:none!important}
 body.calm16 #pressure,body.calm16 #trace13,body.calm16 #flash,body.calm16 .glow{animation:none!important}
 body.still16 #read *,body.still16 #book *,body.still16 #end *{animation:none!important}
 @media(max-height:440px){#gfxHead,#gfxActions{padding:2px 10px}#bh,#rh,#book .bk .bf:before{display:none}#read{padding:4px}#book .bf{padding:0}#read .p{padding:10px}#cc16{top:58%}}
+
+/* 3.0 DEV B-WING: service terminal, transition, interaction readout and touch chrome. */
+#term{background:radial-gradient(ellipse at 50% 42%,#0b1b13 0,#030906 46%,#000 86%)}
+#term .box{border:1px solid #315443;padding:clamp(15px,3.2vw,30px);background:linear-gradient(150deg,#11251a80,#020704e8 64%);box-shadow:inset 0 1px 0 #b4f9c52b,0 20px 70px #0009;scrollbar-color:#396d48 #07100a}
+#term .box::before{content:'B-WING    /    CORE-13';display:block;margin:0 0 16px;padding:0 0 9px;border-bottom:1px solid #315443;letter-spacing:.2em;font:700 11px/1.4 ui-monospace,monospace;color:#9ad5a8}
+#tl{color:#b1f4be;text-shadow:0 0 7px #7dff9a40}
+#ask{padding:10px 0 0;border-top:1px dashed #315443}
+#ans{padding:9px 7px;background:#020c07;border:1px solid #315443;border-radius:0}
+#ans:focus{border-color:#a7edb7;box-shadow:inset 0 0 12px #7dff9a17}
+#ask button,#resume11{background:#122a1b;border:1px solid #538765;color:#c0f8cd}
+#archive11 summary,#saveInfo:not(:empty){border-color:#538765}
+#load{background:radial-gradient(ellipse at 16% 80%,#08140d,#000 55%)}
+#load .lw{min-width:min(280px,80vw);padding:12px 16px;border-inline-start:2px solid #477955;border-top:1px solid #315443}
+#load .lw::before{content:'B-WING   /   ACCESS LINK';font:10px/1.4 ui-monospace,monospace;letter-spacing:.15em;color:#7da88a}
+#load .lt{width:100%;height:6px;border:1px solid #315443;background:repeating-linear-gradient(90deg,#42634a30 0 8px,transparent 8px 11px)}
+#lbar{height:4px;background:#84c795;box-shadow:0 0 7px #84c79545}
+#cross{border-radius:0;width:6px;height:6px;margin:-3px 0 0 -3px;background:none;border:1px solid #b8ffd0;box-shadow:0 0 5px #7dff9a85;opacity:.52}
+#prompt{max-width:min(88vw,650px);font-size:14px;white-space:normal;text-align:center;line-height:1.35;background:#050f0aeb;border:1px solid #486d51;border-inline-start:2px solid #a3eeb5;box-shadow:0 4px 14px #0008;padding:6px 12px;color:#d4f9dd}
+#help{border-top:1px solid #31544380;color:#aad0b1;background:linear-gradient(90deg,transparent,#050f0add 16%,#050f0add 84%,transparent);max-width:94vw}
+#gfxPanel{box-shadow:inset 0 0 0 1px #79b59422,0 16px 48px #0009;border-color:#426d50}
+#gfxHead{background:linear-gradient(90deg,#25463380,#0c1711)}
+#gfxPanel label:hover{background:#1c362744}
+#tc button{border-color:#8cb99d80;background:radial-gradient(circle at 45% 34%,#36544360,#0a143288 78%);box-shadow:inset 0 1px 0 #b5e1bf22,0 3px 10px #0007}
+#tc button:active,#tc button.on{border-color:#b4eac0;background:radial-gradient(circle at 45% 34%,#47795870,#0a231f88 80%)}
+@media(max-height:520px){
+ #term{padding:10px}#term .box{max-height:94dvh;padding:12px 16px}
+ #term .box::before{margin-bottom:8px;padding-bottom:5px}
+ #tl{min-height:9em;font-size:14px}#note{margin-top:12px}
+ #prompt{font-size:12px;padding:5px 9px}
+ #help{font-size:11px;padding:3px 8px}
+ #load{padding:0 0 5vh 4vw}
+}
+@media(prefers-reduced-motion:reduce){#lbar,#term,#tc button{transition:none!important}}
+
 #labx{position:fixed;right:12px;top:10px;z-index:40;min-height:32px;padding:0 12px;font-size:12px;opacity:.45;background:rgba(0,8,3,.6)}#labx:hover,#labx:focus-visible{opacity:1}
 </style></head>
 <body>
@@ -788,7 +822,7 @@ const SURFACE=(()=>{
   service:[1,.95,.83,.84],flood:[.8,1.03,1.04,.31],burn:[.96,.85,.76,.96]
  };
  const family=k=>style[k.split('_')[0]]||'lab';
- const cache=new Map(),floors=new Map();
+ const cache=new Map(),floors=new Map(),floorColors=new Map();
  const blank=(n,draw)=>ctex(n,n,draw,true);
  function channels(n,fn){
   const tex=blank(n,(g,w,h)=>{const im=g.createImageData(w,h),d=im.data;
@@ -797,20 +831,47 @@ const SURFACE=(()=>{
   });tex.colorSpace='';return tex
  }
  const noise=(x,y)=>NZ[(Math.imul(x,179)^Math.imul(y,367)^Math.imul(x*y,13))&4095];
- // 5 m 단위. 줄눈에 남은 수분과 타일 표면의 반사를 분리한다.
- const tile=channels(size,(d,i,u,v,x,y)=>{
+ // 3.0 surface remaster: deterministic, seam-aligned tile wear, chips, oil and mineral deposits.
+ // Used by both color and height/roughness, so the flashlight highlights the same damaged tile it illuminates.
+ function tileDetail(u,v,x,y){
   const a=u*8%1,b=v*8%1,edge=Math.min(a,b,1-a,1-b);
   const grain=noise(x,y),n=fbm(u*5,v*5,3,5),pool=sst(.49,.66,n+(grain-.5)*.034);
-  const joint=1-sst(.009,.047,edge);
-  d[i]=158-63*joint+12*(grain-.5)+15*(n-.5);
-  d[i+1]=233-142*pool-34*joint;d[i+2]=0
+  const joint=1-sst(.009,.047,edge),chip=sst(.61,.8,vn(u*42,v*42,42,42))*(1-sst(.023,.116,edge));
+  const bevel=(1-sst(.018,.08,Math.min(a,b)))*(1-joint)*(1-chip);
+  const wear=sst(.48,.75,vn(u*14,v*14,14,14))*(1-joint);
+  const slit=1-sst(.006,.035,Math.abs(vn(u*19,v*27,19,27)-.52));
+  const scuff=slit*sst(.61,.79,n)*(1-joint)*.8;
+  return {grain,n,pool,joint,chip,bevel,wear,scuff}
+ }
+ // 5 m 단위. 줄눈에 남은 수분과 타일 표면의 반사를 분리한다.
+ const tile=channels(size,(d,i,u,v,x,y)=>{
+  const {grain,n,pool,joint,chip,bevel,wear,scuff}=tileDetail(u,v,x,y);
+  d[i]=158-66*joint-44*chip+19*bevel+9*wear-12*scuff+12*(grain-.5)+15*(n-.5);
+  d[i+1]=clamp(226-135*pool-30*joint+45*chip-34*wear+20*scuff,34,255);d[i+2]=0
  });
+ function floorColor(name){
+  if(floorColors.has(name))return floorColors.get(name);
+  const tex=blank(size,(g,w,h)=>{
+   g.drawImage(floorTex.image,0,0,w,h);
+   const im=g.getImageData(0,0,w,h),d=im.data;
+   for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+    const f=tileDetail(x/w,y/h,x,y),salt=name==='flood'?f.chip*20+f.joint*f.pool*17:0;
+    const oil=name==='service'?f.pool*.36:name==='burn'?f.pool*.55:name==='flood'?f.pool*.18:f.pool*.09;
+    for(let c=0;c<3;c++){
+     const tint=name==='flood'?[.88,1.03,1.08][c]:name==='burn'?[1.02,.86,.73][c]:name==='entry'?[1.06,1.035,.96][c]:[1,1,1][c];
+     d[i+c]=(d[i+c]*tint+f.bevel*16+f.wear*12+salt-f.chip*18-f.scuff*13)*(1-oil);
+    }
+   }
+   g.putImageData(im,0,0)
+  });
+  floorColors.set(name,tex);return tex
+ }
  function floor(k,base){
   const id=family(k)+':'+base.map.repeat.x+':'+base.map.repeat.y;
   if(!floors.has(id)){
-   const p=profiles[family(k)],m=base.clone(),t=tile.clone();
-   t.repeat.copy(base.map.repeat);t.needsUpdate=true;
-   m.bumpMap=m.roughnessMap=t;m.roughness=p[3];m.bumpScale=.32;
+   const name=family(k),p=profiles[name],m=base.clone(),t=tile.clone(),c=floorColor(name).clone();
+   t.repeat.copy(base.map.repeat);c.repeat.copy(base.map.repeat);t.needsUpdate=c.needsUpdate=true;
+   m.map=c;m.bumpMap=m.roughnessMap=t;m.roughness=p[3];m.bumpScale=.35;
    m.color.multiply(new T.Color().setRGB(...p.slice(0,3)));floors.set(id,m)
   }
   return floors.get(id)
@@ -834,10 +895,15 @@ const SURFACE=(()=>{
    const rust=(name==='service'?1:name==='flood'?.64:.24)*Math.min(1,streak+(1-sst(0,.059,joint))*sst(.33,.62,flake));
    const heat=name==='burn'?sst(.33,.68,.66-v*.55+(a-.5)*.52+.13*b+.1*stream):0;
    const peel=sst(.62,.695,flake)*sst(.65,.72,v)*(name==='service'?1:.45);
-   const edge=salt*58+peel*32;
-   for(let j=0;j<3;j++)c[i+j]=(c[i+j]*p[j]*(1-.4*wet-.66*heat)+edge)*(1-.75*rust)+rust*(j===0?99:j===1?42:16);
-   d[i]=105+c[i+1]*.53-22*peel+15*salt+9*(grain-.5);
-   d[i+1]=clamp(215-152*wet+23*rust+18*heat,50,255);d[i+2]=0
+   // Porous concrete, hairline fractures, flaking edges and aligned moisture granules.
+   const pores=sst(.83,.985,grain)*sst(.32,.75,b),fracture=(1-sst(.006,.033,Math.abs(vn(u*16,v*19,16,19)-.51)))*sst(.57,.77,a);
+   const ripped=sst(.59,.65,flake)*(1-sst(.65,.73,flake))*sst(.68,.76,v);
+   const residue=name==='flood'?salt*(.28+.72*grain):0;
+   const mineral=sst(.58,.81,stream)*sst(.49,.72,a)*(1-sst(.36,.83,v));
+   const edge=salt*58+peel*32+ripped*22+residue*19+mineral*10;
+   for(let j=0;j<3;j++)c[i+j]=(c[i+j]*p[j]*(1-.4*wet-.66*heat)+edge)*(1-.75*rust)+rust*(j===0?99:j===1?42:16)-pores*18-fracture*(j===0?21:25);
+   d[i]=105+c[i+1]*.53-24*peel+15*salt+9*(grain-.5)-pores*28-fracture*30+ripped*16+residue*12;
+   d[i+1]=clamp(215-152*wet+23*rust+18*heat+pores*21+fracture*12-residue*13,46,255);d[i+2]=0
   });
   g.putImageData(im,0,0);m.map=diffuse;m.bumpMap=m.roughnessMap=map;m.roughness=1;m.bumpScale=.44;
   // 같은 벽면의 색과 요철, 젖은 광택에 같은 좌표를 쓴다. 수위는 그대로 둔다.
@@ -871,7 +937,9 @@ const SURFACE=(()=>{
  const steel=channels(192,(d,i,u,v,x,y)=>{
   const pit=noise(x,y),n=fbm(6*u,9*v,3,6,9),rim=Math.min(v,1-v);
   const oxide=sst(.49,.66,n+.14*(1-sst(.012,.09,rim))+.09*(pit-.5));
-  d[i]=140+oxide*41+pit*14;d[i+1]=88+oxide*154;d[i+2]=225-210*oxide
+  const scratch=(1-sst(.008,.04,Math.abs(vn(u*7,v*58,7,58)-.48)))*(1-oxide);
+  const deposit=oxide*sst(.5,.76,vn(u*17,v*23,17,23));
+  d[i]=140+oxide*41+pit*14-deposit*22-scratch*15;d[i+1]=clamp(88+oxide*154+deposit*16-scratch*22,55,255);d[i+2]=225-210*oxide
  });
  pipe.map=blank(192,(g,w,h)=>{
   const im=steel.image.getContext('2d').getImageData(0,0,w,h),d=im.data;
@@ -2178,6 +2246,8 @@ const air14=(()=>{
   b3:[0x727e9c,0x05050d,.023,1.16],e7:[0x5d9a87,0x020b08,.015,1.04]
  };
  for(const v of Object.values(profiles)){v[0]=new T.Color(v[0]);v[1]=new T.Color(v[1])}
+ const groundTints={top:0x141710,maze:0x10180c,lab:0x0a1410,e5:0x071820,e6:0x1b1008,b2:0x19170d,b3:0x080f1b,e7:0x071a14};
+ for(const k of Object.keys(groundTints))groundTints[k]=new T.Color(groundTints[k]);
  // Precompute independent positions so slow sideways motion never reveals rows of points.
  const seeds=new Float32Array(n*3);
  let seed14=407;
@@ -2185,7 +2255,7 @@ const air14=(()=>{
  const inverse=cam.quaternion.clone(),offset=new T.Vector3(),wrap=v=>v-8*Math.floor((v+4)/8);
  function update(t,dt,clearance){
   const [sky,fog,density,amount]=profiles[RG.cur]||profiles.top,k=1-Math.exp(-dt*1.8);
-  ceiling14.color.lerp(sky,k);scene.fog.color.lerp(fog,k);scene.fog.density+=(density-scene.fog.density)*k;
+  ceiling14.color.lerp(sky,k);ceiling14.groundColor.lerp(groundTints[RG.cur]||groundTints.top,k);scene.fog.color.lerp(fog,k);scene.fog.density+=(density-scene.fog.density)*k;
   cloud.visible=haze.visible=false;
   if(!torchOn||torchLv<.03||hidden||caught||ended||reading||RG.load||clearance<.55||gfx.lights<=3)return;
   const intensity=amount*nearK*torchLv;

@@ -125,6 +125,22 @@ for(const name of ['low','balanced','high','low','high']){
  assert(LP.n<=preset.lights)
 }
 assert.equal(freed,1)
+// Remastered wall and tile color/height share dimensions and actual UV repeat in all five material families.
+const families=['top','maze','lab','e5','e6'],colors=new Set();
+for(const key of families){
+ const wall=SURFACE.wall(key),floor=SURFACE.floor(key,M.floor);
+ assert(wall.map.image.width===wall.bumpMap.image.width);
+ assert(floor.map.image.width===floor.bumpMap.image.width);
+ assert.strictEqual(wall.bumpMap,wall.roughnessMap);
+ assert.strictEqual(floor.bumpMap,floor.roughnessMap);
+ assert(floor.map.repeat.equals(M.floor.map.repeat));
+ assert(floor.bumpMap.repeat.equals(M.floor.map.repeat));
+ assert.strictEqual(SURFACE.floor(key,M.floor),floor);
+ colors.add(floor.map.source)
+}
+assert.equal(colors.size,5);
+assert.strictEqual(SURFACE.floor('b3',M.floor).map.source,SURFACE.floor('e5',M.floor).map.source);
+console.log('PASS 3.0 five material families, color/relief alignment and source sharing');
 console.log('PASS graphics settings, pause, timing, HUD, hidden tab and shader selection')
 `
 new Function(...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',run))(...Object.values(context))

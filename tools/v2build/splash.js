@@ -323,14 +323,15 @@
  // ── 타이틀 화면: PROJECT MELTDOWN · 시작 / 옵션 / 종료 (시작을 누르는 터치로 소리도 풀림)
  let unl=false;function unlockA(){if(!unl){unl=true;if(!SX)SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}}
   try{SX&&SX.resume&&SX.resume()}catch(e){}try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state!=='running')IDLE.ac.resume()}catch(e){}}
- function ungate(){if(!gated)return;gated=false;const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
+ function ungate(){if(!gated)return;gated=false;const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');if(!ttCalm())CITY&&CITY.burst();
  setTimeout(()=>{tt.classList.add('go');ttRun=false;setTimeout(()=>{CITY&&CITY.stop();tt.remove()},700);setTimeout(startSig,520)},BU)}
  gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');whenReady(()=>mdWarn(()=>{},1));if(LS.get('sigCss')!=='1'&&hasGL())loadGL();
- const tt=document.createElement('div');tt.className='tt ld';window.__mdSig=1;
- tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-scan"></div>
+ const tt=document.createElement('div');tt.className='tt ld tt-remaster';window.__mdSig=1;
+ const ttRM=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;function ttCalm(){const calm=!!(ttRM?.matches||window.mdFx?.calm?.()||window.mdFx?.flash?.()===false);tt.classList.toggle('tt-calm',calm);return calm}
+ tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-atmo" aria-hidden="true"></div><div class="tt-scan"></div><div class="tt-rail" aria-hidden="true"><span class="tt-station">CORE-13 / TERMINAL</span><span class="tt-link">SIGNAL</span></div>
   <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
    <div class="tt-load"><div class="tl-hd"><b>BOOT.SYS</b><span class="tl-sp"><i></i></span><span class="tl-pc">000</span><small>%</small></div><div class="tt-lbar"></div><div class="tl-log"></div><span class="tt-ltx">SYSTEM LOADING</span></div>
-   <nav class="tt-menu"><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
+   <nav class="tt-menu" inert><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
   <div class="tt-foot"><span>3.0 DEV · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
   <div class="tt-opt" hidden><div class="tt-win"><div class="tt-bar"><b>OPTIONS.SYS</b><span>옵션</span><button class="tt-x" data-a="back" aria-label="뒤로">×</button></div>
    <div class="tt-tabs"><button data-tab="gen">일반</button><button data-tab="gfx">그래픽</button><button data-tab="snd">소리</button><button data-tab="info">정보</button></div><div class="tt-body"></div>
@@ -341,19 +342,20 @@
  (async()=>{const lt=tt.querySelector('.tt-ltx'),tr=window.mdTr||(x=>x);const segs=tt.querySelector('.tt-lbar'),pcE=tt.querySelector('.tl-pc'),logE=tt.querySelector('.tl-log');segs.innerHTML='<i></i>'.repeat(32);const SG=[...segs.children];let lastT='',shown=0;
   // 칸 막대 · 세 자리 퍼센트 · 단계 기록(끝난 단계는 [ OK ])
   const draw=()=>{const k=Math.round(shown/100*32);SG.forEach((s,i)=>s.className=i<k?'f':i===k?'c':'');pcE.textContent=String(Math.round(shown)).padStart(3,'0')};
-  const tick=()=>{if(!tt.isConnected)return;const tgt=+segs.dataset.p||0;if(shown<tgt){shown=Math.min(tgt,shown+Math.max(.6,(tgt-shown)*.18));draw()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const tick=()=>{if(!tt.isConnected)return;const tgt=+segs.dataset.p||0;if(shown<tgt){shown=Math.min(tgt,shown+Math.max(.6,(tgt-shown)*.18));draw()}if(shown<100||!tt.classList.contains('rdy'))requestAnimationFrame(tick)};requestAnimationFrame(tick);
   const set=(p,t)=>{segs.dataset.p=p;const tx=tr(t);if(tx!==lastT){[...logE.children].forEach(d=>{d.classList.add('ok')});const d=document.createElement('div');d.innerHTML=`<span class="tl-st"></span>${tx}`;logE.appendChild(d);while(logE.children.length>4)logE.firstChild.remove();lastT=tx}lt.textContent=tx};
   const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
-  try{set(6,'엔진 불러오는 중');const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();
+  try{set(6,'엔진 불러오는 중');await fr(); // initialize tc, CITY and cityUse before the no-WebGL path
+  const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();
    try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1,refl:lv==='hi'?.5:lv==='mid'?.32:0});window.__city3=c3;cityUse(c3);
     // 저사양 자동 대응: 타이틀 도시가 버벅이면(평균 36fps 미만이 2.5초) 해상도를 한 단계씩 낮춤 (최대 2번)
     if(!window.MDP||MDP.mode==='auto'){let lt0=0,ema=60,slow=0,steps=0;const f=t=>{if(!tt.isConnected||steps>=2)return;requestAnimationFrame(f);const dt=t-lt0;lt0=t;if(dt<=0||dt>250||document.hidden)return;ema+=(1000/dt-ema)*.05;if(ema<36){slow+=dt;if(slow>2500){slow=0;ema=60;steps=c3.lower()?steps+1:9;window.__cityLow=steps}}else slow=Math.max(0,slow-dt*.5)};requestAnimationFrame(f)}requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
    if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}
-  set(100,'준비 완료');await new Promise(r=>setTimeout(r,650));tt.querySelectorAll('.tl-log>div').forEach(d=>d.classList.add('ok'));await new Promise(r=>setTimeout(r,220));tt.classList.remove('ld');tt.classList.add('rdy');sx('blip')})();
+  set(100,'준비 완료');await new Promise(r=>setTimeout(r,650));tt.querySelectorAll('.tl-log>div').forEach(d=>d.classList.add('ok'));await new Promise(r=>setTimeout(r,220));tt.classList.remove('ld');ttCalm();tt.classList.add('rdy');tt.querySelector('.tt-menu').removeAttribute('inert');sx('blip')})();
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>tt.addEventListener(t,e=>e.stopPropagation()));
- let ttTouched=false;const ttMood=i=>{try{CITY&&CITY.mood(i==null?0:[1,0,-1][i])}catch(e){}};
+ let ttTouched=false;const ttMood=i=>{try{CITY&&CITY.mood(i==null?.12:[1,.12,-1][i])}catch(e){}};
  const ttItems=[...tt.querySelectorAll('.tt-menu button')];let ttSel=0,ttView='menu';
  const ttMark=()=>{ttItems.forEach((b,i)=>b.classList.toggle('sel',i===ttSel));if(ttTouched)ttMood(ttSel)};ttMark();
  ttItems.forEach((b,i)=>{b.addEventListener('pointerenter',()=>{ttTouched=true;if(ttSel!==i){ttSel=i;ttMark();sx('tick')}else ttMood(i)});b.addEventListener('click',()=>{ttSel=i;ttMark();ttAct(b.dataset.a)})});
@@ -361,11 +363,11 @@
  // 배경: 원자로가 전기를 대는 도시 (시작=불이 들어옴 · 종료=정전)
  const tc=tt.querySelector('.tt-bg');let ttRun=true;
  // 도시는 엔진을 불러온 뒤 3D로 (못 쓰면 2D). 그 전까지 고른 분위기는 기억해 뒀다가 넘김
- let CITY0=null,cityT=0;const CITY={mood(v){cityT=v;CITY0&&CITY0.mood(v)},burst(){CITY0&&CITY0.burst()},stop(){if(CITY0){CITY0.stop();CITY0.dispose&&setTimeout(()=>CITY0.dispose(),50)}}};
+ let CITY0=null,cityT=.12;const CITY={mood(v){cityT=v;CITY0&&CITY0.mood(v)},burst(){CITY0&&CITY0.burst()},stop(){if(CITY0){CITY0.stop();CITY0.dispose&&setTimeout(()=>CITY0.dispose(),50)}}};
  function cityUse(c){CITY0=c;c.mood(cityT);c.start()}
  tt.querySelector('.tt-menu').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ttMood(null)});
  // 로고 지지직
- (function gl(){if(!ttRun||done)return;const l=tt.querySelector('.tt-logo');l.classList.add('gl');setTimeout(()=>l.classList.remove('gl'),140+Math.random()*120);T.push(setTimeout(gl,2600+Math.random()*3800))})();
+ (function gl(){if(!ttRun||done)return;const l=tt.querySelector('.tt-logo');if(!ttCalm()&&!document.hidden){l.classList.add('gl');setTimeout(()=>l.classList.remove('gl'),140+Math.random()*120)}T.push(setTimeout(gl,2600+Math.random()*3800))})();
  // 옵션: 기존 설정 화면의 항목을 그대로 조작 (값이 하나로 유지됨)
  const $q=q=>document.querySelector(q),isOn=id=>{const b=document.getElementById(id);return !!(b&&b.classList.contains('on'))};
  const OPT={
@@ -378,7 +380,7 @@
   info:[{k:'info'}]};
  let optTab='gen';const ob=tt.querySelector('.tt-body');
  addEventListener('md-display',()=>{if(optTab==='gfx'&&ttView==='opt')optRender()});
- function optRender(){tt.querySelectorAll('.tt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===optTab));ob.innerHTML='';
+ function optRender(){ttCalm();tt.querySelectorAll('.tt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===optTab));ob.innerHTML='';
   for(const r of OPT[optTab]){if(r.hide&&r.hide())continue;const row=document.createElement('div');row.className='tt-row';
    if(r.k==='info'){row.className='tt-info';row.innerHTML=`<div class="tt-ilogo">PROJECT <b>MELTDOWN</b></div><div>멜트다운 사운드 신시사이저 · v${window.MD_VER||'2.3'}</div>
      <dl><dt>만든 곳</dt><dd>Karly &amp; Elli Workshop</dd><dt>안내</dt><dd>칼리 · 엘리</dd><dt>소리</dt><dd>13가지 원자로 공식으로 만든 신시사이저</dd><dt>빗소리</dt><dd>"rain ambience" · alex36917 (freesound.org/s/524605) · CC BY 4.0 · 반복용으로 편집</dd><dt>빌드</dt><dd>${(document.querySelector('meta[name=md-build]')||{}).content||('v'+(window.MD_VER||'2.3'))}</dd></dl>

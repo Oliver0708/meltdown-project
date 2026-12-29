@@ -1570,3 +1570,84 @@ body.md-ui-motion #karPet .kpb{transition:opacity .18s ease,transform .24s cubic
 
 /* A petting hold is not a drag; signal it without interfering with the captured pointer. */
 #karPet.k-petting,#karPet.k-petting:active{cursor:pointer}
+
+/* ---------- PROJECT MELTDOWN 3.0 · 메인메뉴 그래픽 리마스터 ---------- */
+/* Same phosphor identity, original city simulation, genuinely distinct optical framing. */
+.tt.tt-remaster{
+ --tt-dim:color-mix(in srgb,var(--g) 52%,#acbbb3);--tt-edge:color-mix(in srgb,var(--g) 30%,transparent);
+ --tt-wash:color-mix(in srgb,var(--g) 11%,transparent);
+ background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--g) 10%,#020604),#010302 75%);
+}
+.tt.tt-remaster .tt-bg,.tt.tt-remaster .tt-bg3{filter:brightness(1.22) contrast(1.07);}
+.tt.tt-remaster .tt-atmo{position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:radial-gradient(ellipse 60% 35% at 50% 38%,rgba(0,0,0,.52),transparent 100%),
+ linear-gradient(180deg,rgba(0,0,0,.34),transparent 24%,transparent 72%,rgba(0,0,0,.62)),
+ linear-gradient(105deg,transparent 15%,color-mix(in srgb,var(--g) 3%,transparent) 38%,transparent 54%);
+}
+.tt.tt-remaster .tt-scan{z-index:1;opacity:.72;background:repeating-linear-gradient(0deg,rgba(0,0,0,.20) 0 1px,transparent 1px 3px);animation:none}
+.tt.tt-remaster::after{z-index:1;background:radial-gradient(ellipse at 50% 53%,transparent 55%,rgba(0,0,0,.62) 100%)}
+/* A restrained surveillance-terminal frame, not a giant physical metal casing. */
+.tt-rail{position:absolute;z-index:2;pointer-events:none;inset:calc(max(12px,env(safe-area-inset-top)) + 8px) max(16px,env(safe-area-inset-right)) calc(max(12px,env(safe-area-inset-bottom)) + 24px) max(16px,env(safe-area-inset-left));border:1px solid var(--tt-edge);border-radius:3px;opacity:.75}
+.tt-rail::before,.tt-rail::after{content:'';width:18px;height:18px;position:absolute;border:0 solid var(--g)}
+.tt-rail::before{left:-1px;top:-1px;border-top-width:2px;border-left-width:2px}.tt-rail::after{right:-1px;bottom:-1px;border-bottom-width:2px;border-right-width:2px}
+.tt-rail>span{position:absolute;top:10px;padding:0 7px;background:rgba(0,0,0,.72);font:700 10px/1.6 var(--mono);letter-spacing:.16em;color:var(--tt-dim)}
+.tt-rail .tt-station{left:12px}.tt-rail .tt-link{right:12px;text-align:right}
+.tt-rail .tt-link::after{content:' · STANDBY';color:var(--g)}.tt.rdy .tt-rail .tt-link::after{content:' · ONLINE'}.tt.go .tt-rail .tt-link::after{content:' · HANDOFF'}
+/* Fixed composition: loader and menu occupy the same grid slot, preventing logo jumps. */
+.tt.tt-remaster .tt-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(174px,auto);align-content:center;justify-items:center;gap:clamp(9px,2vh,20px);padding:clamp(60px,10vh,108px) max(20px,env(safe-area-inset-right)) clamp(70px,11vh,116px) max(20px,env(safe-area-inset-left));}
+.tt.tt-remaster .tt-logo{grid-area:1/1;max-width:100%;align-self:end;text-shadow:0 0 12px var(--g),0 0 26px color-mix(in srgb,var(--g) 32%,transparent)}
+.tt.tt-remaster .tt-l1{font-size:clamp(14px,2.3vw,25px);margin-bottom:12px;letter-spacing:.82em;padding-left:.82em;color:var(--tt-dim);text-shadow:0 0 12px var(--tt-edge)}
+.tt.tt-remaster .tt-l2{font-size:clamp(35px,9.8vw,124px);line-height:.98;letter-spacing:.06em;padding-left:.06em;filter:drop-shadow(0 0 .035em color-mix(in srgb,var(--g) 45%,transparent))}
+.tt.tt-remaster .tt-sub{grid-area:2/1;color:var(--tt-dim);opacity:.92;font-size:clamp(11px,1.3vw,14px);letter-spacing:.22em;padding-left:.22em;max-width:90vw;text-align:center;margin:0 0 clamp(6px,3vh,26px);text-shadow:0 1px 2px #000;line-height:1.5}
+.tt.tt-remaster .tt-load,.tt.tt-remaster .tt-menu{grid-area:3/1;align-self:start;min-width:0!important;width:min(345px,78vw);}
+.tt.tt-remaster.ld .tt-menu{visibility:hidden;opacity:0;pointer-events:none}
+.tt.tt-remaster.rdy .tt-load{display:none}
+.tt.tt-remaster .tt-menu{gap:7px;padding:0;}
+.tt.tt-remaster .tt-menu button{
+ --tt-num:'00';isolation:isolate;text-align:left;min-height:50px;padding:11px 42px 11px 49px;letter-spacing:.10em;font:700 clamp(15px,1.8vw,19px)/1.2 var(--mono);color:var(--tt-dim);opacity:1;
+ background:linear-gradient(90deg,rgba(0,8,4,.80),rgba(0,5,3,.44));border:1px solid var(--tt-edge);border-radius:2px;
+ transition:background-color .18s,border-color .18s,color .18s,box-shadow .2s,transform .14s;touch-action:manipulation;
+}
+.tt.tt-remaster .tt-menu button:nth-child(1){--tt-num:'01'}.tt.tt-remaster .tt-menu button:nth-child(2){--tt-num:'02'}.tt.tt-remaster .tt-menu button:nth-child(3){--tt-num:'03'}
+.tt.tt-remaster .tt-menu button::before{content:var(--tt-num);position:absolute;left:13px;top:50%;transform:translateY(-50%);font:700 11px/1 var(--mono);letter-spacing:.08em;color:var(--tt-dim);opacity:.75;animation:none}
+.tt.tt-remaster .tt-menu button::after{content:'';position:absolute;left:0;right:auto;bottom:0;top:0;width:2px;height:auto;background:transparent;box-shadow:none;opacity:0;transition:opacity .18s;pointer-events:none}
+.tt.tt-remaster .tt-menu button.sel{color:var(--g);background:linear-gradient(90deg,var(--tt-wash),rgba(0,7,3,.84));border-color:var(--g);box-shadow:0 0 14px var(--tt-edge),inset 0 0 18px var(--tt-wash);text-shadow:0 0 7px var(--tt-edge);letter-spacing:.10em}
+.tt.tt-remaster .tt-menu button.sel::before{color:var(--g);opacity:1;animation:none}.tt.tt-remaster .tt-menu button.sel::after{background:var(--g);opacity:1}
+.tt.tt-remaster .tt-menu button:focus-visible{outline:2px solid var(--g);outline-offset:3px}.tt.tt-remaster .tt-menu button:active{transform:translateY(1px) scale(.99)}
+.tt.tt-remaster.rdy .tt-menu button{animation:tt3ChoiceIn .32s cubic-bezier(.22,.75,.25,1) backwards}
+.tt.tt-remaster.rdy .tt-menu button:nth-child(2){animation-delay:.05s}.tt.tt-remaster.rdy .tt-menu button:nth-child(3){animation-delay:.10s}
+@keyframes tt3ChoiceIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.tt.tt-remaster .tt-foot{opacity:.83;padding:0 max(20px,env(safe-area-inset-left));font-size:10px;letter-spacing:.11em;color:var(--tt-dim);gap:10px;flex-wrap:wrap;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 4px)}
+.tt.tt-remaster .tt-win{border-color:var(--tt-edge);box-shadow:0 0 0 1px rgba(0,0,0,.75),0 0 28px var(--tt-wash);border-radius:3px;overflow:hidden}
+.tt.tt-remaster .tt-bar{padding:10px 12px;background:linear-gradient(90deg,var(--tt-wash),transparent)}
+.tt.tt-remaster .tt-x{min-width:40px;min-height:40px}
+.tt.tt-remaster .tt-tabs button{min-height:44px;letter-spacing:.04em}
+.tt.tt-remaster .tt-row small{opacity:.82;line-height:1.5}
+.tt.tt-remaster .tt-back{min-height:44px}.tt.tt-remaster .tt-opt{background:rgba(0,0,0,.18)}
+.tt.tt-remaster.go .tt-rail,.tt.tt-remaster.go .tt-atmo,.tt.tt-remaster.offv .tt-rail,.tt.tt-remaster.offv .tt-atmo{opacity:0;transition:opacity .28s ease}
+/* Readable on a phone, and still a complete first screen on short landscape displays. */
+@media(max-width:600px){
+ .tt.tt-remaster .tt-main{padding:68px max(16px,env(safe-area-inset-right)) 74px max(16px,env(safe-area-inset-left));gap:13px;grid-template-rows:auto auto minmax(174px,auto)}
+ .tt.tt-remaster .tt-l1{font-size:14px;letter-spacing:.62em;padding-left:.62em;margin-bottom:9px}.tt.tt-remaster .tt-l2{font-size:clamp(31px,10.3vw,62px);letter-spacing:.035em;padding-left:.035em;}
+ .tt.tt-remaster .tt-sub{font-size:11px;letter-spacing:.08em;padding-left:0;margin:0 0 14px}
+ .tt.tt-remaster .tt-menu button{min-height:52px;padding:13px 30px 13px 45px;font-size:16px}
+ .tt-rail{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));}
+ .tt-rail>span{font-size:8px;letter-spacing:.06em;padding-inline:4px}.tt-rail .tt-station{left:5px}.tt-rail .tt-link{right:5px}
+ .tt.tt-remaster .tt-foot{font-size:9px;padding-inline:13px;letter-spacing:.05em}
+ .tt.tt-remaster .tt-win{max-height:calc(100dvh - 30px)}
+ .tt.tt-remaster .tt-row{gap:8px}.tt.tt-remaster .tt-row small{font-size:12px}.tt.tt-remaster .tt-ctl{max-width:58%}
+}
+@media(max-height:500px){
+ .tt.tt-remaster .tt-main{padding:34px 16px 34px;gap:5px;grid-template-rows:auto auto minmax(118px,auto)}
+ .tt.tt-remaster .tt-l1{font-size:12px;margin-bottom:4px}.tt.tt-remaster .tt-l2{font-size:clamp(32px,8vw,70px)}
+ .tt.tt-remaster .tt-sub{margin:0 0 4px;font-size:10px}.tt.tt-remaster .tt-menu{gap:4px}.tt.tt-remaster .tt-menu button{min-height:35px;padding-block:6px;font-size:13px}
+ .tt-rail>span{top:3px}.tt.tt-remaster .tt-foot{font-size:8px}
+}
+/* Existing reduced-flash and OS reduced-motion settings suppress the new effects. */
+.tt.tt-remaster.tt-calm .tt-logo.gl .tt-l2{transform:none}.tt.tt-remaster.tt-calm .tt-logo.gl .tt-l2::before,.tt.tt-remaster.tt-calm .tt-logo.gl .tt-l2::after{opacity:0}
+.tt.tt-remaster.tt-calm.rdy .tt-menu button{animation:none}.tt.tt-remaster.tt-calm.go :is(.tt-main,.tt-foot,.tt-bg,.tt-bg3),.tt.tt-remaster.tt-calm.offv :is(.tt-main,.tt-foot,.tt-bg,.tt-bg3,.tt-scan){animation:tt3SafeOut .4s ease forwards}
+@keyframes tt3SafeOut{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.tt.tt-remaster :is(.tt-menu button,.tt-logo,.tt-load,.tt-atmo,.tt-rail){animation:none!important;transition:none!important}.tt.tt-remaster .tt-logo.gl .tt-l2{transform:none}.tt.tt-remaster .tt-logo.gl .tt-l2::before,.tt.tt-remaster .tt-logo.gl .tt-l2::after{opacity:0}}
+
+.tt.tt-remaster.tt-calm .tt-win{animation:tt3SafeIn .2s ease both}
+@keyframes tt3SafeIn{from{opacity:0}to{opacity:1}}

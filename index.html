@@ -1912,6 +1912,87 @@ body.md-ui-motion #karPet .kpb{transition:opacity .18s ease,transform .24s cubic
 /* A petting hold is not a drag; signal it without interfering with the captured pointer. */
 #karPet.k-petting,#karPet.k-petting:active{cursor:pointer}
 
+/* ---------- PROJECT MELTDOWN 3.0 · 메인메뉴 그래픽 리마스터 ---------- */
+/* Same phosphor identity, original city simulation, genuinely distinct optical framing. */
+.tt.tt-remaster{
+ --tt-dim:color-mix(in srgb,var(--g) 52%,#acbbb3);--tt-edge:color-mix(in srgb,var(--g) 30%,transparent);
+ --tt-wash:color-mix(in srgb,var(--g) 11%,transparent);
+ background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--g) 10%,#020604),#010302 75%);
+}
+.tt.tt-remaster .tt-bg,.tt.tt-remaster .tt-bg3{filter:brightness(1.22) contrast(1.07);}
+.tt.tt-remaster .tt-atmo{position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:radial-gradient(ellipse 60% 35% at 50% 38%,rgba(0,0,0,.52),transparent 100%),
+ linear-gradient(180deg,rgba(0,0,0,.34),transparent 24%,transparent 72%,rgba(0,0,0,.62)),
+ linear-gradient(105deg,transparent 15%,color-mix(in srgb,var(--g) 3%,transparent) 38%,transparent 54%);
+}
+.tt.tt-remaster .tt-scan{z-index:1;opacity:.72;background:repeating-linear-gradient(0deg,rgba(0,0,0,.20) 0 1px,transparent 1px 3px);animation:none}
+.tt.tt-remaster::after{z-index:1;background:radial-gradient(ellipse at 50% 53%,transparent 55%,rgba(0,0,0,.62) 100%)}
+/* A restrained surveillance-terminal frame, not a giant physical metal casing. */
+.tt-rail{position:absolute;z-index:2;pointer-events:none;inset:calc(max(12px,env(safe-area-inset-top)) + 8px) max(16px,env(safe-area-inset-right)) calc(max(12px,env(safe-area-inset-bottom)) + 24px) max(16px,env(safe-area-inset-left));border:1px solid var(--tt-edge);border-radius:3px;opacity:.75}
+.tt-rail::before,.tt-rail::after{content:'';width:18px;height:18px;position:absolute;border:0 solid var(--g)}
+.tt-rail::before{left:-1px;top:-1px;border-top-width:2px;border-left-width:2px}.tt-rail::after{right:-1px;bottom:-1px;border-bottom-width:2px;border-right-width:2px}
+.tt-rail>span{position:absolute;top:10px;padding:0 7px;background:rgba(0,0,0,.72);font:700 10px/1.6 var(--mono);letter-spacing:.16em;color:var(--tt-dim)}
+.tt-rail .tt-station{left:12px}.tt-rail .tt-link{right:12px;text-align:right}
+.tt-rail .tt-link::after{content:' · STANDBY';color:var(--g)}.tt.rdy .tt-rail .tt-link::after{content:' · ONLINE'}.tt.go .tt-rail .tt-link::after{content:' · HANDOFF'}
+/* Fixed composition: loader and menu occupy the same grid slot, preventing logo jumps. */
+.tt.tt-remaster .tt-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(174px,auto);align-content:center;justify-items:center;gap:clamp(9px,2vh,20px);padding:clamp(60px,10vh,108px) max(20px,env(safe-area-inset-right)) clamp(70px,11vh,116px) max(20px,env(safe-area-inset-left));}
+.tt.tt-remaster .tt-logo{grid-area:1/1;max-width:100%;align-self:end;text-shadow:0 0 12px var(--g),0 0 26px color-mix(in srgb,var(--g) 32%,transparent)}
+.tt.tt-remaster .tt-l1{font-size:clamp(14px,2.3vw,25px);margin-bottom:12px;letter-spacing:.82em;padding-left:.82em;color:var(--tt-dim);text-shadow:0 0 12px var(--tt-edge)}
+.tt.tt-remaster .tt-l2{font-size:clamp(35px,9.8vw,124px);line-height:.98;letter-spacing:.06em;padding-left:.06em;filter:drop-shadow(0 0 .035em color-mix(in srgb,var(--g) 45%,transparent))}
+.tt.tt-remaster .tt-sub{grid-area:2/1;color:var(--tt-dim);opacity:.92;font-size:clamp(11px,1.3vw,14px);letter-spacing:.22em;padding-left:.22em;max-width:90vw;text-align:center;margin:0 0 clamp(6px,3vh,26px);text-shadow:0 1px 2px #000;line-height:1.5}
+.tt.tt-remaster .tt-load,.tt.tt-remaster .tt-menu{grid-area:3/1;align-self:start;min-width:0!important;width:min(345px,78vw);}
+.tt.tt-remaster.ld .tt-menu{visibility:hidden;opacity:0;pointer-events:none}
+.tt.tt-remaster.rdy .tt-load{display:none}
+.tt.tt-remaster .tt-menu{gap:7px;padding:0;}
+.tt.tt-remaster .tt-menu button{
+ --tt-num:'00';isolation:isolate;text-align:left;min-height:50px;padding:11px 42px 11px 49px;letter-spacing:.10em;font:700 clamp(15px,1.8vw,19px)/1.2 var(--mono);color:var(--tt-dim);opacity:1;
+ background:linear-gradient(90deg,rgba(0,8,4,.80),rgba(0,5,3,.44));border:1px solid var(--tt-edge);border-radius:2px;
+ transition:background-color .18s,border-color .18s,color .18s,box-shadow .2s,transform .14s;touch-action:manipulation;
+}
+.tt.tt-remaster .tt-menu button:nth-child(1){--tt-num:'01'}.tt.tt-remaster .tt-menu button:nth-child(2){--tt-num:'02'}.tt.tt-remaster .tt-menu button:nth-child(3){--tt-num:'03'}
+.tt.tt-remaster .tt-menu button::before{content:var(--tt-num);position:absolute;left:13px;top:50%;transform:translateY(-50%);font:700 11px/1 var(--mono);letter-spacing:.08em;color:var(--tt-dim);opacity:.75;animation:none}
+.tt.tt-remaster .tt-menu button::after{content:'';position:absolute;left:0;right:auto;bottom:0;top:0;width:2px;height:auto;background:transparent;box-shadow:none;opacity:0;transition:opacity .18s;pointer-events:none}
+.tt.tt-remaster .tt-menu button.sel{color:var(--g);background:linear-gradient(90deg,var(--tt-wash),rgba(0,7,3,.84));border-color:var(--g);box-shadow:0 0 14px var(--tt-edge),inset 0 0 18px var(--tt-wash);text-shadow:0 0 7px var(--tt-edge);letter-spacing:.10em}
+.tt.tt-remaster .tt-menu button.sel::before{color:var(--g);opacity:1;animation:none}.tt.tt-remaster .tt-menu button.sel::after{background:var(--g);opacity:1}
+.tt.tt-remaster .tt-menu button:focus-visible{outline:2px solid var(--g);outline-offset:3px}.tt.tt-remaster .tt-menu button:active{transform:translateY(1px) scale(.99)}
+.tt.tt-remaster.rdy .tt-menu button{animation:tt3ChoiceIn .32s cubic-bezier(.22,.75,.25,1) backwards}
+.tt.tt-remaster.rdy .tt-menu button:nth-child(2){animation-delay:.05s}.tt.tt-remaster.rdy .tt-menu button:nth-child(3){animation-delay:.10s}
+@keyframes tt3ChoiceIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.tt.tt-remaster .tt-foot{opacity:.83;padding:0 max(20px,env(safe-area-inset-left));font-size:10px;letter-spacing:.11em;color:var(--tt-dim);gap:10px;flex-wrap:wrap;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 4px)}
+.tt.tt-remaster .tt-win{border-color:var(--tt-edge);box-shadow:0 0 0 1px rgba(0,0,0,.75),0 0 28px var(--tt-wash);border-radius:3px;overflow:hidden}
+.tt.tt-remaster .tt-bar{padding:10px 12px;background:linear-gradient(90deg,var(--tt-wash),transparent)}
+.tt.tt-remaster .tt-x{min-width:40px;min-height:40px}
+.tt.tt-remaster .tt-tabs button{min-height:44px;letter-spacing:.04em}
+.tt.tt-remaster .tt-row small{opacity:.82;line-height:1.5}
+.tt.tt-remaster .tt-back{min-height:44px}.tt.tt-remaster .tt-opt{background:rgba(0,0,0,.18)}
+.tt.tt-remaster.go .tt-rail,.tt.tt-remaster.go .tt-atmo,.tt.tt-remaster.offv .tt-rail,.tt.tt-remaster.offv .tt-atmo{opacity:0;transition:opacity .28s ease}
+/* Readable on a phone, and still a complete first screen on short landscape displays. */
+@media(max-width:600px){
+ .tt.tt-remaster .tt-main{padding:68px max(16px,env(safe-area-inset-right)) 74px max(16px,env(safe-area-inset-left));gap:13px;grid-template-rows:auto auto minmax(174px,auto)}
+ .tt.tt-remaster .tt-l1{font-size:14px;letter-spacing:.62em;padding-left:.62em;margin-bottom:9px}.tt.tt-remaster .tt-l2{font-size:clamp(31px,10.3vw,62px);letter-spacing:.035em;padding-left:.035em;}
+ .tt.tt-remaster .tt-sub{font-size:11px;letter-spacing:.08em;padding-left:0;margin:0 0 14px}
+ .tt.tt-remaster .tt-menu button{min-height:52px;padding:13px 30px 13px 45px;font-size:16px}
+ .tt-rail{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));}
+ .tt-rail>span{font-size:8px;letter-spacing:.06em;padding-inline:4px}.tt-rail .tt-station{left:5px}.tt-rail .tt-link{right:5px}
+ .tt.tt-remaster .tt-foot{font-size:9px;padding-inline:13px;letter-spacing:.05em}
+ .tt.tt-remaster .tt-win{max-height:calc(100dvh - 30px)}
+ .tt.tt-remaster .tt-row{gap:8px}.tt.tt-remaster .tt-row small{font-size:12px}.tt.tt-remaster .tt-ctl{max-width:58%}
+}
+@media(max-height:500px){
+ .tt.tt-remaster .tt-main{padding:34px 16px 34px;gap:5px;grid-template-rows:auto auto minmax(118px,auto)}
+ .tt.tt-remaster .tt-l1{font-size:12px;margin-bottom:4px}.tt.tt-remaster .tt-l2{font-size:clamp(32px,8vw,70px)}
+ .tt.tt-remaster .tt-sub{margin:0 0 4px;font-size:10px}.tt.tt-remaster .tt-menu{gap:4px}.tt.tt-remaster .tt-menu button{min-height:35px;padding-block:6px;font-size:13px}
+ .tt-rail>span{top:3px}.tt.tt-remaster .tt-foot{font-size:8px}
+}
+/* Existing reduced-flash and OS reduced-motion settings suppress the new effects. */
+.tt.tt-remaster.tt-calm .tt-logo.gl .tt-l2{transform:none}.tt.tt-remaster.tt-calm .tt-logo.gl .tt-l2::before,.tt.tt-remaster.tt-calm .tt-logo.gl .tt-l2::after{opacity:0}
+.tt.tt-remaster.tt-calm.rdy .tt-menu button{animation:none}.tt.tt-remaster.tt-calm.go :is(.tt-main,.tt-foot,.tt-bg,.tt-bg3),.tt.tt-remaster.tt-calm.offv :is(.tt-main,.tt-foot,.tt-bg,.tt-bg3,.tt-scan){animation:tt3SafeOut .4s ease forwards}
+@keyframes tt3SafeOut{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.tt.tt-remaster :is(.tt-menu button,.tt-logo,.tt-load,.tt-atmo,.tt-rail){animation:none!important;transition:none!important}.tt.tt-remaster .tt-logo.gl .tt-l2{transform:none}.tt.tt-remaster .tt-logo.gl .tt-l2::before,.tt.tt-remaster .tt-logo.gl .tt-l2::after{opacity:0}}
+
+.tt.tt-remaster.tt-calm .tt-win{animation:tt3SafeIn .2s ease both}
+@keyframes tt3SafeIn{from{opacity:0}to{opacity:1}}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -7581,23 +7662,29 @@ window.mdCity=function(cv){const g=cv.getContext('2d');let W=0,H=0,dpr=1,run=tru
   g.moveTo(sh.x,sh.y);g.lineTo(sh.x-Math.sin(sw)*h*.2-dir*h*.02,sh.y+h*.3);
   const phx=sh.x+dir*h*(.16+.06*u),phy=sh.y+h*(.22-.16*u);g.moveTo(sh.x,sh.y);g.lineTo(sh.x+dir*h*.08,sh.y+h*(.17-.1*u));g.lineTo(phx,phy);g.stroke();
   g.beginPath();g.arc(hd.x,hd.y,h*.085,0,6.283);g.fill();
+  // Rainy street silhouettes: a small coat and umbrella on some walkers.
+  al(.32*p.a);g.beginPath();g.moveTo(sh.x-h*.13,sh.y+h*.04);g.lineTo(sh.x+h*.14,sh.y+h*.04);g.lineTo(hip.x+h*.17,hip.y+h*.1);g.lineTo(hip.x-h*.17,hip.y+h*.1);g.closePath();g.fill();
+  if(p.s<.98&&mood<.55){const uy=hd.y-h*.12,ux=hd.x+dir*h*.12,ur=h*.38;al(.28*p.a);g.beginPath();g.arc(ux,uy,ur,Math.PI,0);g.closePath();g.fill();al(.66*p.a);g.beginPath();g.arc(ux,uy,ur,Math.PI,0);g.moveTo(ux,uy);g.lineTo(ux,uy+h*.40);g.stroke()}
   // 폰 빛
   const pb=.25+.75*u;al((.35+.65*u)*p.a);g.fillRect(phx-h*.025,phy-h*.04,h*.05,h*.075);
   if(u>.3){const gr=g.createRadialGradient(phx,phy,0,phx,phy,h*.35);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');al(.22*pb*u*p.a);g.fillStyle=gr;g.fillRect(phx-h*.35,phy-h*.35,h*.7,h*.7);g.fillStyle=col}
   al(p.a)}
  // 차: nice=1 좋은 차(낮고 매끈 · 밝은 전조등) / 0 낡은 차(각지고 덜컹 · 전조등 하나)
- function car(c,t){const s=ph*1.55,x=c.x,y=road+Math.sin(t*14+c.x*.05)*(c.nice?0:s*.012),d=c.dir,w=s*(c.nice?2.1:1.75),h=s*(c.nice?.42:.55);
+ function car(c,t){const s=ph*1.55,x=c.x,y=road+c.dir*ph*.22+Math.sin(t*14+c.x*.05)*(c.nice?0:s*.012),d=c.dir,w=s*(c.nice?2.1:1.75),h=s*(c.nice?.42:.55);
   g.lineWidth=Math.max(1.4,s*.04);g.beginPath();
   if(c.nice){g.moveTo(x-w/2,y);g.lineTo(x-w/2,y-h*.45);g.quadraticCurveTo(x-w*.15*d,y-h*1.05,x+w*.25*d,y-h*.85);g.lineTo(x+w/2,y-h*.5);g.lineTo(x+w/2,y)}
   else{g.moveTo(x-w/2,y);g.lineTo(x-w/2,y-h*.55);g.lineTo(x-w*.3*d,y-h*.55);g.lineTo(x-w*.2*d,y-h);g.lineTo(x+w*.22*d,y-h);g.lineTo(x+w*.32*d,y-h*.55);g.lineTo(x+w/2,y-h*.55);g.lineTo(x+w/2,y)}
-  g.closePath();al(.16);g.fill();al(.85);g.stroke();
+  g.closePath();al(.21);g.fill();al(.85);g.stroke();
+  // Side glass and trim make the wire silhouette feel like a rain-soaked vehicle.
+  al(.25);g.beginPath();g.moveTo(x-w*.32,y-h*.42);g.lineTo(x+w*.34,y-h*.42);g.stroke();g.fillRect(x-w*.16,y-h*.55,w*.32,h*.07);
   g.beginPath();for(const wx of [-w*.3,w*.3]){g.moveTo(x+wx+s*.13,y);g.arc(x+wx,y,s*.13,0,6.283)}al(1);g.fillStyle='#000';g.fill();g.fillStyle=col;g.stroke();
   // 전조등 · 미등
   const fx=x+d*w/2,fy=y-h*.3;al(c.nice?1:.45);g.fillRect(fx-s*.04,fy-s*.03,s*.08,s*.06);
   const bl=c.nice?s*3.2:s*1.3,gr=g.createLinearGradient(fx,0,fx+d*bl,0);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');al(c.nice?.28:.1);g.fillStyle=gr;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx+d*bl,fy-s*.35);g.lineTo(fx+d*bl,fy+s*.3);g.closePath();g.fill();g.fillStyle=col;
   if(c.nice){al(.9);g.fillRect(x-d*w/2-s*.03,fy-s*.02,s*.06,s*.05)}
   else if(Math.sin(t*3+c.x)>.6){al(.12);g.beginPath();g.arc(x-d*(w/2+s*.25),y-s*.12,s*.12,0,6.283);g.fill()}
-  al(1)}
+  // A faint headlamp reflection on the wet road, separate from the actual light cone.
+  const rf=g.createLinearGradient(fx,0,fx+d*bl*.65,0);rf.addColorStop(0,col);rf.addColorStop(1,'rgba(0,0,0,0)');al(c.nice?.10:.055);g.fillStyle=rf;g.fillRect(Math.min(fx,fx+d*bl*.65),y+s*.13,Math.abs(bl*.65),Math.max(2,s*.045));g.fillStyle=col;al(1)}
  function frame(){if(!run)return;requestAnimationFrame(frame);size();const now=performance.now(),dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
   if(t-colT>.5){colT=t;const v=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'').trim();if(v)col=v}
   mood+=(target+burst-mood)*Math.min(1,dt*1.6);if(burst>0)burst=Math.max(0,burst-dt*.4);
@@ -7609,6 +7696,8 @@ window.mdCity=function(cv){const g=cv.getContext('2d');let W=0,H=0,dpr=1,run=tru
   const drawB=(arr,fillA,lineA,winS,litBase)=>{arr.forEach(b=>{const tg=tgt(b);b.pw+=(tg-b.pw)*Math.min(1,dt*(tg>b.pw?2.4:1.6));const bp=Math.max(0,b.pw),bd=Math.max(0,-b.pw);
     al(fillA);g.fillStyle='#000';g.fillRect(b.x,b.top,b.w,b.h);g.fillStyle=col;al(fillA*.1+.05*bp);g.fillRect(b.x,b.top,b.w,b.h);
     al(lineA*(.6+.4*bp));g.lineWidth=1;g.strokeRect(b.x+.5,b.top+.5,b.w-1,b.h);
+    // Roof lips and thin facade seams keep depth on the lightweight 2D mode.
+    al(lineA*.65);g.fillRect(b.x,b.top,b.w,2);al(lineA*.18);g.fillRect(b.x+b.w*.78,b.top+2,Math.max(2,b.w*.11),b.h-2);if(b.w>60){al(lineA*.42);g.fillRect(b.x+b.w*.34,b.top+4,1,b.h-4);g.fillRect(b.x+b.w*.67,b.top+4,1,b.h-4)}
     if(b.ant){g.beginPath();g.moveTo(b.x+b.w*.7,b.top);g.lineTo(b.x+b.w*.7,b.top-b.h*.12);g.stroke();if(bp>.5&&Math.sin(t*3+b.x)>.4){al(.9);g.fillRect(b.x+b.w*.7-1.5,b.top-b.h*.12-1.5,3,3)}}
     const lit=litBase*(1-bd)+(.78-litBase)*bp;
     b.win.forEach(w=>{let on=w.th<lit;if(on&&w.fl&&bp<.5&&Math.sin(t*(7+w.th*9)+w.x)>.2)on=false;if(!on)return;al((.35+.55*bp)*(.6+.4*w.th));g.fillRect(w.x,w.y,winS[0],winS[1])});
@@ -7617,8 +7706,8 @@ window.mdCity=function(cv){const g=cv.getContext('2d');let W=0,H=0,dpr=1,run=tru
   const u=Math.max(1,Math.min(W,H)/700);
   drawB(far,.9,.12,[3*u,4*u],.07);drawB(near,1,.3,[5*u,7*u],.09);
   // 길: 인도 · 차도 · 차선
-  al(1);g.fillStyle='#000';g.fillRect(0,y0,W,H-y0);g.fillStyle=col;al(.35);g.fillRect(0,y0,W,1.5);al(.18);g.fillRect(0,y0+ph*.55,W,1);
-  al(.08+.12*P);for(let x=-((t*(20+60*P))%80);x<W;x+=80)g.fillRect(x,road+ph*.35,40,2);
+  al(1);g.fillStyle='#000';g.fillRect(0,y0,W,H-y0);const wet=g.createLinearGradient(0,y0,0,H);wet.addColorStop(0,col);wet.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=wet;al(.055+.055*P);g.fillRect(0,y0,W,H-y0);g.fillStyle=col;al(.35);g.fillRect(0,y0,W,1.5);al(.18);g.fillRect(0,y0+ph*.55,W,1);
+  al(.08+.12*P);for(let x=-((t*(20+60*P))%80);x<W;x+=80)g.fillRect(x,road,40,1.5);
   // 가로등
   lamps.forEach(l=>{const tg=tgt(l);l.pw+=(tg-l.pw)*Math.min(1,dt*2);const lp=l.pw;let on=lp>-.3&&(l.th<.55+.6*lp);if(on&&lp<.4&&l.fl&&Math.sin(t*(11+l.th*13))>.3)on=false;
    const ly=y0-ph*2.6;al(.5);g.lineWidth=2;g.beginPath();g.moveTo(l.x,y0);g.lineTo(l.x,ly);g.lineTo(l.x+ph*.4,ly);g.stroke();
@@ -8868,14 +8957,15 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // ── 타이틀 화면: PROJECT MELTDOWN · 시작 / 옵션 / 종료 (시작을 누르는 터치로 소리도 풀림)
  let unl=false;function unlockA(){if(!unl){unl=true;if(!SX)SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}}
   try{SX&&SX.resume&&SX.resume()}catch(e){}try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state!=='running')IDLE.ac.resume()}catch(e){}}
- function ungate(){if(!gated)return;gated=false;const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');CITY&&CITY.burst();
+ function ungate(){if(!gated)return;gated=false;const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');if(!ttCalm())CITY&&CITY.burst();
  setTimeout(()=>{tt.classList.add('go');ttRun=false;setTimeout(()=>{CITY&&CITY.stop();tt.remove()},700);setTimeout(startSig,520)},BU)}
  gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');whenReady(()=>mdWarn(()=>{},1));if(LS.get('sigCss')!=='1'&&hasGL())loadGL();
- const tt=document.createElement('div');tt.className='tt ld';window.__mdSig=1;
- tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-scan"></div>
+ const tt=document.createElement('div');tt.className='tt ld tt-remaster';window.__mdSig=1;
+ const ttRM=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;function ttCalm(){const calm=!!(ttRM?.matches||window.mdFx?.calm?.()||window.mdFx?.flash?.()===false);tt.classList.toggle('tt-calm',calm);return calm}
+ tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-atmo" aria-hidden="true"></div><div class="tt-scan"></div><div class="tt-rail" aria-hidden="true"><span class="tt-station">CORE-13 / TERMINAL</span><span class="tt-link">SIGNAL</span></div>
   <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
    <div class="tt-load"><div class="tl-hd"><b>BOOT.SYS</b><span class="tl-sp"><i></i></span><span class="tl-pc">000</span><small>%</small></div><div class="tt-lbar"></div><div class="tl-log"></div><span class="tt-ltx">SYSTEM LOADING</span></div>
-   <nav class="tt-menu"><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
+   <nav class="tt-menu" inert><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
   <div class="tt-foot"><span>3.0 DEV · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
   <div class="tt-opt" hidden><div class="tt-win"><div class="tt-bar"><b>OPTIONS.SYS</b><span>옵션</span><button class="tt-x" data-a="back" aria-label="뒤로">×</button></div>
    <div class="tt-tabs"><button data-tab="gen">일반</button><button data-tab="gfx">그래픽</button><button data-tab="snd">소리</button><button data-tab="info">정보</button></div><div class="tt-body"></div>
@@ -8886,19 +8976,20 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  (async()=>{const lt=tt.querySelector('.tt-ltx'),tr=window.mdTr||(x=>x);const segs=tt.querySelector('.tt-lbar'),pcE=tt.querySelector('.tl-pc'),logE=tt.querySelector('.tl-log');segs.innerHTML='<i></i>'.repeat(32);const SG=[...segs.children];let lastT='',shown=0;
   // 칸 막대 · 세 자리 퍼센트 · 단계 기록(끝난 단계는 [ OK ])
   const draw=()=>{const k=Math.round(shown/100*32);SG.forEach((s,i)=>s.className=i<k?'f':i===k?'c':'');pcE.textContent=String(Math.round(shown)).padStart(3,'0')};
-  const tick=()=>{if(!tt.isConnected)return;const tgt=+segs.dataset.p||0;if(shown<tgt){shown=Math.min(tgt,shown+Math.max(.6,(tgt-shown)*.18));draw()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const tick=()=>{if(!tt.isConnected)return;const tgt=+segs.dataset.p||0;if(shown<tgt){shown=Math.min(tgt,shown+Math.max(.6,(tgt-shown)*.18));draw()}if(shown<100||!tt.classList.contains('rdy'))requestAnimationFrame(tick)};requestAnimationFrame(tick);
   const set=(p,t)=>{segs.dataset.p=p;const tx=tr(t);if(tx!==lastT){[...logE.children].forEach(d=>{d.classList.add('ok')});const d=document.createElement('div');d.innerHTML=`<span class="tl-st"></span>${tx}`;logE.appendChild(d);while(logE.children.length>4)logE.firstChild.remove();lastT=tx}lt.textContent=tx};
   const fr=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
-  try{set(6,'엔진 불러오는 중');const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();
+  try{set(6,'엔진 불러오는 중');await fr(); // initialize tc, CITY and cityUse before the no-WebGL path
+  const ok=LS.get('sigCss')!=='1'&&hasGL()&&await loadGL();
    try{if(ok&&window.mdCity3D){const lv=window.MDP?MDP.cur:'hi',c3=mdCity3D(tt,{lite:lv==='lo',pr:lv==='hi'?1.5:1,refl:lv==='hi'?.5:lv==='mid'?.32:0});window.__city3=c3;cityUse(c3);
     // 저사양 자동 대응: 타이틀 도시가 버벅이면(평균 36fps 미만이 2.5초) 해상도를 한 단계씩 낮춤 (최대 2번)
     if(!window.MDP||MDP.mode==='auto'){let lt0=0,ema=60,slow=0,steps=0;const f=t=>{if(!tt.isConnected||steps>=2)return;requestAnimationFrame(f);const dt=t-lt0;lt0=t;if(dt<=0||dt>250||document.hidden)return;ema+=(1000/dt-ema)*.05;if(ema<36){slow+=dt;if(slow>2500){slow=0;ema=60;steps=c3.lower()?steps+1:9;window.__cityLow=steps}}else slow=Math.max(0,slow-dt*.5)};requestAnimationFrame(f)}requestAnimationFrame(()=>requestAnimationFrame(()=>c3.canvas.classList.add('on')))}else if(window.mdCity)cityUse(mdCity(tc))}catch(e){console.warn('city3d',e);const c=tt.querySelector('.tt-bg3');c&&c.remove();window.mdCity&&cityUse(mdCity(tc))}set(38,'공방 장면 준비 중');await fr();
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
    if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}
-  set(100,'준비 완료');await new Promise(r=>setTimeout(r,650));tt.querySelectorAll('.tl-log>div').forEach(d=>d.classList.add('ok'));await new Promise(r=>setTimeout(r,220));tt.classList.remove('ld');tt.classList.add('rdy');sx('blip')})();
+  set(100,'준비 완료');await new Promise(r=>setTimeout(r,650));tt.querySelectorAll('.tl-log>div').forEach(d=>d.classList.add('ok'));await new Promise(r=>setTimeout(r,220));tt.classList.remove('ld');ttCalm();tt.classList.add('rdy');tt.querySelector('.tt-menu').removeAttribute('inert');sx('blip')})();
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>tt.addEventListener(t,e=>e.stopPropagation()));
- let ttTouched=false;const ttMood=i=>{try{CITY&&CITY.mood(i==null?0:[1,0,-1][i])}catch(e){}};
+ let ttTouched=false;const ttMood=i=>{try{CITY&&CITY.mood(i==null?.12:[1,.12,-1][i])}catch(e){}};
  const ttItems=[...tt.querySelectorAll('.tt-menu button')];let ttSel=0,ttView='menu';
  const ttMark=()=>{ttItems.forEach((b,i)=>b.classList.toggle('sel',i===ttSel));if(ttTouched)ttMood(ttSel)};ttMark();
  ttItems.forEach((b,i)=>{b.addEventListener('pointerenter',()=>{ttTouched=true;if(ttSel!==i){ttSel=i;ttMark();sx('tick')}else ttMood(i)});b.addEventListener('click',()=>{ttSel=i;ttMark();ttAct(b.dataset.a)})});
@@ -8906,11 +8997,11 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
  // 배경: 원자로가 전기를 대는 도시 (시작=불이 들어옴 · 종료=정전)
  const tc=tt.querySelector('.tt-bg');let ttRun=true;
  // 도시는 엔진을 불러온 뒤 3D로 (못 쓰면 2D). 그 전까지 고른 분위기는 기억해 뒀다가 넘김
- let CITY0=null,cityT=0;const CITY={mood(v){cityT=v;CITY0&&CITY0.mood(v)},burst(){CITY0&&CITY0.burst()},stop(){if(CITY0){CITY0.stop();CITY0.dispose&&setTimeout(()=>CITY0.dispose(),50)}}};
+ let CITY0=null,cityT=.12;const CITY={mood(v){cityT=v;CITY0&&CITY0.mood(v)},burst(){CITY0&&CITY0.burst()},stop(){if(CITY0){CITY0.stop();CITY0.dispose&&setTimeout(()=>CITY0.dispose(),50)}}};
  function cityUse(c){CITY0=c;c.mood(cityT);c.start()}
  tt.querySelector('.tt-menu').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ttMood(null)});
  // 로고 지지직
- (function gl(){if(!ttRun||done)return;const l=tt.querySelector('.tt-logo');l.classList.add('gl');setTimeout(()=>l.classList.remove('gl'),140+Math.random()*120);T.push(setTimeout(gl,2600+Math.random()*3800))})();
+ (function gl(){if(!ttRun||done)return;const l=tt.querySelector('.tt-logo');if(!ttCalm()&&!document.hidden){l.classList.add('gl');setTimeout(()=>l.classList.remove('gl'),140+Math.random()*120)}T.push(setTimeout(gl,2600+Math.random()*3800))})();
  // 옵션: 기존 설정 화면의 항목을 그대로 조작 (값이 하나로 유지됨)
  const $q=q=>document.querySelector(q),isOn=id=>{const b=document.getElementById(id);return !!(b&&b.classList.contains('on'))};
  const OPT={
@@ -8923,7 +9014,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   info:[{k:'info'}]};
  let optTab='gen';const ob=tt.querySelector('.tt-body');
  addEventListener('md-display',()=>{if(optTab==='gfx'&&ttView==='opt')optRender()});
- function optRender(){tt.querySelectorAll('.tt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===optTab));ob.innerHTML='';
+ function optRender(){ttCalm();tt.querySelectorAll('.tt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===optTab));ob.innerHTML='';
   for(const r of OPT[optTab]){if(r.hide&&r.hide())continue;const row=document.createElement('div');row.className='tt-row';
    if(r.k==='info'){row.className='tt-info';row.innerHTML=`<div class="tt-ilogo">PROJECT <b>MELTDOWN</b></div><div>멜트다운 사운드 신시사이저 · v${window.MD_VER||'2.3'}</div>
      <dl><dt>만든 곳</dt><dd>Karly &amp; Elli Workshop</dd><dt>안내</dt><dd>칼리 · 엘리</dd><dt>소리</dt><dd>13가지 원자로 공식으로 만든 신시사이저</dd><dt>빗소리</dt><dd>"rain ambience" · alex36917 (freesound.org/s/524605) · CC BY 4.0 · 반복용으로 편집</dd><dt>빌드</dt><dd>${(document.querySelector('meta[name=md-build]')||{}).content||('v'+(window.MD_VER||'2.3'))}</dd></dl>

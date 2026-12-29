@@ -18,32 +18,39 @@ const o={LS:{get:()=>null},window:{AudioContext:AC},navigator:{},document:doc,in
  setTimeout:(fn,t)=>{timers.push([fn,t]);return 1},clearTimeout:noop,setInterval:()=>1,clearInterval:noop,cineStop:noop,isPlaying:()=>false,ring:noop,kick:0,Math,console};
 vm.createContext(o);vm.runInContext(src.slice(0,src.indexOf("['pointerdown','keydown']")),o);
 const run=code=>vm.runInContext(code,o);
-const scores=run("({menu:Array.from({length:16},(_,i)=>score3Events('menu',i)),idle:Array.from({length:16},(_,i)=>score3Events('idle',i))})");
-for(const [mode,bars] of Object.entries(scores)){
- const all=bars.flat();
- assert.equal(bars.length,16);assert(all.every(e=>e.pos>=0&&e.pos<16&&e.len>0&&e.v>0&&e.v<=.18&&Number.isFinite(e.m)));
- assert.equal(all.filter(e=>e.kind==='pad').length,32);
- assert(all.filter(e=>e.kind==='lead').length>=8);
- for(let k=0;k<16;k++)assert.deepEqual(JSON.stringify(bars[k]),run(`JSON.stringify(score3Events('${mode}',${k+16}))`));
- console.log(mode,all.length,'events across',16*4*60/88,'seconds');
+// The original procedural lobby composition is part of the identity. Verify a seeded full
+// 16-bar run against the saved hash from the previous user-approved scheduler.
+const crypto=require('node:crypto');
+function timeline(mode){
+ let seed=42,events=[],math=Object.create(Math);
+ math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32);
+ const test={Math:math,IDLE:{mode,ac:{currentTime:0},live:true,step:0,next:0,off:0,stage:6,gapA:-1,gapB:-1,
+  voices:Array.from({length:5},(_,i)=>[{frequency:{setTargetAtTime:(...p)=>events.push(['pad',i,...p])}}])},
+  idleThump:(...a)=>events.push(['thump',...a]),idleTick:(...a)=>events.push(['tick',...a]),idleNote:(...a)=>events.push(['note',...a])};
+ vm.createContext(test);
+ vm.runInContext(src.slice(src.indexOf('const IBPM='),src.indexOf('function idleInit('))+'\n'+src.slice(src.indexOf('const IARP='),src.indexOf('// Title:'))+'\n'+src.slice(src.indexOf('function idleSched('),src.indexOf('// 인트로용')),test);
+ for(let k=0;k<16*16;k++){test.IDLE.ac.currentTime=k*60/88/4;test.IDLE.next=test.IDLE.ac.currentTime+.10;test.idleSched()}
+ return events
 }
-// The same signal starts on G-D-Eb-Bb-C, transposed an octave in the lobby.
-const menuLead=scores.menu.slice(0,2).flat().filter(e=>e.kind==='lead').map(e=>e.m);
-const lobbyLead=scores.idle.slice(0,2).flat().filter(e=>e.kind==='lead').map(e=>e.m+12);
-assert.deepEqual(JSON.stringify(menuLead),JSON.stringify(lobbyLead));assert(menuLead.length>=5);
-assert(scores.idle.flat().filter(e=>e.kind==='kick').length>scores.menu.flat().filter(e=>e.kind==='kick').length*4);
+const lobby=timeline('idle'),menu=timeline('menu');
+assert.equal(crypto.createHash('sha256').update(JSON.stringify(lobby)).digest('hex'),'2c8baab9b0993085988b69d66e8f28ed86d1e60575237d87d2efe174320d6e46');
+assert.deepEqual(menu.filter(e=>e[0]==='pad'),lobby.filter(e=>e[0]==='pad'));
+assert(menu.every(e=>e[0]==='pad'||e[0]==='note'));
+const notes=menu.filter(e=>e[0]==='note');assert(notes.length<lobby.filter(e=>e[0]==='note').length/2);
+assert(notes.every(e=>e[3]===.020&&e[4]===.37));
+console.log('PASS exact original lobby composition and subdued title with identical chord events');
 // Notice, real menu startup, complete playback including the first pad, fade, pause and restore.
-run('idleMenu(true)');assert(!run('IDLE.live'));notice=false;run('idleUpdate()');assert(run('IDLE.live&&IDLE.score.mode==="menu"'));
+run('idleMenu(true)');assert(!run('IDLE.live'));notice=false;run('idleUpdate()');assert(run('IDLE.live&&IDLE.mode==="menu"&&IDLE.menuProfile'));
 assert.equal(run('IDLE.step'),0);assert(run('IDLE.next>0.08'));
-const before=events.length;run('idleSched()');assert(events.slice(before).some(e=>e[0]==='start'&&e[1]==='oscillator'));
-const oldBus=run('IDLE.score.bus');assert.equal(run('IDLE.padG.gain.value'),0);
-run('idleMenu(false)');assert(!run('IDLE.live||IDLE.score'));assert.equal(oldBus.gain.value,0);
-run('idleIntroStart(false)');assert(run('IDLE.live&&IDLE.mode==="intro"&&!IDLE.score'));assert(run('IDLE.padG.gain.value>0'));
-run('idleIntroEnd()');assert(run('IDLE.mode==="idle"&&IDLE.score.mode==="idle"'));
-o.introDone=true;lab=true;run('idleUpdate()');assert(!run('IDLE.live||IDLE.score'));
-lab=false;run('idleUpdate()');assert(run('IDLE.live&&IDLE.score.mode==="idle"'));
-o.ctx={};o.timer=1;run('idleUpdate()');assert(!run('IDLE.live||IDLE.score'));
-o.timer=0;run('idleUpdate()');assert(run('IDLE.live&&IDLE.score.mode==="idle"'));
-hidden=true;run('idleUpdate()');assert(!run('IDLE.live||IDLE.score'));
-hidden=false;run('idleUpdate()');run('IDLE.on=false;idleUpdate()');assert(!run('IDLE.live||IDLE.score'));
-console.log('PASS shared original motif, different arrangements, notice, mute, boot, transport, basement and resume');
+const before=events.length;run('idleSched();IDLE.ac.currentTime=.6;idleSched()');assert(events.slice(before).some(e=>e[0]==='start'&&e[1]==='oscillator'));
+const oldBus=run('IDLE.out');assert.equal(run('IDLE.padG.gain.value'),.038);
+run('idleMenu(false)');assert(!run('IDLE.live'));assert.equal(oldBus.gain.value,0);
+run('idleIntroStart(false)');assert(run('IDLE.live&&IDLE.mode==="intro"&&!IDLE.menuProfile'));assert(run('IDLE.padG.gain.value>0'));
+run('idleIntroEnd()');assert(run('IDLE.mode==="idle"&&!IDLE.menuProfile'));
+o.introDone=true;lab=true;run('idleUpdate()');assert(!run('IDLE.live'));
+lab=false;run('idleUpdate()');assert(run('IDLE.live&&IDLE.mode==="idle"&&!IDLE.menuProfile'));
+o.ctx={};o.timer=1;run('idleUpdate()');assert(!run('IDLE.live'));
+o.timer=0;run('idleUpdate()');assert(run('IDLE.live&&IDLE.mode==="idle"&&!IDLE.menuProfile'));
+hidden=true;run('idleUpdate()');assert(!run('IDLE.live'));
+hidden=false;run('idleUpdate()');run('IDLE.on=false;idleUpdate()');assert(!run('IDLE.live'));
+console.log('PASS original music restored, notice, mute, boot, transport, basement and resume');

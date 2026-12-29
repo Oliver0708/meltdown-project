@@ -1862,6 +1862,53 @@ body.md-ui-motion #karPet .kpb{transition:opacity .18s ease,transform .24s cubic
 #karPet.k-cling,#karPet.k-tumble,#karPet.k-cling *,#karPet.k-tumble *{pointer-events:none!important}
 #karPet.k-cling canvas{filter:drop-shadow(0 0 3px var(--acc)) drop-shadow(0 2px 2px rgba(0,0,0,.65))}
 
+/* ---------- 3.0 DEV · 세로형 모바일 제어 콘솔 (PC 배치와 기능은 그대로) ---------- */
+@media (max-width:760px) and (orientation:portrait){
+ body.md3-mobile-console{--md3-nav-h:56px;--md3-deck-h:96px;--md3-dock-gap:7px;--md3-dock-safe:env(safe-area-inset-bottom,0px)}
+ body.md3-mobile-console .vtab{
+  left:8px;right:8px;bottom:calc(8px + var(--md3-dock-safe));padding:4px;border-color:var(--md3-rule);background:var(--md3-surface);
+ }
+ body.md3-mobile-console .vtab .vseg{gap:2px;border:0;grid-auto-columns:minmax(0,1fr)}
+ body.md3-mobile-console .vtab .vseg button{min-height:46px;min-width:0;padding:0 4px;font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+ body.md3-mobile-console #vTr{
+  left:8px;right:8px;bottom:calc(8px + var(--md3-dock-safe) + var(--md3-nav-h) + var(--md3-dock-gap));
+  display:grid;grid-template-columns:minmax(72px,1fr) minmax(64px,.9fr) minmax(72px,1fr);gap:5px 8px;margin:0;padding:7px 9px;
+ }
+ body.md3-mobile-console #vTr #go{grid-area:1/1;min-width:0;min-height:44px;height:auto;padding:0 8px;font-size:14px!important;touch-action:manipulation}
+ body.md3-mobile-console #vTr .vtime{grid-area:1/2;display:grid;place-items:center;min-width:0;min-height:42px;font-size:13px;padding:3px 2px;white-space:nowrap}
+ body.md3-mobile-console #vTr #vExp{grid-area:1/3;min-width:0;min-height:44px;padding:0 6px;font-size:12px;touch-action:manipulation}
+ body.md3-mobile-console #vTr .vlever{grid-area:2/1/3/-1;min-width:0;display:grid;gap:1px}
+ body.md3-mobile-console #vTr .vlever .t{font-size:11px;padding-inline:2px}
+ body.md3-mobile-console #vTr .vlever input[type=range]{display:block;width:100%;min-height:24px;margin:0;touch-action:none}
+ body.md3-mobile-console #vPanel{
+  --md3-dock-height:calc(8px + var(--md3-dock-safe) + var(--md3-nav-h) + var(--md3-deck-h) + 2*var(--md3-dock-gap));
+  left:8px;right:8px;bottom:var(--md3-dock-height);width:auto;padding:7px 9px 8px;border-top:2px solid var(--md3-rule);overflow:hidden;
+ }
+ body.md3-mobile-console #vPanel:not(.min){height:clamp(160px,calc(100vh - var(--md3-dock-height) - 295px - env(safe-area-inset-top,0px)),42vh)}
+ body.md3-mobile-console #vPanel.min{height:53px}
+ body.md3-mobile-console #vPanel:not(.min).md3-tall,body.md3-mobile-console.ed-on #vPanel:not(.min):not(.md3-compact){height:clamp(190px,calc(100vh - var(--md3-dock-height) - 70px - env(safe-area-inset-top,0px)),76vh)}
+ @supports(height:100dvh){
+  body.md3-mobile-console #vPanel:not(.min){height:clamp(160px,calc(100dvh - var(--md3-dock-height) - 295px - env(safe-area-inset-top,0px)),42dvh)}
+  body.md3-mobile-console #vPanel:not(.min).md3-tall,body.md3-mobile-console.ed-on #vPanel:not(.min):not(.md3-compact){height:clamp(190px,calc(100dvh - var(--md3-dock-height) - 70px - env(safe-area-inset-top,0px)),76dvh)}
+ }
+ body.md3-mobile-console.md3-panel-drag #vPanel{height:var(--md3-live-height)!important;transition:none!important}
+ body.md3-mobile-console #vGrip{position:relative;flex:none;min-height:44px;margin:0;padding:11px 51px 5px 2px;border-bottom:1px solid var(--md3-rule);touch-action:none;user-select:none;gap:4px}
+ body.md3-mobile-console #vGrip::before{content:'';position:absolute;top:2px;left:calc(50% - 15px);height:3px;width:30px;background:var(--acc);border-radius:3px;opacity:.55;pointer-events:none}
+ body.md3-mobile-console #vGrip b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 5px;font-size:11px}
+ body.md3-mobile-console #vGrip #vGt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+ body.md3-mobile-console #md3PanelFull{display:inline-flex;position:absolute;right:8px;top:5px;min-height:44px;height:44px;min-width:44px;justify-content:center;align-items:center;padding:0 4px;font-size:10px;letter-spacing:0;touch-action:manipulation;z-index:3}
+ body.md3-mobile-console #vPanel.min #vGrip{border-bottom:0}
+ body.md3-mobile-console #vPanel .vbody{margin-top:3px;padding:7px 2px 8px;scrollbar-width:thin;overscroll-behavior:contain;min-height:0}
+ body.md3-mobile-console #vPanel .vsub{flex:none}
+ body.md3-mobile-console #vPanel .vsub button{min-height:36px;touch-action:manipulation}
+ body.md3-mobile-console #vPanel #p-quick .pcards{gap:7px}
+ body.md3-mobile-console #vPanel #p-quick .pc{min-height:64px;padding:10px 10px 10px 36px;touch-action:manipulation}
+ body.md3-mobile-console .vsheet{max-height:min(82vh,720px);max-height:min(82dvh,720px)}
+}
+/* Full-height switch exists only for the portrait mobile layout. */
+#md3PanelFull{display:none}
+@media(prefers-reduced-motion:reduce){body.md3-mobile-console #vPanel{transition:none!important}}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -4810,18 +4857,19 @@ function petJump(){const fl=petFloors().filter(f=>f.y>PH+10),cur=PET.floor,c=fl.
 function petFloorAt(x,y){let best=null;for(const f of petFloors())if(x>=f.l&&x<=f.r&&f.y>=y-3&&(!best||f.y<best.y))best=f;return best||{l:-40,r:innerWidth+40,y:innerHeight-petTaskbar()-2,scr:1}}
 function petSay(t,ms,quiet=false){if(!PET.bub)return;if(!quiet)try{karVoice(t)}catch(e){}PET.bub.textContent=t;PET.bub.classList.add('on');clearTimeout(PET.bt);PET.bt=setTimeout(()=>PET.bub.classList.remove('on'),ms||1600)}
 function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='karPet';d.innerHTML=`<span class="kpb"></span><canvas width="16" height="18"></canvas>`;document.body.appendChild(d);PET.el=d;PET.cv=d.querySelector('canvas');PET.bub=d.querySelector('.kpb');
- d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{d.setPointerCapture(e.pointerId)}catch(_){}PET.drag={sx:e.clientX,sy:e.clientY,ox:PET.x-e.clientX,oy:PET.y-e.clientY,t:performance.now(),moved:false};PET.mode='held';PET.fr='held';petSay(['앗!','으앗','냐앗!'][Math.random()*3|0],900);snd&&snd('key')});
- const mv=e=>{if(!PET.drag)return;const dx=e.clientX-PET.drag.sx,dy=e.clientY-PET.drag.sy;if(Math.hypot(dx,dy)>6)PET.drag.moved=true;PET.x=Math.max(-PW*.3,Math.min(innerWidth+PW*.3,e.clientX+PET.drag.ox));PET.y=Math.max(PH,Math.min(innerHeight,e.clientY+PET.drag.oy));
+ d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(PET.drag)return;try{d.setPointerCapture(e.pointerId)}catch(_){}PET.drag={id:e.pointerId,type:e.pointerType,sx:e.clientX,sy:e.clientY,ox:PET.x-e.clientX,oy:PET.y-e.clientY,t:performance.now(),moved:false,cuddle:false};PET.mode='held';PET.fr='held';petSay(['앗!','으앗','냐앗!'][Math.random()*3|0],900);snd&&snd('key')});
+ const mv=e=>{if(!PET.drag||PET.drag.id!==e.pointerId)return;const dx=e.clientX-PET.drag.sx,dy=e.clientY-PET.drag.sy;if(Math.hypot(dx,dy)>6){PET.drag.moved=true;PET.drag.cuddle=false}PET.x=Math.max(-PW*.3,Math.min(innerWidth+PW*.3,e.clientX+PET.drag.ox));PET.y=Math.max(PH,Math.min(innerHeight,e.clientY+PET.drag.oy));
   const tt=performance.now();(PET.drag.tr=PET.drag.tr||[]).push([PET.x,PET.y,tt]);while(PET.drag.tr.length>2&&tt-PET.drag.tr[0][2]>110)PET.drag.tr.shift();
   // 프레임을 기다리지 않고 바로 옮김 → 빨리 끌어도 끊기지 않음
   PET.el.style.transform=`translate(${(PET.x-PW/2).toFixed(1)}px,${(PET.y-PH).toFixed(1)}px)`};
  addEventListener('pointermove',mv,{passive:true});
- const up=e=>{if(!PET.drag)return;const tap=!PET.drag.moved&&performance.now()-PET.drag.t<350;PET.drag=null;
-  const tr=e&&PET.lastTr||[];
+ const up=e=>{if(!PET.drag||PET.drag.id!==e.pointerId)return;const d=PET.drag,cancel=e.type==='pointercancel',tap=!cancel&&!d.moved&&performance.now()-d.t<350;PET.drag=null;
+  const tr=cancel?[]:PET.lastTr||[];
+  if(petTouchRelease(d,cancel))return;
   if(tap){PET.mode='hop';PET.vy=-210;PET.vx=0;const now=performance.now()/1000;PET3.taps=now-PET3.lastTap<2?PET3.taps+1:1;PET3.lastTap=now;if(PET3.taps===3&&!WP.on){petSay(KL('간지러워요!','That tickles!'),1300,typeof isPlaying==='function'&&isPlaying());PET3.taps=0}else petSay(['냥?','안녕하세요!','🐾','산책 중이에요','놀랐잖아요!'][Math.random()*5|0])}
   else{let vx=0,vy=0;if(tr.length>=2){const a=tr[0],b=tr[tr.length-1],dt_=Math.max(.016,(b[2]-a[2])/1000);if(performance.now()-b[2]<90){vx=(b[0]-a[0])/dt_;vy=(b[1]-a[1])/dt_}}
    const sp=Math.hypot(vx,vy),k=sp>1600?1600/sp:1;PET.vx=vx*k;PET.vy=vy*k;PET.mode='fall';if(sp>700)petSay(['으아아앗!','날아간다~!','우와앗!'][Math.random()*3|0],900)}};
- const up0=up;const upW=e=>{if(PET.drag)PET.lastTr=PET.drag.tr;up0(e)};
+ const up0=up;const upW=e=>{if(PET.drag&&PET.drag.id===e.pointerId){PET.lastTr=PET.drag.tr;up0(e)}};
  addEventListener('pointerup',upW);addEventListener('pointercancel',upW)}
 function petSpawn(){if(!PET.on||(WP.on&&!WP.karly)||!introDone)return;petMake();petScale();PET.el.classList.add('on');PET.dir=Math.random()<.5?1:-1;PET.x=40+Math.random()*(innerWidth-80);PET.y=-PH;PET.vy=0;PET.mode='fall';PET.life=WP.on?(70+Math.random()*80)*(PET.freq<1?1.5:1):25+Math.random()*25;PET.t=0;PET.act=1.5;petSay(WP.on?petGreet():'🐾',1600)}
 // ── 배경화면 칼리: 시간 인사 · 정각 알림 · 잠 · 도시 반응
@@ -4847,7 +4895,7 @@ function petTick(){requestAnimationFrame(petTick);const now=performance.now()/10
  if(WP.on){if(mus)PET.wm=1;else if(PET.wm&&WP.quiet>3){PET.wm=0;if(PET.mode!=='held')petSay(['음악 끝났어요?','조용해졌네요…'][Math.random()*2|0],1300)}
   if(heat>.68&&!PET.hot){PET.hot=1;if(PET.mode!=='held')petSay(['🔥 뜨거워요!','노심이 너무 뜨거워요!'][Math.random()*2|0],1300)}else if(heat<.5)PET.hot=0}
  PET.bob=mus&&PET.mode!=='held'&&PET.mode!=='fall'&&PET.mode!=='hop'?Math.max(0,1-(now-WP.beat)/.22)*(PET.mode==='dance'?6:2)*(PS/4):0;
- if(PET.mode==='held'){fr='held';if(PET.el)PET.el.style.setProperty('--sw',(Math.sin(now*9)*6).toFixed(1)+'deg')}
+ if(PET.mode==='held'){const d=PET.drag;petTouchCuddle(d,performance.now());fr=d?.cuddle?'happy':'held';if(PET.el)PET.el.style.setProperty('--sw',d?.cuddle?'0deg':(Math.sin(now*9)*6).toFixed(1)+'deg')}
  else{if(PET.el)PET.el.style.setProperty('--sw','0deg')}
  if(PET.mode==='fall'||PET.mode==='hop'){PET.vy+=G_*dt;if(PET.vx){PET.x+=PET.vx*dt;if(PET.x<PW/2||PET.x>innerWidth-PW/2){PET.x=Math.max(PW/2,Math.min(innerWidth-PW/2,PET.x));PET.vx*=-.5}PET.vx*=Math.pow(.995,dt*60)}const ny=PET.y+PET.vy*dt,f=petFloorAt(PET.x,PET.y);if(PET.vy>0&&ny>=f.y){PET.y=f.y;PET.floor=f;if(PET.mode==='fall'&&PET.vy>380){PET.vy=-PET.vy*.25;PET.vx=(PET.vx||0)*.4;if(!PETC.tumble)petSay(['콩!','착지!'][Math.random()*2|0],900)}else{PET.vy=0;PET.vx=0;PET.mode='idle';PET.act=.6+Math.random()}}else PET.y=ny;fr=PET.vy<0?'happy':'held'}
  else if(PET.mode==='walk'||PET.mode==='exit'){const sp=PET.mode==='exit'?42:30;PET.x+=PET.dir*sp*dt;fr=Math.floor(PET.t*6)%2?'walk1':'walk2';const f=PET.floor||petFloorAt(PET.x,PET.y);
@@ -5013,6 +5061,10 @@ document.addEventListener('pointermove',petCMove,{passive:true});
 document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!e.relatedTarget)petCReset()},{passive:true});
 addEventListener('blur',()=>petCReset());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)petCReset()});
+
+// Touch-only: a gentle hold pets Karly instead of inventing a virtual mouse.
+function petTouchCuddle(d,now){if(!d||d.type!=='touch'||d.moved||d.cuddle||now-d.t<650||!pet3Ready())return false;d.cuddle=true;petSay(KL('토닥토닥… 기분 좋아요!','Pat pat… that feels nice!'),1550,true);return true}
+function petTouchRelease(d,cancel){if(cancel||!d?.cuddle||d.moved||d.type!=='touch'||!pet3Ready())return false;const f=petFloorAt(PET.x,PET.y);PET.vx=PET.vy=0;if(f.y-PET.y<8){PET.floor=f;PET.y=f.y;PET.mode='sit';PET.act=2.5;PET.expression={face:'happy',until:performance.now()/1000+1.2}}else PET.mode='fall';petSay(KL('헤헤, 또 쓰다듬어 줘요!','Hehe, more pats please!'),1600,true);return true}
 
 // ---------- 카를리&엘리 공방 시그니처 · WebGL 장면 ----------
 // mdSigGL(host,{q,bad,onCue}) → {renderAt(t), play(k), stop(), dur}
@@ -6199,6 +6251,32 @@ window.__mdBgKeep=()=>{try{return (typeof ctx!=='undefined'&&ctx&&typeof timer!=
   if(p&&!was&&port()&&typeof introDone!=='undefined'&&introDone&&!document.body.classList.contains('vshow')&&!document.body.classList.contains('ed-on')&&!window.__mdNoAutoFold){const pn=document.getElementById('vPanel');if(pn&&!pn.classList.contains('min')){pn.classList.add('min');pn.classList.add('autoMin')}}
   if(!p&&was){const pn=document.getElementById('vPanel');if(pn)pn.classList.remove('autoMin')}
   was=p},250);
+})();
+
+// ---------- 3.0 portrait mobile console: thumb-first transport and snap-height panel ----------
+(function(){
+ const B=document.body,panel=document.getElementById('vPanel'),grip=document.getElementById('vGrip'),tr=document.getElementById('vTr'),nav=document.querySelector('.vtab');
+ if(!panel||!grip||!tr||!nav)return;
+ const port=()=>innerWidth<=760&&innerHeight>innerWidth;
+ const full=document.createElement('button');full.id='md3PanelFull';full.type='button';full.className='vbtn';panel.insertBefore(full,grip.nextSibling);
+ const au=()=>window.MD_LANG==='ko';let lastNav=0,lastTr=0,pull=null,suppressUntil=0;
+ function metrics(){if(!port())return;const n=Math.round(nav.offsetHeight),t=Math.round(tr.offsetHeight);if(n>0&&n!==lastNav){lastNav=n;B.style.setProperty('--md3-nav-h',n+'px')}if(t>0&&t!==lastTr){lastTr=t;B.style.setProperty('--md3-deck-h',t+'px')}}
+ function status(){const min=panel.classList.contains('min'),tall=panel.classList.contains('md3-tall');if(min&&tall)panel.classList.remove('md3-tall');grip.setAttribute('aria-expanded',String(!min));grip.setAttribute('aria-controls','vBody');
+  const isTall=mode()==='tall';full.textContent=isTall?'↓':'↑ FULL';full.setAttribute('aria-label',isTall?(au()?'제어창 축소':'Reduce panel'):(au()?'제어창 크게 펼치기':'Expand panel'));full.setAttribute('aria-expanded',String(isTall));
+ }
+ function mode(){return panel.classList.contains('min')?'min':(panel.classList.contains('md3-tall')||B.classList.contains('ed-on')&&!panel.classList.contains('md3-compact'))?'tall':'normal'}
+ function setMode(m){panel.classList.toggle('min',m==='min');panel.classList.toggle('md3-tall',m==='tall');panel.classList.toggle('md3-compact',m==='normal');panel.classList.remove('autoMin');status();metrics()}
+ function sync(){const on=port();B.classList.toggle('md3-mobile-console',on);if(!on){B.classList.remove('md3-panel-drag');panel.style.removeProperty('--md3-live-height');pull=null;panel.classList.remove('md3-tall')}status();metrics()}
+ full.addEventListener('click',()=>{if(port())setMode(mode()==='tall'?'normal':'tall')});
+ grip.addEventListener('pointerdown',e=>{if(!port()||!['touch','pen'].includes(e.pointerType)||pull)return;pull={id:e.pointerId,y:e.clientY,h:panel.getBoundingClientRect().height,mode:mode(),dy:0,moved:false};try{grip.setPointerCapture(e.pointerId)}catch(_){}});
+ grip.addEventListener('pointermove',e=>{if(!pull||pull.id!==e.pointerId)return;const dy=e.clientY-pull.y;pull.dy=dy;if(!pull.moved&&Math.abs(dy)<9)return;pull.moved=true;const max=Math.max(160,innerHeight-lastNav-lastTr-85);const h=Math.min(max,Math.max(53,pull.h-dy));B.classList.add('md3-panel-drag');panel.style.setProperty('--md3-live-height',h+'px')},{passive:true});
+ function end(e,cancel=false){if(!pull||pull.id!==e.pointerId)return;const g=pull;pull=null;B.classList.remove('md3-panel-drag');panel.style.removeProperty('--md3-live-height');if(g.moved){suppressUntil=performance.now()+550;if(!cancel&&Math.abs(g.dy)>=40){if(g.dy<0)setMode(g.mode==='min'?'normal':'tall');else setMode(g.mode==='tall'?'normal':'min')}else setMode(g.mode)}}
+ grip.addEventListener('pointerup',e=>end(e));grip.addEventListener('pointercancel',e=>end(e,true));
+ // A drag must not also trigger the existing click-to-collapse handler.
+ grip.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+ const modeObserver=new MutationObserver(status);modeObserver.observe(panel,{attributes:true,attributeFilter:['class']});modeObserver.observe(B,{attributes:true,attributeFilter:['class']});
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(metrics);ro.observe(tr);ro.observe(nav)}
+ addEventListener('resize',sync);window.visualViewport?.addEventListener('resize',metrics);sync();requestAnimationFrame(metrics);
 })();
 
 // ---------- 지하 연구소 떡밥 ----------

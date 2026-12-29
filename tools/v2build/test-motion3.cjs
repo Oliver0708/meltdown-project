@@ -37,5 +37,7 @@ function verifyKarly(){
  run('PETC.next=0;PETC.attempts=0;PET.expression=null;PETC.cursor=petCSample(null,PET.x,PET.y-30,100,false)');mq.matches=true;assert.equal(run("petCUpdate(100,'stand')"),null);assert(!run('PETC.watch'));mq.matches=false;run('PETC.cursor=petCSample(null,PET.x,PET.y-30,101,true)');assert.equal(run("petCUpdate(101,'stand')"),null);
  run('PETC.cursor=petCSample(null,PET.x,PET.y-30,102,false);petCStart(102,PETC.cursor)');assert(PET.el.classList.contains('k-cling'));run('petCReset(103)');assert.equal(PET.mode,'idle');assert(!PET.el.classList.contains('k-cling'));
  console.log('PASS cursor gaze, latch, gentle anxiety, fast shake, fall, recovery, grumble, cooldown and reset');
+ PET.mode='held';PET.drag=null;PET.y=795;time=110;const touch=run("({type:'touch',moved:false,cuddle:false,t:109000})");h.touch=touch;assert.equal(run('petTouchCuddle(touch,109500)'),false);assert.equal(run('petTouchCuddle(touch,109700)'),true);assert.equal(touch.cuddle,true);assert.equal(run('petTouchCuddle(touch,110000)'),false);assert.equal(run('petTouchRelease(touch,true)'),false);assert.equal(run('petTouchRelease(touch,false)'),true);assert.equal(PET.mode,'sit');assert.equal(PET.y,800);assert.equal(run("petTouchCuddle({type:'mouse',t:0},110000)"),false);assert.equal(run("petTouchCuddle({type:'touch',moved:true,t:0},110000)"),false);
+ console.log('PASS mobile Karly hold, happy response, settle and mouse/drag/cancel exclusion');
 }
 verifyUI();verifyKarly();

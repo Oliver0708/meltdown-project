@@ -2,6 +2,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const {createCanvas}=require('@napi-rs/canvas')
 global.window={}
+const seedArg=process.argv.find(x=>x.startsWith('--seed='))
+if(seedArg)window.mdStorage={read:()=>({data:{layoutSeed:Number(seedArg.slice(7)),time:1,archive:[]}})}
 require('../../../mdgl.js')
 const G=window.MDGL,T=G.THREE
 const noop=()=>{},touch=process.argv.includes('--touch')
@@ -27,6 +29,13 @@ const html=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8')
 const js=html.split('<script src="../mdgl.js"></script>')[1].split('<script>')[1].split('</script>')[0]
 const test=`yaw=0;pitch=0;buildNav();zoneInit();eastTick(1,.016);bTick(1,.016);r13Tick(1,.016);
 state='play';scene.updateMatrixWorld(true);
+if(layoutSeed3){
+ assert.equal(layout3.opened.length,6);
+ for(const [r,c] of layout3.opened){assert(!solid(c*S,r*S),'open '+[r,c]);assert(free(c*S,r*S),'nav open '+[r,c])}
+ for(const [r,c] of layout3.sealed){assert(solid(c*S,r*S));assert(!free(c*S,r*S))}
+ for(let j=1;j<MAZE_T3.length;j++){const [r,c]=MAZE_T3[j-1],[a,b]=MAZE_T3[j];assert(fpath(c*S,r*S,b*S,a*S).length,'trail '+[r,c,a,b])}
+ assert.equal(snapshot11('playing').layoutSeed,layoutSeed3);console.log('PASS actual seeded geometry, collision, enemy navigation and checkpoint',layoutSeed3,layout3.opened,layout3.sealed)
+}
 // The new effects must not change collision, survive a blackout or create a second renderer.
 {
  const prevG=gfx,prevTorch=torchOn,prevLv=torchLv,prevZone=RG.cur;
@@ -178,6 +187,7 @@ for(let i=0;i<41;i++)bTick(now(),.04);
 bElev();assert(BX.eo<1&&!RG.warp);
 bTick(now(),.04);assert.equal(BX.eo,1);travel('E1','e6');
 assert(BX.done);
+{const saveEnding=runEnding;let calls=0;runEnding=()=>{calls++};const console=EAST.items.find(o=>o.core);assert(console);assert(clueN()<clueAll().length);target=console;interactNow();assert.equal(calls,1);BX.done=0;target=console;interactNow();assert.equal(calls,1);assert(reading===CORE_NO);closeRead();BX.done=1;runEnding=saveEnding}
 eastTick(now(),.02);assert(OB.includes(EAST.d7OB));
 for(let i=0;i<55;i++)eastTick(now(),.02);
 assert(!OB.includes(EAST.d7OB));

@@ -21,6 +21,8 @@
   out.second=!!out.ledger&&x.second===true;
   out.heard=Number.isInteger(x.heard)&&x.heard>=0&&x.heard<=255?x.heard:0;
   if([0,1,2].includes(x.channel))out.channel=x.channel;
+  // Missing fields in old checkpoints retain the original geometry.
+  out.layoutSeed=Number.isSafeInteger(x.layoutSeed)&&x.layoutSeed>=0&&x.layoutSeed<=0xffffffff?x.layoutSeed:0;
   return out
  }
  function read(){

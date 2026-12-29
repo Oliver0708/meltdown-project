@@ -5,7 +5,7 @@ const {shortcut} = require('./input.cjs')
 const origin = 'meltdown://game'
 const root = path.join(__dirname, 'web')
 const types = {html:'text/html; charset=utf-8',js:'text/javascript',png:'image/png'}
-const assets = new Set(['/shell.html','/index.html','/lab/index.html','/mdgl.js','/icons/favicon-64.png','/icons/apple-touch-icon.png','/icons/icon-512.png'])
+const assets = new Set(['/shell.html','/index.html','/lab/index.html','/shift/index.html','/mdgl.js','/icons/favicon-64.png','/icons/apple-touch-icon.png','/icons/icon-512.png'])
 protocol.registerSchemesAsPrivileged([{scheme:'meltdown',privileges:{standard:true,secure:true,supportFetchAPI:true}}])
 app.setAppUserModelId('io.github.oliver0708.meltdown')
 const {config,bounds}=require('./screen.cjs')

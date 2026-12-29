@@ -279,6 +279,7 @@
  // 로고가 나오는 동안 누르면 건너뜀 (전원은 켜지지 않음)
  let gated=false,ungAt=0,skipOk=false;let doneAt=0,skipPressed=false;
  const eat=e=>{
+  if(window.mdShift?.active()||document.body.classList.contains('lab-on'))return;
   // The logo fades before its click-through guard expires. Allow only a
   // fresh press on the exposed intro button, never a release from the logo.
   if(!gated&&(done||sp.classList.contains('out'))){
@@ -331,7 +332,7 @@
  tt.innerHTML=`<canvas class="tt-bg"></canvas><div class="tt-atmo" aria-hidden="true"></div><div class="tt-scan"></div><div class="tt-rail" aria-hidden="true"><span class="tt-station">CORE-13 / TERMINAL</span><span class="tt-link">SIGNAL</span></div>
   <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
    <div class="tt-load"><div class="tl-hd"><b>BOOT.SYS</b><span class="tl-sp"><i></i></span><span class="tl-pc">000</span><small>%</small></div><div class="tt-lbar"></div><div class="tl-log"></div><span class="tt-ltx">SYSTEM LOADING</span></div>
-   <nav class="tt-menu" inert><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
+   <nav class="tt-menu" inert><button data-a="start">${window.MD_LANG==='ko'?'시작 · 자유 합성':'FREE SYNTH'}</button><button data-a="shift">${window.MD_LANG==='ko'?'현장 근무 · B-04':'FIELD SHIFT · B-04'}</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
   <div class="tt-foot"><span>3.0 DEV · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
   <div class="tt-opt" hidden><div class="tt-win"><div class="tt-bar"><b>OPTIONS.SYS</b><span>옵션</span><button class="tt-x" data-a="back" aria-label="뒤로">×</button></div>
    <div class="tt-tabs"><button data-tab="gen">일반</button><button data-tab="gfx">그래픽</button><button data-tab="snd">소리</button><button data-tab="info">정보</button></div><div class="tt-body"></div>
@@ -355,11 +356,11 @@
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}
   set(100,'준비 완료');await new Promise(r=>setTimeout(r,650));tt.querySelectorAll('.tl-log>div').forEach(d=>d.classList.add('ok'));await new Promise(r=>setTimeout(r,220));tt.classList.remove('ld');ttCalm();tt.classList.add('rdy');tt.querySelector('.tt-menu').removeAttribute('inert');idleMenu(true);sx('blip')})();
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>tt.addEventListener(t,e=>e.stopPropagation()));
- let ttTouched=false;const ttMood=i=>{try{CITY&&CITY.mood(i==null?.12:[1,.12,-1][i])}catch(e){}};
+ let ttTouched=false;const ttMood=i=>{try{CITY&&CITY.mood(i==null?.12:[1,.25,.12,-1][i])}catch(e){}};
  const ttItems=[...tt.querySelectorAll('.tt-menu button')];let ttSel=0,ttView='menu';
  const ttMark=()=>{ttItems.forEach((b,i)=>b.classList.toggle('sel',i===ttSel));if(ttTouched)ttMood(ttSel)};ttMark();
  ttItems.forEach((b,i)=>{b.addEventListener('pointerenter',()=>{ttTouched=true;if(ttSel!==i){ttSel=i;ttMark();sx('tick')}else ttMood(i)});b.addEventListener('click',()=>{ttSel=i;ttMark();ttAct(b.dataset.a)})});
- function ttAct(a){if(tt.classList.contains('ld'))return;unlockA();if(a==='start')ungate();else if(a==='opt')optOpen();else if(a==='quit')ttQuit();else if(a==='back')ttBack()}
+ function ttAct(a){if(tt.classList.contains('ld'))return;unlockA();if(a==='start')ungate();else if(a==='shift')window.mdShift?.open();else if(a==='opt')optOpen();else if(a==='quit')ttQuit();else if(a==='back')ttBack()}
  // 배경: 원자로가 전기를 대는 도시 (시작=불이 들어옴 · 종료=정전)
  const tc=tt.querySelector('.tt-bg');let ttRun=true;
  // 도시는 엔진을 불러온 뒤 3D로 (못 쓰면 2D). 그 전까지 고른 분위기는 기억해 뒀다가 넘김
@@ -403,6 +404,6 @@
  function ttKey(e){const k=e.key;if(tt.classList.contains('ld'))return;if(!ttTouched&&/^Arrow(Up|Down)$/.test(k)){ttTouched=true;ttMood(ttSel)}if(ttView==='off'){ttBack();return}
   if(ttView==='opt'){const tabs=['gen','gfx','snd','info'];if(k==='Escape'||k==='Backspace')ttBack();else if(k==='ArrowRight'||k==='ArrowLeft'){optTab=tabs[(tabs.indexOf(optTab)+(k==='ArrowRight'?1:3))%4];sx('tick');optRender()}return}
   if(k==='ArrowDown'||k==='s'||k==='S'){ttSel=(ttSel+1)%ttItems.length;ttMark();sx('tick')}else if(k==='ArrowUp'||k==='w'||k==='W'){ttSel=(ttSel+ttItems.length-1)%ttItems.length;ttMark();sx('tick')}
-  else if(k==='Enter'||k===' ')ttAct(ttItems[ttSel].dataset.a);else if(k==='Escape')ttSel=2,ttMark()}
+  else if(k==='Enter'||k===' ')ttAct(ttItems[ttSel].dataset.a);else if(k==='Escape')ttSel=ttItems.length-1,ttMark()}
 
 })();

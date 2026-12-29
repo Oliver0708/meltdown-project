@@ -49,5 +49,6 @@ root=os.path.abspath(os.path.join(B,'../../..'))
 main=os.path.join(root,'index.html')
 worker=os.path.join(B,'..','sw.js')
 if os.path.isfile(main) and os.path.isfile(worker):
-  stamp=hashlib.sha256(open(main,'rb').read()+s.encode()+open(worker,'rb').read()).hexdigest()[:16]
+  shift=os.path.join(root,'shift','index.html')
+  stamp=hashlib.sha256(open(main,'rb').read()+s.encode()+open(worker,'rb').read()+(open(shift,'rb').read() if os.path.isfile(shift) else b'')).hexdigest()[:16]
   open(os.path.join(root,'sw.js'),'w',encoding='utf8').write(open(worker,encoding='utf8').read().replace('__VER__','lab-'+stamp))

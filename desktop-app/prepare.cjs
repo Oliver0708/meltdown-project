@@ -9,6 +9,8 @@ function page(name){
  return fs.readFileSync('../'+name,'utf8').replace(/\r\n?/g,'\n').replace(/<link [^>]*href="https:\/\/fonts\.[^>]+>/g,'')
 }
 fs.mkdirSync('web/lab',{recursive:true})
+fs.mkdirSync('web/shift',{recursive:true})
+fs.writeFileSync('web/shift/index.html',page('shift/index.html'))
 fs.mkdirSync('web/icons',{recursive:true})
 for(const file of ['mdgl.js','icons/icon-512.png','icons/favicon-64.png','icons/apple-touch-icon.png'])fs.copyFileSync('../'+file,'web/'+file)
 let main=page('index.html')

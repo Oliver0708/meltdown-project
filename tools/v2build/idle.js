@@ -84,7 +84,7 @@ function idleTitle(){
  idleUnlock()
 }
 function idleUpdate(){
- const inLab=document.body.classList.contains('lab-on'),notice=!!document.getElementById?.('mdWarn');
+ const inLab=document.body.classList.contains('lab-on')||document.body.classList.contains('md-shift-on'),notice=!!document.getElementById?.('mdWarn');
  const want=IDLE.on&&IDLE.unlocked&&(introDone||titleWaiting||IDLE.mode==='intro'||IDLE.mode==='cine'||menuWaiting&&!notice)&&!(ctx&&timer)&&!document.hidden&&!inLab;
  if(want&&!IDLE.ac&&!idleInit())return;idleSet(want)
 }

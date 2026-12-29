@@ -182,6 +182,20 @@ for(const key of families){
 assert.equal(colors.size,5);
 assert.strictEqual(SURFACE.floor('b3',M.floor).map.source,SURFACE.floor('e5',M.floor).map.source);
 console.log('PASS 3.0 five material families, color/relief alignment and source sharing');
+// Actual catch entry point and retry on both device layouts with no AudioContext.
+ev.cp=[17.5,45,0];P.x=17.5;P.z=45;regSet('lab',true);const nClue=clueN(),initialDeaths=shift13.deaths;
+for(let i=0;i<3;i++){
+ if(i===2)hidden={refuge:true,back:[17.5,45,false],desk:true};
+ const expected=i===2?2:(shift13.channel+shift13.deaths)%2;
+ catchPlayer(now());assert(caught);assert.equal(CT.take,expected);
+ const death=shift13.deaths;catchPlayer(now());assert.equal(shift13.deaths,death);
+ ctCam(caughtT+1.16,.016);assert.equal(CT.s,1);assert(!torchOn);
+ ctCam(caughtT+1.71,.016);assert.equal(CT.s,2);
+ $('retry').onclick();assert(!caught&&torchOn);assert.equal(CT.s,0);
+ assert.deepEqual([P.x,P.z],[17.5,45]);assert.equal(clueN(),nClue)
+}
+assert.equal(shift13.deaths,initialDeaths+3);
+console.log('PASS actual 3 catch variants, single death count, camera sequence and retry');
 console.log('PASS graphics settings, pause, timing, HUD, hidden tab and shader selection')
 `
 new Function(...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',run))(...Object.values(context))

@@ -3464,8 +3464,9 @@ function updateEntity(t,dt){
 // 폰 진동: 지원하는 기기(주로 안드로이드)에서만, 짧고 무겁게. 잡힐 때, 그것에게 들켰을 때, 먼 충격, 정전
 function haptic(p){if(!touch||!navigator.vibrate)return;try{navigator.vibrate(p)}catch(e){}}
 function catchPlayer(t){
+ if(caught)return;
  CT.take=hidden?2:(shift13.channel+shift13.deaths)%2;shift13.deaths++;
- $('trace13').style.opacity=0;leaveHide(true);setCrouch(false);caught=true;caughtT=t;if(operatorAudio3.spatial)operatorParam3(operatorAudio3.spatial.frequency,4200,.035);if(operatorAudio3.spatialGain)operatorParam3(operatorAudio3.spatialGain.gain,1,.035);haptic([90,40,240]);if(CT.take===0){stinger();eScreamClose();squelch()}else if(CT.take===1){eCrack();squelch()}else{eCrack();eScreamClose()}shock=CT.take===0?1.2:.65;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
+ $('trace13').style.opacity=0;leaveHide(true);setCrouch(false);caught=true;caughtT=t;operatorAudioSilent();haptic([90,40,240]);shock=CT.take===0?1.2:.65;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
  ctStart();
  setTimeout(()=>{$('fp').textContent=`${['운영자 신호가 끊겼습니다.','카메라에는 당신이 쓰러지기 전에 출입증부터 떨어졌다.','문을 열어 본 기록은 없다. 안쪽 손잡이에만 지문이 남았다.'][CT.take]} 찾은 단서 ${clueN()}/${clueAll().length}개는 그대로 남아 있어요.`;$('fail').style.display='flex';if(!touch)$('retry').focus()},2900)}
 $('retry').onclick=()=>{$('fail').style.display='none';ctReset();RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;if(!EAST.E6.solved){EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
@@ -3475,9 +3476,9 @@ $('retry').onclick=()=>{$('fail').style.display='none';ctReset();RG.warp=null;le
  const WG=wayG();let best=WG[0],bd=0;WG.forEach(w=>{const dd=Math.hypot(w[1]*S-P.x,w[0]*S-P.z);if(dd>bd){bd=dd;best=w}});EN.x=best[1]*S;EN.z=best[0]*S;snapFree();EN.cool=6;EN.calm=10;EN.men=0;EN.behDelay=0;EN.pk=0;eTimers();patrolNext();caught=false;relock()};
 
 // ───────── 소리 (어둡고 낮게, 밝은 멜로디 없음)
-let AMB=null,silK=0,AC=null,MG=null,FOLEY=null,humG=null,sirenG=null,muff=null,DK=null,HB=null,HCURVE=null;
+let AMB=null,silK=0,AC=null,MG=null,FOLEY=null,CAPTURE=null,humG=null,sirenG=null,muff=null,DK=null,HB=null,HCURVE=null;
 function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
- MG=AC.createGain();MG.gain.value=.85;const cp=AC.createDynamicsCompressor();DK=AC.createGain();muff=AC.createBiquadFilter();muff.type='lowpass';muff.frequency.value=18000;muff.Q.value=.4;MG.connect(DK);DK.connect(muff);muff.connect(cp);FOLEY=AC.createGain();FOLEY.gain.value=.78;FOLEY.connect(cp);AMB=AC.createGain();AMB.connect(MG);HB=AC.createGain();HB.gain.value=1;HB.connect(cp);const FADE=AC.createGain();{const t0=AC.currentTime;FADE.gain.setValueAtTime(.0001,t0);FADE.gain.exponentialRampToValueAtTime(.25,t0+1.2);FADE.gain.linearRampToValueAtTime(1,t0+3.5)}cp.connect(FADE);FADE.connect(AC.destination);
+ MG=AC.createGain();MG.gain.value=.85;const cp=AC.createDynamicsCompressor();DK=AC.createGain();muff=AC.createBiquadFilter();muff.type='lowpass';muff.frequency.value=18000;muff.Q.value=.4;MG.connect(DK);DK.connect(muff);muff.connect(cp);FOLEY=AC.createGain();FOLEY.gain.value=.78;FOLEY.connect(cp);CAPTURE=AC.createGain();CAPTURE.gain.value=.88;CAPTURE.connect(cp);AMB=AC.createGain();AMB.connect(MG);HB=AC.createGain();HB.gain.value=1;HB.connect(cp);const FADE=AC.createGain();{const t0=AC.currentTime;FADE.gain.setValueAtTime(.0001,t0);FADE.gain.exponentialRampToValueAtTime(.25,t0+1.2);FADE.gain.linearRampToValueAtTime(1,t0+3.5)}cp.connect(FADE);FADE.connect(AC.destination);
  HCURVE=new Float32Array(512);for(let i=0;i<512;i++){const x=i/255.5-1;HCURVE[i]=Math.tanh(x*2.2)/Math.tanh(2.2)}
  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=170;const dg=AC.createGain();dg.gain.value=.13;lp.connect(dg);dg.connect(AMB);
  [32.7,49,65.4,32.9].forEach((f,i)=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=(i-1.5)*6;const g=AC.createGain();g.gain.value=i==2?.08:.16;o.connect(g);g.connect(lp);o.start()});
@@ -3682,6 +3683,53 @@ function sbGen(R,only,single){
  V('tdrop',2,()=>{const a=A(1.4),hit=(t0,w)=>{mix(a,modal(.25,[rr(900,1100),rr(2100,2500),rr(3300,3700)],[.03,.02,.012],[1,.5,.25]),t0,.7*w);mix(a,body(rr(300,400),4,.02,.001),t0,.5*w)};hit(0,1);hit(rr(.16,.22),.55);hit(rr(.3,.36),.3);mix(a,grains(.8,60,'bp',700,1800,3,.004,.01,'mid'),.38,.18);return F(a,3600,.85,1.3)});
  // 어둠 속에서 축축하게 찢기는 소리: 낮고 질척하게
  V('tear',2,()=>{const d=rr(1,1.4),a=A(d);mix(a,grains(d,70,'bp',250,900,2.2,.01,.04,'mid'),0,1);mix(a,nz(d,'lp',rr(180,240),0,.8,0,0,1),0,.6);mix(a,nz(.3,'bp',rr(500,700),rr(900,1200),3,0,0,1),rr(.3,.6),.4);return F(a,1800,.9,1.6)});
+ // Capture sequence, synchronized to the existing 0 / 1.15 / 1.7 / 2.9 second camera timeline.
+ // A pressure-regulator shriek, clothing and impact sounds, a dropped flashlight, heartbeat and radio dropout.
+ const captureTake=(kind)=>{
+  const a=A(2.82),direct=kind===0,locker=kind===2;
+  const metal=(t,v)=>{mix(a,modal(.34,[rr(278,326),rr(650,810),rr(1300,1650),rr(2380,2700)],[.094,.056,.028,.012],[1,.68,.35,.14]),t,v);mix(a,nz(.055,'bp',rr(1450,1850),780,.8,.0015,.016),t+.004,v*.44)};
+  const hit=(t,v)=>{mix(a,sn(.28,rr(116,142),48,.068,.002),t,v);mix(a,body(rr(145,195),1.5,.081,.003),t+.004,v*.85);mix(a,body(rr(280,355),2.5,.041,.0015),t+.009,v*.55);mix(a,nz(.11,'lp',730,350,.85,.002,.036),t+.008,v*.48)};
+  const scrape=(t,d,v)=>{mix(a,grains(d,Math.round(d*125),'bp',380,2600,1.9,.004,.025,'early'),t,v);mix(a,nz(d,'bp',1120,470,1.4,0,0,1),t,v*.55)};
+  // First-person grab: the contact is immediate, never a high-volume stock scream.
+  hit(0,direct?1.15:.86);metal(.012,locker?1.1:direct?.75:.64);
+  scrape(.018,locker?.34:.26,.54);
+  if(locker){metal(.13,.7);scrape(.17,.33,.58)}
+  if(kind===1){metal(.28,.44);mix(a,grains(.17,16,'bp',1040,2400,2.5,.004,.011,'early'),.39,.32)}
+  // This is 13's torn regulator, with irregular pressure pulses and an inharmonic rasp.
+  {const d=direct?.82:locker?.69:.61,b=A(d),lo=BQ().set('bp',rr(180,235),1.2),mid=BQ().set('bp',rr(540,690),2.1),edge=BQ().set('bp',rr(1150,1450),1.4);
+   let flow=0,next=0,target=.5,ph=0;const hz=rr(31,43);
+   for(let i=0;i<b.length;i++){const t=i/R,u=t/d;
+    if(i>=next){next=i+Math.round(R*rr(.025,.075));target=rr(.28,1.15)}
+    flow+=(target-flow)*.008;ph+=2*Math.PI*(hz*(1-.37*u)+3*W())/R;
+    const gate=Math.min(1,t/.018)*Math.pow(Math.max(0,1-u),.85);
+    const x=W()*(.67+.33*Math.sin(ph+.8*Math.sin(t*33)));
+    b[i]=gate*flow*Math.tanh((lo.run(x)*1.6+mid.run(x)*1.4+edge.run(W())*.43)*2.3);
+   }
+   mix(a,b,locker?.16:.055,direct?.96:locker?.75:.59)}
+  // A human gasp cuts off and becomes two small breath attempts, rather than overlapping chase respiration.
+  mix(a,maskBreath(true,'gasp'),.19,locker?.47:.67);
+  mix(a,nz(.27,'bp',rr(650,840),410,1.6,.012,.07),.48,.36);
+  mix(a,maskBreath(false,'short'),.73,.25);
+  // Heavy fall starts when the camera drops; hard floor, equipment and two smaller bounces.
+  hit(1.17,.97);scrape(1.19,.31,.29);
+  metal(1.29,.43);metal(1.46,.23);metal(1.59,.12);
+  if(kind===1){metal(.91,.3);mix(a,grains(.17,20,'bp',1250,2300,2,.003,.009,'early'),.99,.22)}
+  // Internal heartbeat clearly slows, then ceases. These are damped low impacts, not music.
+  for(const [t,g] of [[.31,.29],[.73,.25],[1.49,.19],[2.21,.115]]){
+   mix(a,sn(.19,rr(69,80),43,.044,.005),t,g);
+   mix(a,body(124,1.4,.035,.004),t+.16,g*.43);
+  }
+  // Small remaining breath and receiver noise; no sustained high-pitched tone.
+  mix(a,nz(.41,'bp',520,305,1.2,0,0,1),1.74,.14);
+  mix(a,nz(.24,'bp',1050,540,1.3,.005,.056),2.42,.13);
+  mix(a,clicks(.13,5,1550,.001,.004,'mid'),2.55,.1);
+  // As the view goes black the whole effect becomes muffled, and falls into real silence before the retry UI.
+  const lp=BQ().set('lp',3800,.7);
+  for(let i=0;i<a.length;i++){const t=i/R,k=Math.max(0,Math.min(1,(t-1.52)/.8));if((i&31)===0)lp.set('lp',3800*Math.pow(540/3800,k),.7);
+   a[i]=lp.run(a[i])*(1-.41*k)*Math.max(0,Math.min(1,(2.76-t)/.12))}
+  return F(a,3500,.86,1.38);
+ };
+ V('capture0',1,()=>captureTake(0));V('capture1',1,()=>captureTake(1));V('capture2',1,()=>captureTake(2));
  // ── 키패드: 닳은 금속 버튼, 금 간 스피커, 무거운 잠금 볼트
  // 버튼: 금속판이 눌리며 둔하게 딸깍, 스프링이 되돌아오는 두 번째 딸깍, 접점이 지직
  V('kpress',4,()=>{const a=A(.22),r=rr(.055,.085);mix(a,body(rr(1000,1300),5,.01,.0006),0,.45);mix(a,body(rr(260,340),3,.022,.001),0,.9);mix(a,nz(.006,'hp',2500,0,.7,.0004,.0015),0,.3);
@@ -3735,7 +3783,7 @@ function sbGen(R,only,single){
 const SB={ok:0,last:{}};
 // 오디오를 켤 때 한 번 굽는다. 한 번에 다 하면 첫 화면이 잠깐 멈출 수 있어서 종류별로 나눠서
 function sbInit(){if(!AC||SB.ok)return;const R=AC.sampleRate;if(!(typeof R==='number'&&R>=8000))return;SB.ok=1;try{sbRoom(R)}catch(e){}
- const C={binh:4,bexh:4,binhR:4,bexhR:4,rinh:5,rexh:5,step:6,steprun:6,swish:4,eheel3:5,ebrace3:5,erasp3:4,ecorner3:3,shake:4,rgasp:3,page:4,lopen:2,lclose:2,fout:3,fin:3,ton:2,toff:2,tap:3,splash:4,splashrun:4,wade:4,squish:3,creak:4,scrape:3,knock:3,pdrip:5,grab:2,choke:2,fall:2,tdrop:2,tear:2,kpress:4,kbeep:2,kerr:2,kok:2,dshud:2,dgroan:3,dgrind:2,dclang:2,dair:2,bopen:2,bclose:2,suffoc:2},Q=[];for(const n in C)for(let i=0;i<C[n];i++)Q.push(n);let k=0;
+ const C={capture0:1,capture1:1,capture2:1,binh:4,bexh:4,binhR:4,bexhR:4,rinh:5,rexh:5,step:6,steprun:6,swish:4,eheel3:5,ebrace3:5,erasp3:4,ecorner3:3,shake:4,rgasp:3,page:4,lopen:2,lclose:2,fout:3,fin:3,ton:2,toff:2,tap:3,splash:4,splashrun:4,wade:4,squish:3,creak:4,scrape:3,knock:3,pdrip:5,grab:2,choke:2,fall:2,tdrop:2,kpress:4,kbeep:2,kerr:2,kok:2,dshud:2,dgroan:3,dgrind:2,dclang:2,dair:2,bopen:2,bclose:2},Q=[];for(const n in C)for(let i=0;i<C[n];i++)Q.push(n);let k=0;
  const next=()=>{if(k>=Q.length){SB.ok=2;return}const n=Q[k++];try{const d=sbGen(R,[n],1)[n][0],b=AC.createBuffer(1,d.length,R);b.getChannelData(0).set(d);(SB[n]=SB[n]||[]).push(b)}catch(e){}setTimeout(next,0)};next()}
 // 콘크리트 지하의 울림: 가까운 벽에서 빠르게 되돌아오는 반사 몇 개와 1초쯤 이어지는 어두운 잔향. 손에서 나는 소리와 발소리가 이 방 안에 놓이게 한다
 function sbRoom(R){const n=(R*1.5)|0,ir=AC.createBuffer(2,n,R);for(let c=0;c<2;c++){const d=new Float32Array(n);let lp=0;
@@ -3859,19 +3907,49 @@ function spTick(t){if(!AC||!SB.pdrip||!SB.creak||state!=='play'||caught||ended||
  const d=k==='knock'?6+Math.random()*10:9+Math.random()*11,x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;
  spAt(k,x,k==='scrape'?1:3,z,k==='creak'?.2:k==='knock'?.55:.36,Math.max(700,1700-d*35),at)}
 // ───────── 잡히는 장면: 덮쳐서 움켜쥐고(목이 막히는 숨), 바닥에 쓰러지며 손전등이 떨어져 꺼지고, 어둠 속에서 소리가 먹먹해지며 심장이 느려진다
-const CT={s:0,side:1};
-function ctStart(){CT.s=0;CT.side=Math.random()<.5?-1:1;const t=AC?AC.currentTime:0;
- if(AC){sbPlay('grab',t,.95,null,null,.4);if(!sbPlay('suffoc',t+.2,.8,null,null,.22))sbPlay('choke',t+.14,.62,null,null,.2);[0,.42,.8].forEach(d=>setTimeout(()=>{if(caught)beat(1)},d*1000))}
+const CT={s:0,side:1,voice:null,mix:null,played:false};
+function captureRamp(param,to,t,d){
+ param.cancelScheduledValues(t);param.setValueAtTime(param.value,t);param.linearRampToValueAtTime(to,t+d)
+}
+function captureSound(){
+ if(!AC||!CAPTURE||CT.played)return false;
+ const key='capture'+CT.take,t=AC.currentTime;let source=null,pan=null;
+ try{
+  // Normally pre-baked before play; still work if caught unusually early during initialization.
+  if(!SB[key]?.length){const a=sbGen(AC.sampleRate,[key],1)[key][0],b=AC.createBuffer(1,a.length,AC.sampleRate);b.getChannelData(0).set(a);SB[key]=[b]}
+  source=AC.createBufferSource();source.buffer=SB[key][0];
+  if(AC.createStereoPanner){pan=AC.createStereoPanner();pan.pan.setValueAtTime(.11*CT.side,t);pan.pan.linearRampToValueAtTime(0,t+.68);pan.pan.linearRampToValueAtTime(-.23*CT.side,t+1.29);pan.pan.linearRampToValueAtTime(0,t+2.25);source.connect(pan);pan.connect(CAPTURE)}
+  else source.connect(CAPTURE);
+  CT.voice=source;CT.played=true;
+  source.onended=()=>{source.disconnect();pan?.disconnect();if(CT.voice===source)CT.voice=null};
+  source.start(t);
+  // The catch sound bypasses chase muffling and heartbeat ducking; no competing footstep or heartbeat peaks.
+  CT.mix=[[MG.gain,.85],[FOLEY.gain,.78],[HB.gain,1]];
+  for(const [g] of CT.mix){captureRamp(g,.035,t,.085);g.linearRampToValueAtTime(0,t+2.72)}
+  if(brG)brG.gain.value=0;brFade(t);operatorAudioSilent();
+  return true
+ }catch(e){captureReset();return false}
+}
+function captureReset(){
+ const t=AC?AC.currentTime:0;
+ if(CT.voice){try{CT.voice.stop(t)}catch{}CT.voice=null}
+ if(CT.mix){for(const [g,v] of CT.mix)captureRamp(g,v,t,.22);CT.mix=null}
+ if(AC&&muff)captureRamp(muff.frequency,18000,t,.18);
+ CT.played=false
+}
+function ctStart(){CT.s=0;CT.side=Math.random()<.5?-1:1;
+ if(AC&&!captureSound()){stinger();sbPlay('grab',AC.currentTime,.65);sbPlay('choke',AC.currentTime+.19,.44)}
+ caption16(CT.take===2?'쇠문이 울리고 숨이 막힌다':'방독면의 포효와 충격음',P.x,P.z,4);
  blinkT=0;torchDip=1.1;const f=$('flash');f.style.transition='none';f.style.background=['#3a0000','#08141e','#171407'][CT.take];f.style.opacity=(CT.take===0?.8:.52)*ux16.flash/100;requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=.22*ux16.flash/100})}
 function ctCam(t,dt){const k=t-caughtT;
  if(CT.s===0&&k>1.15){CT.s=1;torchOn=false;const b=document.getElementById('fb');if(b)b.classList.remove('on');
-  if(AC){const a=AC.currentTime;sbPlay('fall',a,.9,null,null,.5);sbPlay('tdrop',a+.12,.6,null,null,.6);haptic([60]);if(muff){muff.frequency.cancelScheduledValues(a);muff.frequency.setValueAtTime(muff.frequency.value||18000,a);muff.frequency.exponentialRampToValueAtTime(900,a+2.2)}if(AMB)AMB.gain.setTargetAtTime(.15,a,.4)}
+  haptic([60]);if(AC&&!CT.played){sbPlay('fall',AC.currentTime,.72);sbPlay('tdrop',AC.currentTime+.12,.44)}caption16('바닥에 떨어지는 손전등',P.x,P.z,4);
   const f=$('flash');f.style.transition='opacity 1.6s, background-color 1.6s';f.style.background='#000';f.style.opacity=.9}
- if(CT.s===1&&k>1.7){CT.s=2;if(AC){const a=AC.currentTime;sbPlay('tear',a,.3,null,null,.5);sbPlay('tear',a+.95,.18,null,null,.5)}setTimeout(()=>{if(caught)beat(.35)},350);setTimeout(()=>{if(caught)beat(.2)},1250)}
+ if(CT.s===1&&k>1.7){CT.s=2;caption16('심장박동이 잦아든다',P.x,P.z,4)}
  const fall=clamp((k-1.15)/.45,0,1),fe=fall*fall*(3-2*fall),grab=clamp(k/.18,0,1),sh=k<1.15?.05*(1-k/1.5)+.02:k<1.6?.035:.004,R0=()=>(Math.random()-.5)*sh*ux16.shake/100;
  cam.position.x+=R0();cam.position.z+=R0();cam.position.y+=R0()-fe*Math.max(0,eyeH-.3);
  cam.rotation.z+=fe*[1.1,.22,.65][CT.take]*CT.side*ux16.shake/100+(k<1.15?ux16.shake/100*Math.sin(k*23)*.05:0);cam.rotation.x+=k<1.15?-.12*grab+ux16.shake/100*Math.sin(k*17)*.035:-.12+fe*(CT.take===1?-.68:.55)}
-function ctReset(){CT.s=0;const f=$('flash');f.style.transition='none';f.style.opacity=0;f.style.background=''}
+function ctReset(){captureReset();$('cc16').hidden=true;CT.s=0;const f=$('flash');f.style.transition='none';f.style.opacity=0;f.style.background=''}
 // 샤워실 추격: 그것은 샤워실이 아니라 13~21미터 떨어진, 보이지 않는 곳에서 나타난다. 젖은 발소리와 숨소리도 그쪽에서 다가온다
 function shcSpot(){if(!NAV)buildNav();const c=wayG().map(w=>[w[1]*S,w[0]*S]).filter(([x,z])=>{const d=Math.hypot(x-P.x,z-P.z);return d>12&&d<22&&!los(x,z,P.x,P.z)});
  const sc=q=>Math.abs(Math.hypot(q[0]-P.x,q[1]-P.z)-16);c.sort((p,q)=>sc(p)-sc(q));const ok=[];
@@ -4379,6 +4457,10 @@ words16['쇠가 긁히는 소리']=['Metal scraping','金属がこすれる音']
 words16['무거운 발소리']=['Heavy footsteps','重い足音'];
 words16['물 밟는 발소리']=['Footsteps in water','水を踏む足音'];
 words16['방독면의 거친 숨소리']=['Ragged respirator breathing','防毒マスクの荒い息'];
+words16['쇠문이 울리고 숨이 막힌다']=['Metal door rings; breath catches','鉄扉が響き、息が詰まる'];
+words16['방독면의 포효와 충격음']=['Respirator roar and impact','防毒マスクの咆哮と衝撃音'];
+words16['바닥에 떨어지는 손전등']=['Flashlight clatters to the floor','懐中電灯が床に落ちる'];
+words16['심장박동이 잦아든다']=['Heartbeat fades','心音が弱まる'];
 const terms16=Object.keys(words16).sort((a,b)=>b.length-a.length);
 const match16=new RegExp(terms16.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 function tr16(s){

@@ -24,7 +24,7 @@ const simulate=new Function('fps','speed','blocked','crouch',`
  let stepAcc=1,bob=0,moving,runNow,splashNear,contacts=0,count=0,assertRun
  for(let i=0;i<fps*10;i++){
   const t=i*dt,mx=speed*dt,mz=0
-  ${cut('const beforeX=P.x,beforeZ=P.z;', 'stamina=6;roll=')}
+  ${cut('const beforeX=P.x,beforeZ=P.z;', 'roll=lerp(roll,-fx*.025')}
  }
  if(contacts!==count)throw Error("foot contact count mismatch")
  return [count,runNow,assertRun]`)

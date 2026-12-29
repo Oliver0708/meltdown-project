@@ -52,7 +52,7 @@ for(const fps of [15,30,60,120]){
  q.EN.path=[];q.EN.x=0;q.EN.z=8
  for(let i=0;i<fps;i++)q.inspect()
  assert.equal(q.EN.path.length,1);assert(q.EN.sweep.checked)
- q.EN.path=[];for(let i=0;i<3*fps;i++)q.inspect()
+ q.EN.path=[];for(let i=0;i<5*fps;i++)q.inspect()
  assert.equal(q.EN.st,'patrol');assert(q.EN.checkUntil)
  q=sim();q.EN.st='chase';q.EN.last=[0,6];q.hide();q.turn();q.advance(2.5)
  q.EN.sweep.feint=true;q.EN.z=6;q.EN.path=[];q.P.x=20

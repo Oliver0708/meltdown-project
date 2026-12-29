@@ -27,7 +27,7 @@ const rasps=()=>events.filter(e=>e[0]==='sample'&&e[1]==='erasp3')
 assert.equal(rasps().length,1);assert.strictEqual(rasps()[0][3],eBreathP);assert(eBreathG.gain.value<.1)
 for(let i=0;i<60;i++)result.tick(10+i/60,8,true,false)
 assert.equal(rasps().length,1)
-result.tick(13,8,false,false);assert.equal(rasps().length,2);assert(params.includes(1050)&&params.includes(.55));assert(events.some(e=>e[0]==='sample'&&e[1]==='ecorner3'&&e[3]===eStepP))
+result.tick(13,8,false,false);assert.equal(rasps().length,2);assert(params.includes(1450)&&params.includes(.70));assert(events.some(e=>e[0]==='sample'&&e[1]==='ecorner3'&&e[3]===eStepP))
 result.tick(16,7,true,true);assert.equal(rasps().length,2);assert(eBreathG.gain.value<.2);result.tick(17,7,false,true);assert.equal(events.filter(e=>e[0]==='sample'&&e[1]==='ecorner3').length,1)
 EN.st='patrol';result.tick(19,5,true,false);assert.equal(rasps().length,2)
 

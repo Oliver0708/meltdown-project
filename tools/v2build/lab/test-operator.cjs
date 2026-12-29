@@ -26,7 +26,7 @@ const stub=`
 for(const fps of [15,30,60,120]){
  const {r,e,pose,ent}=vm.runInNewContext(setup+stub+model+motion+
   ';({r:operatorRig,e:EN,pose,ent})',{T,G,window,HQ:fps>30})
- assert.equal(r.boots.length,2);assert.equal(r.claws.length,15);assert.equal(r.links.length,9)
+ assert.equal(r.boots.length,2);assert.equal(r.claws.length,15);assert.equal(r.links.length,9);assert(r.tag&&r.regulator)
  for(const b of r.boots)assert.equal(b.children.length,3)
  let t=0,high=0,min=Infinity
  const dt=1/fps
@@ -72,5 +72,13 @@ for(const fps of [15,30,60,120]){
   }
   assert(buried>-.002&&above<.03,'foot contact '+[fps,x,buried,above])
  }
- console.log('PASS flat, slope, sill',fps,'fps')
+ e.st='chase';e.x=e.z=0;e.rush=1.25;
+ for(let i=0;i<fps/2;i++){t+=dt;pose(t,dt,0,false,8,0,8,true)}
+ assert(r.wind>.95&&r.burst<.01);
+ e.rush=.7;
+ for(let i=0;i<fps/2;i++){t+=dt;pose(t,dt,3*dt,false,8,0,8,true);ent.updateMatrixWorld(true);assert(r.boots.some(b=>new T.Vector3(0,-.138,0).applyMatrix4(b.matrixWorld).y<.015))}
+ assert(r.burst>.95&&r.wind<.03);
+ e.rush=0;for(let i=0;i<fps;i++){t+=dt;pose(t,dt,0,false,8,0,8,true)}
+ assert(r.burst<.01);assert(Number.isFinite(r.tag.rotation.x)&&Number.isFinite(r.regulator.rotation.x));
+ console.log('PASS asymmetric model pivots, foot contact, brace, rush and recovery',fps,'fps')
 }

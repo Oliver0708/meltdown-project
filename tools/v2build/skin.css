@@ -1567,3 +1567,6 @@ body.md-ui-motion #karPet .kpb{transition:opacity .18s ease,transform .24s cubic
 /* Full-height switch exists only for the portrait mobile layout. */
 #md3PanelFull{display:none}
 @media(prefers-reduced-motion:reduce){body.md3-mobile-console #vPanel{transition:none!important}}
+
+/* A petting hold is not a drag; signal it without interfering with the captured pointer. */
+#karPet.k-petting,#karPet.k-petting:active{cursor:pointer}

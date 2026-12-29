@@ -31,20 +31,20 @@ function petJump(){const fl=petFloors().filter(f=>f.y>PH+10),cur=PET.floor,c=fl.
 function petFloorAt(x,y){let best=null;for(const f of petFloors())if(x>=f.l&&x<=f.r&&f.y>=y-3&&(!best||f.y<best.y))best=f;return best||{l:-40,r:innerWidth+40,y:innerHeight-petTaskbar()-2,scr:1}}
 function petSay(t,ms,quiet=false){if(!PET.bub)return;if(!quiet)try{karVoice(t)}catch(e){}PET.bub.textContent=t;PET.bub.classList.add('on');clearTimeout(PET.bt);PET.bt=setTimeout(()=>PET.bub.classList.remove('on'),ms||1600)}
 function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='karPet';d.innerHTML=`<span class="kpb"></span><canvas width="16" height="18"></canvas>`;document.body.appendChild(d);PET.el=d;PET.cv=d.querySelector('canvas');PET.bub=d.querySelector('.kpb');
- d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(PET.drag)return;try{d.setPointerCapture(e.pointerId)}catch(_){}PET.drag={id:e.pointerId,type:e.pointerType,sx:e.clientX,sy:e.clientY,ox:PET.x-e.clientX,oy:PET.y-e.clientY,t:performance.now(),moved:false,cuddle:false};PET.mode='held';PET.fr='held';petSay(['앗!','으앗','냐앗!'][Math.random()*3|0],900);snd&&snd('key')});
- const mv=e=>{if(!PET.drag||PET.drag.id!==e.pointerId)return;const dx=e.clientX-PET.drag.sx,dy=e.clientY-PET.drag.sy;if(Math.hypot(dx,dy)>6){PET.drag.moved=true;PET.drag.cuddle=false}PET.x=Math.max(-PW*.3,Math.min(innerWidth+PW*.3,e.clientX+PET.drag.ox));PET.y=Math.max(PH,Math.min(innerHeight,e.clientY+PET.drag.oy));
+ d.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();e.stopPropagation();if(PET.drag)return;try{d.setPointerCapture(e.pointerId)}catch(_){}PET.drag={id:e.pointerId,type:e.pointerType,sx:e.clientX,sy:e.clientY,ox:PET.x-e.clientX,oy:PET.y-e.clientY,t:performance.now(),moved:false,cuddle:false};PET.mode='held';PET.fr='stand';snd&&snd('key')});
+ const mv=e=>{if(!PET.drag||PET.drag.id!==e.pointerId)return;const drag=PET.drag,was=drag.moved;if(petDragIntent(drag,e.clientX,e.clientY,performance.now())!=='drag')return;if(!was)petSay(['앗!','으앗','냐앗!'][Math.random()*3|0],900);PET.x=Math.max(-PW*.3,Math.min(innerWidth+PW*.3,e.clientX+PET.drag.ox));PET.y=Math.max(PH,Math.min(innerHeight,e.clientY+PET.drag.oy));
   const tt=performance.now();(PET.drag.tr=PET.drag.tr||[]).push([PET.x,PET.y,tt]);while(PET.drag.tr.length>2&&tt-PET.drag.tr[0][2]>110)PET.drag.tr.shift();
   // 프레임을 기다리지 않고 바로 옮김 → 빨리 끌어도 끊기지 않음
   PET.el.style.transform=`translate(${(PET.x-PW/2).toFixed(1)}px,${(PET.y-PH).toFixed(1)}px)`};
  addEventListener('pointermove',mv,{passive:true});
- const up=e=>{if(!PET.drag||PET.drag.id!==e.pointerId)return;const d=PET.drag,cancel=e.type==='pointercancel',tap=!cancel&&!d.moved&&performance.now()-d.t<350;PET.drag=null;
+ const up=e=>{if(!PET.drag||PET.drag.id!==e.pointerId)return;const d=PET.drag,cancel=e.type==='pointercancel'||e.type==='lostpointercapture',tap=!cancel&&!d.moved&&performance.now()-d.t<350;if(!cancel)petTouchCuddle(d,performance.now());PET.drag=null;
   const tr=cancel?[]:PET.lastTr||[];
   if(petTouchRelease(d,cancel))return;
   if(tap){PET.mode='hop';PET.vy=-210;PET.vx=0;const now=performance.now()/1000;PET3.taps=now-PET3.lastTap<2?PET3.taps+1:1;PET3.lastTap=now;if(PET3.taps===3&&!WP.on){petSay(KL('간지러워요!','That tickles!'),1300,typeof isPlaying==='function'&&isPlaying());PET3.taps=0}else petSay(['냥?','안녕하세요!','🐾','산책 중이에요','놀랐잖아요!'][Math.random()*5|0])}
   else{let vx=0,vy=0;if(tr.length>=2){const a=tr[0],b=tr[tr.length-1],dt_=Math.max(.016,(b[2]-a[2])/1000);if(performance.now()-b[2]<90){vx=(b[0]-a[0])/dt_;vy=(b[1]-a[1])/dt_}}
    const sp=Math.hypot(vx,vy),k=sp>1600?1600/sp:1;PET.vx=vx*k;PET.vy=vy*k;PET.mode='fall';if(sp>700)petSay(['으아아앗!','날아간다~!','우와앗!'][Math.random()*3|0],900)}};
  const up0=up;const upW=e=>{if(PET.drag&&PET.drag.id===e.pointerId){PET.lastTr=PET.drag.tr;up0(e)}};
- addEventListener('pointerup',upW);addEventListener('pointercancel',upW)}
+ addEventListener('pointerup',upW);addEventListener('pointercancel',upW);d.addEventListener('lostpointercapture',upW);addEventListener('blur',()=>{if(PET.drag)upW({pointerId:PET.drag.id,type:'pointercancel'})})}
 function petSpawn(){if(!PET.on||(WP.on&&!WP.karly)||!introDone)return;petMake();petScale();PET.el.classList.add('on');PET.dir=Math.random()<.5?1:-1;PET.x=40+Math.random()*(innerWidth-80);PET.y=-PH;PET.vy=0;PET.mode='fall';PET.life=WP.on?(70+Math.random()*80)*(PET.freq<1?1.5:1):25+Math.random()*25;PET.t=0;PET.act=1.5;petSay(WP.on?petGreet():'🐾',1600)}
 // ── 배경화면 칼리: 시간 인사 · 정각 알림 · 잠 · 도시 반응
 const KL=(ko,en)=>window.MD_LANG==='ko'?ko:(window.mdX||String)(en),KR=a=>a[Math.random()*a.length|0];
@@ -53,7 +53,7 @@ function petChime(h){const t=KL(h+'시예요!',(h%12||12)+(h<12?' AM':' PM')+'!'
 window.petChime=petChime;
 function petMood(){if(!WP.on||PET.mode==='off'||PET.mode==='held')return;const lit=document.body.classList.contains('wpcity-lit');if(window.__wpCity&&PET.lit!==undefined&&lit!==PET.lit)petSay(lit?KR([KL('불이 들어왔어요!','Lights on!'),KL('도시가 깨어났어요','The city woke up'),'💡']):KR([KL('다시 비가 와요…','Raining again…'),'☔']),1500);PET.lit=lit}
 setInterval(petMood,500);
-function petHide(){petCReset();if(PET.el)PET.el.classList.remove('on');PET.mode='off';PET.next=performance.now()/1000+(WP.on?(20+Math.random()*25)*(PET.freq||1):60+Math.random()*60)}
+function petHide(){petCReset();if(PET.drag){const id=PET.drag.id;PET.drag=null;PET.lastTr=null;try{PET.el?.releasePointerCapture(id)}catch(_){}}PET.el?.classList.remove('k-petting');if(PET.el)PET.el.classList.remove('on');PET.mode='off';PET.next=performance.now()/1000+(WP.on?(20+Math.random()*25)*(PET.freq||1):60+Math.random()*60)}
 let petPrev=performance.now()/1000;
 function petTick(){requestAnimationFrame(petTick);const now=performance.now()/1000,dt=Math.min(.05,now-petPrev);petPrev=now;
  const labOn=document.body.classList.contains('lab-on');
@@ -69,7 +69,7 @@ function petTick(){requestAnimationFrame(petTick);const now=performance.now()/10
  if(WP.on){if(mus)PET.wm=1;else if(PET.wm&&WP.quiet>3){PET.wm=0;if(PET.mode!=='held')petSay(['음악 끝났어요?','조용해졌네요…'][Math.random()*2|0],1300)}
   if(heat>.68&&!PET.hot){PET.hot=1;if(PET.mode!=='held')petSay(['🔥 뜨거워요!','노심이 너무 뜨거워요!'][Math.random()*2|0],1300)}else if(heat<.5)PET.hot=0}
  PET.bob=mus&&PET.mode!=='held'&&PET.mode!=='fall'&&PET.mode!=='hop'?Math.max(0,1-(now-WP.beat)/.22)*(PET.mode==='dance'?6:2)*(PS/4):0;
- if(PET.mode==='held'){const d=PET.drag;petTouchCuddle(d,performance.now());fr=d?.cuddle?'happy':'held';if(PET.el)PET.el.style.setProperty('--sw',d?.cuddle?'0deg':(Math.sin(now*9)*6).toFixed(1)+'deg')}
+ if(PET.mode==='held'){const d=PET.drag;petTouchCuddle(d,performance.now());fr=d?.cuddle?'happy':d&&!d.moved?'stand':'held';if(PET.el)PET.el.style.setProperty('--sw',d?.cuddle||d&&!d.moved?'0deg':(Math.sin(now*9)*6).toFixed(1)+'deg')}
  else{if(PET.el)PET.el.style.setProperty('--sw','0deg')}
  if(PET.mode==='fall'||PET.mode==='hop'){PET.vy+=G_*dt;if(PET.vx){PET.x+=PET.vx*dt;if(PET.x<PW/2||PET.x>innerWidth-PW/2){PET.x=Math.max(PW/2,Math.min(innerWidth-PW/2,PET.x));PET.vx*=-.5}PET.vx*=Math.pow(.995,dt*60)}const ny=PET.y+PET.vy*dt,f=petFloorAt(PET.x,PET.y);if(PET.vy>0&&ny>=f.y){PET.y=f.y;PET.floor=f;if(PET.mode==='fall'&&PET.vy>380){PET.vy=-PET.vy*.25;PET.vx=(PET.vx||0)*.4;if(!PETC.tumble)petSay(['콩!','착지!'][Math.random()*2|0],900)}else{PET.vy=0;PET.vx=0;PET.mode='idle';PET.act=.6+Math.random()}}else PET.y=ny;fr=PET.vy<0?'happy':'held'}
  else if(PET.mode==='walk'||PET.mode==='exit'){const sp=PET.mode==='exit'?42:30;PET.x+=PET.dir*sp*dt;fr=Math.floor(PET.t*6)%2?'walk1':'walk2';const f=PET.floor||petFloorAt(PET.x,PET.y);
@@ -236,6 +236,9 @@ document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!e.relate
 addEventListener('blur',()=>petCReset());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)petCReset()});
 
-// Touch-only: a gentle hold pets Karly instead of inventing a virtual mouse.
-function petTouchCuddle(d,now){if(!d||d.type!=='touch'||d.moved||d.cuddle||now-d.t<650||!pet3Ready())return false;d.cuddle=true;petSay(KL('토닥토닥… 기분 좋아요!','Pat pat… that feels nice!'),1550,true);return true}
-function petTouchRelease(d,cancel){if(cancel||!d?.cuddle||d.moved||d.type!=='touch'||!pet3Ready())return false;const f=petFloorAt(PET.x,PET.y);PET.vx=PET.vy=0;if(f.y-PET.y<8){PET.floor=f;PET.y=f.y;PET.mode='sit';PET.act=2.5;PET.expression={face:'happy',until:performance.now()/1000+1.2}}else PET.mode='fall';petSay(KL('헤헤, 또 쓰다듬어 줘요!','Hehe, more pats please!'),1600,true);return true}
+// A long stationary press is petting on PC and touch. Once chosen, the
+// same pointer cannot turn into a drag until it is released.
+const petHoldType=d=>!!d&&['touch','mouse','pen'].includes(d.type);
+function petDragIntent(d,x,y,now){if(!d)return 'wait';if(d.cuddle||petTouchCuddle(d,now))return 'cuddle';if(d.moved)return 'drag';if(Math.hypot(x-d.sx,y-d.sy)>6){d.moved=true;return 'drag'}return 'wait'}
+function petTouchCuddle(d,now){if(!petHoldType(d)||d.moved||d.cuddle||now-d.t<650||!pet3Ready())return false;d.cuddle=true;d.tr=[];PET.el?.classList.add('k-petting');petSay(KL('토닥토닥… 기분 좋아요!','Pat pat… that feels nice!'),1550,true);return true}
+function petTouchRelease(d,cancel){if(d?.cuddle)PET.el?.classList.remove('k-petting');if(!d?.cuddle||d.moved||!petHoldType(d)||!pet3Ready())return false;const f=petFloorAt(PET.x,PET.y);PET.vx=PET.vy=0;if(f.y-PET.y<8){PET.floor=f;PET.y=f.y;PET.mode='sit';PET.act=2.5;PET.expression={face:'happy',until:performance.now()/1000+1.2}}else PET.mode='fall';if(!cancel)petSay(KL('헤헤, 또 쓰다듬어 줘요!','Hehe, more pats please!'),1600,true);return true}

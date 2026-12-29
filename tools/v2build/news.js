@@ -41,7 +41,7 @@
  const LSg=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem('mdv2-'+k,v)}catch(e){}};
  function list(){return NEWS.map(([v,d,it],i)=>`<details class="mdNews"${i?'':' open'}><summary><b>v${v}</b> <span>${d}</span></summary><ul>${it.map(x=>`<li>${KL(x[0],x[1])}</li>`).join('')}</ul></details>`).join('')}
  const add=()=>{const b=document.getElementById('vBuild');if(!b||document.getElementById('vNews'))return;b.textContent='v'+VER;
-  document.querySelectorAll('.vbrand .vbadge').forEach(e=>e.textContent='v'+VER);
+  document.querySelectorAll('.vbrand .vbadge').forEach(e=>e.textContent='3.0 DEV');
   const row=b.closest('.vrow');const r=document.createElement('div');r.id='vNews';r.className='vrow vrow-news';
   r.innerHTML=`<div style="width:100%"><b>${KL('업데이트 내역','What\'s new')}</b>${list()}</div>`;row.after(r)};
  setTimeout(add,1400);

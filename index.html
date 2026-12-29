@@ -1781,6 +1781,59 @@ body.crt-lite .mon-glass::before{display:none}
  #vPanel .vbody .pc span{font-size:13px}
 }
 
+/* ---------- 3.0 DEV · 제어실 화면의 시각적 개편 ---------- */
+:root{
+ --md3-surface:rgba(0,8,4,.88);
+ --md3-rule:color-mix(in srgb,var(--acc) 42%,transparent);
+ --md3-lit:color-mix(in srgb,var(--acc) 14%,transparent);
+}
+/* A more deliberate terminal information hierarchy; no change to city or core. */
+.vhead .vbrand{border-inline-start:3px solid var(--acc)}
+.vhead .vbrand .vbadge{background:var(--md3-lit);border-color:var(--acc);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#vPanel{background:var(--md3-surface);border-color:var(--md3-rule)}
+#vPanel>.vtbar{
+ background:linear-gradient(90deg,var(--md3-lit),transparent 85%);padding:9px 10px;
+ border-block-end:1px solid var(--md3-rule);
+}
+#vPanel>.vtbar b,.vgrip b{color:var(--acc);background:transparent;border:1px solid var(--acc);padding:2px 7px}
+/* Inactive tabs become quiet console labels; active tabs are visibly illuminated. */
+:is(#vPanel,.vtab) .vseg{gap:4px;padding:0;border-block-end:1px solid var(--md3-rule)}
+:is(#vPanel,.vtab) .vseg button{border:1px solid transparent;border-radius:2px;background:transparent;letter-spacing:.035em}
+:is(#vPanel,.vtab) .vseg button.on{color:var(--acc);background:var(--md3-lit);border-color:var(--md3-rule);border-bottom:2px solid var(--acc);text-shadow:0 0 7px var(--accD)}
+:is(#vPanel,.vtab) .vseg .ind{background:transparent;box-shadow:none;border-radius:2px;pointer-events:none}
+#vPanel .vbody .step{border-top:1px dashed var(--md3-rule);padding-block-start:10px}
+#vPanel #p-quick .pcards{counter-reset:md3-mood;gap:8px}
+#vPanel #p-quick .pc{counter-increment:md3-mood;position:relative;padding:11px 12px 11px 46px;min-height:74px;align-content:center;border-inline-start:2px solid var(--md3-rule)!important}
+#vPanel #p-quick .pc::before{
+ content:counter(md3-mood,decimal-leading-zero);position:absolute;inset-inline-start:11px;top:13px;
+ font:700 11px/1.4 var(--mono);letter-spacing:.04em;color:inherit;opacity:.8;
+}
+#vPanel #p-quick .pc:not(.on){background:linear-gradient(110deg,var(--md3-lit),transparent 65%),rgba(0,0,0,.45)!important}
+#vPanel #p-quick .pc.on{background:var(--md3-lit)!important;color:var(--acc)!important;border-color:var(--acc)!important;box-shadow:inset 0 0 0 1px var(--acc)!important;text-shadow:none}
+#vPanel #p-quick .pc.on::before{opacity:1}
+#vPanel #p-quick .pc.on b::before{content:'▶ '}
+/* Transport remains exactly where it was; give the timer and action their own readout. */
+#vTr{background:var(--md3-surface);border-color:var(--md3-rule);border-inline-start:3px solid var(--acc);gap:10px}
+#vTr #go{border-color:var(--acc);background:var(--md3-lit);box-shadow:none}
+#vTr #go.on{background:var(--acc);color:#000;box-shadow:0 0 14px var(--accA)}
+#vTr .vtime{padding:5px 8px;border:1px solid var(--md3-rule);background:rgba(0,0,0,.6);text-align:center}
+#vTr .vlever .t{opacity:1;color:var(--md3-copy)}
+#vTr #vExp{border-color:var(--md3-rule);background:transparent;box-shadow:none}
+/* Preserve the open radar view and place readouts on lightweight glass, not a physical panel. */
+@media(min-width:1100px){
+ .vhud{padding:10px 14px;border-inline-start:2px solid var(--md3-rule);border-block:1px solid var(--md3-rule);background:linear-gradient(90deg,rgba(0,0,0,.48),transparent);min-width:120px}
+ .vhud div:not(.vstate){line-height:1.35;letter-spacing:.04em}
+ .vhud small{opacity:.85}
+ .veq .n{display:inline-block;padding:3px 10px;border-bottom:1px solid var(--md3-rule);background:rgba(0,0,0,.32)}
+}
+@media(max-width:760px){
+ .vhead .vbrand b::after{content:'3.0 DEV';display:block;white-space:nowrap;word-spacing:normal;letter-spacing:.04em;font:700 9px/1.4 var(--mono);color:var(--acc);opacity:.9}
+ #vPanel #p-quick .pc{padding:10px 10px 10px 37px;min-height:0}
+ #vPanel #p-quick .pc::before{inset-inline-start:8px;top:11px;font-size:10px}
+ #vTr{gap:6px;border-inline-start-width:2px}
+ #vTr .vtime{padding:4px 3px;min-width:60px;font-size:13px}
+}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -6028,7 +6081,7 @@ window.mdID3=function(title){
  const LSg=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem('mdv2-'+k,v)}catch(e){}};
  function list(){return NEWS.map(([v,d,it],i)=>`<details class="mdNews"${i?'':' open'}><summary><b>v${v}</b> <span>${d}</span></summary><ul>${it.map(x=>`<li>${KL(x[0],x[1])}</li>`).join('')}</ul></details>`).join('')}
  const add=()=>{const b=document.getElementById('vBuild');if(!b||document.getElementById('vNews'))return;b.textContent='v'+VER;
-  document.querySelectorAll('.vbrand .vbadge').forEach(e=>e.textContent='v'+VER);
+  document.querySelectorAll('.vbrand .vbadge').forEach(e=>e.textContent='3.0 DEV');
   const row=b.closest('.vrow');const r=document.createElement('div');r.id='vNews';r.className='vrow vrow-news';
   r.innerHTML=`<div style="width:100%"><b>${KL('업데이트 내역','What\'s new')}</b>${list()}</div>`;row.after(r)};
  setTimeout(add,1400);
@@ -8528,7 +8581,7 @@ window.mdCity3D=function(host,opt){opt=opt||{};const G=window.MDGL,T=G.THREE,lit
   <div class="tt-main"><div class="tt-logo"><span class="tt-l1">PROJECT</span><span class="tt-l2" data-t="MELTDOWN">MELTDOWN</span></div><div class="tt-sub">멜트다운 사운드 신시사이저</div>
    <div class="tt-load"><div class="tl-hd"><b>BOOT.SYS</b><span class="tl-sp"><i></i></span><span class="tl-pc">000</span><small>%</small></div><div class="tt-lbar"></div><div class="tl-log"></div><span class="tt-ltx">SYSTEM LOADING</span></div>
    <nav class="tt-menu"><button data-a="start">시작</button><button data-a="opt">옵션</button><button data-a="quit">종료</button></nav></div>
-  <div class="tt-foot"><span>v2.4 · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
+  <div class="tt-foot"><span>3.0 DEV · KARLY &amp; ELLI WORKSHOP</span><span class="tt-hint">↑↓ 선택 · Enter 확인</span></div>
   <div class="tt-opt" hidden><div class="tt-win"><div class="tt-bar"><b>OPTIONS.SYS</b><span>옵션</span><button class="tt-x" data-a="back" aria-label="뒤로">×</button></div>
    <div class="tt-tabs"><button data-tab="gen">일반</button><button data-tab="gfx">그래픽</button><button data-tab="snd">소리</button><button data-tab="info">정보</button></div><div class="tt-body"></div>
    <div class="tt-wfoot"><button class="tt-back" data-a="back">‹ 뒤로</button><span class="tt-hint">Esc 뒤로 · ←→ 탭</span></div></div></div>

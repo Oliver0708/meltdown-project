@@ -36,12 +36,14 @@ state='play';scene.updateMatrixWorld(true);
  assert.equal(Object.keys(air14.profiles).length,8);
  gfx=graphicsPrefs(quality.high);torchOn=true;torchLv=1;
  for(const zone of Object.keys(air14.profiles)){
-  RG.cur=zone;air14.update(1,1/60,2.5);
-  assert(Number.isFinite(scene.fog.density));assert(air14.haze.visible)
+  RG.cur=zone;air14.update(1,10);
+  assert(Math.abs(scene.fog.density-air14.profiles[zone][2])<.000001);
+  assert(ceiling14.color.distanceTo?ceiling14.color.distanceTo(air14.profiles[zone][0])<.01:Math.abs(ceiling14.color.r-air14.profiles[zone][0].r)<.001);
  }
- assert(air14.cloud.geometry.drawRange.count<=420)
- torchOn=false;air14.update(1,.02,2.5);assert(!air14.haze.visible&&!air14.cloud.visible)
- torchOn=true;gfx=graphicsPrefs(quality.low);air14.update(1,.02,2.5);assert(!air14.haze.visible&&!air14.cloud.visible)
+ const noForeground=()=>assert(!cam.children.some(o=>o.isPoints||o.isSprite));
+ noForeground();
+ torchOn=false;air14.update(1,.02);noForeground();
+ torchOn=true;gfx=graphicsPrefs(quality.low);air14.update(1,.02);noForeground();
  gfx=graphicsPrefs(quality.high);RG.cur=prevZone;
  const [x,y,z]=R13.pud.find(q=>Math.hypot(q[0]-P.x,q[2]-P.z)<11)||R13.pud[0]
  const pos=[P.x,P.z];P.x=x;P.z=z;

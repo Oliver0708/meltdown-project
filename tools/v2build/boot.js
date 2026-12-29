@@ -251,6 +251,28 @@ async function dots(n,ms){for(let i=0;i<n;i++){if(!booting)return;buf+='.';draw(
 async function typeHuman(txt,typo){if(window.mdTr){const t2=window.mdTr(txt);if(t2!==txt){txt=t2;typo=null}}let i=0;while(i<txt.length){if(!booting)return;
   if(typo&&i===typo[0]){for(const c of typo[1]){buf+=escH(c);draw();S_.key();await sleep(40+Math.random()*30)}await sleep(260);for(let k=0;k<typo[1].length;k++){buf=buf.slice(0,-1);draw();S_.key();await sleep(70)}await sleep(120);typo=null}
   const c=txt[i++];buf+=escH(c);draw();S_.key();await sleep(c===' '||c==='/'?150+Math.random()*140:28+Math.random()*45)}}
+// 3.0 boot telemetry: presentation follows the existing scripted milestones, not a second timer.
+let bootHudObserver=null,bootHudFrame=0;
+const BOOT_HUD_STAGES=['BIOS / MEMORY','DEVICE SCAN','COMMAND INPUT','FORMULA ENGINE','SYSTEM CHECK','IGNITION'];
+function bootHud(stage,detail='',progress=0,warning=false){
+ const crt=$('crt'),term=$('term');if(!crt||!term)return;
+ let hud=crt.querySelector('.md3-boot-hud');
+ if(stage<0){bootHudObserver?.disconnect();bootHudObserver=null;if(bootHudFrame)cancelAnimationFrame(bootHudFrame);bootHudFrame=0;crt.classList.remove('md3-boot');hud?.remove();return}
+ if(!hud){
+  hud=document.createElement('aside');hud.className='md3-boot-hud';hud.setAttribute('aria-hidden','true');
+  hud.innerHTML='<div class="mbh-head"><span>CORE-13 / SERVICE CONSOLE</span><b>MD 3.0 DEV</b></div><div class="mbh-stage"><span class="mbh-num"></span><b class="mbh-name"></b><small class="mbh-detail"></small></div><div class="mbh-track"><i></i></div><div class="mbh-steps">'+BOOT_HUD_STAGES.map((s,i)=>'<span><i></i><small>'+String(i+1).padStart(2,'0')+' '+s+'</small></span>').join('')+'</div>';
+  crt.appendChild(hud);crt.classList.add('md3-boot');
+  bootHudObserver=new MutationObserver(()=>{if(!bootHudFrame)bootHudFrame=requestAnimationFrame(()=>{bootHudFrame=0;term.scrollTop=term.scrollHeight})});
+  bootHudObserver.observe(term,{childList:true,subtree:true});
+ }
+ const name=BOOT_HUD_STAGES[stage];
+ hud.querySelector('.mbh-num').textContent=String(stage+1).padStart(2,'0')+' / 06';
+ hud.querySelector('.mbh-name').textContent=name;
+ hud.querySelector('.mbh-detail').textContent=detail;
+ hud.classList.toggle('caution',warning);
+ hud.style.setProperty('--boot-value',Math.min(1,Math.max(0,progress)));
+ hud.querySelectorAll('.mbh-steps span').forEach((e,i)=>{e.classList.toggle('done',i<stage);e.classList.toggle('active',i===stage)});
+}
 async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_.power();
  const full=CINE_ON&&LS.get('cine')!=='1';INTRO_P=0;const mus=powered==='snd'&&idleIntroStart(full),T0=performance.now()/1000+.06,BT=4*60/88;
  const at=b=>mus?IDLE.t0+b*BT:null,live=()=>mus&&IDLE.ac&&IDLE.ac.state==='running',waitAt=async b=>{if(!booting)return;const ms=live()?(IDLE.t0+b*BT-IDLE.ac.currentTime)*1000:(T0+b*BT-performance.now()/1000)*1000;if(ms>0)await sleep(ms)};
@@ -260,42 +282,42 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
  if(full){await prologue(waitAt,mus,nowBar);if(!booting)return}
  LS.set('cine','1');const opn=LS.get('op');
  // ── 0: 커서만 깜빡이다가, 깜빡하며 BIOS가 뜸
- buf='';draw();await sleep(650);if(!booting)return;
+ bootHud(0,'POST / STANDBY');buf='';draw();await sleep(650);if(!booting)return;
  crt.classList.add('flick');setTimeout(()=>crt.classList.remove('flick'),420);
  buf='<span class="hi">PROJECT MELTDOWN BIOS v2.0</span>   (C) 2026 elio_pm\n';draw();S_.tick();await sleep(160);
  buf+='Reactor Control Unit · Discord: elio_pm\n'+(opn?`Operator : <span class="am">${escH(opn)}</span>\n`:'')+'\n';draw();S_.tick();
  // ── 1: 메모리 검사 — 점점 빨라짐
- if(!await W(1))return;buf+='Memory Test : ';draw();{const base=buf;let k=0,d=120;while(k<65536){if(!booting)return;k=Math.min(65536,k+4096);buf=base+`${String(k).padStart(5)}K`;draw();S_.tick();await sleep(d);d=Math.max(12,d*.74)}}
+ if(!await W(1))return;bootHud(0,'MEMORY TEST');buf+='Memory Test : ';draw();{const base=buf;let k=0,d=120;while(k<65536){if(!booting)return;k=Math.min(65536,k+4096);buf=base+`${String(k).padStart(5)}K`;bootHud(0,"MEMORY TEST",k/65536);draw();S_.tick();await sleep(d);d=Math.max(12,d*.74)}}
  buf+=' <span class="ok">OK</span>\n';draw();S_.ok();
  // ── 1.6: 드라이브는 금방, 센서는 하나가 응답 없음 → 재시도
- if(!await W(1.6))return;{let b0=buf+'Detecting Primary Drive ...... ';S_.seek();await spin(b0,420);buf=b0+'<span class="ok">CORE-DISK 13F</span>\n';draw();
-  b0=buf+'Detecting Neutron Sensors .... ';S_.seek();await spin(b0,650);if(!booting)return;buf=b0+'<span class="warn">3 found</span>\n';draw();S_.bad();shakeCrt(1);
+ if(!await W(1.6))return;bootHud(1,'DRIVE / SENSOR BUS');{let b0=buf+'Detecting Primary Drive ...... ';S_.seek();await spin(b0,420);buf=b0+'<span class="ok">CORE-DISK 13F</span>\n';draw();
+  b0=buf+'Detecting Neutron Sensors .... ';S_.seek();await spin(b0,650);if(!booting)return;bootHud(1,'SENSOR 04 / RETRY',.72,true);buf=b0+'<span class="warn">3 found</span>\n';draw();S_.bad();shakeCrt(1);
   await sleep(240);buf+='<span class="warn s4">  ! SENSOR #4 응답 없음</span>\n';draw();S_.bad();
   await sleep(380);buf+='  재시도 1/3 ';draw();await dots(3,210);buf+=' <span class="warn">실패</span>\n';draw();S_.bad();
   await sleep(160);buf+='  재시도 2/3 ';draw();await dots(3,110);const b1=buf;await spin(b1,Math.max(120,(INTRO_P+2.96-nowBar())*BT*1000))}
- if(!await W(3))return;buf+=' <span class="ok">연결됨 · 4 found</span>\n\n';draw();S_.ok();setTimeout(()=>S_.beep(),90);
+ if(!await W(3))return;bootHud(2,'INPUT READY',.15);buf+=' <span class="ok">연결됨 · 4 found</span>\n\n';draw();S_.ok();setTimeout(()=>S_.beep(),90);
  // ── 3: 망설이다가 직접 입력 (오타 한 번)
  if(mus)idleStage(3);buf+='C:\\&gt; ';draw();await sleep(620);if(!booting)return;
- await typeHuman('MELTDOWN.EXE /core /formulas=13',[4,'DWO']);buf+='\n';draw();S_.key();
+ await typeHuman('MELTDOWN.EXE /core /formulas=13',[4,'DWO']);if(!booting)return;bootHud(2,'COMMAND ACCEPTED',1);buf+='\n';draw();S_.key();
  // ── 4: 수식 엔진 적재 — 들쭉날쭉, 73%에서 멈칫, 화면 전압 강하
- if(!await W(4))return;if(mus)idleStage(4);{const pb=buf+'Loading formula engine  [',t0=performance.now(),dur=(INTRO_P+4.94-nowBar())*BT*1000;
+ if(!await W(4))return;bootHud(3,'LOADING 13 MODULES');if(mus)idleStage(4);{const pb=buf+'Loading formula engine  [',t0=performance.now(),dur=(INTRO_P+4.94-nowBar())*BT*1000;
   const KF=[[0,0],[.1,31],[.18,34],[.3,36],[.42,61],[.52,73],[.8,73],[.84,76],[1,100]];let lst='',got=0,stall=false;S_.whirr(1.2);
   while(true){if(!booting)return;const f=dur>0?Math.max(0,Math.min(1,(performance.now()-t0)/dur)):1;let p=100;for(let i=1;i<KF.length;i++)if(f<=KF[i][0]){const a=KF[i-1],b=KF[i];p=a[1]+(b[1]-a[1])*(f-a[0])/(b[0]-a[0]);break}p=Math.max(0,Math.min(100,Math.floor(p)));
    const st=f>.52&&f<.8;if(st&&!stall){stall=true;crt.classList.add('brown');S_.bad()}if(!st&&stall){stall=false;crt.classList.remove('brown');S_.whirr(.9)}
    while(got<NF&&p>=(got+1)*100/NF-1){const fq=FEQ[got];lst+=`  <span class="fcol"><span class="dim2">f${String(got+1).padStart(2,'0')}</span> ${escH(fq.n)}</span>${got%2?'\n':''}`;got++;S_.tick()}
-   const blink=st&&Math.floor(performance.now()/180)%2;buf=pb+'#'.repeat(p/5|0)+'.'.repeat(20-(p/5|0))+`] ${blink?'   ':String(p).padStart(3)}%\n`+lst;draw(false);if(f>=1)break;await sleep(40)}
+   bootHud(3,st?'BUS / WAIT':'MODULE '+got+' / 13',p/100,st);const blink=st&&Math.floor(performance.now()/180)%2;buf=pb+'#'.repeat(p/5|0)+'.'.repeat(20-(p/5|0))+`] ${blink?'   ':String(p).padStart(3)}%\n`+lst;draw(false);if(f>=1)break;await sleep(40)}
   buf+=(got%2?'\n':'')+'\n';draw()}
  // ── 5: 시스템 점검 — 앞은 빠르게, 뒤는 무겁게
- if(!await W(5))return;{const L=[['  노심 냉각 시스템 ........ ','[ OK ]','ok',3,70],['  중성자속 센서 .......... ','[ OK ]','ok',3,70],['  제어봉 구동 장치 ',null,'ok',0,0],['  수식 엔진 13/13 ........ ','[ LOADED ]','ok',3,260],['  경보 시스템 ............ ','[ ARMED ]','warn',4,0]];
+ if(!await W(5))return;bootHud(4,'INTEGRITY CHECK',.15);{const L=[['  노심 냉각 시스템 ........ ','[ OK ]','ok',3,70],['  중성자속 센서 .......... ','[ OK ]','ok',3,70],['  제어봉 구동 장치 ',null,'ok',0,0],['  수식 엔진 13/13 ........ ','[ LOADED ]','ok',3,260],['  경보 시스템 ............ ','[ ARMED ]','warn',4,0]];
   for(const [a2,b2,c2,sp,gap] of L){if(!booting)return;if(!b2){buf+=a2;draw();await dots(8,55);buf+=' <span class="ok">[ OK ]</span>\n';draw();S_.ok();await sleep(90);continue}
    await typeFast(a2,sp);if(c2==='warn')await sleep(380);buf+=`<span class="${c2}">${b2}</span>\n`;draw();if(c2==='warn'){S_.armed();shakeCrt(1)}else S_.ok();await sleep(gap)}}
  // ── 5.6: 점화 승인 — 사용자가 직접 (Y · Enter · 화면 터치), 없으면 잠시 뒤 자동 승인
- if(!await W(5.6))return;buf+='\n<span class="am">노심 점화를 승인하시겠습니까?</span>  <span class="dim2">Y · Enter · 화면 터치</span>\n[Y/N] ';draw();S_.beep();
+ if(!await W(5.6))return;bootHud(4,'OPERATOR CONFIRM',.9,true);buf+='\n<span class="am">노심 점화를 승인하시겠습니까?</span>  <span class="dim2">Y · Enter · 화면 터치</span>\n[Y/N] ';draw();S_.beep();
  const how=await new Promise(res=>{apRes=res;crt.classList.add('ask');T.push(setTimeout(()=>approve('auto'),1.55*BT*1000))});crt.classList.remove('ask');if(!booting)return;
- if(how==='auto'){buf+='<span class="dim2">— 응답 없음 · 자동 승인</span>\n';S_.tick()}else{buf+='<span class="hi">Y</span>\n';S_.key();S_.ok()}draw();
+ bootHud(5,'IGNITION / READY',1,true);if(how==='auto'){buf+='<span class="dim2">— 응답 없음 · 자동 승인</span>\n';S_.tick()}else{buf+='<span class="hi">Y</span>\n';S_.key();S_.ok()}draw();
  {const D=Math.max(0,Math.ceil(nowBar()+.3-6));if(D){INTRO_P+=D;if(mus){IDLE.off=INTRO_P;IDLE.gapA=(INTRO_P+7)*16+12;IDLE.gapB=(INTRO_P+8)*16}}}
  // ── 6: 점화 시퀀스 — 수치 폭주, 경고가 점점 빨리 쏟아짐
- if(!await W(6))return;if(mus)idleStage(5);const head=buf.split('\n').slice(-3).join('\n');buf=head+'\n<span class="am">노심 점화 시퀀스 개시 ▶</span>\n\n';draw();S_.armed();crt.style.setProperty('--heat',.15);
+ if(!await W(6))return;bootHud(-1);if(mus)idleStage(5);const head=buf.split('\n').slice(-3).join('\n');buf=head+'\n<span class="am">노심 점화 시퀀스 개시 ▶</span>\n\n';draw();S_.armed();crt.style.setProperty('--heat',.15);
  {const WARN=['출력 급상승','냉각수 압력 저하','제어봉 한계 접근','중성자속 임계 초과','노심 온도 경고','차폐 전압 불안정'],tr_=window.mdTr||(x=>x),term=$('term');
   // 단말기 자체가 과부하로 망가져 감: 큰 글씨 · 아스키 막대 · 썩어 가는 글자 · 쓰레기 문자 홍수 · 세 박자에 화면이 짓눌려 꺼짐
   crt.classList.add('ig');const top=`<span class="am">${escH(tr_('노심 점화 시퀀스 개시 ▶'))}</span>\n\n`;
@@ -323,7 +345,7 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
   term.style.transform=''}
  // ── 7.75: 한 박자 완전한 정적 (음악도 비어 있음)
  buf='';draw(false);crt.classList.add('blank');crt.classList.remove('ig','ig1','ig2','c1','c2','c3');$('intro').classList.remove('igc');
- await waitAt(INTRO_P+8-1.32/BT);if(!booting)return;S_.ignite();
+ await waitAt(INTRO_P+8-1.32/BT);if(!booting)return;REV.ignited=true;S_.ignite();
  await waitAt(INTRO_P+8);if(!booting)return;crt.classList.remove('blank');crt.style.setProperty('--heat',0);buf='<span class="warn">IGNITION.</span>';draw(false);S_.count(1320);S_.fanOff();if(mus){idleStage(6);idleHit(IDLE.ac.currentTime+.01)}
  crt.classList.add('dim');document.body.classList.remove('sig-on');window.__mdSig=0;const it=$('intro');it.classList.add('lift');fitTitle();if(!fitTitle.on){fitTitle.on=1;addEventListener('resize',()=>{if(!introDone)fitTitle()})}it.classList.add('boom');setTimeout(()=>it.classList.remove('boom'),1600);coreReveal(BT*.5);
  const h=$('ih'),sub=it.querySelector('.ititle .sub2'),subT=sub.textContent;sub.textContent='';
@@ -333,7 +355,68 @@ async function boot(){booting=true;const crt=$('crt');crt.classList.add('on');S_
  await waitAt(INTRO_P+10.25);if(!booting)return;sub.textContent=subT;it.classList.add('s4');$('goB').focus({preventScroll:true})}
 // ---------- 노심 등장: CRT처럼 가로선 → 원 → 레이더가 한 바퀴 돌며 스캔 조립 → 잠김 ----------
 const REV={on:false,t0:0,A:.3,B:1,locked:false,pinged:null,pings:[],mc:null,n:0};
-function coreReveal(total){IGN=1;REV.on=true;REV.t0=performance.now()/1000;REV.B=Math.max(.6,total-REV.A);REV.locked=false;REV.pinged=new Set();REV.pings=[];REV.n=0;shake=.25}
+// Short cues use the audio clock, independent of frame rate.
+function coreScanSound(skipped){
+ if(!AC||!AM||!SND||VOL.intro<=0||REV.silent)return;
+ const t=now0(),end=t+REV.A+REV.B;
+ // Match the clockwise sweep, starting at twelve o'clock. Schedule once on
+ // the audio clock so slow frames cannot bunch several clicks together.
+ const turns=rods.map(o=>((Math.atan2(o.y,o.x)+Math.PI/2)/(2*Math.PI)+1)%1).sort((a,b)=>a-b);
+ if(skipped)tone('square',990,t,.12,.12);
+ let last=t;
+ for(let i=0;i<turns.length;i+=5){
+  const at=Math.max(last+.009,t+REV.A+REV.B*turns[i]);
+  if(at>=end)break;
+  tone('square',2400,at,.008,.09);
+  last=at
+ }
+ tone('square',990,end,.12,.12);
+ tone('square',1320,end+.07,.12,.12)
+}
+function skipIgnition(){
+ if(REV.ignited||REV.silent||!AC||!AM||!SND||VOL.intro<=0)return;
+ REV.ignited=true;
+ // The normal boot schedules all its nodes synchronously. Only attenuate those nodes.
+ const output=AM,ignition=AC.createGain();
+ ignition.gain.value=.16;
+ ignition.connect(output);
+ try{AM=ignition;S_.ignite()}finally{AM=output}
+}
+function stopBootAudio(){
+ if(REV.ignited)return;
+ if(SND&&VOL.intro>0&&(!AC||AC.state==='closed'))aInit();
+ if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
+ if(!AC||!AM)return;
+ S_.fanOff();
+ // Previously scheduled ignition and chime nodes still point to the old gain.
+ const old=AM,t=AC.currentTime;
+ old.gain.cancelScheduledValues(t);
+ old.gain.setValueAtTime(old.gain.value,t);
+ old.gain.linearRampToValueAtTime(0,t+.09);
+ AM=AC.createGain();AM.gain.value=SND ? .55*Math.min(1.5,VOL.intro) : 0;AM.connect(bootLimiter);
+ setTimeout(()=>old.disconnect(),250)
+}
+function coreReveal(total,skipped=false,muted=false){REV.silent=muted||(skipped&&REV.locked);IGN=1;REV.on=true;REV.t0=performance.now()/1000;REV.B=Math.max(.6,total-REV.A);REV.locked=false;REV.pinged=new Set();REV.pings=[];shake=.25;
+ if(!introDone||WP.on)coreScanSound(skipped)
+}
+// Lock the thirteen sectors in step with the existing audio sweep.
+function lockSweep14(g,R,sweep,fade,cs){
+ if(R<35||fade<=0)return;
+ g.save();g.globalCompositeOperation='source-over';
+ const gap=Math.PI*2/13;
+ for(let i=0;i<13;i++){
+  const angle=i*gap,p=Math.max(0,Math.min(1,(sweep-angle)/gap)),snap=1-(1-p)**3;
+  g.save();g.rotate(angle+gap*.5);g.translate(0,-R*(1.145+.055*(1-snap)));
+  g.globalAlpha=fade*(.28+.7*snap);
+  g.fillStyle='#081412';g.fillRect(-R*.081,-R*.031,R*.162,R*.062);
+  g.strokeStyle='rgba('+cs+',.55)';g.lineWidth=1;g.strokeRect(-R*.081,-R*.031,R*.162,R*.062);
+  g.fillStyle=i===12?'#f1bb72':'rgb('+cs+')';
+  g.fillRect(-R*.066,-R*.011,R*.132*snap,R*.022);
+  if(R>108){g.font=Math.max(9,R*.058)+'px monospace';g.textAlign='center';g.fillText(String(i+1).padStart(2,'0'),0,-R*.055)}
+  g.restore()
+ }
+ g.restore()
+}
 function revealFx(g,cx,cy,R,now){const t=now-REV.t0,A=REV.A,B=REV.B,a0=-Math.PI/2,cs=heatCol(heat).join(',');
  if(t>A+B+.9){REV.on=false;if(REV.mc){REV.mc.width=0;REV.mc.height=0;REV.mc=null}return}
  if(!REV.mc)REV.mc=document.createElement('canvas');const mc=REV.mc;if(mc.width!==g.canvas.width||mc.height!==g.canvas.height){mc.width=g.canvas.width;mc.height=g.canvas.height}
@@ -345,12 +428,13 @@ function revealFx(g,cx,cy,R,now){const t=now-REV.t0,A=REV.A,B=REV.B,a0=-Math.PI/
  else{m.fillRect(0,0,W,H)}
  g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(mc,0,0);g.restore();
  g.save();g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='lighter';g.translate(cx,cy);
+ if(t>=A)lockSweep14(g,R,Math.min(Math.PI*2,(t-A)/B*Math.PI*2),Math.max(0,1-Math.max(0,t-A-B)/.75),cs);
  if(edge&&edge.rx!=null){g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=2;g.shadowColor=`rgb(${cs})`;g.shadowBlur=18;g.beginPath();g.ellipse(0,0,Math.max(1,edge.rx),edge.ry,0,0,6.283);g.stroke();g.shadowBlur=0;
   const fw=Math.max(W,H)*.6,lf=g.createLinearGradient(-fw,0,fw,0);lf.addColorStop(0,`rgba(${cs},0)`);lf.addColorStop(.5,'rgba(255,255,255,.7)');lf.addColorStop(1,`rgba(${cs},0)`);g.fillStyle=lf;g.fillRect(-fw,-2,fw*2,4)}
  if(edge&&edge.s!=null){const a=a0+edge.s,L=R*1.7,bg=g.createLinearGradient(0,0,Math.cos(a)*L,Math.sin(a)*L);bg.addColorStop(0,'rgba(255,255,255,.95)');bg.addColorStop(1,`rgba(${cs},0)`);g.strokeStyle=bg;g.lineWidth=3;g.shadowColor=`rgb(${cs})`;g.shadowBlur=16;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*L,Math.sin(a)*L);g.stroke();g.shadowBlur=0;
-  rods.forEach((o,i)=>{if(REV.pinged.has(i))return;const an=((Math.atan2(o.y,o.x)-a0)%6.283+6.283)%6.283;if(an<=edge.s){REV.pinged.add(i);REV.pings.push({x:o.x*R,y:o.y*R,l:1,c:o.ctl});if(REV.n++%5===0)S_.tick()}})}
- REV.pings=REV.pings.filter(p=>{p.l-=.045;const rr=R*.062*(1+(1-p.l)*1.6);g.strokeStyle=p.c?`rgba(255,190,90,${p.l})`:`rgba(255,255,255,${p.l})`;g.lineWidth=1.6;g.beginPath();g.arc(p.x,p.y,rr,0,6.283);g.stroke();g.fillStyle=`rgba(${cs},${p.l*.35})`;g.fill();return p.l>0});
- if(t>=A+B&&!REV.locked){REV.locked=true;if(WP.on){kick=.55;ring(1);shake=.12;flash=.06}else{kick=1;ring(1);ring();shake=.45;flash=.3}S_.count(990);setTimeout(()=>S_.count(1320),70)}
+  rods.forEach((o,i)=>{if(REV.pinged.has(i))return;const an=((Math.atan2(o.y,o.x)-a0)%6.283+6.283)%6.283;if(an<=edge.s){REV.pinged.add(i);REV.pings.push({x:o.x*R,y:o.y*R,l:1,born:now,c:o.ctl});}})}
+ REV.pings=REV.pings.filter(p=>{p.l=1-(now-p.born)/.37;const rr=R*.062*(1+(1-p.l)*1.6);g.strokeStyle=p.c?`rgba(255,190,90,${p.l})`:`rgba(255,255,255,${p.l})`;g.lineWidth=1.6;g.beginPath();g.arc(p.x,p.y,rr,0,6.283);g.stroke();g.fillStyle=`rgba(${cs},${p.l*.35})`;g.fill();return p.l>0});
+ if(t>=A+B&&!REV.locked){REV.locked=true;if(WP.on){kick=.55;ring(1);shake=.12;flash=.06}else{kick=1;ring(1);ring();shake=.45;flash=.3}}
  if(REV.locked){const p=Math.min(1,(t-A-B)/.6);g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.lineWidth=3*(1-p)+1;g.beginPath();g.arc(0,0,R*(1.06+p*.9),0,6.283);g.stroke()}
  g.restore()}
 // ---------- 타이틀 해독: 빛줄기가 지나가며 기호가 찍히고, 하나씩 제자리를 찾아 박힘 ----------
@@ -379,8 +463,8 @@ function fitTitle(){const tt=document.querySelector('#intro .ititle');if(!tt)ret
 // ---------- 건너뛰기: 본편으로 바로 가지 않고, 노심과 SYSTEM START가 있는 마지막 화면으로 ----------
 window.mdJumpTitle=function(){const it=$('intro');if(!it||introDone||it.classList.contains('s4'))return;
  try{window.__mdWalkStop&&window.__mdWalkStop()}catch(e){}
- booting=false;try{T.forEach(clearTimeout)}catch(e){}try{idleIntroEnd()}catch(e){}
- if(!powered)powered='mute';const pw=$('pwr');pw&&pw.classList.add('gone');
+ booting=false;bootHud(-1);try{T.forEach(clearTimeout)}catch(e){}try{idleIntroEnd()}catch(e){}
+ const silentBoot=powered==='mute';if(!powered)powered='mute';const pw=$('pwr');pw&&pw.classList.add('gone');
  ['arcSub','opBox'].forEach(id=>{const e=$(id);e&&e.classList.remove('on')});
  const crt=$('crt');crt.classList.remove('ig','ig1','ig2','c1','c2','c3','blank','brown','ask','sh1','sh2','off');crt.classList.add('on','dim');buf='';try{draw(false)}catch(e){}
  try{const tm=$('term');tm.style.transform='';const bg=$('crtBg'),g=bg&&bg.getContext('2d');g&&g.clearRect(0,0,bg.width,bg.height)}catch(e){}
@@ -388,5 +472,8 @@ window.mdJumpTitle=function(){const it=$('intro');if(!it||introDone||it.classLis
  const h=$('ih');h.classList.remove('slice');h.querySelectorAll('.dbeam,.dflare').forEach(e=>e.remove());
  h.querySelectorAll('.ch').forEach(c=>{if(c.dataset.o)c.textContent=c.dataset.o;c.classList.remove('dz','hot','nr','sp','dw','lk');c.classList.add('in');c.style.width='';c.style.textAlign=''});
  it.classList.remove('igc','boom');it.classList.add('lift','s2','s3','s4');fitTitle();
- try{coreReveal(.9)}catch(e){IGN=1}try{S_.count(990)}catch(e){}
+ try{if(!silentBoot)stopBootAudio()}catch(e){}
+ try{idleTitle()}catch(e){console.warn('Idle music',e)}
+ try{if(!REV.on&&!REV.locked)coreReveal(.9,true,silentBoot)}catch(e){IGN=1}
+ try{if(!silentBoot)skipIgnition()}catch(e){console.warn('Core ignition',e)}
  setTimeout(()=>{try{$('goB').focus({preventScroll:true})}catch(e){}},60)};

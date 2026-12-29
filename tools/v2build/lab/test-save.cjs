@@ -61,3 +61,14 @@ if(process.argv.includes('--zones')){
   `)
  }
 }
+
+run(require,__dirname,disk,`
+ yaw=0;pitch=0;buildNav();zoneInit();state='play';active11=true;regSet('top',true);
+ target=FIELD3.find(o=>o.zone==='top');interact();closeRead();assert(persist11());
+ const d=disk.read().data;assert(d.archive.includes(target.id));assert(!d.read.some(k=>k.startsWith('FD')))
+`)
+run(require,__dirname,disk,`
+ yaw=0;pitch=0;buildNav();zoneInit();state='play';
+ const field=FIELD3.find(o=>o.zone==='top');assert(field.read);assert(bookFound().includes(field));assert(!clueAll().includes(field));
+ console.log('PASS optional observation persists across restart without changing required progress');
+`)

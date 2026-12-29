@@ -5177,6 +5177,79 @@ function eastTick(t,dt){const E5=EAST.E5,E6=EAST.E6;
  if(ev.slumpT){const k=clamp((t-ev.slumpT)/1.8,0,1),e=k*k*(3-2*k);ent.rotation.x=-e*.5;ent.position.y=platY(ent.position.x,ent.position.z)-e*.55}}
 
 // ───────── 상호작용
+// ---------- 3.0 exploration: optional field observations ----------
+// These are archive discoveries, never part of clueAll() or a door/ending condition.
+const FIELD3=[];
+const field3Data=[
+ ['top',41.25,128.5,'퇴근표의 빈 칸','벽에 매달린 오래된 퇴근표. 모든 칸에 빗물 같은 얼룩이 남아 있는데 마지막 칸만 깨끗하다. 누군가 지운 것이 아니라, 처음부터 아무것도 적지 않은 듯하다.','돌아오는 사람을 위해 남겨 둔 자리일까?','Blank space on the clock-out sheet','An old clock-out sheet hangs on the wall. Every box is water-stained except the last. It looks as though nothing was ever written there.','Perhaps it was left for someone returning.','退勤表の空欄','壁に古い退勤表が掛かっている。最後の欄だけは水染みがない。最初から何も書かれなかったようだ。','戻る誰かのための空欄だろうか。'],
+ ['maze',41.25,99,'정비 통로의 연필 자국','회색 벽에 짧은 선이 겹쳐 있다. 처음엔 높이가 제각각이지만 통로 안쪽으로 갈수록 바닥 가까이 내려간다. 마지막 선은 손끝으로 문질러 번져 있다.','길을 표시하려던 흔적인가, 기다린 시간을 세던 흔적인가.','Pencil marks in the passage','Short pencil strokes overlap on the grey wall. Further down the passage they sink toward the floor. The last mark has been rubbed away by a fingertip.','A route marker, or a way to count the waiting?','通路の鉛筆跡','灰色の壁に短い線が重なる。奥に行くほど床に近づき、最後の線は指でこすれている。','道しるべか、待った時間の記録か。'],
+ ['lab',17.5,43,'작업실의 작은 표식','칠이 벗겨진 표찰 아래로 웃는 얼굴 하나가 그려져 있다. 오래된 먼지 사이로 연필의 선만 희미하게 남았다. 그 옆에는 손톱으로 한 번 긁은 흔적이 있다.','여기에도 잠깐은 일상의 순간이 있었을 것이다.','A small workshop mark','Beneath the chipped plate is a little smiling face. Its pencil lines remain faintly visible through the dust, with a single fingernail scratch beside them.','There must have been ordinary moments here, too.','作業室の小さな印','塗装が剥がれた札の下に小さな笑顔が描かれている。埃の中に鉛筆の線と爪の跡が残っている。','ここにも日常の時間があったはずだ。'],
+ ['e5',72.5,53,'물때가 닿지 않은 자리','벽에는 물이 지나간 높이가 남아 있다. 손바닥만 한 네모난 부분만 물때가 없다. 떼어 낸 표지판의 윤곽 같지만 고정 나사는 보이지 않는다.','누군가 물이 차오르기 전에 이곳의 표식을 떼었다.','A place the water missed','A waterline stains the wall, except for a palm-sized rectangle. It resembles the outline of a removed sign, but no screws remain.','Someone removed the marker before the water rose.','水が届かなかった場所','壁に水位の跡があるが、手のひらほどの四角だけ染みがない。外された札のようだがねじはない。','水が上がる前に誰かが印を外した。'],
+ ['e6',82.5,71,'그을음 위의 손자국','그을린 벽에 다섯 손가락의 윤곽이 밝게 남아 있다. 아래로 누군가 벽을 짚고 걸었는지 희미한 자국이 끊겨 이어진다.','이곳에 불이 꺼졌던 밤, 누군가는 벽을 따라 걸었다.','A handprint in the soot','Five pale fingerprints stand out against the soot. Fainter smudges trail along the wall, as though someone felt their way through the dark.','Someone walked by touch the night the lights went out.','煤の上の手形','煤の壁に五本の指の形が明るく残っている。壁に沿って薄い跡が続く。','灯りが消えた夜、誰かは壁を頼りに歩いた。'],
+ ['b2',111.2,55,'이름이 지워진 명찰','낡은 명찰에 이름을 지운 흔적이 여러 겹 남아 있다. 뒷부분에는 아주 작게 동그라미 하나가 그려져 있다. 다른 문양이나 번호는 없다.','어느 근무자의 물건인지 이제는 알 수 없다.','A nametag without a name','An old badge bears several layers of erased writing. A tiny circle is drawn on the back. There are no other symbols or numbers.','There is no way to know who wore it.','名前の消えた名札','古い名札に何度も文字を消した跡がある。裏には小さな丸だけが描かれている。','誰のものだったのか分からない。'],
+ ['b3',111.2,90,'보관실의 종이별','벽 틈에 접힌 작은 종이별이 끼워져 있다. 모서리가 눌리고 변색됐지만 종이를 펼치지 않은 채 간직했던 흔적이 남아 있다.','누군가는 이곳에서도 작은 것을 소중히 여겼다.','Paper star in the archive','A tiny folded paper star is tucked into a crack. Its corners are crushed and faded, but someone kept it folded all this time.','Even here, someone treasured a small thing.','保管室の紙の星','壁の隙間に小さな紙の星が挟まっている。角はつぶれて色あせているが、折ったまま大切にされたようだ。','ここでも誰かは小さなものを大切にした。'],
+ ['e7',82.5,88.5,'관측실의 마지막 낙서','벽의 낡은 표식 옆에 작은 글씨가 있다. “언젠가 조용해지겠지.” 누가 어떤 뜻으로 적었는지는 알 수 없다.','정답이나 명령이 아닌, 그냥 한 사람의 말.','The last scribble','Beside an old wall marker someone wrote, “Someday it will be quiet.” There is no way to know who wrote it, or what they meant.','Not an answer or an order. Just someone’s words.','観測室の最後の落書き','古い印の隣に「いつか静かになる」と小さく書かれている。誰がどんな意味で書いたかは分からない。','答えでも命令でもなく、ただ一人の言葉。']
+];
+const field3Tr=(ko,en,ja)=>{docs16[ko]=[en,ja];return ko};
+field3Tr('현장 관찰','Field observations','現場観察');
+field3Tr('선택 관찰 · 메인 단서와 별도','Optional observations · separate from main clues','任意の観察・主要手掛かりとは別');
+field3Tr('살펴보기','Inspect','調べる');
+field3Tr('현장 관찰을 수첩에 기록했다','Field observation added to notebook','現場観察を手帳に記録した');
+field3Tr('현장 관찰 8/8 · 모든 흔적을 찾았다','Field observations 8/8 · all traces found','現場観察 8/8・すべての痕跡を発見した');
+for(let i=0;i<=8;i++)field3Tr('현장 관찰  '+i+'/8','Field observations  '+i+'/8','現場観察  '+i+'/8');
+function field3Read(it){
+ if(state!=='play'||caught||ended||hidden||RG.load||auto||reading)return;
+ blip(180);reading=it;$('read').classList.add('record');
+ $('rt').textContent=it.title;$('rx').textContent=it.text;bImg('rimg',null);
+ $('rh').textContent='선택 관찰 · 메인 단서와 별도';$('read').style.display='flex';$('read').querySelector('.p').scrollTop=0;
+ if(!archive11.has(it.id)){archive11.add(it.id);it.read=true;it.foundT=now();it.newB=1;bToast(FIELD3.every(o=>archive11.has(o.id))?'현장 관찰 8/8 · 모든 흔적을 찾았다':'현장 관찰을 수첩에 기록했다')}
+}
+function field3Build(){
+ const occupied=[...items,...PIECES,...NOTES,...EAST.items,...BX.acts,...(WING.hides||[]),lockItem,consoleItem,bLock].filter(it=>it&&it.pos);
+ const blocked=(x,z)=>[-.32,.32].some(dx=>[-.32,.32].some(dz=>solidP(x+dx,z+dz)))||OB.some(o=>x>o[0]-.38&&x<o[2]+.38&&z>o[1]-.38&&z<o[3]+.38);
+ // Eight different worn props share one texture atlas: discover an actual scene detail, not a collectible icon.
+ const tex=ctex(512,256,(g,w,h)=>{
+  const line=(x,y,u,v,color,th=1.5)=>{g.strokeStyle=color;g.lineWidth=th;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()};
+  const paper=(x,y,ww,hh)=>{g.fillStyle='#b8b298';g.fillRect(x,y,ww,hh);g.fillStyle='#655d46';g.fillRect(x,y+hh-3,ww,3);for(let i=0;i<22;i++){g.fillStyle='#4d49382c';g.fillRect(x+3+(i*19)%(ww-6),y+3+(i*13)%(hh-6),3+i%5,1)}};
+  for(let i=0;i<8;i++){g.save();g.translate((i%4)*128,(i>>2)*128);g.beginPath();g.rect(3,3,122,122);g.clip();
+   if(i===0){paper(27,14,75,100);g.fillStyle='#534b3c';g.font='bold 11px monospace';g.fillText('SHIFT',42,29);for(let y=40;y<=102;y+=15){line(32,y,96,y,'#5d5749');line(68,y-12,68,y,'#5d5749');if(y<102)line(38,y-5,55,y-7,'#6e5740',2)}}
+   if(i===1){for(let k=0;k<8;k++){const x=22+k*10,y=28+k*7;line(x,y,x+3,y+18,'#2c3028aa',2);line(x+4,y+1,x+7,y+17,'#1a201c88',1)}line(86,96,112,103,'#20271ec0',3)}
+   if(i===2){g.strokeStyle='#312b22bb';g.lineWidth=3;g.beginPath();g.arc(66,64,34,0,Math.PI*2);g.stroke();g.beginPath();g.arc(57,53,2,0,Math.PI*2);g.arc(76,53,2,0,Math.PI*2);g.stroke();g.beginPath();g.arc(65,64,16,.2,2.9);g.stroke();line(101,73,115,85,'#524932',1)}
+   if(i===3){g.fillStyle='#45605260';g.fillRect(26,29,78,58);g.strokeStyle='#a6aa8388';g.lineWidth=5;g.strokeRect(26,29,78,58);line(14,87,114,84,'#b1b39b65',3)}
+   if(i===4){g.fillStyle='#9b92788c';g.beginPath();g.ellipse(65,73,18,23,-.18,0,Math.PI*2);g.fill();for(let k=0;k<5;k++){const x=38+k*12,y=32+Math.abs(k-2)*5;g.beginPath();g.ellipse(x,y+16,4,18,-.35+k*.11,0,Math.PI*2);g.fill()}}
+   if(i===5){paper(23,46,83,42);g.strokeStyle='#5d5e48';g.lineWidth=2;g.strokeRect(26,49,77,36);for(let k=0;k<4;k++)line(33,59+k*5,95-k*4,58+k*5,'#665c46',2);g.beginPath();g.arc(90,76,4,0,Math.PI*2);g.stroke()}
+   if(i===6){g.fillStyle='#c2b9a0';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?19:39;g.lineTo(64+Math.cos(a)*r,63+Math.sin(a)*r)}g.closePath();g.fill();for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5;line(64,63,64+Math.cos(a)*39,63+Math.sin(a)*39,'#8b8269',1.5)}}
+   if(i===7){g.strokeStyle='#332d25cc';g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();for(let j=0;j<9;j++){const x=16+j*10,y=42+k*18+(j%2)*5;g.lineTo(x,y);g.lineTo(x+4,y+3)}g.stroke()}line(26,98,94,95,'#3f3529a0')}
+   g.restore()
+  }
+ });
+ const mat=new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.08,depthWrite:false,roughness:.92,metalness:0,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3});
+ field3Data.forEach((d,i)=>{
+  const [zone,ax,az,title,txt,memo,et,ex,em,jt,jx,jm]=d;
+  const choices=[];
+  for(let r=1;r<ROWS-1;r++)for(let c=1;c<COLS-1;c++){
+   if(!['.',','].includes(MAP[r][c]))continue;
+   const x=c*S,z=r*S;if(REGOF(x,z)!==zone||Math.hypot(x-ax,z-az)>16)continue;
+   for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    if(MAP[r+dr][c+dc]!=='#')continue;
+    const wx=x+dc*(S/2-.075),wz=z+dr*(S/2-.075),sy=floorAt(x,z)+1.38;
+    if(REGOF(wx,wz)!==zone||blocked(x,z)||occupied.some(o=>Math.hypot(o.pos.x-wx,o.pos.z-wz)<1.6))continue;
+    if(OB.some(o=>wx>o[0]-.15&&wx<o[2]+.15&&wz>o[1]-.15&&wz<o[3]+.15))continue;
+    choices.push({x:wx,y:sy,z:wz,rx:x,rz:z,ry:Math.atan2(-dc,-dr),score:Math.hypot(x-ax,z-az)})
+   }
+  }
+  choices.sort((a,b)=>a.score-b.score);const q=choices[0];if(!q)return;
+  const plaque=plane(i===1||i===4||i===7?.58:.38,i===1||i===4||i===7?.58:.38,q.x,q.y,q.z,mat,q.ry);plaque.userData.noCol=1;
+  const uv=plaque.geometry.attributes.uv,tx=(i%4)*128,ty=(i>>2)*128;
+  for(let j=0;j<uv.count;j++)uv.setXY(j,(tx+3+122*uv.getX(j))/512,1-(ty+125-122*uv.getY(j))/256);uv.needsUpdate=true;
+  field3Tr(title,et,jt);field3Tr(txt,ex,jx);field3Tr(memo,em,jm);
+  const verb=title+' 살펴보기';field3Tr(verb,'Inspect '+et,jt+'を調べる');field3Tr('E · '+verb,'E · Inspect '+et,'E · '+jt+'を調べる');
+  const it={id:'FD'+(i+1),name:title,title,text:txt,memo,field3:true,use:true,verb,ab:'살펴보기',read:false,newB:0,zone,stand:[q.rx,q.rz],pos:new T.Vector3(q.x,q.y,q.z),range:2.1,aim:.92,ol:mkOutline([plaque]),fn:field3Read};
+  FIELD3.push(it);occupied.push(it)
+ });
+}
+field3Build();
+
 let target=null;
 // 상호작용 시 벽과 불투명 가구를 검사한다. 외곽선의 원본은 자기 자신이므로 제외한다.
 const sightBins=new Map(),sightInv=new T.Matrix4(),sightA=new T.Vector3(),sightB=new T.Vector3();
@@ -5231,7 +5304,7 @@ function inSight(it){
  return true
 }
 function findTarget(){if(hidden)return hidden;const f=new T.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));let best=null,bd=9;
- for(const it of [...items,...PIECES,...NOTES,...(LOCK.unlocked?[]:[lockItem]),consoleItem,...EAST.items,...(WING.hides||[]),...BX.acts,...(bLock&&!bLock.done?[bLock]:[])]){if(it.console&&ended)continue;if(it.off&&it.off())continue;const d=it.pos.clone().sub(cam.position);const dist=d.length();const control=it.lock||it.console||it.lever||it.valve!==undefined||(it.use&&!it.note&&!it.hide);
+ for(const it of [...items,...PIECES,...NOTES,...(LOCK.unlocked?[]:[lockItem]),consoleItem,...EAST.items,...(WING.hides||[]),...BX.acts,...(bLock&&!bLock.done?[bLock]:[]),...FIELD3]){if(it.console&&ended)continue;if(it.off&&it.off())continue;const d=it.pos.clone().sub(cam.position);const dist=d.length();const control=it.lock||it.console||it.lever||it.valve!==undefined||(it.use&&!it.note&&!it.hide);
   if(dist>(it.range||(control?(touch?2.45:2.28):2.6)))continue;d.normalize();
   const dot=d.dot(f),score=1-dot+.006*dist;
   const aim=control?(dist<1.2?.89:touch?.924:.952):.82;
@@ -5314,6 +5387,7 @@ const entries11={top:[41.25,129.5,0],maze:[41.25,100,0],lab:[17.5,45,0],
  b3:[111.2,90,-Math.PI/2],e7:[82.5,88.5,Math.PI]};
 const disk=window.mdStorage;
 let previous11=disk?.read(),saveTime=previous11?.data?.time||0,archive11=new Set(previous11?.data?.archive||[]);
+FIELD3.forEach(it=>{if(archive11.has(it.id)){it.read=true;it.foundT=0}});
 let stamp11='',next11=0,active11=false,failed11=false;
 function checkpointZone(){
  const z=RG.cur||'top';
@@ -5494,7 +5568,7 @@ function menu11(){
  const archive=$('archive11');
  if(archive11.size){
   archive.hidden=false;archive.querySelector('summary').textContent='수집 기록 보관함 · '+archive11.size;
-  for(const o of clueAll())if(archive11.has(o.id)){
+  for(const o of [...clueAll(),...FIELD3])if(archive11.has(o.id)){
    const entry=document.createElement('details'),label=document.createElement('summary'),body=document.createElement('p');
    label.textContent=o.title||o.name;body.textContent=o.text;entry.append(label,body);archive.appendChild(entry)
   }
@@ -5883,14 +5957,15 @@ function memoOf(it){
  return lines.join('\n\n')
 }
 const BREG=['top','maze','lab','e5','e6','b2','b3','e7'];
-function bookFound(){const o=[POCKET];BREG.forEach(k=>clueAll().filter(i=>i.read&&REGOF(i.pos.x,i.pos.z)===k).sort((a,b)=>(a.foundT||0)-(b.foundT||0)).forEach(i=>o.push(i)));return o}
+function bookFound(){const o=[POCKET];BREG.forEach(k=>clueAll().filter(i=>i.read&&REGOF(i.pos.x,i.pos.z)===k).sort((a,b)=>(a.foundT||0)-(b.foundT||0)).forEach(i=>o.push(i)));FIELD3.filter(i=>i.read).sort((a,b)=>(a.foundT||0)-(b.foundT||0)).forEach(i=>o.push(i));return o}
 function pageSnd0(){if(!AC)return;const t=AC.currentTime,s=noiseSrc(t,.32),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(1800,t);f.frequency.linearRampToValueAtTime(3400,t+.25);f.Q.value=.8;s.connect(f);env(f,t,.06,.07,.24)}
 function bookList(){const bn=$('bn');bn.innerHTML='';const sel=BOOK.sel;
  const btn=(it)=>{const b=document.createElement('button');b.textContent=it===POCKET?'소지품':(it.title||it.name);b.className=(it===sel?'on ':'')+(it.newB?'nw':'');b.onclick=e=>{if(e&&e.stopPropagation)e.stopPropagation();bookShow(it)};bn.appendChild(b)};
  const hd=(a,b)=>{const h=document.createElement('div');h.className='ch';h.textContent=a+(b?'  '+b:'');bn.appendChild(h)};
  hd('소지품');btn(POCKET);
  BREG.forEach(k=>{const L=clueAll().filter(i=>REGOF(i.pos.x,i.pos.z)===k);if(!L.length)return;const F=L.filter(i=>i.read).sort((a,b)=>(a.foundT||0)-(b.foundT||0));
-  hd(RG.nm[k]||k,`${F.length}/${L.length}`);F.forEach(btn);for(let i=F.length;i<L.length;i++){const g=document.createElement('div');g.className='gap';g.textContent='─  ─  ─';bn.appendChild(g)}})}
+  hd(RG.nm[k]||k,`${F.length}/${L.length}`);F.forEach(btn);for(let i=F.length;i<L.length;i++){const g=document.createElement('div');g.className='gap';g.textContent='─  ─  ─';bn.appendChild(g)}});
+ const F=FIELD3.filter(i=>i.read).sort((a,b)=>(a.foundT||0)-(b.foundT||0));if(FIELD3.length){hd('현장 관찰',F.length+'/'+FIELD3.length);F.forEach(btn)}}
 // 발견한 기록에만 덧그리는 현장 스케치. 관련 기록을 얻으면 그림의 일부가 달라진다.
 const rubbings={
  N2:['N6','손전등 옆에 출입증을 하나씩 그렸다. 마지막 한 장이 남았다. 내 것이다.'],

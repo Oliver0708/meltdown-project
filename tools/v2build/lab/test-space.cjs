@@ -53,7 +53,8 @@ state='play';scene.updateMatrixWorld(true);
  console.log('PASS core sectors, zone fog, torch cut-off and drop contact')
 }
 
-const list=[...items,...PIECES,...NOTES,lockItem,consoleItem,...EAST.items,...WING.hides,...BX.acts,bLock];
+assert.equal(FIELD3.length,8);
+const list=[...items,...PIECES,...NOTES,lockItem,consoleItem,...EAST.items,...WING.hides,...BX.acts,bLock,...FIELD3];
 for(const g of Object.values(ZN.g))g.visible=true;
 assert(sightBins.size);
 const savedPlayer=[P.x,P.z,yaw,pitch];

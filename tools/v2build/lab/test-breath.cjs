@@ -32,7 +32,7 @@ for(const rate of [22050,44100,48000]){
   assert.equal(advance(.6),'calm');assert.equal(events.length,2)
   const start=AC.currentTime
   assert.equal(advance(3,true),'pant')
-  assert(events.slice(2).every(e=>e.level>.24&&e.level<=.46801&&e.gain.dest.direct))
+  assert(events.slice(2).every(e=>e.level>.19&&e.level<=.361&&e.gain.dest.direct))
   assert(events[1].end<events[1].at)
   assert.equal(events[2].buffer.name,'rinh');assert(events[2].at-start<.15)
   assert(events.filter(e=>e.buffer.name==='rexh').length>=2)
@@ -59,5 +59,14 @@ for(const rate of [22050,44100,48000]){
  }
  assert(edge(bank.rinh)>1.25*edge(bank.rexh))
  assert(edge(bank.shake)<edge(bank.rinh))
+ // Sample-rate normalized RMS spectral edge: previous run breaths were about 960–1060 / 565–620 Hz.
+ // Keep new airflow full enough to hear, but well below those harsh ranges.
+ const all=gen(rate,['binh','bexh','binhR','bexhR','rinh','rexh','rgasp','shake','erasp3']);
+ for(const [k,clips] of Object.entries(all)){
+  const hz=edge(clips)*rate/(2*Math.PI);
+  assert(hz<(k.includes('inh')||k==='rgasp'?670:440),[k,hz]);
+  let sum=0,n=0;for(const a of clips)for(const v of a){assert(Number.isFinite(v));sum+=v*v;n++}
+  assert(Math.sqrt(sum/n)>.095,[k,Math.sqrt(sum/n)]);
+ }
  console.log('PASS mask airflow',rate)
 }

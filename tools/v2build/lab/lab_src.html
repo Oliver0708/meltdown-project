@@ -2966,8 +2966,8 @@ function hangReal(){operatorRig.mode='hang';operatorRig.stride=operatorRig.run=o
 function releaseHang(t){EN.st='patrol';EN.relT=t;EN.wantRel=0;EN.hangNear=0;ent.position.y=0;if(AC&&eStepP){setP(eStepP,EN.x,.2,EN.z);thud(.45,eStepP)}eTimers();EN.cool=2;EN.peekT=t+18;EN.behT=t+40;const fx=Math.sin(EN.ry),fz=Math.cos(EN.ry);EN.x+=fx*.35;EN.z+=fz*.35;snapFree();patrolNext()}
 function eTimers(){const n=now();EN.epNext=n+7+Math.random()*6;EN.voiceT=n+2.5;EN.stumNext=n+4;EN.ep=0;EN.stum=0}
 function spawnEntity(x,z){EN.listenAfter=0;EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext()}
-function maskOut(t,peak,a,hold,rel){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.7;const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=900;pk.Q.value=1.4;pk.gain.value=6;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel);lp.connect(pk);pk.connect(g);g.connect(eBreathP);return lp}
-function breathAt(t,dur,f0,f1,peak,trem){const s=noiseSrc(t,dur+.1),bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.6;bp.frequency.setValueAtTime(f0,t);bp.frequency.linearRampToValueAtTime(f1,t+dur);s.connect(bp);let n=bp;if(trem){const am=AC.createGain();am.gain.value=.6;const l=AC.createOscillator();l.frequency.value=trem;const lg=AC.createGain();lg.gain.value=.4;l.connect(lg);lg.connect(am.gain);l.start(t);l.stop(t+dur+.1);bp.connect(am);n=am}n.connect(maskOut(t,peak,dur*.25,dur*.35,dur*.4))}
+function maskOut(t,peak,a,hold,rel){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=920;lp.Q.value=.65;const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=475;pk.Q.value=.85;pk.gain.value=2;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel);lp.connect(pk);pk.connect(g);g.connect(eBreathP);return lp}
+function breathAt(t,dur,f0,f1,peak,trem){const s=noiseSrc(t,dur+.1),bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=.9;bp.frequency.setValueAtTime(f0*.77,t);bp.frequency.linearRampToValueAtTime(f1*.77,t+dur);s.connect(bp);let n=bp;if(trem){const am=AC.createGain();am.gain.value=.91;const l=AC.createOscillator();l.frequency.value=Math.min(4.2,trem);const lg=AC.createGain();lg.gain.value=.09;l.connect(lg);lg.connect(am.gain);l.start(t);l.stop(t+dur+.1);bp.connect(am);n=am}n.connect(maskOut(t,peak,dur*.25,dur*.35,dur*.4))}
 // 제13 운전자. 길게 휘는 음 대신 필터를 통과하는 압력과 짧게 닫히는 금속 밸브.
 function sealNoise(t,d,hz,q,peak,out,attack=.006){
  const src=noiseSrc(t,d+.025),b=AC.createBiquadFilter();
@@ -3009,7 +3009,7 @@ let eStepP=null,eBreathP=null,eBreathG=null;
 function entityAudio(){
  const filter=AC.createBiquadFilter(),vol=AC.createGain();filter.type='lowpass';filter.frequency.value=4200;filter.Q.value=.55;vol.gain.value=1;filter.connect(vol);vol.connect(FOLEY||MG);
  operatorAudio3.spatial=filter;operatorAudio3.spatialGain=vol;
- eStepP=panner(0,.2,0,2.25,1.0,filter);eBreathP=panner(0,1.7,0,1.85,1.1,filter);const s=AC.createBufferSource();s.buffer=window.__nb;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=620;f.Q.value=2.2;operatorAudio3.filter=f;operatorAudio3.params=new WeakMap();eBreathG=AC.createGain();eBreathG.gain.value=0;const am=AC.createGain();am.gain.value=0;s.connect(f);f.connect(am);am.connect(eBreathG);eBreathG.connect(eBreathP);s.start(0,1.5);
+ eStepP=panner(0,.2,0,2.25,1.0,filter);eBreathP=panner(0,1.7,0,1.85,1.1,filter);const s=AC.createBufferSource();s.buffer=window.__nb;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=410;f.Q.value=.85;operatorAudio3.filter=f;operatorAudio3.params=new WeakMap();eBreathG=AC.createGain();eBreathG.gain.value=0;const am=AC.createGain();am.gain.value=0;s.connect(f);f.connect(am);am.connect(eBreathG);eBreathG.connect(eBreathP);s.start(0,1.5);
  const l=AC.createOscillator();l.frequency.value=.32;const sh=AC.createWaveShaper();const cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/127.5-1;cv[i]=x>0?Math.pow(x,.7):Math.pow(-x,2)*.5}sh.curve=cv;l.connect(sh);sh.connect(am.gain);l.start();window.__eBL=l}
 function behindYou(){if(!AC)return;const bx=P.x+Math.sin(yaw)*2.4,bz=P.z+Math.cos(yaw)*2.4;oneShotAt(bx,bz,p=>{const t=AC.currentTime,s=noiseSrc(t,1.3),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(820,t);f.frequency.linearRampToValueAtTime(560,t+1.1);f.Q.value=1.5;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;s.connect(f);f.connect(lp);env(lp,t,.45,.2,.75,p);const s2=noiseSrc(t+1.2,.16),f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=260;s2.connect(f2);env(f2,t+1.2,.006,.4,.14,p)})}
 // 들었을 때: 쇠 보조대가 한 박자 늦게 끌리는 소리. 봤을 때: 철 얼굴판 안에서 나는 낮은 지직 소리
@@ -3032,7 +3032,7 @@ function eStepSound(step=EN.stepPh){
  else sealNoise(t+.023,.13,500,.9,.07,eStepP,.018);
  if(wet)sealNoise(t+.022,.17,1050,.7,.105,eStepP,.018);
 }
-const operatorAudio3={mode:'off',phase:'none',filter:null,spatial:null,spatialGain:null,raspAt:0,cornerAt:0,clear:true,params:new WeakMap()};
+const operatorAudio3={mode:'off',phase:'none',filter:null,spatial:null,spatialGain:null,raspAt:0,raspUntil:0,cornerAt:0,clear:true,params:new WeakMap()};
 function operatorParam3(param,value,decay=.08){
  if(!param||!AC||operatorAudio3.params.get(param)===value)return;
  operatorAudio3.params.set(param,value);param.cancelScheduledValues?.(AC.currentTime);
@@ -3040,7 +3040,7 @@ function operatorParam3(param,value,decay=.08){
 }
 function operatorAudioSilent(){
  if(eBreathG)operatorParam3(eBreathG.gain,0,.035);
- operatorAudio3.phase='none';operatorAudio3.mode='off';operatorAudio3.raspAt=0;operatorAudio3.cornerAt=0;operatorAudio3.clear=true
+ operatorAudio3.phase='none';operatorAudio3.mode='off';operatorAudio3.raspAt=operatorAudio3.raspUntil=0;operatorAudio3.cornerAt=0;operatorAudio3.clear=true
 }
 function operatorAudioTick(t,d,clear=true,quiet=false){
  if(!AC||!eBreathP||!eBreathG)return;if(caught||ended){operatorAudioSilent();return}
@@ -3052,10 +3052,10 @@ function operatorAudioTick(t,d,clear=true,quiet=false){
   else if(phase==='rush'){sealNoise(AC.currentTime,.23,220,.9,.17,eBreathP,.013)}
  }
  // Audible, irregular pressure exhalations from the real operator, never a fake pursuit sound.
- if(mode!=='chase')r.raspAt=0;
+ if(mode!=='chase')r.raspAt=r.raspUntil=0;
  else if(!hidden&&!quiet&&phase!=='brace'&&d<15&&t>=r.raspAt){
   const k=Math.max(0,Math.min(1,1-d/15));
-  if(sbPlay('erasp3',AC.currentTime,.34+.28*k,eBreathP,.93+Math.random()*.12,.34))caption16('방독면의 거친 숨소리',EN.x,EN.z,2);
+  if(sbPlay('erasp3',AC.currentTime,.27+.19*k,eBreathP,.96+Math.random()*.08,.19)){r.raspUntil=t+.92;caption16('방독면의 거친 숨소리',EN.x,EN.z,2)}
   r.raspAt=t+1.27+.55*(1-k)+Math.random()*.38
  }
  // A brief scrape as an actual pursuing operator disappears around a nearby corner.
@@ -3067,10 +3067,10 @@ function operatorAudioTick(t,d,clear=true,quiet=false){
  if(r.spatial)operatorParam3(r.spatial.frequency,hidden?560:clear?4200:1050,.12);
  if(r.spatialGain)operatorParam3(r.spatialGain.gain,hidden?.56:clear?1:.55,.14);
  const idle=mode==='behind'?.32:mode==='stare'?.095:mode==='vanish'?0:EN.ep>0?.39:mode==='search'?.33:.24;
- const gain=mode==='chase'?(quiet?.14:phase==='brace'?.30:phase==='rush'?.59:.52):idle;
+ const gain=mode==='chase'?(quiet?.09:phase==='brace'?.18:phase==='rush'?.31:.27):idle*.64;
  const occl=hidden?(hidden.desk?.68:.42):1,rate=mode==='chase'?(phase==='rush'?.88:.72):mode==='search'?.46:.30;
- operatorParam3(eBreathG.gain,gain*occl,.075);
- if(r.filter)operatorParam3(r.filter.frequency,hidden?420:phase==='rush'?820:mode==='chase'?700:560,.14);
+ operatorParam3(eBreathG.gain,gain*occl*(t<r.raspUntil?.30:1),.075);
+ if(r.filter)operatorParam3(r.filter.frequency,hidden?280:phase==='rush'?510:mode==='chase'?455:370,.14);
  operatorParam3(window.__eBL.frequency,rate,.12)
 }
 let caught=false,caughtT=0,stamina=6,winded=false,spd=2.1,exert=0,runNow=false,moving=false,splashNear=false;
@@ -3447,12 +3447,39 @@ function sbGen(R,only,single){
   mix(a,nz(d*.78,'bp',rr(980,1450),rr(360,540),2.8,0,0,1),.03,.57);
   mix(a,body(rr(155,205),2,.045,.002),.014,.54);mix(a,body(rr(310,460),3,.019,.001),d*.68,.34);
   return F(a,2750,.78,1.36)});
- V('erasp3',4,()=>{const d=rr(.64,.84),a=A(d),n=a.length,lo=BQ().set('bp',rr(180,250),1.1),mid=BQ().set('bp',rr(440,630),1.35),hi=BQ().set('bp',rr(1200,1850),2.0),mod=rr(27,39);
-  let air=0,at=0,target=1;
-  for(let i=0;i<n;i++){const u=i/n;if(i>=at){at=i+Math.round(R*rr(.019,.057));target=rr(.45,1.35)}air+=(target-air)*(1-Math.exp(-1/(R*.01)));const x=W(),r=.58+.42*Math.sin(2*Math.PI*mod*i/R+.9*Math.sin(i/R*18));
-   const e=Math.min(1,u/.10)*Math.pow(Math.max(0,1-u),1.3)*air;a[i]=(lo.run(x)*1.2+mid.run(x)*1.1*r+hi.run(W())*.49)*e}
-  mix(a,body(rr(280,350),4,.025,.001),.04,.18);mix(a,grains(.14,14,'bp',850,1800,2,.003,.009,'early'),d*.78,.12);
-  return F(a,2450,.85,1.3)});
+ // Airflow is turbulent but not electrical static. Smooth broad formants, slow breath dynamics,
+ // and a little low breathy throat resonance, without fast gate/AM or clipping distortion.
+ const airBreath=(d,inh,pace,actor=false)=>{
+  const a=A(d),n=a.length,run=pace==='run'||pace==='short'||pace==='gasp',fear=pace==='fear';
+  const peak=inh?rr(.44,.58):rr(.23,.34),rise=inh?1.18:1.13,fall=inh?1.35:1.62;
+  const base=actor?rr(380,470):inh?rr(470,570):rr(340,420);
+  const soft=BQ().set('lp',actor?590:inh?860:590,.64);
+  const chest=BQ().set('bp',actor?rr(145,185):rr(185,245),.8);
+  const mouth=BQ().set('bp',base,.85),upper=BQ().set('bp',inh?rr(950,1180):rr(660,790),.78);
+  const airLP=BQ().set('lp',inh?1420:970,.63);
+  const h1=rr(.26,.39),h2=rr(.62,.76),slosh=rr(2,4.5),w=rr(0,6.28);
+  const f0=actor?rr(64,82):rr(97,125);
+  const follow=1-Math.exp(-1/(R*.05)),voiced=actor?.19:inh?0:run?.10:.045;
+  let air=0,target=.93,next=0,phase=rr(0,6.28);
+  for(let i=0;i<n;i++){
+   const t=i/R,u=i/n;
+   if(i>=next){next=i+Math.round(R*rr(.075,.16));target=run?rr(.83,1.13):rr(.91,1.06)}
+   air+=(target-air)*follow;
+   let e=u<peak?Math.sin(Math.PI*.5*u/peak):Math.cos(Math.PI*.5*(u-peak)/(1-peak));
+   e=Math.pow(Math.max(0,e),u<peak?rise:fall)*air;
+   // Exercise/fear changes the shape and cadence, never a buzzing 30 Hz amplitude oscillator.
+   e*=1+.065*Math.sin(2*Math.PI*slosh*t+w);
+   if(fear)e*=1-.46*Math.exp(-((u-h1)**2)/.008)-.29*Math.exp(-((u-h2)**2)/.012);
+   if((i&63)===0)mouth.set('bp',base*(1+(inh?.12:-.16)*Math.sin(Math.PI*u)),.85);
+   const x=soft.run(W()),low=chest.run(x),mid=mouth.run(x),top=upper.run(airLP.run(W()));
+   phase+=2*Math.PI*f0*(1-.13*u+.025*Math.sin(t*7+w))/R;
+   const throat=(Math.sin(phase)*.82+Math.sin(phase*2+.2)*.18)*Math.sin(Math.PI*u);
+   a[i]=e*(low*(inh?.65:1.02)+mid*(inh?1.05:1.1)+top*(inh?.22:.125)+voiced*throat*.10);
+  }
+  // The valve is a subtle air release, no separate electrical clicks on each breath.
+  return fin(dull(a,actor?900:inh?1320:870,0),.76)
+ };
+ V('erasp3',4,()=>airBreath(rr(.64,.84),false,'run',true));
 
  // 뛸 때 두꺼운 작업복 천과 허리 장비가 출렁이는 소리
  V('swish',4,()=>{const d=.22,a=A(d+.02);mix(a,nz(d,'bp',rr(380,460),rr(650,800),.7,0,0,1),0,.7);mix(a,grains(d,14,'bp',500,1400,1.4,.008,.022,'mid'),0,.4);mix(a,body(rr(130,170),2,.03,.006),rr(.06,.1),.35);mix(a,grains(.14,9,'bp',1100,2350,2,.004,.013,'mid'),.04,.20);return F(a,2350,.8)});
@@ -3508,42 +3535,14 @@ function sbGen(R,only,single){
  // 천장 배관에서 떨어지는 물방울: 짧게 똑, 고인 물에 닿는 낮은 몸통
  V('pdrip',5,()=>{const a=A(.4);mix(a,nz(.012,'bp',rr(1800,2600),0,1,.0005,.003),0,.45);mix(a,bub(rr(480,850),rr(4,9),.016),.001,1);mix(a,body(rr(220,300),4,.025,.002),0,.35);return F(a,2600,.8,1.2)});
  // ── 내 숨소리: 입으로 쉬는 숨. 들이쉼은 조금 더 밝고 서서히 차오르고, 내쉼은 낮고 길게 빠진다. 거친 숨은 짧고, 목 안쪽이 갈리는 떨림이 섞인다
- const breathS=(inh,rough)=>{const d=inh?(rough?rr(.32,.42):rr(.75,1.05)):(rough?rr(.38,.5):rr(.95,1.3)),a=A(d),n=a.length;
-  const F1=BQ().set('bp',inh?rr(800,1000):rr(560,720),1.6),F2=BQ().set('bp',inh?rr(1600,2000):rr(1150,1400),2.2),F3=BQ().set('bp',inh?rr(2600,3200):rr(2300,2800),2.5);
-  const g1=inh?.7:1,g2=inh?.8:.6,g3=inh?.45:.22,at=inh?(rough?.35:.45):(rough?.12:.18),rk=rough?(inh?.5:1.2):0,gf=rr(95,120),gd=Math.exp(-1/(R*.002));let gp=0,gl=0;
-  for(let i=0;i<n;i++){const u=i/n,e=u<at?Math.pow(u/at,1.5):Math.pow(Math.max(0,(1-u)/(1-at)),inh?1.2:1.8);if(rk){gp+=gf*(1+.1*W())/R;if(gp>=1){gp-=1;gl=1}gl*=gd}
-   const x=W()*(rk?.55+rk*gl:1);a[i]=(F1.run(x)*g1+F2.run(x)*g2+F3.run(x)*g3)*e}return F(a,inh?3600:2800,.9,1.2)};
+ const breathS=(inh,rough)=>airBreath(inh?(rough?rr(.32,.42):rr(.75,1.05)):(rough?rr(.38,.5):rr(.95,1.3)),inh,rough?'run':'rest');
+
  // 방독면 착용자의 귀에 닿는 공기 흐름. 필터, 안면부 공명, 배기막을 한 번만 합성한다.
  const maskBreath=(inh,pace)=>{
   const quick=pace==='run'||pace==='short',fear=pace==='fear';
   const d=pace==='gasp'?rr(.23,.31):fear?rr(.94,1.23):
    quick?(inh?rr(.34,.43):rr(.41,.54)):(inh?rr(.93,1.18):rr(1.23,1.52));
-  const a=A(d),n=a.length,peak=inh?rr(.43,.59):rr(.18,.29);
-  const cavity=BQ().set('bp',rr(355,410),1.45),chest=BQ().set('bp',rr(165,210),.95);
-  const filter=BQ().set('bp',inh?rr(1250,1470):rr(680,860),1.1);
-  const edge=BQ().set('bp',inh?2250:1380,1.35);
-  const h1=rr(.23,.38),h2=rr(.53,.72),lag=Math.round(R*.00115);
-  let air=0,target=0,next=0;const run=pace==='run',flutter=run?rr(24,38):0;
-  for(let i=0;i<n;i++){
-   const u=i/n;
-   if(i>=next){next=i+Math.ceil(R*rr(.018,.061));target=run?rr(.58,1.35):rr(.81,1.12)}
-   air+=(target-air)*(1-Math.exp(-1/(R*.013)));
-   let flow=u<peak?Math.sin(1.5708*u/peak):Math.cos(1.5708*(u-peak)/(1-peak));
-   flow=Math.pow(Math.max(0,flow),inh?1.28:1.75)*air;
-   if(run)flow*=.76+.24*Math.sin(2*Math.PI*flutter*i/R+.9*Math.sin(i/R*19));
-   if(fear)flow*=1-.71*Math.exp(-(((u-h1)/.035)**2))-.43*Math.exp(-(((u-h2)/.063)**2));
-   const x=W(),low=chest.run(x),mid=cavity.run(x),mesh=filter.run(W()),lip=edge.run(W());
-   a[i]=flow*(low*(inh?.42:1.07)+mid*(inh?.84:1.12)+mesh*(inh?.56:.37)+lip*flow*(inh?.19:.11));
-   if(run)a[i]+=flow*mid*(inh?.18:.43);
-   if(i>=lag)a[i]+=.12*a[i-lag]
-  }
-  if(!inh){
-   // 얇은 고무막이 열리고 닫히는 짧은 마찰. 충격음은 숨의 피크보다 작게 둔다.
-   const m=pk(a);
-   mix(a,nz(.036,'bp',780,360,1.3,.004,.007),d*.085,m*.105);
-   mix(a,nz(.042,'bp',520,295,1.1,.002,.009),d*.84,m*rr(.065,.115))
-  }
-  return fin(dull(a,inh?2350:run?1820:1650,0),.8)
+  return airBreath(d,inh,pace)
  };
  V('binh',4,()=>maskBreath(true,'rest'));V('bexh',4,()=>maskBreath(false,'rest'));
  V('binhR',4,()=>maskBreath(true,'short'));V('bexhR',4,()=>maskBreath(false,'short'));
@@ -3589,20 +3588,11 @@ function sbGen(R,only,single){
   scrape(.018,locker?.34:.26,.54);
   if(locker){metal(.13,.7);scrape(.17,.33,.58)}
   if(kind===1){metal(.28,.44);mix(a,grains(.17,16,'bp',1040,2400,2.5,.004,.011,'early'),.39,.32)}
-  // This is 13's torn regulator, with irregular pressure pulses and an inharmonic rasp.
-  {const d=direct?.82:locker?.69:.61,b=A(d),lo=BQ().set('bp',rr(180,235),1.2),mid=BQ().set('bp',rr(540,690),2.1),edge=BQ().set('bp',rr(1150,1450),1.4);
-   let flow=0,next=0,target=.5,ph=0;const hz=rr(31,43);
-   for(let i=0;i<b.length;i++){const t=i/R,u=t/d;
-    if(i>=next){next=i+Math.round(R*rr(.025,.075));target=rr(.28,1.15)}
-    flow+=(target-flow)*.008;ph+=2*Math.PI*(hz*(1-.37*u)+3*W())/R;
-    const gate=Math.min(1,t/.018)*Math.pow(Math.max(0,1-u),.85);
-    const x=W()*(.67+.33*Math.sin(ph+.8*Math.sin(t*33)));
-    b[i]=gate*flow*Math.tanh((lo.run(x)*1.6+mid.run(x)*1.4+edge.run(W())*.43)*2.3);
-   }
-   mix(a,b,locker?.16:.055,direct?.96:locker?.75:.59)}
+  // 13's regulator has a deep, air-driven growl instead of a harsh static burst.
+  mix(a,airBreath(direct?.82:locker?.69:.61,false,'run',true),locker?.16:.055,direct?.69:locker?.55:.48);
   // A human gasp cuts off and becomes two small breath attempts, rather than overlapping chase respiration.
   mix(a,maskBreath(true,'gasp'),.19,locker?.47:.67);
-  mix(a,nz(.27,'bp',rr(650,840),410,1.6,.012,.07),.48,.36);
+  mix(a,airBreath(.27,true,'gasp'),.48,.24);
   mix(a,maskBreath(false,'short'),.73,.25);
   // Heavy fall starts when the camera drops; hard floor, equipment and two smaller bounces.
   hit(1.17,.97);scrape(1.19,.31,.29);
@@ -3614,9 +3604,9 @@ function sbGen(R,only,single){
    mix(a,body(124,1.4,.035,.004),t+.16,g*.43);
   }
   // Small remaining breath and receiver noise; no sustained high-pitched tone.
-  mix(a,nz(.41,'bp',520,305,1.2,0,0,1),1.74,.14);
-  mix(a,nz(.24,'bp',1050,540,1.3,.005,.056),2.42,.13);
-  mix(a,clicks(.13,5,1550,.001,.004,'mid'),2.55,.1);
+  mix(a,airBreath(.41,false,'fear'),1.74,.11);
+  mix(a,nz(.12,'bp',770,440,.9,.008,.032),2.54,.07);
+  mix(a,clicks(.055,2,1000,.002,.005,'mid'),2.62,.045);
   // As the view goes black the whole effect becomes muffled, and falls into real silence before the retry UI.
   const lp=BQ().set('lp',3800,.7);
   for(let i=0;i<a.length;i++){const t=i/R,k=Math.max(0,Math.min(1,(t-1.52)/.8));if((i&31)===0)lp.set('lp',3800*Math.pow(540/3800,k),.7);
@@ -3757,7 +3747,7 @@ function brTick(dt,hidNear){
  BR.k=clamp(Math.max(exert,BR.fear),0,1);
  const hold=hidNear>.25;
  const ready=sbHas('binh','bexh','binhR','bexhR');
- if(brG)brG.gain.value=ready?0:hold?.012:(.018+BR.k*.18)*(runNow?.85:moving?.72:1);
+ if(brG)brG.gain.value=ready?0:hold?.008:(.012+BR.k*.085)*(runNow?.85:moving?.72:1);
  if(!ready)return;
  const pant=runNow||exert>(BR.mode==='pant'?.31:.58);
  const mode=hold?'hold':runNow?'pant':BR.fear>.35&&!moving?'tremble':
@@ -3768,15 +3758,15 @@ function brTick(dt,hidNear){
  }
  if(t<BR.next)return;
  const k=BR.k,rate=.983+Math.random()*.034;
- let inhale='binh',exhale='bexh',gain=.047+.13*k,gap=.13,period=4.35-1.6*k;
+ let inhale='binh',exhale='bexh',gain=.038+.108*k,gap=.13,period=4.35-1.6*k;
  if(mode==='pant'){
   const full=sbHas('rinh','rexh');
   inhale=full?'rinh':'binhR';exhale=full?'rexh':'bexhR';
-  gain=.31+.21*k;gap=.05;period=1.42-.42*k
+  gain=.235+.165*k;gap=.05;period=1.42-.42*k
  }else if(mode==='tremble'){
   inhale=sbHas('rgasp')&&Math.random()<.35?'rgasp':'binhR';
   exhale=sbHas('shake')?'shake':'bexhR';
-  gain=.145+.105*k;gap=.19+Math.random()*.26;period=2.7-.65*k
+  gain=.12+.085*k;gap=.19+Math.random()*.26;period=2.7-.65*k
  }else if(mode==='hold'){
   gain=.035;gap=.32;period=3.7
  }
@@ -4161,7 +4151,7 @@ function waterStop(){if(WING.wG)WING.wG.visible=false;const f=FAKES.find(q=>q.ly
 function wdrip(x,z){if(!AC)return;oneShotAt(x,z,p=>{const t=AC.currentTime,s=AC.createBufferSource();s.buffer=window.__wn;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900+Math.random()*700;f.Q.value=6;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(f);f.connect(g);g.connect(p);s.start(t,Math.random(),.07)})}
 // 내 숨소리: 달리면 거칠어진다
 let brG=null,brL=null;
-function breathLoop(){const s=AC.createBufferSource();s.buffer=window.__nb;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=950;f.Q.value=1.1;brG=AC.createGain();brG.gain.value=0;const am=AC.createGain();am.gain.value=0;s.connect(f);f.connect(am);am.connect(brG);brG.connect(FOLEY||MG);s.start(0,.5);
+function breathLoop(){const s=AC.createBufferSource();s.buffer=window.__nb;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=460;f.Q.value=.75;brG=AC.createGain();brG.gain.value=0;const am=AC.createGain();am.gain.value=0;s.connect(f);f.connect(am);am.connect(brG);brG.connect(FOLEY||MG);s.start(0,.5);
  brL=AC.createOscillator();brL.frequency.value=.28;const sh=AC.createWaveShaper();const cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/127.5-1;cv[i]=Math.pow(Math.max(0,x),1.5)}sh.curve=cv;brL.connect(sh);sh.connect(am.gain);brL.start()}
 function step1(splash,heavy,soft,surf){if(!AC)return;const t=AC.currentTime;stepSide=-stepSide;const dest=playerStepOut(stepSide);stepSurf(t,surf,heavy,soft,dest);
  const s=noiseSrc(t,.15),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=heavy?340:soft?190:260;s.connect(f);env(f,t,soft?.02:.008,heavy?.74:soft?.15:.45,soft?.16:.12,dest);

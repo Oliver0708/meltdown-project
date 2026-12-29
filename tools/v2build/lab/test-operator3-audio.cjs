@@ -15,7 +15,7 @@ return {step:k=>{hidden=get().hidden;eStepSound(k)},tick:(t=1,d=8,clear=true,qui
 result.step(0);const human=events.filter(e=>e[0]==='seal');events.length=0;result.step(1);const brace=events.filter(e=>e[0]==='seal');assert.equal(human.length,1);assert.equal(brace.length,2);assert.notEqual(human[0][1],brace[0][1])
 wet=true;events.length=0;result.step(0);assert(events.some(e=>e[0]==='caption'&&e[1]==='물 밟는 발소리'));assert(events.some(e=>e[0]==='seal'&&e[1]===1050))
 EN.st='chase';EN.rush=1.25;events.length=0;result.tick();const n=events.filter(e=>e[0]==='seal'||e[0]==='valve').length,k=params.length;for(let i=0;i<60;i++)result.tick();assert.equal(events.filter(e=>e[0]==='seal'||e[0]==='valve').length,n);assert.equal(params.length,k)
-EN.rush=.6;result.tick();assert.equal(events.filter(e=>e[0]==='seal').length,2);assert(eBreathG.gain.value>.5)
+EN.rush=.6;result.tick();assert.equal(events.filter(e=>e[0]==='seal').length,2);assert(eBreathG.gain.value>.29&&eBreathG.gain.value<.34)
 hidden={desk:false};result.tick();assert(eBreathG.gain.value<.3)
 caught=true;result.tick();assert.equal(eBreathG.gain.value,0)
 caught=false;hidden=false;wet=false;baked=true;EN.rush=0;EN.st='chase';
@@ -24,7 +24,7 @@ assert.deepEqual(events.filter(e=>e[0]==='sample').map(e=>e[1]),['eheel3','ebrac
 assert(events.filter(e=>e[0]==='sample').every(e=>e[3]===eStepP));
 events.length=0;result.silence();result.tick(10,8,true,false);
 const rasps=()=>events.filter(e=>e[0]==='sample'&&e[1]==='erasp3')
-assert.equal(rasps().length,1);assert.strictEqual(rasps()[0][3],eBreathP)
+assert.equal(rasps().length,1);assert.strictEqual(rasps()[0][3],eBreathP);assert(eBreathG.gain.value<.1)
 for(let i=0;i<60;i++)result.tick(10+i/60,8,true,false)
 assert.equal(rasps().length,1)
 result.tick(13,8,false,false);assert.equal(rasps().length,2);assert(params.includes(1050)&&params.includes(.55));assert(events.some(e=>e[0]==='sample'&&e[1]==='ecorner3'&&e[3]===eStepP))

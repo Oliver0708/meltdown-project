@@ -2036,6 +2036,60 @@ body:not(.md-ui-motion) .mbh-track i{transition:none}
 .mbh-steps small{font-size:10px}.mbh-head,.mbh-detail{font-size:11px}
 @media(max-width:760px),(max-height:490px){.mbh-detail{font-size:9px}}
 
+/* ---------- 3.0 DEV · lobby observation console ---------- */
+/* The real game readings are the same DOM nodes; the meters are decorative. */
+body.ui-in .vhud.md3-telemetry{min-width:0;width:clamp(122px,12vw,188px);padding:0;border:0;background:none;display:grid;gap:7px;left:28px;top:calc(113px + env(safe-area-inset-top));z-index:2}
+.vhud.md3-telemetry .md3-meter{position:relative;padding:8px 10px 16px;border:1px solid var(--md3-rule);border-inline-start:2px solid var(--acc);background:linear-gradient(105deg,rgba(0,14,7,.86),rgba(0,5,3,.36));font:700 clamp(19px,2vw,27px)/1.2 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+.vhud.md3-telemetry .md3-meter small{display:block;margin:3px 0 0;letter-spacing:.05em;font:10px/1.2 var(--mono);color:var(--acc);opacity:.8}
+.vhud.md3-telemetry .md3-meter::before,.vhud.md3-telemetry .md3-meter::after{content:'';position:absolute;inset:auto 10px 6px;height:4px;pointer-events:none}
+.vhud.md3-telemetry .md3-meter::before{background:repeating-linear-gradient(90deg,var(--md3-rule) 0 5px,transparent 5px 8px)}
+.vhud.md3-telemetry .md3-meter::after{background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 8px);transform-origin:left;transform:scaleX(var(--md3-power,0))}
+.vhud.md3-telemetry .md3-meter-temp::after{transform:scaleX(var(--md3-temp,0))}
+body.md-ui-motion .vhud.md3-telemetry .md3-meter::after{transition:transform .14s linear}
+.vhud.md3-telemetry.md3-hot .md3-meter{border-inline-start-color:#ffb66c}
+.vhud.md3-telemetry #vState{margin:0;display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.07em;padding:5px 7px;background:rgba(0,12,5,.75);border-color:var(--md3-rule)}
+.vhud.md3-telemetry #vState::before{content:'';width:6px;height:6px;flex:none;border:1px solid currentColor}
+.vhud.md3-telemetry #vState.run::before{background:currentColor;box-shadow:0 0 7px currentColor}
+.vhud.md3-telemetry #vState.run{background:var(--acc);color:#000;text-shadow:none}
+/* Console surrounds: dark phosphor glass, notch highlights, stable geometry and original controls. */
+body.ui-in #vPanel{background:linear-gradient(145deg,var(--md3-lit),transparent 44%),linear-gradient(180deg,rgba(2,15,7,.98),rgba(0,5,3,.94));border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.85),0 8px 28px rgba(0,0,0,.55),inset 0 0 28px rgba(0,0,0,.38)}
+body.ui-in #vPanel>.vtbar{margin-bottom:10px;padding-block:10px;background:linear-gradient(90deg,var(--md3-lit),rgba(0,0,0,.4));box-shadow:inset 0 1px 0 var(--md3-rule)}
+body.ui-in #vPanel>.vtbar .ctl{opacity:.55}
+#vPanel>.vseg button,.vtab .vseg button{position:relative;text-align:center}
+#vPanel>.vseg button.on,.vtab .vseg button.on{background:linear-gradient(0deg,var(--md3-lit),rgba(0,0,0,.2))}
+#vPanel .vbody .step{border-top:0;border-block-start:1px solid var(--md3-rule);padding-block-start:16px}
+#vPanel .vbody .step h3{display:flex;align-items:center;gap:6px;letter-spacing:.02em;text-shadow:0 0 5px var(--accD)}
+#vPanel .vbody .step h3::after{content:'';flex:1;height:1px;min-width:8px;background:linear-gradient(90deg,var(--md3-rule),transparent)}
+#vPanel #p-quick .pc {border-radius:2px!important;box-shadow:inset 0 1px 0 var(--md3-rule)!important}
+#vPanel #p-quick .pc::before{padding:3px 4px;border:1px solid var(--md3-rule);min-width:17px;text-align:center;top:10px}
+#vPanel #p-quick .pc.on::before{border-color:var(--acc);background:var(--acc);color:#000}
+#vPanel .vbody .mac{background:linear-gradient(125deg,var(--md3-lit),rgba(0,0,0,.42))!important;border-color:var(--md3-rule)!important}
+#vTr{background:linear-gradient(180deg,rgba(4,18,8,.97),rgba(0,6,3,.97));border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.8),0 6px 24px rgba(0,0,0,.48)}
+#vTr .vlever .t{padding-bottom:2px}
+#vTr .vlever input[type=range]::-webkit-slider-runnable-track{height:14px;border:1px solid var(--md3-rule);background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 9px) 0/var(--f,0%) 100% no-repeat,repeating-linear-gradient(90deg,var(--accD) 0 6px,transparent 6px 9px)!important}
+#vTr .vlever input[type=range]::-webkit-slider-thumb{margin-top:-6px!important}
+#vTr #vTime{border-radius:2px;letter-spacing:.03em;box-shadow:inset 0 0 12px var(--accD)}
+#vTr #go{position:relative;overflow:hidden}
+#vTr #go::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--acc);opacity:.6;transform-origin:left;transform:scaleX(var(--md3-lever,0));pointer-events:none}
+body.md-ui-motion #vTr #go::after{transition:transform .14s linear}
+body.ui-in .veq .n{border-bottom:1px solid var(--md3-rule)}
+body.ui-in .veq .f{letter-spacing:.025em}
+@media(min-width:761px) and (max-width:1050px){body.ui-in .vhud.md3-telemetry{width:105px;left:18px}.vhud.md3-telemetry .md3-meter{padding:6px 7px 14px;font-size:19px}}
+@media(max-width:760px) and (orientation:portrait){
+ body.ui-in.md3-mobile-console .vhud.md3-telemetry{display:flex;top:calc(100px + env(safe-area-inset-top));left:10px;right:10px;width:auto;justify-content:center;gap:6px;align-items:center}
+ .vhud.md3-telemetry .md3-meter{display:flex;align-items:baseline;gap:4px;padding:4px 6px;border-inline-start-width:1px;font-size:13px;line-height:1.15}
+ .vhud.md3-telemetry .md3-meter small{display:inline;margin:0;font-size:9px;white-space:nowrap}
+ .vhud.md3-telemetry .md3-meter::before,.vhud.md3-telemetry .md3-meter::after{display:none}
+ .vhud.md3-telemetry #vState{font-size:9px;padding:5px;white-space:nowrap;letter-spacing:0}
+ body.md3-mobile-console #vPanel #p-quick .pc::before{padding:2px 3px;min-width:15px;left:7px}
+ body.md3-mobile-console #vPanel #vGrip{background:linear-gradient(90deg,var(--md3-lit),transparent 80%)}
+ body.md3-mobile-console #vTr{padding:7px 9px}
+ body.md3-mobile-console:has(#vPanel.md3-tall) .vhud.md3-telemetry,body.md3-mobile-console.ed-on .vhud.md3-telemetry{display:none}
+}
+@media(max-width:760px) and (max-height:640px),(max-width:760px) and (orientation:landscape){body.ui-in .vhud.md3-telemetry{display:none}}
+body.wp .vhud.md3-telemetry{display:none!important}
+@media(prefers-reduced-motion:reduce){.vhud.md3-telemetry .md3-meter::after,#vTr #go::after{transition:none!important}}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -5883,13 +5937,38 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
  const sd=s=>()=>(s=(s*16807)%2147483647)/2147483647;let rnd=sd(7);
  const A=(a)=>`rgba(${acc[0]},${acc[1]},${acc[2]},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
  const mix=(k,a)=>`rgba(${acc.map(c=>Math.round(c*k)).join(',')},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
+ // 3.0 observation bay: restrained depth and industrial geometry around the existing radar.
+ function chamber(c,G,port,vp,base){
+  if(typeof PAT!=='undefined'&&PAT!=='grid'||document.body.classList.contains('wp')||document.body.classList.contains('vshow'))return;
+  const left=port?9:16,right=port?W-9:Math.min(W-16,(vp?.getBoundingClientRect().left||W)-12);
+  const top=port?116:80,bot=Math.min(H-14,base),w=right-left,h=bot-top;if(w<120||h<92)return;
+  const trim=Math.min(port?15:42,w*.07),gap=G.R*1.48;
+  c.save();c.beginPath();c.rect(left,top,w,h);c.moveTo(G.cx+gap,G.cy);c.arc(G.cx,G.cy,gap,0,Math.PI*2,true);c.clip('evenodd');
+  // Faint wall wash, mirrored columns and safe peripheral perspective lines.
+  const wall=c.createLinearGradient(left,0,right,0);wall.addColorStop(0,mix(.04,.72));wall.addColorStop(.12,A(.07));wall.addColorStop(.42,A(0));wall.addColorStop(.58,A(0));wall.addColorStop(.88,A(.07));wall.addColorStop(1,mix(.04,.72));c.fillStyle=wall;c.fillRect(left,top,w,h);
+  const roof=c.createLinearGradient(0,top,0,top+Math.min(86,h*.2));roof.addColorStop(0,mix(.22,.62));roof.addColorStop(.14,A(.10));roof.addColorStop(1,A(0));c.fillStyle=roof;c.fillRect(left,top,w,Math.min(86,h*.2));
+  c.strokeStyle=A(.22);c.lineWidth=1;c.strokeRect(left+.5,top+.5,w-1,h-1);
+  for(const [x,dir] of [[left,1],[right,-1]]){
+   const x1=x+dir*trim;c.fillStyle=mix(.07,.65);c.fillRect(Math.min(x,x1),top,trim,h);
+   c.strokeStyle=A(.22);c.beginPath();c.moveTo(x1,top);c.lineTo(x1,bot);c.moveTo(x+dir*trim*.25,top+trim);c.lineTo(x1,top+trim*2.5);c.lineTo(x1,bot-trim*2);c.lineTo(x+dir*trim*.25,bot-trim);c.stroke();
+   for(let y=top+trim*2.5;y<bot-trim;y+=Math.max(19,trim*.9)){c.fillStyle=A(.12);c.fillRect(Math.min(x+dir*5,x1-dir*4),y,Math.max(2,trim-9),1)}
+   c.fillStyle=A(.45);c.fillRect(Math.min(x+dir*3,x+dir*6),top+trim*3,3,Math.min(h*.22,48));
+   // Segmented illuminated framing only; the central canvas is never replaced.
+   c.strokeStyle=A(.32);c.lineWidth=1.5;c.beginPath();c.moveTo(x1+dir*8,top+4);c.lineTo(x1+dir*trim,top+4);c.lineTo(x1+dir*trim*2,top+trim);c.lineTo(x1+dir*trim*3,top+trim);c.stroke();
+  }
+  c.strokeStyle=A(.11);c.lineWidth=1;
+  for(let i=1;i<5;i++){const y=top+i*h*.19;c.beginPath();c.moveTo(left+trim,y);c.lineTo(right-trim,y);c.stroke()}
+  // High-level display scale: no labels on small screens and no faux buttons.
+  if(!port&&w>440){c.font='10px monospace';c.fillStyle=A(.42);c.fillText('OBSERVATION BAY  /  CORE-13',left+trim+10,top+17);c.textAlign='right';c.fillText('CONTROL LINK  /  ONLINE',right-trim-10,top+17);c.textAlign='left';for(let x=left+trim+12;x<right-trim;x+=16){c.fillStyle=A(.15);c.fillRect(x,top+28,1,(x%5===0?7:3))}}
+  c.restore();
+ }
  // ── 한 번만 그려 두는 실루엣(가로세로·코어 위치가 바뀔 때만 다시)
- function layout(G){const w=innerWidth,h=innerHeight,vp=document.getElementById('vPanel'),k=[w,h,Math.round(G.cx),Math.round(G.cy),Math.round(G.R),vp?Math.round(vp.getBoundingClientRect().top):0,Math.round(window.mdGround||0),acc.join(),window.__wpCH||1].join();if(k===key)return;key=k;W=w;H=h;cv.width=w;cv.height=h;rnd=sd(7);
+ function layout(G){const w=innerWidth,h=innerHeight,vp=document.getElementById('vPanel'),k=[w,h,Math.round(G.cx),Math.round(G.cy),Math.round(G.R),vp?Math.round(vp.getBoundingClientRect().top):0,Math.round(window.mdGround||0),acc.join(),window.__wpCH||1,typeof PAT==='undefined'?'grid':PAT,document.body.classList.contains('vshow'),document.body.classList.contains('wp')].join();if(k===key)return;key=k;W=w;H=h;cv.width=w;cv.height=h;rnd=sd(7);
   const port=w<h,pt=port&&vp?vp.getBoundingClientRect().top:h,base=port&&window.mdGround>0?Math.min(h-2,window.mdGround):Math.min(h-(port?2:56),pt-2,G.cy+G.R*(port?1.62:1.8)),top=G.cy+G.R*1.18,maxH=Math.max(0,(base-top)*(window.__wpCH||1));
   L={base,maxH,cx:G.cx,cy:G.cy,R:G.R,wins:[],beacons:[],cars:[],towers:[],static:null};if(maxH<14)return;
-  const s=Math.max(.6,Math.min(1.5,G.R/180)),st=document.createElement('canvas');st.width=w;st.height=h;const c=st.getContext('2d');
+  const s=Math.max(.6,Math.min(1.5,G.R/180)),st=document.createElement('canvas');st.width=w;st.height=h;const c=st.getContext('2d');chamber(c,G,port,vp,base);
   // 지평선 위 하늘 빛
-  const sky=c.createLinearGradient(0,base-maxH*1.6,0,base);sky.addColorStop(0,mix(1,0));sky.addColorStop(1,mix(1,.10));c.fillStyle=sky;c.fillRect(0,base-maxH*1.6,w,maxH*1.6);
+  const sky=c.createLinearGradient(0,base-maxH*1.6,0,base);sky.addColorStop(0,mix(1,0));sky.addColorStop(.58,mix(1,.025));sky.addColorStop(1,mix(1,.15));c.fillStyle=sky;c.fillRect(0,base-maxH*1.6,w,maxH*1.6);
   // 먼 냉각탑 두 개(노심 쪽) — 김은 매 프레임
   [G.cx-G.R*2.2,G.cx+G.R*2.6].filter(x=>x>20&&x<w-20).forEach((x,i)=>{const th=maxH*(.95-i*.15),tw_=th*.42;c.fillStyle=mix(.13,.75);c.beginPath();c.moveTo(x-tw_,base);c.quadraticCurveTo(x-tw_*.5,base-th*.6,x-tw_*.62,base-th);c.lineTo(x+tw_*.62,base-th);c.quadraticCurveTo(x+tw_*.5,base-th*.6,x+tw_,base);c.fill();c.fillStyle=A(.25);c.fillRect(x-tw_*.62,base-th,tw_*1.24,1.2);L.towers.push({x,y:base-th,w:tw_*1.24})});
   // 도시 세 겹
@@ -5900,6 +5979,10 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
     else if(deco&&r<.6){c.fillRect(x+bw*.15,y0-4*s,bw*.22,4*s);if(rnd()<.5){const tx=x+bw*.6;c.fillRect(tx,y0-9*s,7*s,6*s);c.fillRect(tx+1,y0-3*s,1,3*s);c.fillRect(tx+6*s-1,y0-3*s,1,3*s)}}
     {const fg=c.createLinearGradient(0,y0,0,base);fg.addColorStop(0,A(deco?.05:.03));fg.addColorStop(1,A(0));c.fillStyle=fg;c.fillRect(x,y0,bw,bh);c.fillStyle=A(.05);c.fillRect(x+bw-1,y0,1,bh)}
     c.fillStyle=A(.10*al+(deco?.08:0));c.fillRect(x,y0,bw,1);
+    // Distinct facade planes, lit roof ledges, mechanical equipment silhouettes.
+    c.fillStyle=mix(.015,.42);c.fillRect(x+bw*.73,y0+1,bw*.27,bh-1);
+    c.fillStyle=A(deco?.12:.045);c.fillRect(x+1,y0+1,Math.max(1,bw*.72),1);
+    if(deco&&bh>16*s){c.fillStyle=mix(.17,.58);c.fillRect(x+bw*.08,y0+bh*.52,bw*.84,1.2);c.fillStyle=A(.08);c.fillRect(x+bw*.15,y0+3*s,1,bh-4*s);if(bw>22*s){const hx=x+bw*.12,hy=y0-4*s;c.fillStyle=mix(.09,.95);c.fillRect(hx,hy,bw*.36,4*s);c.strokeStyle=A(.12);c.strokeRect(hx,hy,bw*.36,4*s)}}
     const cw=(deco?6.5:5)*s,chh=(deco?7.5:6)*s,ww=Math.max(1.6,cw*.45),wh=Math.max(1.8,chh*.48);
     for(let yy=y0+4*s;yy<base-3*s;yy+=chh)for(let xx=x+3*s;xx<x+bw-3*s;xx+=cw){if(rnd()<.18)continue;L.wins.push({x:xx,y:yy,w:ww,h:wh,th:rnd()<.1?-1:.01+d*.5+rnd()*.34,v:0,f:rnd(),a:winA,warm:rnd()<.22})}
     x+=bw+(rnd()<.2?rnd()*8*s:0)}};
@@ -6042,6 +6125,20 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
  },{passive:true});
  for(const id of ['vSetS','vExpS']){const sheet=document.getElementById(id);if(!sheet)continue;let open=sheet.classList.contains('on');new MutationObserver(()=>{const next=sheet.classList.contains('on');if(next===open)return;open=next;if(next){reveal(sheet.querySelector('.vtbar'),30);cascade(sheet.querySelector('.vspane.on')||sheet.querySelector('.vsb'))}}).observe(sheet,{attributes:true,attributeFilter:['class']})}
  ready();
+})();
+
+// ---------- 3.0 lobby telemetry: use the existing game readouts, never invent measurements ----------
+(function(){
+ const hud=document.querySelector('.vhud'),pow=document.getElementById('vPw'),temp=document.getElementById('vTp'),state=document.getElementById('vState'),lever=document.getElementById('vLv'),tr=document.getElementById('vTr');
+ if(!hud||!pow||!temp||!state||!lever||!tr)return;
+ hud.classList.add('md3-telemetry');
+ pow.parentElement.classList.add('md3-meter','md3-meter-power');temp.parentElement.classList.add('md3-meter','md3-meter-temp');
+ const clamp=v=>Math.max(0,Math.min(1,v)),num=e=>Number((e.textContent||'').replace(/[^0-9.]/g,''))||0;
+ let prev='';
+ function update(){const p=clamp(num(pow)/100),t=clamp((num(temp)-290)/2510),l=clamp(num(lever)/100),s=state.textContent||'',k=[p,t,l,s].join('|');if(k===prev)return;prev=k;
+  hud.style.setProperty('--md3-power',p);hud.style.setProperty('--md3-temp',t);tr.style.setProperty('--md3-lever',l);hud.classList.toggle('md3-hot',p>=.78||s==='MELTDOWN');
+ }
+ const ob=new MutationObserver(update);for(const el of [pow,temp,state,lever])ob.observe(el,{childList:true,characterData:true,subtree:true});update();
 })();
 
 // ---------- 쉬움 · 전문가 모드: 처음 고르기 · 위쪽 모드 단추 · 쉬움 모드 길잡이(칼리) ----------

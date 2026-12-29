@@ -8,13 +8,38 @@
  const sd=s=>()=>(s=(s*16807)%2147483647)/2147483647;let rnd=sd(7);
  const A=(a)=>`rgba(${acc[0]},${acc[1]},${acc[2]},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
  const mix=(k,a)=>`rgba(${acc.map(c=>Math.round(c*k)).join(',')},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
+ // 3.0 observation bay: restrained depth and industrial geometry around the existing radar.
+ function chamber(c,G,port,vp,base){
+  if(typeof PAT!=='undefined'&&PAT!=='grid'||document.body.classList.contains('wp')||document.body.classList.contains('vshow'))return;
+  const left=port?9:16,right=port?W-9:Math.min(W-16,(vp?.getBoundingClientRect().left||W)-12);
+  const top=port?116:80,bot=Math.min(H-14,base),w=right-left,h=bot-top;if(w<120||h<92)return;
+  const trim=Math.min(port?15:42,w*.07),gap=G.R*1.48;
+  c.save();c.beginPath();c.rect(left,top,w,h);c.moveTo(G.cx+gap,G.cy);c.arc(G.cx,G.cy,gap,0,Math.PI*2,true);c.clip('evenodd');
+  // Faint wall wash, mirrored columns and safe peripheral perspective lines.
+  const wall=c.createLinearGradient(left,0,right,0);wall.addColorStop(0,mix(.04,.72));wall.addColorStop(.12,A(.07));wall.addColorStop(.42,A(0));wall.addColorStop(.58,A(0));wall.addColorStop(.88,A(.07));wall.addColorStop(1,mix(.04,.72));c.fillStyle=wall;c.fillRect(left,top,w,h);
+  const roof=c.createLinearGradient(0,top,0,top+Math.min(86,h*.2));roof.addColorStop(0,mix(.22,.62));roof.addColorStop(.14,A(.10));roof.addColorStop(1,A(0));c.fillStyle=roof;c.fillRect(left,top,w,Math.min(86,h*.2));
+  c.strokeStyle=A(.22);c.lineWidth=1;c.strokeRect(left+.5,top+.5,w-1,h-1);
+  for(const [x,dir] of [[left,1],[right,-1]]){
+   const x1=x+dir*trim;c.fillStyle=mix(.07,.65);c.fillRect(Math.min(x,x1),top,trim,h);
+   c.strokeStyle=A(.22);c.beginPath();c.moveTo(x1,top);c.lineTo(x1,bot);c.moveTo(x+dir*trim*.25,top+trim);c.lineTo(x1,top+trim*2.5);c.lineTo(x1,bot-trim*2);c.lineTo(x+dir*trim*.25,bot-trim);c.stroke();
+   for(let y=top+trim*2.5;y<bot-trim;y+=Math.max(19,trim*.9)){c.fillStyle=A(.12);c.fillRect(Math.min(x+dir*5,x1-dir*4),y,Math.max(2,trim-9),1)}
+   c.fillStyle=A(.45);c.fillRect(Math.min(x+dir*3,x+dir*6),top+trim*3,3,Math.min(h*.22,48));
+   // Segmented illuminated framing only; the central canvas is never replaced.
+   c.strokeStyle=A(.32);c.lineWidth=1.5;c.beginPath();c.moveTo(x1+dir*8,top+4);c.lineTo(x1+dir*trim,top+4);c.lineTo(x1+dir*trim*2,top+trim);c.lineTo(x1+dir*trim*3,top+trim);c.stroke();
+  }
+  c.strokeStyle=A(.11);c.lineWidth=1;
+  for(let i=1;i<5;i++){const y=top+i*h*.19;c.beginPath();c.moveTo(left+trim,y);c.lineTo(right-trim,y);c.stroke()}
+  // High-level display scale: no labels on small screens and no faux buttons.
+  if(!port&&w>440){c.font='10px monospace';c.fillStyle=A(.42);c.fillText('OBSERVATION BAY  /  CORE-13',left+trim+10,top+17);c.textAlign='right';c.fillText('CONTROL LINK  /  ONLINE',right-trim-10,top+17);c.textAlign='left';for(let x=left+trim+12;x<right-trim;x+=16){c.fillStyle=A(.15);c.fillRect(x,top+28,1,(x%5===0?7:3))}}
+  c.restore();
+ }
  // ── 한 번만 그려 두는 실루엣(가로세로·코어 위치가 바뀔 때만 다시)
- function layout(G){const w=innerWidth,h=innerHeight,vp=document.getElementById('vPanel'),k=[w,h,Math.round(G.cx),Math.round(G.cy),Math.round(G.R),vp?Math.round(vp.getBoundingClientRect().top):0,Math.round(window.mdGround||0),acc.join(),window.__wpCH||1].join();if(k===key)return;key=k;W=w;H=h;cv.width=w;cv.height=h;rnd=sd(7);
+ function layout(G){const w=innerWidth,h=innerHeight,vp=document.getElementById('vPanel'),k=[w,h,Math.round(G.cx),Math.round(G.cy),Math.round(G.R),vp?Math.round(vp.getBoundingClientRect().top):0,Math.round(window.mdGround||0),acc.join(),window.__wpCH||1,typeof PAT==='undefined'?'grid':PAT,document.body.classList.contains('vshow'),document.body.classList.contains('wp')].join();if(k===key)return;key=k;W=w;H=h;cv.width=w;cv.height=h;rnd=sd(7);
   const port=w<h,pt=port&&vp?vp.getBoundingClientRect().top:h,base=port&&window.mdGround>0?Math.min(h-2,window.mdGround):Math.min(h-(port?2:56),pt-2,G.cy+G.R*(port?1.62:1.8)),top=G.cy+G.R*1.18,maxH=Math.max(0,(base-top)*(window.__wpCH||1));
   L={base,maxH,cx:G.cx,cy:G.cy,R:G.R,wins:[],beacons:[],cars:[],towers:[],static:null};if(maxH<14)return;
-  const s=Math.max(.6,Math.min(1.5,G.R/180)),st=document.createElement('canvas');st.width=w;st.height=h;const c=st.getContext('2d');
+  const s=Math.max(.6,Math.min(1.5,G.R/180)),st=document.createElement('canvas');st.width=w;st.height=h;const c=st.getContext('2d');chamber(c,G,port,vp,base);
   // 지평선 위 하늘 빛
-  const sky=c.createLinearGradient(0,base-maxH*1.6,0,base);sky.addColorStop(0,mix(1,0));sky.addColorStop(1,mix(1,.10));c.fillStyle=sky;c.fillRect(0,base-maxH*1.6,w,maxH*1.6);
+  const sky=c.createLinearGradient(0,base-maxH*1.6,0,base);sky.addColorStop(0,mix(1,0));sky.addColorStop(.58,mix(1,.025));sky.addColorStop(1,mix(1,.15));c.fillStyle=sky;c.fillRect(0,base-maxH*1.6,w,maxH*1.6);
   // 먼 냉각탑 두 개(노심 쪽) — 김은 매 프레임
   [G.cx-G.R*2.2,G.cx+G.R*2.6].filter(x=>x>20&&x<w-20).forEach((x,i)=>{const th=maxH*(.95-i*.15),tw_=th*.42;c.fillStyle=mix(.13,.75);c.beginPath();c.moveTo(x-tw_,base);c.quadraticCurveTo(x-tw_*.5,base-th*.6,x-tw_*.62,base-th);c.lineTo(x+tw_*.62,base-th);c.quadraticCurveTo(x+tw_*.5,base-th*.6,x+tw_,base);c.fill();c.fillStyle=A(.25);c.fillRect(x-tw_*.62,base-th,tw_*1.24,1.2);L.towers.push({x,y:base-th,w:tw_*1.24})});
   // 도시 세 겹
@@ -25,6 +50,10 @@
     else if(deco&&r<.6){c.fillRect(x+bw*.15,y0-4*s,bw*.22,4*s);if(rnd()<.5){const tx=x+bw*.6;c.fillRect(tx,y0-9*s,7*s,6*s);c.fillRect(tx+1,y0-3*s,1,3*s);c.fillRect(tx+6*s-1,y0-3*s,1,3*s)}}
     {const fg=c.createLinearGradient(0,y0,0,base);fg.addColorStop(0,A(deco?.05:.03));fg.addColorStop(1,A(0));c.fillStyle=fg;c.fillRect(x,y0,bw,bh);c.fillStyle=A(.05);c.fillRect(x+bw-1,y0,1,bh)}
     c.fillStyle=A(.10*al+(deco?.08:0));c.fillRect(x,y0,bw,1);
+    // Distinct facade planes, lit roof ledges, mechanical equipment silhouettes.
+    c.fillStyle=mix(.015,.42);c.fillRect(x+bw*.73,y0+1,bw*.27,bh-1);
+    c.fillStyle=A(deco?.12:.045);c.fillRect(x+1,y0+1,Math.max(1,bw*.72),1);
+    if(deco&&bh>16*s){c.fillStyle=mix(.17,.58);c.fillRect(x+bw*.08,y0+bh*.52,bw*.84,1.2);c.fillStyle=A(.08);c.fillRect(x+bw*.15,y0+3*s,1,bh-4*s);if(bw>22*s){const hx=x+bw*.12,hy=y0-4*s;c.fillStyle=mix(.09,.95);c.fillRect(hx,hy,bw*.36,4*s);c.strokeStyle=A(.12);c.strokeRect(hx,hy,bw*.36,4*s)}}
     const cw=(deco?6.5:5)*s,chh=(deco?7.5:6)*s,ww=Math.max(1.6,cw*.45),wh=Math.max(1.8,chh*.48);
     for(let yy=y0+4*s;yy<base-3*s;yy+=chh)for(let xx=x+3*s;xx<x+bw-3*s;xx+=cw){if(rnd()<.18)continue;L.wins.push({x:xx,y:yy,w:ww,h:wh,th:rnd()<.1?-1:.01+d*.5+rnd()*.34,v:0,f:rnd(),a:winA,warm:rnd()<.22})}
     x+=bw+(rnd()<.2?rnd()*8*s:0)}};

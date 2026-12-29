@@ -1694,3 +1694,57 @@ body:not(.md-ui-motion) .mbh-track i{transition:none}
 #crt.md3-boot .fcol{width:42%;max-width:31ch;vertical-align:top;word-break:normal;overflow-wrap:anywhere}
 .mbh-steps small{font-size:10px}.mbh-head,.mbh-detail{font-size:11px}
 @media(max-width:760px),(max-height:490px){.mbh-detail{font-size:9px}}
+
+/* ---------- 3.0 DEV · lobby observation console ---------- */
+/* The real game readings are the same DOM nodes; the meters are decorative. */
+body.ui-in .vhud.md3-telemetry{min-width:0;width:clamp(122px,12vw,188px);padding:0;border:0;background:none;display:grid;gap:7px;left:28px;top:calc(113px + env(safe-area-inset-top));z-index:2}
+.vhud.md3-telemetry .md3-meter{position:relative;padding:8px 10px 16px;border:1px solid var(--md3-rule);border-inline-start:2px solid var(--acc);background:linear-gradient(105deg,rgba(0,14,7,.86),rgba(0,5,3,.36));font:700 clamp(19px,2vw,27px)/1.2 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+.vhud.md3-telemetry .md3-meter small{display:block;margin:3px 0 0;letter-spacing:.05em;font:10px/1.2 var(--mono);color:var(--acc);opacity:.8}
+.vhud.md3-telemetry .md3-meter::before,.vhud.md3-telemetry .md3-meter::after{content:'';position:absolute;inset:auto 10px 6px;height:4px;pointer-events:none}
+.vhud.md3-telemetry .md3-meter::before{background:repeating-linear-gradient(90deg,var(--md3-rule) 0 5px,transparent 5px 8px)}
+.vhud.md3-telemetry .md3-meter::after{background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 8px);transform-origin:left;transform:scaleX(var(--md3-power,0))}
+.vhud.md3-telemetry .md3-meter-temp::after{transform:scaleX(var(--md3-temp,0))}
+body.md-ui-motion .vhud.md3-telemetry .md3-meter::after{transition:transform .14s linear}
+.vhud.md3-telemetry.md3-hot .md3-meter{border-inline-start-color:#ffb66c}
+.vhud.md3-telemetry #vState{margin:0;display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.07em;padding:5px 7px;background:rgba(0,12,5,.75);border-color:var(--md3-rule)}
+.vhud.md3-telemetry #vState::before{content:'';width:6px;height:6px;flex:none;border:1px solid currentColor}
+.vhud.md3-telemetry #vState.run::before{background:currentColor;box-shadow:0 0 7px currentColor}
+.vhud.md3-telemetry #vState.run{background:var(--acc);color:#000;text-shadow:none}
+/* Console surrounds: dark phosphor glass, notch highlights, stable geometry and original controls. */
+body.ui-in #vPanel{background:linear-gradient(145deg,var(--md3-lit),transparent 44%),linear-gradient(180deg,rgba(2,15,7,.98),rgba(0,5,3,.94));border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.85),0 8px 28px rgba(0,0,0,.55),inset 0 0 28px rgba(0,0,0,.38)}
+body.ui-in #vPanel>.vtbar{margin-bottom:10px;padding-block:10px;background:linear-gradient(90deg,var(--md3-lit),rgba(0,0,0,.4));box-shadow:inset 0 1px 0 var(--md3-rule)}
+body.ui-in #vPanel>.vtbar .ctl{opacity:.55}
+#vPanel>.vseg button,.vtab .vseg button{position:relative;text-align:center}
+#vPanel>.vseg button.on,.vtab .vseg button.on{background:linear-gradient(0deg,var(--md3-lit),rgba(0,0,0,.2))}
+#vPanel .vbody .step{border-top:0;border-block-start:1px solid var(--md3-rule);padding-block-start:16px}
+#vPanel .vbody .step h3{display:flex;align-items:center;gap:6px;letter-spacing:.02em;text-shadow:0 0 5px var(--accD)}
+#vPanel .vbody .step h3::after{content:'';flex:1;height:1px;min-width:8px;background:linear-gradient(90deg,var(--md3-rule),transparent)}
+#vPanel #p-quick .pc {border-radius:2px!important;box-shadow:inset 0 1px 0 var(--md3-rule)!important}
+#vPanel #p-quick .pc::before{padding:3px 4px;border:1px solid var(--md3-rule);min-width:17px;text-align:center;top:10px}
+#vPanel #p-quick .pc.on::before{border-color:var(--acc);background:var(--acc);color:#000}
+#vPanel .vbody .mac{background:linear-gradient(125deg,var(--md3-lit),rgba(0,0,0,.42))!important;border-color:var(--md3-rule)!important}
+#vTr{background:linear-gradient(180deg,rgba(4,18,8,.97),rgba(0,6,3,.97));border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.8),0 6px 24px rgba(0,0,0,.48)}
+#vTr .vlever .t{padding-bottom:2px}
+#vTr .vlever input[type=range]::-webkit-slider-runnable-track{height:14px;border:1px solid var(--md3-rule);background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 9px) 0/var(--f,0%) 100% no-repeat,repeating-linear-gradient(90deg,var(--accD) 0 6px,transparent 6px 9px)!important}
+#vTr .vlever input[type=range]::-webkit-slider-thumb{margin-top:-6px!important}
+#vTr #vTime{border-radius:2px;letter-spacing:.03em;box-shadow:inset 0 0 12px var(--accD)}
+#vTr #go{position:relative;overflow:hidden}
+#vTr #go::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--acc);opacity:.6;transform-origin:left;transform:scaleX(var(--md3-lever,0));pointer-events:none}
+body.md-ui-motion #vTr #go::after{transition:transform .14s linear}
+body.ui-in .veq .n{border-bottom:1px solid var(--md3-rule)}
+body.ui-in .veq .f{letter-spacing:.025em}
+@media(min-width:761px) and (max-width:1050px){body.ui-in .vhud.md3-telemetry{width:105px;left:18px}.vhud.md3-telemetry .md3-meter{padding:6px 7px 14px;font-size:19px}}
+@media(max-width:760px) and (orientation:portrait){
+ body.ui-in.md3-mobile-console .vhud.md3-telemetry{display:flex;top:calc(100px + env(safe-area-inset-top));left:10px;right:10px;width:auto;justify-content:center;gap:6px;align-items:center}
+ .vhud.md3-telemetry .md3-meter{display:flex;align-items:baseline;gap:4px;padding:4px 6px;border-inline-start-width:1px;font-size:13px;line-height:1.15}
+ .vhud.md3-telemetry .md3-meter small{display:inline;margin:0;font-size:9px;white-space:nowrap}
+ .vhud.md3-telemetry .md3-meter::before,.vhud.md3-telemetry .md3-meter::after{display:none}
+ .vhud.md3-telemetry #vState{font-size:9px;padding:5px;white-space:nowrap;letter-spacing:0}
+ body.md3-mobile-console #vPanel #p-quick .pc::before{padding:2px 3px;min-width:15px;left:7px}
+ body.md3-mobile-console #vPanel #vGrip{background:linear-gradient(90deg,var(--md3-lit),transparent 80%)}
+ body.md3-mobile-console #vTr{padding:7px 9px}
+ body.md3-mobile-console:has(#vPanel.md3-tall) .vhud.md3-telemetry,body.md3-mobile-console.ed-on .vhud.md3-telemetry{display:none}
+}
+@media(max-width:760px) and (max-height:640px),(max-width:760px) and (orientation:landscape){body.ui-in .vhud.md3-telemetry{display:none}}
+body.wp .vhud.md3-telemetry{display:none!important}
+@media(prefers-reduced-motion:reduce){.vhud.md3-telemetry .md3-meter::after,#vTr #go::after{transition:none!important}}

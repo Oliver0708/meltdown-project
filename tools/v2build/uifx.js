@@ -74,3 +74,17 @@
  for(const id of ['vSetS','vExpS']){const sheet=document.getElementById(id);if(!sheet)continue;let open=sheet.classList.contains('on');new MutationObserver(()=>{const next=sheet.classList.contains('on');if(next===open)return;open=next;if(next){reveal(sheet.querySelector('.vtbar'),30);cascade(sheet.querySelector('.vspane.on')||sheet.querySelector('.vsb'))}}).observe(sheet,{attributes:true,attributeFilter:['class']})}
  ready();
 })();
+
+// ---------- 3.0 lobby telemetry: use the existing game readouts, never invent measurements ----------
+(function(){
+ const hud=document.querySelector('.vhud'),pow=document.getElementById('vPw'),temp=document.getElementById('vTp'),state=document.getElementById('vState'),lever=document.getElementById('vLv'),tr=document.getElementById('vTr');
+ if(!hud||!pow||!temp||!state||!lever||!tr)return;
+ hud.classList.add('md3-telemetry');
+ pow.parentElement.classList.add('md3-meter','md3-meter-power');temp.parentElement.classList.add('md3-meter','md3-meter-temp');
+ const clamp=v=>Math.max(0,Math.min(1,v)),num=e=>Number((e.textContent||'').replace(/[^0-9.]/g,''))||0;
+ let prev='';
+ function update(){const p=clamp(num(pow)/100),t=clamp((num(temp)-290)/2510),l=clamp(num(lever)/100),s=state.textContent||'',k=[p,t,l,s].join('|');if(k===prev)return;prev=k;
+  hud.style.setProperty('--md3-power',p);hud.style.setProperty('--md3-temp',t);tr.style.setProperty('--md3-lever',l);hud.classList.toggle('md3-hot',p>=.78||s==='MELTDOWN');
+ }
+ const ob=new MutationObserver(update);for(const el of [pow,temp,state,lever])ob.observe(el,{childList:true,characterData:true,subtree:true});update();
+})();

@@ -1834,6 +1834,30 @@ body.crt-lite .mon-glass::before{display:none}
  #vTr .vtime{padding:4px 3px;min-width:60px;font-size:13px}
 }
 
+/* ---------- 3.0 DEV · 정교한 CRT UI 모션 ---------- */
+/* The original tab geometry is calculated by moveInd(); use that actual position
+   for an illuminated travelling underline instead of replacing the whole tab. */
+body.md-ui-motion :is(#vPanel,.vtab) .vseg .ind{
+ top:auto;bottom:0;height:2px;background:var(--acc);box-shadow:0 0 7px var(--accA);
+ transition:left .28s cubic-bezier(.22,.75,.2,1),width .28s cubic-bezier(.22,.75,.2,1),transform .22s ease;
+}
+body.md-ui-motion :is(#vPanel,.vtab) .vseg .ind.squish{transform:scaleX(1.06) scaleY(1)}
+body.md-ui-motion :is(#vPanel,.vtab) .vseg button.on{border-bottom-color:transparent}
+body.md-ui-motion .vbody .pane{animation:none}
+body.md-ui-motion :is(.vhead,#vPanel,#vTr,.vtab,.vsheet) :is(.vbtn,.pc,.vseg button,.vsub button,.vsw,.vmode,.vswatch,.vpat,#go):not(:disabled){
+ transition:background-color .16s ease,border-color .15s ease,color .15s ease,box-shadow .18s ease,transform .12s ease;
+}
+body.md-ui-motion :is(#vPanel,#vTr,.vtab,.vsheet) :is(.pc,.vseg button,.vsub button,.vsw,.vmode):not(:disabled):active{transform:translateY(1px) scale(.985)}
+body.md-ui-motion :is(#vPanel,#vTr,.vsheet) :is(.mac,.vlever,.vrow):focus-within{background-color:var(--md3-wash)}
+body.md-ui-motion .vsheet{transition:transform .24s cubic-bezier(.18,.75,.24,1),opacity .18s ease}
+body.md-ui-motion #vSetS.vsheet{transition:transform .24s cubic-bezier(.18,.75,.24,1),opacity .18s ease}
+body.md-ui-motion #vVeil{transition:opacity .20s ease}
+body.md-ui-motion #karPet .kpb{transition:opacity .18s ease,transform .24s cubic-bezier(.2,.9,.35,1.12)}
+/* These are decorative only. In calm mode new movement switches off immediately. */
+@media(prefers-reduced-motion:reduce){
+ :is(#vPanel,.vtab) .vseg .ind,.vsheet,#vVeil,#karPet .kpb{transition:none!important}
+}
+
 /* ---------- 인트로 ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:end center;padding-bottom:max(9vh,calc(40px + env(safe-area-inset-bottom)));background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.2),#000 70%);transition:opacity .9s ease,transform .9s ease,filter .9s ease;font-family:ui-monospace,"SF Mono",Menlo,monospace}
 #intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
@@ -4780,7 +4804,7 @@ function petJump(){const fl=petFloors().filter(f=>f.y>PH+10),cur=PET.floor,c=fl.
  const vy=-Math.sqrt(2*G_*h),tu=-vy/G_,td=Math.sqrt(2*Math.max(1,y1-(y0-h))/G_),vx=(x1-PET.x)/(tu+td);if(Math.abs(vx)>700)return false;
  PET.mode='hop';PET.vy=vy;PET.vx=vx;PET.dir=vx<0?-1:1;if(Math.random()<.35)petSay(['영차!','점프!','야호~','폴짝!'][Math.random()*4|0],800);return true}
 function petFloorAt(x,y){let best=null;for(const f of petFloors())if(x>=f.l&&x<=f.r&&f.y>=y-3&&(!best||f.y<best.y))best=f;return best||{l:-40,r:innerWidth+40,y:innerHeight-petTaskbar()-2,scr:1}}
-function petSay(t,ms){if(!PET.bub)return;try{karVoice(t)}catch(e){}PET.bub.textContent=t;PET.bub.classList.add('on');clearTimeout(PET.bt);PET.bt=setTimeout(()=>PET.bub.classList.remove('on'),ms||1600)}
+function petSay(t,ms,quiet=false){if(!PET.bub)return;if(!quiet)try{karVoice(t)}catch(e){}PET.bub.textContent=t;PET.bub.classList.add('on');clearTimeout(PET.bt);PET.bt=setTimeout(()=>PET.bub.classList.remove('on'),ms||1600)}
 function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='karPet';d.innerHTML=`<span class="kpb"></span><canvas width="16" height="18"></canvas>`;document.body.appendChild(d);PET.el=d;PET.cv=d.querySelector('canvas');PET.bub=d.querySelector('.kpb');
  d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{d.setPointerCapture(e.pointerId)}catch(_){}PET.drag={sx:e.clientX,sy:e.clientY,ox:PET.x-e.clientX,oy:PET.y-e.clientY,t:performance.now(),moved:false};PET.mode='held';PET.fr='held';petSay(['앗!','으앗','냐앗!'][Math.random()*3|0],900);snd&&snd('key')});
  const mv=e=>{if(!PET.drag)return;const dx=e.clientX-PET.drag.sx,dy=e.clientY-PET.drag.sy;if(Math.hypot(dx,dy)>6)PET.drag.moved=true;PET.x=Math.max(-PW*.3,Math.min(innerWidth+PW*.3,e.clientX+PET.drag.ox));PET.y=Math.max(PH,Math.min(innerHeight,e.clientY+PET.drag.oy));
@@ -4790,7 +4814,7 @@ function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='
  addEventListener('pointermove',mv,{passive:true});
  const up=e=>{if(!PET.drag)return;const tap=!PET.drag.moved&&performance.now()-PET.drag.t<350;PET.drag=null;
   const tr=e&&PET.lastTr||[];
-  if(tap){PET.mode='hop';PET.vy=-210;PET.vx=0;petSay(['냥?','안녕하세요!','🐾','산책 중이에요','놀랐잖아요!'][Math.random()*5|0])}
+  if(tap){PET.mode='hop';PET.vy=-210;PET.vx=0;const now=performance.now()/1000;PET3.taps=now-PET3.lastTap<2?PET3.taps+1:1;PET3.lastTap=now;if(PET3.taps===3&&!WP.on){petSay(KL('간지러워요!','That tickles!'),1300,typeof isPlaying==='function'&&isPlaying());PET3.taps=0}else petSay(['냥?','안녕하세요!','🐾','산책 중이에요','놀랐잖아요!'][Math.random()*5|0])}
   else{let vx=0,vy=0;if(tr.length>=2){const a=tr[0],b=tr[tr.length-1],dt_=Math.max(.016,(b[2]-a[2])/1000);if(performance.now()-b[2]<90){vx=(b[0]-a[0])/dt_;vy=(b[1]-a[1])/dt_}}
    const sp=Math.hypot(vx,vy),k=sp>1600?1600/sp:1;PET.vx=vx*k;PET.vy=vy*k;PET.mode='fall';if(sp>700)petSay(['으아아앗!','날아간다~!','우와앗!'][Math.random()*3|0],900)}};
  const up0=up;const upW=e=>{if(PET.drag)PET.lastTr=PET.drag.tr;up0(e)};
@@ -4834,12 +4858,69 @@ function petTick(){requestAnimationFrame(petTick);const now=performance.now()/10
   if(PET.act<=0){if(!(PET.mode==='idle'&&Math.random()<(WP.on?.35:.12)&&petJump())){PET.mode='walk';PET.act=2+Math.random()*3;if(Math.random()<.4)PET.dir*=-1}}}
  if(PET.mode!=='held'&&PET.mode!=='exit'&&PET.t>PET.life&&(PET.mode==='walk'||PET.mode==='idle')){PET.mode='exit';PET.dir=PET.x<innerWidth/2?-1:1;petSay(['그럼 또 올게요!','안녕히 계세요~','🐾'][Math.random()*3|0],1400)}
  if(PET.mode==='walk'&&PET.floor){const f=petFloorAt(PET.x,PET.y);if(f.y>PET.y+3){PET.mode='fall';PET.vy=0}}
+ if(!WP.on)fr=pet3Update(now,fr);
  PET.fr=fr;if(fr!==PET.pf||now-PET.lastPaint>.5){karPaint(PET.cv,fr,false);PET.pf=fr;PET.lastPaint=now}
  PET.el.style.transform=`translate(${(PET.x-PW/2).toFixed(1)}px,${(PET.y-PH-(PET.bob||0)).toFixed(1)}px)`;PET.cv.style.transform=PET.dir<0?'scaleX(-1)':''}
 requestAnimationFrame(petTick);
 addEventListener('resize',()=>{petScale();if(PET.mode!=='off'&&PET.mode!=='held'){PET.mode='fall';PET.vy=0;PET.x=Math.min(innerWidth-20,PET.x)}});
 $v('vPet').classList.toggle('on',PET.on);$v('vPet').addEventListener('click',()=>{PET.on=!PET.on;$v('vPet').classList.toggle('on',PET.on);LS.set('pet',PET.on?'1':'0');if(!PET.on)petHide()});
 $v('vPetNow').addEventListener('click',()=>{try{vSheet(null)}catch(e){}PET.on=true;LS.set('pet','1');$v('vPet').classList.add('on');setTimeout(()=>{if(PET.mode==='off')petSpawn()},350)});
+
+// ---------- 3.0 Karly: a responsive workshop companion (normal game only) ----------
+const PET3={pending:null,nextTalk:0,look:null,lastLook:0,beatAt:-10,beatHigh:false,lastTap:0,taps:0};
+const PET3_RM=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+function pet3Ready(){return PET.on&&!WP.on&&introDone&&!tutOn&&!document.hidden&&!document.body.classList.contains('lab-on')}
+function pet3Ground(){return ['idle','walk','sit'].includes(PET.mode)&&!PET.drag}
+function pet3Motion(){return !PET3_RM?.matches&&!window.mdFx?.calm?.()}
+function pet3Words(kind){
+ const W={run:[['좋아, 같이 달려요!','Let’s go!'],['한 곡 시작!','Show time!']],stop:[['잠깐 쉬어요~','Time for a breather.'],['수고했어요!','Nice work!']],
+  edit:[['오늘은 어떤 곡을 만들어요?','What are we making today?'],['작곡 시간이다!','Studio time!']],play:[['연주해 봐요!','Let’s play!'],['나도 박자 탈래요!','I want to dance too!']],
+  mix:[['이번엔 무슨 소리가 날까요?','Wonder how this one sounds?'],['오, 새로운 소리!','Ooh, new sounds!']],export:[['이 곡, 기대돼요!','Can’t wait to hear it!'],['멋진 작업이에요!','Lovely work!']]};
+ const q=W[kind];if(!q)return null;const pair=KR(q);return KL(pair[0],pair[1]);
+}
+function pet3Action(kind,x,now=performance.now()/1000){
+ if(!pet3Ready()||now<PET3.nextTalk||PET.drag||PET.mode==='exit')return false;
+ const words=pet3Words(kind);if(!words)return false;
+ // Only RUN may bring a sleeping/off-screen pet into view; other controls don't summon it.
+ if(PET.mode==='off'&&kind!=='run')return false;
+ PET3.nextTalk=now+7;PET3.pending={kind,words,x,until:now+7};
+ if(PET.mode==='off')PET.next=Math.min(PET.next,now+1.3);
+ return true;
+}
+function pet3Update(now,fr){
+ if(!pet3Ready()){PET3.pending=null;PET3.beatHigh=false;PET3.beatAt=-10;return fr}
+ if(PET3.pending&&PET3.pending.until<now)PET3.pending=null;
+ if(PET3.pending&&pet3Ground()){
+  const {kind,words,x}=PET3.pending;PET3.pending=null;
+  if(Number.isFinite(x))PET.dir=x<PET.x?-1:1;
+  PET.mode='idle';PET.act=Math.max(PET.act,1.25);PET.expression={face:kind==='mix'?'wow':'happy',until:now+1.15};
+  petSay(words,1850,true); // no companion voice on top of the user's track
+ }
+ const playing=typeof isPlaying==='function'&&isPlaying();const motion=pet3Motion();const high=playing&&typeof kick==='number'&&kick>.55;
+ if(high&&!PET3.beatHigh&&now-PET3.beatAt>.26)PET3.beatAt=now;
+ PET3.beatHigh=high;if(!playing)PET3.beatAt=-10;
+ const age=now-PET3.beatAt;
+ if(pet3Ground()&&motion&&age>=0&&age<.24){
+  PET.bob=Math.sin(Math.PI*age/.24)*(PET.mode==='sit'?2:4)*(PS/4);
+  if(PET.mode==='idle'&&age<.13&&fr==='stand')fr='happy';
+ }
+ // Look toward a nearby pointer when resting; never follow touches or trap clicks.
+ if(motion&&PET.mode==='idle'&&!PET.expression&&PET3.look&&now-PET3.look.at<1&&now-PET3.lastLook>.45){
+  const dx=PET3.look.x-PET.x,dy=PET3.look.y-(PET.y-PH/2);if(Math.abs(dx)>22&&Math.hypot(dx,dy)<190){PET.dir=dx<0?-1:1;PET3.lastLook=now}
+ }
+ if(PET.expression){if(PET.expression.until<=now||!pet3Ground())PET.expression=null;else fr=PET.expression.face}
+ return fr;
+}
+// Clicks are observed after the existing app handlers; don't alter any control or sound logic.
+document.addEventListener('click',e=>{
+ const b=e.target?.closest?.('button');if(!b||b.disabled||!pet3Ready())return;
+ const r=b.getBoundingClientRect(),x=r.left+r.width/2;
+ if(b.id==='go')requestAnimationFrame(()=>pet3Action(typeof isPlaying==='function'&&isPlaying()?'run':'stop',x));
+ else if(b.id==='rnd')pet3Action('mix',x);
+ else if(b.id==='vExp')pet3Action('export',x);
+ else if(b.closest('#vSeg1,#vSeg2')&&['edit','play'].includes(b.dataset.t))pet3Action(b.dataset.t,x);
+},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&pet3Ready()&&PET.mode!=='off'){const now=performance.now()/1000;if(!PET3.look||now-PET3.look.at>.12)PET3.look={x:e.clientX,y:e.clientY,at:now}}},{passive:true});
 
 // ---------- 카를리&엘리 공방 시그니처 · WebGL 장면 ----------
 // mdSigGL(host,{q,bad,onCue}) → {renderAt(t), play(k), stop(), dur}
@@ -5628,6 +5709,44 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
 (function(){let last=innerWidth+'x'+innerHeight;const kick=()=>{const k=innerWidth+'x'+innerHeight;if(k!==last){last=k;dispatchEvent(new Event('resize'))}};
  addEventListener('orientationchange',()=>{[250,600,1100].forEach(t=>setTimeout(kick,t))});
  addEventListener('resize',()=>{last=innerWidth+'x'+innerHeight;setTimeout(kick,500)})})();
+
+// ---------- 3.0 terminal motion: UI feedback only; no playback or layout state ----------
+(function(){
+ const B=document.body;
+ const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+ const live=new Map();let entered=false;
+ const motionOK=()=>!document.hidden&&!reduced?.matches&&!window.mdFx?.calm?.()&&!(typeof WP!=='undefined'&&WP.on)&&!B.classList.contains('lab-on');
+ function sync(){const on=motionOK();B.classList.toggle('md-ui-motion',on);if(!on){for(const a of live.values())a.cancel();live.clear()}return on}
+ function play(el,frames,options){if(!el||!sync()||typeof el.animate!=='function'||el.hidden)return;
+  const old=live.get(el);if(old)old.cancel();let a;try{a=el.animate(frames,{fill:'none',easing:'cubic-bezier(.22,.75,.25,1)',...options})}catch(_){return}
+  live.set(el,a);const done=()=>{if(live.get(el)===a)live.delete(el)};a.onfinish=done;a.oncancel=done;
+ }
+ function reveal(el,delay=0,direction=1){play(el,[{opacity:.35,transform:`translateY(${6*direction}px)`},{opacity:1,transform:'translateY(0)'}],{duration:230,delay})}
+ function visibleChildren(root){return root?Array.from(root.children).filter(e=>!e.hidden&&e.getClientRects().length):[]}
+ function cascade(root){if(!sync()||!root)return;const low=window.MDP?.cur==='lo';const list=visibleChildren(root).slice(0,low?3:7);if(!list.length){reveal(root);return}list.forEach((el,i)=>reveal(el,i*(low?12:22)))}
+ function currentPane(){return document.querySelector('#vBody>.pane:not([hidden])')||document.querySelector('#vBody .pane:not([hidden])')}
+ function ready(){sync();if(entered||document.getElementById('mdWarn')||document.getElementById('mdSplash')||(!B.classList.contains('ui-in')&&document.getElementById('intro'))||!B.classList.contains('md-ready'))return;
+  entered=true;if(!motionOK())return;
+  const elems=['.vhead .vbrand','.vhead .vhbtns','.vhud','.veq','#vPanel>.vtbar','#vPanel>.vgrip','#vPanel>.vseg','#vTr','#vPanel>.vbody','.vtab'];
+  elems.map(s=>document.querySelector(s)).filter(e=>e&&e.getClientRects().length).forEach((e,i)=>reveal(e,i*27,i===0?-1:1));
+ }
+ // Observe only actual state changes; no animation loop and no per-frame queries.
+ const state=new MutationObserver(ready);state.observe(B,{attributes:true,attributeFilter:['class'],childList:true});
+ for(const key of ['vFx','vFlash']){const e=document.getElementById(key);if(e)state.observe(e,{attributes:true,attributeFilter:['class']})}
+ if(reduced?.addEventListener)reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
+ const scope='.vhead,#vPanel,#vTr,.vtab,.vsheet';
+ document.addEventListener('click',e=>{const b=e.target?.closest?.('button');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true'||!b.closest(scope))return;
+  // Never animate rhythmic pads, the piano keys or step-sequencer grid: input stays immediate.
+  if(b.closest('.cell,.key,.fx,.ed-cv')||b.matches('button[data-d],button[data-b],button[data-fx]'))return;
+  if(!sync())return;
+  play(b,[{transform:'translateY(1px) scale(.98)'},{transform:'translateY(0) scale(1.012)',offset:.64},{transform:'translateY(0) scale(1)'}],{duration:185});
+  if(b.closest('#vSeg1,#vSeg2,#vSub'))requestAnimationFrame(()=>{cascade(currentPane());const label=document.querySelector('#vPanel>.vtbar');if(label)reveal(label,0,-1)});
+  else if(b.closest('#vSetTabs'))requestAnimationFrame(()=>cascade(document.querySelector('#vSetS .vspane.on')));
+  else if(b.id==='vGrip')requestAnimationFrame(()=>{if(!document.getElementById('vPanel')?.classList.contains('min'))cascade(currentPane())});
+ },{passive:true});
+ for(const id of ['vSetS','vExpS']){const sheet=document.getElementById(id);if(!sheet)continue;let open=sheet.classList.contains('on');new MutationObserver(()=>{const next=sheet.classList.contains('on');if(next===open)return;open=next;if(next){reveal(sheet.querySelector('.vtbar'),30);cascade(sheet.querySelector('.vspane.on')||sheet.querySelector('.vsb'))}}).observe(sheet,{attributes:true,attributeFilter:['class']})}
+ ready();
+})();
 
 // ---------- 쉬움 · 전문가 모드: 처음 고르기 · 위쪽 모드 단추 · 쉬움 모드 길잡이(칼리) ----------
 (function(){

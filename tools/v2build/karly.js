@@ -29,7 +29,7 @@ function petJump(){const fl=petFloors().filter(f=>f.y>PH+10),cur=PET.floor,c=fl.
  const vy=-Math.sqrt(2*G_*h),tu=-vy/G_,td=Math.sqrt(2*Math.max(1,y1-(y0-h))/G_),vx=(x1-PET.x)/(tu+td);if(Math.abs(vx)>700)return false;
  PET.mode='hop';PET.vy=vy;PET.vx=vx;PET.dir=vx<0?-1:1;if(Math.random()<.35)petSay(['영차!','점프!','야호~','폴짝!'][Math.random()*4|0],800);return true}
 function petFloorAt(x,y){let best=null;for(const f of petFloors())if(x>=f.l&&x<=f.r&&f.y>=y-3&&(!best||f.y<best.y))best=f;return best||{l:-40,r:innerWidth+40,y:innerHeight-petTaskbar()-2,scr:1}}
-function petSay(t,ms){if(!PET.bub)return;try{karVoice(t)}catch(e){}PET.bub.textContent=t;PET.bub.classList.add('on');clearTimeout(PET.bt);PET.bt=setTimeout(()=>PET.bub.classList.remove('on'),ms||1600)}
+function petSay(t,ms,quiet=false){if(!PET.bub)return;if(!quiet)try{karVoice(t)}catch(e){}PET.bub.textContent=t;PET.bub.classList.add('on');clearTimeout(PET.bt);PET.bt=setTimeout(()=>PET.bub.classList.remove('on'),ms||1600)}
 function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='karPet';d.innerHTML=`<span class="kpb"></span><canvas width="16" height="18"></canvas>`;document.body.appendChild(d);PET.el=d;PET.cv=d.querySelector('canvas');PET.bub=d.querySelector('.kpb');
  d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{d.setPointerCapture(e.pointerId)}catch(_){}PET.drag={sx:e.clientX,sy:e.clientY,ox:PET.x-e.clientX,oy:PET.y-e.clientY,t:performance.now(),moved:false};PET.mode='held';PET.fr='held';petSay(['앗!','으앗','냐앗!'][Math.random()*3|0],900);snd&&snd('key')});
  const mv=e=>{if(!PET.drag)return;const dx=e.clientX-PET.drag.sx,dy=e.clientY-PET.drag.sy;if(Math.hypot(dx,dy)>6)PET.drag.moved=true;PET.x=Math.max(-PW*.3,Math.min(innerWidth+PW*.3,e.clientX+PET.drag.ox));PET.y=Math.max(PH,Math.min(innerHeight,e.clientY+PET.drag.oy));
@@ -39,7 +39,7 @@ function petMake(){if(PET.el)return;const d=document.createElement('div');d.id='
  addEventListener('pointermove',mv,{passive:true});
  const up=e=>{if(!PET.drag)return;const tap=!PET.drag.moved&&performance.now()-PET.drag.t<350;PET.drag=null;
   const tr=e&&PET.lastTr||[];
-  if(tap){PET.mode='hop';PET.vy=-210;PET.vx=0;petSay(['냥?','안녕하세요!','🐾','산책 중이에요','놀랐잖아요!'][Math.random()*5|0])}
+  if(tap){PET.mode='hop';PET.vy=-210;PET.vx=0;const now=performance.now()/1000;PET3.taps=now-PET3.lastTap<2?PET3.taps+1:1;PET3.lastTap=now;if(PET3.taps===3&&!WP.on){petSay(KL('간지러워요!','That tickles!'),1300,typeof isPlaying==='function'&&isPlaying());PET3.taps=0}else petSay(['냥?','안녕하세요!','🐾','산책 중이에요','놀랐잖아요!'][Math.random()*5|0])}
   else{let vx=0,vy=0;if(tr.length>=2){const a=tr[0],b=tr[tr.length-1],dt_=Math.max(.016,(b[2]-a[2])/1000);if(performance.now()-b[2]<90){vx=(b[0]-a[0])/dt_;vy=(b[1]-a[1])/dt_}}
    const sp=Math.hypot(vx,vy),k=sp>1600?1600/sp:1;PET.vx=vx*k;PET.vy=vy*k;PET.mode='fall';if(sp>700)petSay(['으아아앗!','날아간다~!','우와앗!'][Math.random()*3|0],900)}};
  const up0=up;const upW=e=>{if(PET.drag)PET.lastTr=PET.drag.tr;up0(e)};
@@ -83,9 +83,66 @@ function petTick(){requestAnimationFrame(petTick);const now=performance.now()/10
   if(PET.act<=0){if(!(PET.mode==='idle'&&Math.random()<(WP.on?.35:.12)&&petJump())){PET.mode='walk';PET.act=2+Math.random()*3;if(Math.random()<.4)PET.dir*=-1}}}
  if(PET.mode!=='held'&&PET.mode!=='exit'&&PET.t>PET.life&&(PET.mode==='walk'||PET.mode==='idle')){PET.mode='exit';PET.dir=PET.x<innerWidth/2?-1:1;petSay(['그럼 또 올게요!','안녕히 계세요~','🐾'][Math.random()*3|0],1400)}
  if(PET.mode==='walk'&&PET.floor){const f=petFloorAt(PET.x,PET.y);if(f.y>PET.y+3){PET.mode='fall';PET.vy=0}}
+ if(!WP.on)fr=pet3Update(now,fr);
  PET.fr=fr;if(fr!==PET.pf||now-PET.lastPaint>.5){karPaint(PET.cv,fr,false);PET.pf=fr;PET.lastPaint=now}
  PET.el.style.transform=`translate(${(PET.x-PW/2).toFixed(1)}px,${(PET.y-PH-(PET.bob||0)).toFixed(1)}px)`;PET.cv.style.transform=PET.dir<0?'scaleX(-1)':''}
 requestAnimationFrame(petTick);
 addEventListener('resize',()=>{petScale();if(PET.mode!=='off'&&PET.mode!=='held'){PET.mode='fall';PET.vy=0;PET.x=Math.min(innerWidth-20,PET.x)}});
 $v('vPet').classList.toggle('on',PET.on);$v('vPet').addEventListener('click',()=>{PET.on=!PET.on;$v('vPet').classList.toggle('on',PET.on);LS.set('pet',PET.on?'1':'0');if(!PET.on)petHide()});
 $v('vPetNow').addEventListener('click',()=>{try{vSheet(null)}catch(e){}PET.on=true;LS.set('pet','1');$v('vPet').classList.add('on');setTimeout(()=>{if(PET.mode==='off')petSpawn()},350)});
+
+// ---------- 3.0 Karly: a responsive workshop companion (normal game only) ----------
+const PET3={pending:null,nextTalk:0,look:null,lastLook:0,beatAt:-10,beatHigh:false,lastTap:0,taps:0};
+const PET3_RM=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+function pet3Ready(){return PET.on&&!WP.on&&introDone&&!tutOn&&!document.hidden&&!document.body.classList.contains('lab-on')}
+function pet3Ground(){return ['idle','walk','sit'].includes(PET.mode)&&!PET.drag}
+function pet3Motion(){return !PET3_RM?.matches&&!window.mdFx?.calm?.()}
+function pet3Words(kind){
+ const W={run:[['좋아, 같이 달려요!','Let’s go!'],['한 곡 시작!','Show time!']],stop:[['잠깐 쉬어요~','Time for a breather.'],['수고했어요!','Nice work!']],
+  edit:[['오늘은 어떤 곡을 만들어요?','What are we making today?'],['작곡 시간이다!','Studio time!']],play:[['연주해 봐요!','Let’s play!'],['나도 박자 탈래요!','I want to dance too!']],
+  mix:[['이번엔 무슨 소리가 날까요?','Wonder how this one sounds?'],['오, 새로운 소리!','Ooh, new sounds!']],export:[['이 곡, 기대돼요!','Can’t wait to hear it!'],['멋진 작업이에요!','Lovely work!']]};
+ const q=W[kind];if(!q)return null;const pair=KR(q);return KL(pair[0],pair[1]);
+}
+function pet3Action(kind,x,now=performance.now()/1000){
+ if(!pet3Ready()||now<PET3.nextTalk||PET.drag||PET.mode==='exit')return false;
+ const words=pet3Words(kind);if(!words)return false;
+ // Only RUN may bring a sleeping/off-screen pet into view; other controls don't summon it.
+ if(PET.mode==='off'&&kind!=='run')return false;
+ PET3.nextTalk=now+7;PET3.pending={kind,words,x,until:now+7};
+ if(PET.mode==='off')PET.next=Math.min(PET.next,now+1.3);
+ return true;
+}
+function pet3Update(now,fr){
+ if(!pet3Ready()){PET3.pending=null;PET3.beatHigh=false;PET3.beatAt=-10;return fr}
+ if(PET3.pending&&PET3.pending.until<now)PET3.pending=null;
+ if(PET3.pending&&pet3Ground()){
+  const {kind,words,x}=PET3.pending;PET3.pending=null;
+  if(Number.isFinite(x))PET.dir=x<PET.x?-1:1;
+  PET.mode='idle';PET.act=Math.max(PET.act,1.25);PET.expression={face:kind==='mix'?'wow':'happy',until:now+1.15};
+  petSay(words,1850,true); // no companion voice on top of the user's track
+ }
+ const playing=typeof isPlaying==='function'&&isPlaying();const motion=pet3Motion();const high=playing&&typeof kick==='number'&&kick>.55;
+ if(high&&!PET3.beatHigh&&now-PET3.beatAt>.26)PET3.beatAt=now;
+ PET3.beatHigh=high;if(!playing)PET3.beatAt=-10;
+ const age=now-PET3.beatAt;
+ if(pet3Ground()&&motion&&age>=0&&age<.24){
+  PET.bob=Math.sin(Math.PI*age/.24)*(PET.mode==='sit'?2:4)*(PS/4);
+  if(PET.mode==='idle'&&age<.13&&fr==='stand')fr='happy';
+ }
+ // Look toward a nearby pointer when resting; never follow touches or trap clicks.
+ if(motion&&PET.mode==='idle'&&!PET.expression&&PET3.look&&now-PET3.look.at<1&&now-PET3.lastLook>.45){
+  const dx=PET3.look.x-PET.x,dy=PET3.look.y-(PET.y-PH/2);if(Math.abs(dx)>22&&Math.hypot(dx,dy)<190){PET.dir=dx<0?-1:1;PET3.lastLook=now}
+ }
+ if(PET.expression){if(PET.expression.until<=now||!pet3Ground())PET.expression=null;else fr=PET.expression.face}
+ return fr;
+}
+// Clicks are observed after the existing app handlers; don't alter any control or sound logic.
+document.addEventListener('click',e=>{
+ const b=e.target?.closest?.('button');if(!b||b.disabled||!pet3Ready())return;
+ const r=b.getBoundingClientRect(),x=r.left+r.width/2;
+ if(b.id==='go')requestAnimationFrame(()=>pet3Action(typeof isPlaying==='function'&&isPlaying()?'run':'stop',x));
+ else if(b.id==='rnd')pet3Action('mix',x);
+ else if(b.id==='vExp')pet3Action('export',x);
+ else if(b.closest('#vSeg1,#vSeg2')&&['edit','play'].includes(b.dataset.t))pet3Action(b.dataset.t,x);
+},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&pet3Ready()&&PET.mode!=='off'){const now=performance.now()/1000;if(!PET3.look||now-PET3.look.at>.12)PET3.look={x:e.clientX,y:e.clientY,at:now}}},{passive:true});

@@ -36,3 +36,41 @@
 (function(){let last=innerWidth+'x'+innerHeight;const kick=()=>{const k=innerWidth+'x'+innerHeight;if(k!==last){last=k;dispatchEvent(new Event('resize'))}};
  addEventListener('orientationchange',()=>{[250,600,1100].forEach(t=>setTimeout(kick,t))});
  addEventListener('resize',()=>{last=innerWidth+'x'+innerHeight;setTimeout(kick,500)})})();
+
+// ---------- 3.0 terminal motion: UI feedback only; no playback or layout state ----------
+(function(){
+ const B=document.body;
+ const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+ const live=new Map();let entered=false;
+ const motionOK=()=>!document.hidden&&!reduced?.matches&&!window.mdFx?.calm?.()&&!(typeof WP!=='undefined'&&WP.on)&&!B.classList.contains('lab-on');
+ function sync(){const on=motionOK();B.classList.toggle('md-ui-motion',on);if(!on){for(const a of live.values())a.cancel();live.clear()}return on}
+ function play(el,frames,options){if(!el||!sync()||typeof el.animate!=='function'||el.hidden)return;
+  const old=live.get(el);if(old)old.cancel();let a;try{a=el.animate(frames,{fill:'none',easing:'cubic-bezier(.22,.75,.25,1)',...options})}catch(_){return}
+  live.set(el,a);const done=()=>{if(live.get(el)===a)live.delete(el)};a.onfinish=done;a.oncancel=done;
+ }
+ function reveal(el,delay=0,direction=1){play(el,[{opacity:.35,transform:`translateY(${6*direction}px)`},{opacity:1,transform:'translateY(0)'}],{duration:230,delay})}
+ function visibleChildren(root){return root?Array.from(root.children).filter(e=>!e.hidden&&e.getClientRects().length):[]}
+ function cascade(root){if(!sync()||!root)return;const low=window.MDP?.cur==='lo';const list=visibleChildren(root).slice(0,low?3:7);if(!list.length){reveal(root);return}list.forEach((el,i)=>reveal(el,i*(low?12:22)))}
+ function currentPane(){return document.querySelector('#vBody>.pane:not([hidden])')||document.querySelector('#vBody .pane:not([hidden])')}
+ function ready(){sync();if(entered||document.getElementById('mdWarn')||document.getElementById('mdSplash')||(!B.classList.contains('ui-in')&&document.getElementById('intro'))||!B.classList.contains('md-ready'))return;
+  entered=true;if(!motionOK())return;
+  const elems=['.vhead .vbrand','.vhead .vhbtns','.vhud','.veq','#vPanel>.vtbar','#vPanel>.vgrip','#vPanel>.vseg','#vTr','#vPanel>.vbody','.vtab'];
+  elems.map(s=>document.querySelector(s)).filter(e=>e&&e.getClientRects().length).forEach((e,i)=>reveal(e,i*27,i===0?-1:1));
+ }
+ // Observe only actual state changes; no animation loop and no per-frame queries.
+ const state=new MutationObserver(ready);state.observe(B,{attributes:true,attributeFilter:['class'],childList:true});
+ for(const key of ['vFx','vFlash']){const e=document.getElementById(key);if(e)state.observe(e,{attributes:true,attributeFilter:['class']})}
+ if(reduced?.addEventListener)reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
+ const scope='.vhead,#vPanel,#vTr,.vtab,.vsheet';
+ document.addEventListener('click',e=>{const b=e.target?.closest?.('button');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true'||!b.closest(scope))return;
+  // Never animate rhythmic pads, the piano keys or step-sequencer grid: input stays immediate.
+  if(b.closest('.cell,.key,.fx,.ed-cv')||b.matches('button[data-d],button[data-b],button[data-fx]'))return;
+  if(!sync())return;
+  play(b,[{transform:'translateY(1px) scale(.98)'},{transform:'translateY(0) scale(1.012)',offset:.64},{transform:'translateY(0) scale(1)'}],{duration:185});
+  if(b.closest('#vSeg1,#vSeg2,#vSub'))requestAnimationFrame(()=>{cascade(currentPane());const label=document.querySelector('#vPanel>.vtbar');if(label)reveal(label,0,-1)});
+  else if(b.closest('#vSetTabs'))requestAnimationFrame(()=>cascade(document.querySelector('#vSetS .vspane.on')));
+  else if(b.id==='vGrip')requestAnimationFrame(()=>{if(!document.getElementById('vPanel')?.classList.contains('min'))cascade(currentPane())});
+ },{passive:true});
+ for(const id of ['vSetS','vExpS']){const sheet=document.getElementById(id);if(!sheet)continue;let open=sheet.classList.contains('on');new MutationObserver(()=>{const next=sheet.classList.contains('on');if(next===open)return;open=next;if(next){reveal(sheet.querySelector('.vtbar'),30);cascade(sheet.querySelector('.vspane.on')||sheet.querySelector('.vsb'))}}).observe(sheet,{attributes:true,attributeFilter:['class']})}
+ ready();
+})();

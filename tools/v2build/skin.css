@@ -1492,3 +1492,27 @@ body.crt-lite .mon-glass::before{display:none}
  #vTr{gap:6px;border-inline-start-width:2px}
  #vTr .vtime{padding:4px 3px;min-width:60px;font-size:13px}
 }
+
+/* ---------- 3.0 DEV · 정교한 CRT UI 모션 ---------- */
+/* The original tab geometry is calculated by moveInd(); use that actual position
+   for an illuminated travelling underline instead of replacing the whole tab. */
+body.md-ui-motion :is(#vPanel,.vtab) .vseg .ind{
+ top:auto;bottom:0;height:2px;background:var(--acc);box-shadow:0 0 7px var(--accA);
+ transition:left .28s cubic-bezier(.22,.75,.2,1),width .28s cubic-bezier(.22,.75,.2,1),transform .22s ease;
+}
+body.md-ui-motion :is(#vPanel,.vtab) .vseg .ind.squish{transform:scaleX(1.06) scaleY(1)}
+body.md-ui-motion :is(#vPanel,.vtab) .vseg button.on{border-bottom-color:transparent}
+body.md-ui-motion .vbody .pane{animation:none}
+body.md-ui-motion :is(.vhead,#vPanel,#vTr,.vtab,.vsheet) :is(.vbtn,.pc,.vseg button,.vsub button,.vsw,.vmode,.vswatch,.vpat,#go):not(:disabled){
+ transition:background-color .16s ease,border-color .15s ease,color .15s ease,box-shadow .18s ease,transform .12s ease;
+}
+body.md-ui-motion :is(#vPanel,#vTr,.vtab,.vsheet) :is(.pc,.vseg button,.vsub button,.vsw,.vmode):not(:disabled):active{transform:translateY(1px) scale(.985)}
+body.md-ui-motion :is(#vPanel,#vTr,.vsheet) :is(.mac,.vlever,.vrow):focus-within{background-color:var(--md3-wash)}
+body.md-ui-motion .vsheet{transition:transform .24s cubic-bezier(.18,.75,.24,1),opacity .18s ease}
+body.md-ui-motion #vSetS.vsheet{transition:transform .24s cubic-bezier(.18,.75,.24,1),opacity .18s ease}
+body.md-ui-motion #vVeil{transition:opacity .20s ease}
+body.md-ui-motion #karPet .kpb{transition:opacity .18s ease,transform .24s cubic-bezier(.2,.9,.35,1.12)}
+/* These are decorative only. In calm mode new movement switches off immediately. */
+@media(prefers-reduced-motion:reduce){
+ :is(#vPanel,.vtab) .vseg .ind,.vsheet,#vVeil,#karPet .kpb{transition:none!important}
+}

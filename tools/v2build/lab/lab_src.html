@@ -633,15 +633,12 @@ const ceilTex=ctex(256,256,(g,w,h)=>{noiseFill(g,w,h,'#3a3d39',20,6);g.fillStyle
 ceilTex.repeat.set(15/2,ROWS/2);
 // 웅덩이 (얇은 물막: 손전등이 비치면 번들거린다)
 const puddleTex=ctex(128,128,(g,w,h)=>{for(let i=0;i<5;i++){const x=w/2+(rnd()-.5)*w*.35,y=h/2+(rnd()-.5)*h*.35,r=w*(.18+rnd()*.16);const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.7,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}});
-// 손전등 빛무늬: 뜨거운 가운데, 어두운 고리, 옅은 테두리와 렌즈 얼룩
-const cookieTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'#fffdf1');gr.addColorStop(.14,'#f1efe2');gr.addColorStop(.23,'#deded3');gr.addColorStop(.29,'#cecec2');gr.addColorStop(.32,'#c2c4bc');gr.addColorStop(.45,'#989b90');gr.addColorStop(.56,'#868980');gr.addColorStop(.66,'#63685e');gr.addColorStop(.9,'#141412');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,w,h);
- g.save();g.translate(w*.5,h*.5);
- for(let i=0;i<3;i++){
-  g.lineWidth=1.25;g.strokeStyle='rgba(232,245,212,.075)';
-  g.beginPath();g.arc(0,0,43+i*14,.63+i*1.4,4.2+i*1.4);g.stroke()
- }
- g.restore();
- for(let i=0;i<14;i++){const x=w/2+(rnd()-.5)*w*.6,y=h/2+(rnd()-.5)*h*.6,r=4+rnd()*16;const sg=g.createRadialGradient(x,y,0,x,y,r);sg.addColorStop(0,'rgba(0,0,0,.25)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(x-r,y-r,2*r,2*r)}});
+// 손전등 빛무늬: 얼룩이나 색 분리 없는 부드러운 단색 원형 광원
+const cookieTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
+ for(const [r,v] of [[0,255],[.14,240],[.23,220],[.32,196],[.45,154],[.56,134],[.66,99],[.9,20],[1,0]])gr.addColorStop(r,'rgb('+v+','+v+','+v+')');
+ g.fillStyle=gr;g.fillRect(0,0,w,h);
+ // Preserve downstream procedural random sequence even though lens specks are no longer drawn.
+ for(let i=0;i<42;i++)rnd()});
 // 종이 바탕은 한 번만 만들고, 글씨는 글꼴이 도착하면 다시 얹는다
 function paperBase(w,h,o){return layer(w,h,g=>oldPaper(g,w,h,o))}
 const GOTH='"Nanum Gothic Coding",monospace',BRUSH='"Nanum Brush Script","Nanum Gothic Coding",cursive';
@@ -2075,8 +2072,9 @@ const SOOT=[];
 // 탄 배선함의 죽은 전선: 가까이 가면 가끔 안에서 짧게 타닥거린다. 음이 남지 않는 아주 짧은 잡음뿐이다
 function sootTick(t,dt){if(!AC||state!=='play'||P.z>49)return;for(const b of SOOT){b.t-=dt;if(b.t>0)continue;b.t=7+Math.random()*12;const dd=Math.hypot(P.x-b.x,P.z-b.z);if(dd>6)continue;
  const s=AC.currentTime,n=2+((Math.random()*5)|0);oneShotAt(b.x,b.z,pn=>{for(let i=0;i<n;i++){const tt=s+i*(.02+Math.random()*.07),src=noiseSrc(tt,.03),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=2200+Math.random()*2400;src.connect(f);env(f,tt,.001,.025+Math.random()*.035,.012+Math.random()*.02,pn)}})}}
-// ───────── 먼지
-const dust=(()=>{const n=touch?350:700,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=1.5+rnd()*32;a[i*3+1]=rnd()*H;a[i*3+2]=1.5+rnd()*44}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));const p=new T.Points(g,new T.PointsMaterial({color:0x9fbfa5,size:.025,transparent:true,opacity:.45,depthWrite:false}));scene.add(p);return p})();
+// 일반 부유 먼지는 화면 가까이에서 거대한 점으로 보일 수 있으므로 제거한다.
+ // Consume the old random samples to preserve the layout of subsequent procedural objects.
+{const n=touch?350:700;for(let i=0;i<n*3;i++)rnd()}
 
 if(HQ)scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!o.material.transparent&&!o.userData.ns){o.receiveShadow=true;const gm=o.geometry;if(gm&&!gm.boundingSphere)gm.computeBoundingSphere();o.castShadow=!(gm&&gm.type==='PlaneGeometry')&&!!gm&&gm.boundingSphere.radius>.08}});
 // ───────── 후처리: 블룸 + 필름 낟알/비네트
@@ -2095,10 +2093,11 @@ const outline=new G.ShaderPass({uniforms:{tDiffuse:{value:null},tMask:{value:nul
 if(maskRT){outline.uniforms.tMask.value=maskRT.texture;comp.addPass(outline)}
 const grain=new G.ShaderPass({uniforms:{tDiffuse:{value:null},uT:{value:0},uRed:{value:0},uDark:{value:0},uShock:{value:0},uGain:{value:0},uK:{value:.09}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform sampler2D tDiffuse;uniform float uT;uniform float uRed;uniform float uDark;uniform float uShock;uniform float uGain;uniform float uK;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}void main(){vec2 d0=vUv-.5;float q2=dot(d0,d0);vec2 uv=.5+d0*(1.+uK*q2*2.)/(1.+uK);vec2 d=uv-.5;float r2=dot(d,d);vec2 off=d*(.0035+.024*uShock)*r2*4.*(1.-.9*uDark);'+(touch?'vec4 c;c.r=texture2D(tDiffuse,uv+off).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv-off).b;':'vec2 bl=d*r2*.006*(1.-uDark);vec4 c;c.r=(texture2D(tDiffuse,uv+off).r+texture2D(tDiffuse,uv+off+bl).r)*.5;c.g=(texture2D(tDiffuse,uv).g+texture2D(tDiffuse,uv+bl*.5).g)*.5;c.b=(texture2D(tDiffuse,uv-off).b+texture2D(tDiffuse,uv-off-bl).b)*.5;')+'c.a=1.;if(uGain>0.)c.rgb*=1.+(h(vUv*620.+7.)-.5)*uGain;float v=1.-smoothstep(.2,mix(.92,.8,uDark),distance(vUv,vec2(.5)));c.rgb*=mix(mix(.55,.42,uDark),1.,v);c.rgb=mix(c.rgb,c.rgb*vec3(1.25,.55,.5),uRed);gl_FragColor=c;}'});
+ // A single full-color sample: RGB channel offsets around high-contrast light/dust create purple fringes.
+ fragmentShader:'uniform sampler2D tDiffuse;uniform float uT;uniform float uRed;uniform float uDark;uniform float uShock;uniform float uGain;uniform float uK;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}void main(){vec2 d0=vUv-.5;float q2=dot(d0,d0);vec2 uv=.5+d0*(1.+uK*q2*2.)/(1.+uK);vec4 c=texture2D(tDiffuse,uv);c.a=1.;if(uGain>0.)c.rgb*=1.+(h(vUv*620.+7.)-.5)*uGain;float v=1.-smoothstep(.2,mix(.92,.8,uDark),distance(vUv,vec2(.5)));c.rgb*=mix(mix(.55,.42,uDark),1.,v);c.rgb*=1.-.09*uShock*(1.-v);c.rgb=mix(c.rgb,c.rgb*vec3(1.25,.55,.5),uRed);gl_FragColor=c;}'});
 grain.enabled=gfx.post;comp.addPass(grain);comp.addPass(new G.OutputPass());
 // 새 셰이더가 이 기기에서 안 돌면 예전 화면 효과로 되돌리고 바닥 반사를 끈다
-const GRAIN0='uniform sampler2D tDiffuse;uniform float uT;uniform float uRed;uniform float uDark;uniform float uShock;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}void main(){vec2 d=vUv-.5;float r2=dot(d,d);vec2 off=d*(.003+.02*uShock)*r2*4.;vec4 c;c.r=texture2D(tDiffuse,vUv+off).r;c.g=texture2D(tDiffuse,vUv).g;c.b=texture2D(tDiffuse,vUv-off).b;c.a=1.;float v=1.-smoothstep(.2,mix(.92,.8,uDark),distance(vUv,vec2(.5)));c.rgb*=mix(mix(.55,.42,uDark),1.,v);c.rgb=mix(c.rgb,c.rgb*vec3(1.25,.55,.5),uRed);gl_FragColor=c;}';let shaderBad=0;if(R.debug){R.debug.onShaderError=(gl,prog,vs,fs)=>{shaderBad=shaderBad||1;try{console.error('shader error',gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs),gl.getProgramInfoLog(prog))}catch(e){}}}
+const GRAIN0='uniform sampler2D tDiffuse;uniform float uRed;uniform float uDark;uniform float uShock;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.a=1.;float v=1.-smoothstep(.2,mix(.92,.8,uDark),distance(vUv,vec2(.5)));c.rgb*=mix(mix(.55,.42,uDark),1.,v);c.rgb*=1.-.09*uShock*(1.-v);c.rgb=mix(c.rgb,c.rgb*vec3(1.25,.55,.5),uRed);gl_FragColor=c;}';let shaderBad=0;if(R.debug){R.debug.onShaderError=(gl,prog,vs,fs)=>{shaderBad=shaderBad||1;try{console.error('shader error',gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs),gl.getProgramInfoLog(prog))}catch(e){}}}
 function shaderFallback(){shaderBad=2;grain.material.fragmentShader=GRAIN0;grain.material.needsUpdate=true;if(typeof WING!=='undefined'&&WING.refl){scene.remove(WING.refl);WING.refl=null}}
 let useComp=true;
 // 자동 노출: 주변이 얼마나 밝은지 어림해서 노출을 천천히 맞춘다. 손전등을 끄면 몇 초에 걸쳐 어둠 속 형체가 떠오르고, 다시 켜면 잠깐 눈이 부시다. 필름 입자는 노출과 분리하고 어둠과 은신 중에는 끈다
@@ -2129,56 +2128,23 @@ const torchFill=new T.PointLight(0xc9d6c4,0,4.5,1.5);torchFill.position.set(0,-.
 let blinkT=0,nearK=1,torchOn=true,torchLv=0,torchDip=0,pyaw=0,ppit=0,swX=0,swY=0;
 const TQ={k:1,tgt:1,pend:false},BKV={k:0,tgt:0};
 function fbSet(){const b=document.getElementById('fb');if(b)b.classList.toggle('on',torchOn)}
-// One point batch for suspended dust. The grid stays in world space when the camera turns.
+// Keep world-space fog and regional ambient light, not camera-attached additive particles or haze.
 const air14=(()=>{
- const n=touch?176:420,geo=new T.BufferGeometry(),points=new Float32Array(n*3),light=new Float32Array(n*3);
- geo.setAttribute('position',new T.BufferAttribute(points,3));
- geo.setAttribute('color',new T.BufferAttribute(light,3));
- const mat=new T.PointsMaterial({size:.027,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
- const cloud=new T.Points(geo,mat);cloud.frustumCulled=false;cloud.visible=false;cloud.userData.noCol=1;cam.add(cloud);
- const haze=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,depthWrite:false,transparent:true,color:0xb3c8b4}));
- haze.visible=false;haze.userData.noCol=1;cam.add(haze);
- // upper light, fog tint, density, airborne particulate level
+ // upper light, fog tint, density
  const profiles={
-  top:[0x78899a,0x030509,.014,.67],maze:[0x839875,0x040804,.020,1.12],
-  lab:[0x719283,0x020805,.012,.82],e5:[0x67919e,0x030a0e,.022,1.22],
-  e6:[0xa68561,0x0d0703,.016,.96],b2:[0x948d75,0x080704,.018,.88],
-  b3:[0x727e9c,0x05050d,.023,1.16],e7:[0x5d9a87,0x020b08,.015,1.04]
+  top:[0x78899a,0x030509,.014],maze:[0x839875,0x040804,.020],
+  lab:[0x719283,0x020805,.012],e5:[0x67919e,0x030a0e,.022],
+  e6:[0xa68561,0x0d0703,.016],b2:[0x948d75,0x080704,.018],
+  b3:[0x727e9c,0x05050d,.023],e7:[0x5d9a87,0x020b08,.015]
  };
  for(const v of Object.values(profiles)){v[0]=new T.Color(v[0]);v[1]=new T.Color(v[1])}
  const groundTints={top:0x141710,maze:0x10180c,lab:0x0a1410,e5:0x071820,e6:0x1b1008,b2:0x19170d,b3:0x080f1b,e7:0x071a14};
  for(const k of Object.keys(groundTints))groundTints[k]=new T.Color(groundTints[k]);
- // Precompute independent positions so slow sideways motion never reveals rows of points.
- const seeds=new Float32Array(n*3);
- let seed14=407;
- for(let i=0;i<seeds.length;i++){seed14=(Math.imul(seed14,1664525)+1013904223)>>>0;seeds[i]=seed14/536870912}
- const inverse=cam.quaternion.clone(),offset=new T.Vector3(),wrap=v=>v-8*Math.floor((v+4)/8);
- function update(t,dt,clearance){
-  const [sky,fog,density,amount]=profiles[RG.cur]||profiles.top,k=1-Math.exp(-dt*1.8);
+ function update(t,dt){
+  const [sky,fog,density]=profiles[RG.cur]||profiles.top,k=1-Math.exp(-dt*1.8);
   ceiling14.color.lerp(sky,k);ceiling14.groundColor.lerp(groundTints[RG.cur]||groundTints.top,k);scene.fog.color.lerp(fog,k);scene.fog.density+=(density-scene.fog.density)*k;
-  cloud.visible=haze.visible=false;
-  if(!torchOn||torchLv<.03||hidden||caught||ended||reading||RG.load||clearance<.55||gfx.lights<=3)return;
-  const intensity=amount*nearK*torchLv;
-  haze.visible=gfx.post;haze.material.opacity=.047*intensity;
-  const h=Math.min(clearance*.7,1.45);
-  haze.position.set(.12,-.15,-h);haze.scale.set(h*1.55,h*1.23,1);
-  inverse.copy(cam.quaternion).invert();
-  const limit=gfx.lights<8?Math.floor(n*.6):n;
-  let count=0;
-  for(let i=0;i<limit;i++){
-   offset.set(wrap(seeds[i*3]+t*.024-cam.position.x),wrap(seeds[i*3+1]-t*(.022+.006*(i%5))-cam.position.y),wrap(seeds[i*3+2]+t*.017-cam.position.z)).applyQuaternion(inverse);
-   const d=-offset.z;
-   if(d<.72||d>3.9||d>clearance+.4)continue;
-   const x=offset.x-.26*(1-d/8),y=offset.y+.30-.025*d;
-   const falloff=1-(x*x+y*y)/(.37*d*d);
-   if(falloff<=0)continue;
-   const j=count++*3,b=.48*intensity*falloff*falloff*Math.min(1,(d-.72)*3,(3.9-d)*2);
-   offset.toArray(points,j);light[j]=b;light[j+1]=b*.97;light[j+2]=b*.83
-  }
-  geo.setDrawRange(0,count);cloud.visible=count>0;
-  if(count){geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true}
  }
- return {update,cloud,haze,profiles}
+ return {update,profiles}
 })();
 function toggleTorch(){caption16('손전등 스위치');if(TQ.pend){TQ.pend=false;TQ.tgt=0;pocketSnd(0);return}
  if(torchOn){torchOn=false;torchClk(0);fbSet();TQ.tgt=0;setTimeout(()=>pocketSnd(0),110)}else{TQ.tgt=1;TQ.pend=true;pocketSnd(1)}}
@@ -6507,7 +6473,7 @@ function tick(stamp){requestAnimationFrame(tick);guard15.update();pad16();const 
  const reach=clamp((wd-.3)/.92,0,1);
  torch.position.set(.105+.165*reach,-.18-.12*reach,-.1-.52*reach);
  torchFill.position.z=-.13-reach*.92;
- air14.update(t,dt,wd);
+ air14.update(t,dt);
  torch.intensity=43*torchLv*nearK;torchFill.intensity=1.95*torchLv*(.25+.75*nearK);
  // 정지 중에도 움직이는 적과 문은 실시간 그림자를 유지한다.
  const activeShadow=moving||caught||auto||Math.abs(yaw-pyaw)+Math.abs(pitch-ppit)>.0002||
@@ -6552,8 +6518,7 @@ function tick(stamp){requestAnimationFrame(tick);guard15.update();pad16();const 
  city.forEach((c,i)=>{const k=blackT>0?clamp(1-(t-blackT-i*.9)/.35,0,1):1;const fl=blackT>0&&k>0&&k<1?(Math.random()<.5?0:1):1;c.mat.color.setScalar(.04+.96*k*fl)});
  wxTick(t,dt);dripTick(t,dt);sootTick(t,dt);shdTick(t,dt);vlTick(t,dt);doorTick(t,dt);winLight.forEach(l=>l.intensity=(blackT>0?.35:1.4)+WX.L*7);
  warnL.forEach((s,i)=>s.material.opacity=.08+.82*Math.pow(Math.max(0,Math.sin(t*1.3+i*1.9)),4));
- // 먼지
- dust.rotation.y=Math.sin(t*.03)*.01;dust.position.y=Math.sin(t*.2)*.05;
+
  [...items,consoleItem].forEach(it=>{if(it.console&&ended){it.glow.visible=false;return}if(!it.read){const p=.5+.5*Math.sin(t*3.2+it.pos.x);it.glow.material.opacity=.55+.45*p;it.glow.children[0].material.opacity=.07+.1*p}});
  {const tg=(state==='play'&&!reading&&!auto&&!caught&&target&&!target.hide)?target:null;if(tg&&tg!==olOn){if(olOn)olOn.ol.visible=false;olOn=tg;olOn.ol.visible=true;olA=0}olA=lerp(olA,tg?1:0,Math.min(1,dt*12));if(!tg&&olOn&&olA<.02){olOn.ol.visible=false;olOn=null}outline.uniforms.uA.value=olOn?olA*(.86+.14*Math.sin(t*4)):0;
   outline.enabled=!!olOn&&outline.uniforms.uA.value>=.005;

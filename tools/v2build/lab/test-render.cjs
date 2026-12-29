@@ -80,7 +80,22 @@ assert.equal(count,120)
 const old=now();document.hidden=true;events.visibilitychange();advance(90000);tick()
 assert.equal(now(),old);document.hidden=false;events.visibilitychange();assert.equal(now(),old)
 assert(!grain.material.fragmentShader.includes('undefined'))
-assert.equal(grain.material.fragmentShader.includes('vec2 bl='),!touch)
+// Full-color sampling and no camera-space dust/haze: prevent purple specks on both display paths.
+for(const sh of [grain.material.fragmentShader,GRAIN0]){
+ assert.equal(sh.split('texture2D(tDiffuse').length-1,1);
+ assert(!sh.includes('c.r=')&&!sh.includes('c.g=')&&!sh.includes('c.b='));
+}
+assert(!cam.children.some(o=>o.isPoints||o.isSprite));
+assert(!air14.cloud&&!air14.haze);
+const oldFog=scene.fog.density;
+regSet('b3',true);air14.update(0,1);
+assert(Math.abs(scene.fog.density-air14.profiles.b3[2])<Math.abs(oldFog-air14.profiles.b3[2])||oldFog===air14.profiles.b3[2]);
+const cg=cookieTex.userData.g,w=cookieTex.image.width,h=cookieTex.image.height;
+const pixels=cg.getImageData(0,0,w,h).data;
+for(let i=0;i<pixels.length;i+=4)assert(pixels[i]===pixels[i+1]&&pixels[i]===pixels[i+2]);
+const vals=[];for(let x=w/2;x<w;x++)vals.push(pixels[(Math.floor(h/2)*w+x)*4]);
+assert(vals.every((v,i)=>i===0||v<=vals[i-1]+1));assert(vals[0]>245&&vals.at(-1)<5);
+console.log('PASS clean flashlight projection, no foreground particles, single RGB sample and regional fog');
 assert(!grain.material.fragmentShader.includes('c.rgb+=(h')&&!GRAIN0.includes('c.rgb+=(h'))
 torchOn=false;autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)
 torchOn=true;hidden={};autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)

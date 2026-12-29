@@ -5843,7 +5843,7 @@ window.mdCore3D=function(cv,opt){
   for(let i=0;i<NP;i++){const p=ps[i];p.y+=p.v*pv;if(p.y>12){p.y=0;p.a=Math.random()*6.283;p.r=Math.sqrt(Math.random())*U}pp[i*3]=Math.cos(p.a)*p.r;pp[i*3+1]=p.y;pp[i*3+2]=Math.sin(p.a)*p.r}pG.attributes.position.needsUpdate=true;
   if(HX)HX.update(now,dt,hot,kk,melted);
   R.render(S,cam)}
- function stop(){R.dispose()}
+ function stop(){R.dispose();try{R.forceContextLoss()}catch(_){}}
  // 미리 데우기: 숨은 것까지 잠깐 켜서 셰이더를 컴파일하고 한 번 그려 둠 (첫 화면에서 멈칫하지 않게)
  function warm(){try{if(!BW)box(160);const hid=[];S.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});R.compile(S,cam);R.render(S,cam);hid.forEach(o=>o.visible=false)}catch(e){console.warn('C3D warm',e)}}
  return {frame,stop,warm,box:()=>[BW,BH]}
@@ -5862,9 +5862,12 @@ window.mdMX=function(fd,ny,now,dt){mdMX.sv=SV2;const M=mdMX.s||(mdMX.s={pv:{},av
 // ── 앱 연결: 3D 엔진을 백그라운드에서 받고, 노심 그리기 중간에 3D 그림을 끼워 넣음
 window.C3D={on:false,k:null,cv:null,want:(()=>{try{return localStorage.getItem('mdv2-core3d')!=='0'}catch(e){return true}})(),
  set(v){this.want=v;try{localStorage.setItem('mdv2-core3d',v?'1':'0')}catch(e){}if(v)this.init();else this.on=false},
- init(){if(!this.want){this.on=false;return}if(this.k){this.on=true;return}if(this.busy)return;
+ suspendForLab(){this.labPaused=true;this.on=false;const k=this.k,cv=this.cv;this.k=null;this.cv=null;
+  try{k?.stop()}catch(_){}if(cv){cv.width=1;cv.height=1}},
+ resumeAfterLab(){if(!this.labPaused)return;this.labPaused=false;if(this.want)this.init()},
+ init(){if(this.labPaused)return;if(!this.want){this.on=false;return}if(this.k){this.on=true;return}if(this.busy)return;
   try{const c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');if(!g)return;try{const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}catch(e){}}catch(e){return}
-  this.busy=1;const go=()=>{try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods,hi:!!(window.MDP&&MDP.cur==='hi')});this.on=this.want;const cv0=this.cv;cv0.addEventListener('webglcontextlost',e=>{e.preventDefault();if(this.cv!==cv0)return;this.on=false;this.k=null;this.cv=null;this.busy=0;console.warn('C3D context lost → 2D core, retry');setTimeout(()=>{if(!this.k)this.init()},1200)})}catch(e){console.warn('C3D',e);this.on=false}};
+  this.busy=1;const go=()=>{if(this.labPaused){this.busy=0;return}try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods,hi:!!(window.MDP&&MDP.cur==='hi')});this.on=this.want;this.busy=0;const cv0=this.cv;cv0.addEventListener('webglcontextlost',e=>{e.preventDefault();if(this.cv!==cv0)return;this.on=false;this.k=null;this.cv=null;this.busy=0;console.warn('C3D context lost → 2D core, retry');setTimeout(()=>{if(!this.k)this.init()},1200)})}catch(e){console.warn('C3D',e);this.on=false;this.busy=0}};
   if(window.MDGL)return go();if(!document.querySelector('script[src="mdgl.js"]')){const s=document.createElement('script');s.src='mdgl.js';s.async=true;document.head.appendChild(s)}
   let n=0;const iv=setInterval(()=>{if(window.MDGL){clearInterval(iv);go()}else if(++n>60){clearInterval(iv);this.busy=0}},250)},
  draw(g,st){if(st.R<24)return;try{st.tk=this.tk;st.tkr=this.tkr;st.rip=SV2.rip;st.rin=SV2.rin;st.hat=SV2.hat;st.hatN=SV2.hatN;st.snr=SV2.snr;st.cen=SV2.cen;st.cenE=SV2.cenE;st.lv=SV2.lv;this.acc=(this.acc||0)+(st.dt||.016);this.fc=(this.fc||0)+1;if(!(window.MDP&&MDP.L.half&&this.fc%2)){st.dt=Math.min(.05,this.acc);this.acc=0;this.k.frame(st)}const [bw,bh]=this.k.box();g.drawImage(this.cv,-bw/2,-bh*.56,bw,bh)}catch(e){console.warn('C3D draw',e);this.on=false}}};
@@ -6328,6 +6331,8 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
  let open_=null;
  const pauseMain=()=>{const s=[];try{if(typeof AC!=='undefined'&&AC&&AC.state==='running'){AC.suspend();s.push(AC)}}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state==='running'){IDLE.ac.suspend();s.push(IDLE.ac)}}catch(e){}return s};
  function openLab(from,stay){if(open_)return;const susp=pauseMain();
+  const mobile=!window.mdDesktop&&(matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+  if(mobile)window.C3D?.suspendForLab?.();
   const w=document.createElement('div');w.id='mdLab';w.innerHTML='<div class="ml-fade"></div>';document.body.appendChild(w);
   const scan=document.createElement('div');
   scan.style.cssText='position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;font:14px/2 monospace;letter-spacing:2px;color:#91b9a7;pointer-events:none;background:repeating-linear-gradient(#07100c 0 2px,#040906 2px 4px)';
@@ -6339,16 +6344,16 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
   scan.append(label,line);w.appendChild(scan);
   requestAnimationFrame(()=>w.classList.add('on'));
   const f=document.createElement('iframe');f.title='B-WING';f.setAttribute('allow','autoplay; fullscreen; pointer-lock');f.src='lab/index.html?fixed='+(window.mdDisp&&mdDisp.ok()&&mdDisp.res()!=='auto'?1:0)+'&from='+encodeURIComponent(from)+'&lang='+encodeURIComponent(window.MD_LANG||'ko');
-  setTimeout(()=>{w.appendChild(f);f.addEventListener('load',()=>{scan.remove();w.classList.add('ready');try{f.focus()}catch(e){}})},1550);
-  let nw=false;try{nw=window.mdFound?mdFound(from):false}catch(e){}open_={w,f,from,susp,stay:!!stay,nw};document.body.classList.add('lab-on')}
- function closeLab(){if(!open_)return;const {w,from,susp,stay,nw,echo}=open_;
+  setTimeout(()=>{if(open_?.f!==f)return;f.addEventListener('load',()=>{if(open_?.f!==f)return;scan.remove();w.classList.add('ready');if(!mobile)try{f.focus()}catch(e){}},{once:true});w.appendChild(f)},1550);
+  let nw=false;try{nw=window.mdFound?mdFound(from):false}catch(e){}open_={w,f,from,susp,stay:!!stay,nw,mobile};document.body.classList.add('lab-on')}
+ function closeLab(){if(!open_)return;const {w,from,susp,stay,nw,echo,mobile}=open_;
   if(echo){
    const el=document.createElement('div');
    el.style.cssText='position:fixed;bottom:12%;left:50%;transform:translateX(-50%);width:min(90vw,440px);z-index:2147483200;background:#060c09ed;color:#b4d7be;padding:15px;border-left:2px solid #be9862;pointer-events:none;text-align:center;font:14px/1.6 monospace;transition:opacity 1.5s';
    el.textContent=echo;document.body.appendChild(el);setTimeout(()=>el.style.opacity='0',5800);setTimeout(()=>el.remove(),7500)
   }
   open_=null;w.classList.remove('ready');w.classList.add('out');
-  setTimeout(()=>{w.remove();document.body.classList.remove('lab-on');
+  setTimeout(()=>{w.remove();if(!open_){document.body.classList.remove('lab-on');if(mobile)window.C3D?.resumeAfterLab?.();}
    try{if(typeof AM!=='undefined'&&AM&&typeof AC!=='undefined'&&AC){const t=AC.currentTime,v=AM.gain.value>0.001?AM.gain.value:.55*Math.min(1.5,VOL.intro);AM.gain.cancelScheduledValues(t);AM.gain.setValueAtTime(.0001,t);AM.gain.linearRampToValueAtTime(v,t+2.5)}}catch(e){}
    susp.forEach(c=>{try{c.resume()}catch(e){}});
    if(nw&&window.mdFoundToast)setTimeout(()=>mdFoundToast(nw),900);if(from==='melt'){window.__mdLabClosing=1;try{window.mdMelt&&window.mdMelt.reset()}catch(e){}window.__mdLabClosing=0}

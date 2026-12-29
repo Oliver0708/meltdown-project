@@ -160,7 +160,7 @@ window.mdCore3D=function(cv,opt){
   for(let i=0;i<NP;i++){const p=ps[i];p.y+=p.v*pv;if(p.y>12){p.y=0;p.a=Math.random()*6.283;p.r=Math.sqrt(Math.random())*U}pp[i*3]=Math.cos(p.a)*p.r;pp[i*3+1]=p.y;pp[i*3+2]=Math.sin(p.a)*p.r}pG.attributes.position.needsUpdate=true;
   if(HX)HX.update(now,dt,hot,kk,melted);
   R.render(S,cam)}
- function stop(){R.dispose()}
+ function stop(){R.dispose();try{R.forceContextLoss()}catch(_){}}
  // 미리 데우기: 숨은 것까지 잠깐 켜서 셰이더를 컴파일하고 한 번 그려 둠 (첫 화면에서 멈칫하지 않게)
  function warm(){try{if(!BW)box(160);const hid=[];S.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});R.compile(S,cam);R.render(S,cam);hid.forEach(o=>o.visible=false)}catch(e){console.warn('C3D warm',e)}}
  return {frame,stop,warm,box:()=>[BW,BH]}
@@ -179,9 +179,12 @@ window.mdMX=function(fd,ny,now,dt){mdMX.sv=SV2;const M=mdMX.s||(mdMX.s={pv:{},av
 // ── 앱 연결: 3D 엔진을 백그라운드에서 받고, 노심 그리기 중간에 3D 그림을 끼워 넣음
 window.C3D={on:false,k:null,cv:null,want:(()=>{try{return localStorage.getItem('mdv2-core3d')!=='0'}catch(e){return true}})(),
  set(v){this.want=v;try{localStorage.setItem('mdv2-core3d',v?'1':'0')}catch(e){}if(v)this.init();else this.on=false},
- init(){if(!this.want){this.on=false;return}if(this.k){this.on=true;return}if(this.busy)return;
+ suspendForLab(){this.labPaused=true;this.on=false;const k=this.k,cv=this.cv;this.k=null;this.cv=null;
+  try{k?.stop()}catch(_){}if(cv){cv.width=1;cv.height=1}},
+ resumeAfterLab(){if(!this.labPaused)return;this.labPaused=false;if(this.want)this.init()},
+ init(){if(this.labPaused)return;if(!this.want){this.on=false;return}if(this.k){this.on=true;return}if(this.busy)return;
   try{const c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');if(!g)return;try{const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}catch(e){}}catch(e){return}
-  this.busy=1;const go=()=>{try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods,hi:!!(window.MDP&&MDP.cur==='hi')});this.on=this.want;const cv0=this.cv;cv0.addEventListener('webglcontextlost',e=>{e.preventDefault();if(this.cv!==cv0)return;this.on=false;this.k=null;this.cv=null;this.busy=0;console.warn('C3D context lost → 2D core, retry');setTimeout(()=>{if(!this.k)this.init()},1200)})}catch(e){console.warn('C3D',e);this.on=false}};
+  this.busy=1;const go=()=>{if(this.labPaused){this.busy=0;return}try{const q=(Math.min(innerWidth,innerHeight)<700||(navigator.hardwareConcurrency||8)<=4)?.75:1;this.cv=document.createElement('canvas');this.k=mdCore3D(this.cv,{q,rods,hi:!!(window.MDP&&MDP.cur==='hi')});this.on=this.want;this.busy=0;const cv0=this.cv;cv0.addEventListener('webglcontextlost',e=>{e.preventDefault();if(this.cv!==cv0)return;this.on=false;this.k=null;this.cv=null;this.busy=0;console.warn('C3D context lost → 2D core, retry');setTimeout(()=>{if(!this.k)this.init()},1200)})}catch(e){console.warn('C3D',e);this.on=false;this.busy=0}};
   if(window.MDGL)return go();if(!document.querySelector('script[src="mdgl.js"]')){const s=document.createElement('script');s.src='mdgl.js';s.async=true;document.head.appendChild(s)}
   let n=0;const iv=setInterval(()=>{if(window.MDGL){clearInterval(iv);go()}else if(++n>60){clearInterval(iv);this.busy=0}},250)},
  draw(g,st){if(st.R<24)return;try{st.tk=this.tk;st.tkr=this.tkr;st.rip=SV2.rip;st.rin=SV2.rin;st.hat=SV2.hat;st.hatN=SV2.hatN;st.snr=SV2.snr;st.cen=SV2.cen;st.cenE=SV2.cenE;st.lv=SV2.lv;this.acc=(this.acc||0)+(st.dt||.016);this.fc=(this.fc||0)+1;if(!(window.MDP&&MDP.L.half&&this.fc%2)){st.dt=Math.min(.05,this.acc);this.acc=0;this.k.frame(st)}const [bw,bh]=this.k.box();g.drawImage(this.cv,-bw/2,-bh*.56,bw,bh)}catch(e){console.warn('C3D draw',e);this.on=false}}};

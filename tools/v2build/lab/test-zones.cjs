@@ -25,7 +25,7 @@ Object.assign(window,context)
 const html=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8')
 const js=html.split('<script src="../mdgl.js"></script>')[1].split('<script>')[1].split('</script>')[0]
 const expose=`yaw=0;pitch=0;buildNav();zoneInit();state='play';return {warmNext,renderZone,staged,comp,ent,frameBudget,OC,P,RG,ZN,EN,LP,FC,cam,scene,zoneTick,optTick,tick,REGOF,free,MAP,S,floorAt,bWarp,R,bloom,regSet,loadTick,resize,torch};`
-const api=new Function(...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',expose))(...Object.values(context))
+const api=new Function(...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',expose).replace('else labStart();','else return labStart();'))(...Object.values(context))
 const {frameBudget,OC,P,RG,ZN,EN,LP,FC,cam,scene,zoneTick,optTick,tick,REGOF,free,MAP,S,floorAt,bWarp,R,bloom,regSet,loadTick,resize,torch}=api
 console.log('boot',touch,RG.cur,FC.L.length,LP.src.length)
 for(const [i,k] of ['top','maze','lab','e5','e6','e7','b2','b3'].entries()){

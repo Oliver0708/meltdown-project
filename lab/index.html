@@ -115,9 +115,10 @@
 html,body{height:100%;background:#000;color:var(--g);font:15px/1.6 'Nanum Gothic Coding',ui-monospace,Menlo,monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #v{position:fixed;inset:0;width:100%;height:100%;display:block}
 .glow{text-shadow:0 0 6px rgba(125,255,154,.5)}
-#turnGate{margin:auto;max-width:min(370px,86vw);background:#06100c;color:#dcf8e6;border:1px solid #3b6951;padding:26px 20px;text-align:center;line-height:1.7}
+#turnGate{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;z-index:2147483647;background:#020704;place-items:center;padding:16px;touch-action:none}
+#turnGate[open]{display:grid}
 #turnGate::backdrop{background:#020704}
-#turnGate[open]{display:grid;gap:13px;justify-items:center}
+#turnGate .turnCard{width:min(370px,86vw);max-height:100%;overflow:auto;background:#06100c;color:#dcf8e6;border:1px solid #3b6951;padding:26px 20px;text-align:center;line-height:1.7;display:grid;gap:13px;justify-items:center}
 #turnGate small{font:12px monospace;letter-spacing:.18em;color:#84dca3}
 #turnGate svg{width:100px;stroke:#8af7a9;fill:none;stroke-width:2}
 #turnGate p{font-size:14px;color:#a0bbaa;margin:0}
@@ -408,13 +409,13 @@ body.calm16 #pressure{transition:none!important}
 <body>
 <canvas id="v"></canvas>
 
-<dialog id="turnGate" aria-labelledby="turnTitle">
+<dialog id="turnGate" aria-labelledby="turnTitle"><div class="turnCard">
  <small>B-WING &nbsp; / &nbsp; HOLD</small>
  <svg viewBox="0 0 110 78" aria-hidden="true"><rect x="17" y="31" width="76" height="42" rx="6"/><path d="M85 48v9M31 20Q53 -5 79 21M78 9l2 13-14 -1"/></svg>
- <strong id="turnTitle">기기를 가로로 돌려 주세요</strong>
+ <strong id="turnTitle" tabindex="-1" autofocus>기기를 가로로 돌려 주세요</strong>
  <p>지하실은 가로 화면에서만 진행돼요.<br>화면이 그대로라면 회전 잠금을 풀고<br>앱을 넓게 열어 주세요.</p>
  <button id="turnExit" type="button">제어실로 돌아가기</button>
-</dialog>
+</div></dialog>
 <div id="term"><div class="box">
  <div id="tl" class="glow">CORE-13 AUTONOMOUS LOG
 불러오는 중…</div>
@@ -468,8 +469,36 @@ body.calm16 #pressure{transition:none!important}
 <div id="jb"><div id="jk"></div></div>
 <div id="jh" style="display:none">왼쪽을 끌어 이동 · 끝까지 밀면 달리기 · 오른쪽을 끌어 시점</div>
 
+<!-- Initial orientation hold: do not create the WebGL context or procedural world in portrait. -->
+<script>
+(function(){
+ const mobile=!window.mdDesktop&&(matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+ const gate=document.getElementById('turnGate'),title=document.getElementById('turnTitle'),exit=document.getElementById('turnExit');
+ let started=false,timer=0,launch=null;
+ const events=['resize','orientationchange','pageshow'];
+ function schedule(){
+  if(!mobile||started)return;
+  clearTimeout(timer);
+  const portrait=innerHeight>innerWidth;
+  if(!gate.open){document.activeElement?.blur?.();if(gate.showModal)gate.showModal();else gate.setAttribute('open','')}title.textContent=portrait?'기기를 가로로 돌려 주세요':'화면 맞추는 중…';
+  if(portrait||document.hidden||!launch)return;
+  timer=setTimeout(()=>{
+   if(started||innerHeight>innerWidth||document.hidden)return;
+   started=true;events.forEach(name=>removeEventListener(name,schedule));document.removeEventListener('visibilitychange',schedule);
+   launch();
+  },300)
+ }
+ if(mobile){
+  gate.addEventListener('cancel',e=>e.preventDefault());
+  exit.onclick=()=>{if(started)return;started=true;clearTimeout(timer);events.forEach(name=>removeEventListener(name,schedule));document.removeEventListener('visibilitychange',schedule);if(window.parent&&window.parent!==window)window.parent.postMessage({md:'lab-exit'},'*');else location.href='../'};
+  events.forEach(name=>addEventListener(name,schedule));document.addEventListener('visibilitychange',schedule);schedule()
+ }
+ window.__mdLabInitialGate=fn=>{if(!mobile){started=true;fn();return}if(started)return;launch=fn;schedule()};
+})();
+</script>
 <script src="../mdgl.js"></script>
 <script>
+function labStart(){
 labBoot: {
 const $=id=>document.getElementById(id);
 const G=window.MDGL,T=G&&G.THREE,cv=$('v');
@@ -478,6 +507,7 @@ try{
  R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})
 }catch(error){
  console.error('CORE-13',error);
+ const gate=$('turnGate');if(gate?.open){if(gate.close)gate.close();else gate.removeAttribute('open')}
  $('tl').textContent=T?'CORE-13  /  3D 화면을 시작할 수 없습니다.\n\nWebGL을 사용할 수 있는 브라우저에서 열어 주세요. 다른 탭을 닫거나 그래픽 가속 설정을 확인한 뒤 다시 시도해 보세요.':'CORE-13  /  그래픽 모듈을 불러오지 못했습니다.\n\n네트워크 연결을 확인한 뒤 다시 시도해 주세요.';
  const retry=$('go'),exit=$('labx');
  retry.textContent='다시 시도';retry.onclick=()=>location.reload();
@@ -514,19 +544,18 @@ function landscapeTimers(native,enabled){
 const mobileLab=!window.mdDesktop&&(touch||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 const labTimers=landscapeTimers(window,mobileLab);
 const setTimeout=(labTimers.setTimeout||globalThis.setTimeout).bind(window),clearTimeout=(labTimers.clearTimeout||globalThis.clearTimeout).bind(window);
-let turnBlocked=false;
+let turnBlocked=false,turnSettling=false,turnTimer=0;
 function syncLandscape(){
- const gate=$('turnGate');
- const vertical=mobileLab&&innerHeight>innerWidth;
- if(vertical!==turnBlocked){
-  turnBlocked=vertical;
-  if(vertical){
-   relKeys();persist11();
-   if(gate.showModal)gate.showModal();else gate.setAttribute('open','')
-  }else{
-   if(gate.close)gate.close();else gate.removeAttribute('open');
-   resize()
-  }
+ const gate=$('turnGate'),portrait=mobileLab&&innerHeight>innerWidth;
+ const blocked=mobileLab&&(portrait||turnSettling);
+ if(blocked){
+  $('turnTitle').textContent=portrait?'기기를 가로로 돌려 주세요':'화면 맞추는 중…';
+  if(!gate.open){document.activeElement?.blur?.();if(gate.showModal)gate.showModal();else gate.setAttribute('open','')}
+ }else if(gate.open){if(gate.close)gate.close();else gate.removeAttribute('open')}
+ if(blocked!==turnBlocked){
+  turnBlocked=blocked;
+  if(blocked){relKeys();persist11()}
+  else resize()
  }
  if(turnBlocked||document.hidden){
   relKeys();
@@ -538,14 +567,21 @@ function syncLandscape(){
   lastT=now();lastPeriod=nextDraw=0;frameBudget(1);labTimers.resume();wakeAudio()
  }
 }
+// Native timers must continue while the paused game timers are stopped.
+function settleLandscape(){
+ if(!mobileLab)return;
+ turnSettling=true;syncLandscape();
+ window.clearTimeout?.(turnTimer);
+ turnTimer=window.setTimeout(()=>{turnSettling=false;syncLandscape()},300)
+}
 function installLandscape(){
- if(mobileLab)document.addEventListener("focusin",()=>{if(turnBlocked&&!$("turnGate").contains(document.activeElement))$("turnExit").focus()});
  if(!mobileLab)return;
  const gate=$('turnGate');
- gate.addEventListener('cancel',e=>e.preventDefault());
  $('turnExit').onclick=()=>$('labx')?.click();
- addEventListener('resize',syncLandscape);
- for(const name of ['keydown','keyup','touchstart','touchmove','pointerdown','pointermove','click']){
+ addEventListener('resize',settleLandscape);
+ addEventListener('orientationchange',settleLandscape);
+ addEventListener('pageshow',syncLandscape);
+ for(const name of ['keydown','keyup','touchstart','touchmove','pointerdown','pointermove','click','focusin']){
   document.addEventListener(name,e=>{if(turnBlocked&&!gate.contains(e.target)){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}},{capture:true,passive:false})
  }
  syncLandscape()
@@ -2215,8 +2251,14 @@ function autoExpo(dt){if(!EXP.ls){EXP.ls=[];scene.traverse(o=>{if((o.isPointLigh
  R.toneMappingExposure=1.22*Math.min(EXP.e,1.46+.26*(1-torchLv));
  bloom.strength=lerp(bloom.strength,hidden?.055:.1+.32*torchLv,Math.min(1,dt*8));
  grain.uniforms.uGain.value=gfx.grain&&torchOn&&!hidden?.012*torchLv:0}
-function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);R.setSize(w,h,false);comp.setSize(w,h);if(maskRT){const pr=R.getPixelRatio(),ms=Math.min(pr,1,1600/Math.max(w,h)),mw=Math.max(1,Math.round(w*ms)),mh=Math.max(1,Math.round(h*ms));maskRT.setSize(mw,mh);outline.uniforms.uPx.value.set(1/mw,1/mh)}cam.aspect=w/h;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+let renderSizeKey='';
+function resize(){
+ if(mobileLab&&(turnBlocked||innerHeight>innerWidth))return;
+ const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),pr=R.getPixelRatio(),key=w+'x'+h+'@'+pr;
+ if(key===renderSizeKey)return;renderSizeKey=key;
+ R.setSize(w,h,false);comp.setSize(w,h);if(maskRT){const ms=Math.min(pr,1,1600/Math.max(w,h)),mw=Math.max(1,Math.round(w*ms)),mh=Math.max(1,Math.round(h*ms));maskRT.setSize(mw,mh);outline.uniforms.uPx.value.set(1/mw,1/mh)}cam.aspect=w/h;cam.updateProjectionMatrix()
+}
+if(!mobileLab)addEventListener('resize',resize);resize();
 
 // ───────── 손전등: 카메라에 달린 좁은 빛, 가끔 약하게 떨린다
 scene.add(cam);
@@ -6539,9 +6581,10 @@ function frameBudget(elapsed){
  slow=2;bloom.enabled=false;
  // Preserve the selected shadow shader. Reduce only its refresh rate under load.
 }
-function tick(stamp){requestAnimationFrame(tick);guard15.update();pad16();const t=now();
- if(gfxStart!==null){scareFinish3();scareWatchClear3();return}
+function tick(stamp){requestAnimationFrame(tick);const t=now();
  if(turnBlocked||document.hidden){scareFinish3();scareWatchClear3();lastT=t;nextDraw=lastPeriod=0;return}
+ guard15.update();pad16();
+ if(gfxStart!==null){scareFinish3();scareWatchClear3();return}
  if(!drawDue(Number.isFinite(stamp)?stamp/1000:t,framePeriod()))return;
  const tension=state==='play'&&EN.st==='chase'&&!reading&&!hidden&&!ended&&!caught&&!RG.load;
  const level=tension?(EN.rush>0?3:eDist()<5?2:1):0,phase=tension?(EN.rush>.98?'brace':EN.rush>0?'rush':'chase'):'none';
@@ -6667,5 +6710,7 @@ yaw=0;pitch=0;tick();intro();
 const refont=()=>fontTex.forEach(t=>{const u=t.userData;u.g.clearRect(0,0,u.c.width,u.c.height);u.draw(u.g,u.c.width,u.c.height);t.needsUpdate=true;if(u.wm)try{wetMaps(t)}catch(e){}});
 if(document.fonts)Promise.all([document.fonts.load('700 54px "Nanum Gothic Coding"','에너지는모두의것보안검문소'),document.fonts.load('400 16px "Nanum Gothic Coding"','가'),document.fonts.load('110px "Nanum Brush Script"','그것은빛을따라온다불끈건우리아니13정비라고했다끄면지나간에너지는모두의것')]).then(refont).catch(()=>{});
 }
+}
+if(window.__mdLabInitialGate)window.__mdLabInitialGate(labStart);else labStart();
 </script>
 </body></html>

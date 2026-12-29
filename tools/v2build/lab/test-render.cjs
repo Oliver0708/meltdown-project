@@ -11,7 +11,7 @@ class Renderer{
  getSize(v){return v.set(1024,768)}
  getPixelRatio(){return this.pr}
  setPixelRatio(v){this.pr=v}
- setSize(){}setClearColor(){}compile(){}render(){}setRenderTarget(){}
+ setSize(){this.sizes=(this.sizes||0)+1}setClearColor(){}compile(){}render(){}setRenderTarget(){}
 }
 T.WebGLRenderer=Renderer
 G.EffectComposer=class{addPass(){}setSize(){}setPixelRatio(){}render(){}}
@@ -77,6 +77,18 @@ for(const hz of [60,90,120,144]){
 }
 let count=0;for(let i=0;i<600;i++)if(drawDue(11+i/60,1/12))count++
 assert.equal(count,120)
+// Desktop and touch: do not reallocate targets for duplicate resize events.
+const sizesBefore=R.sizes;resize();resize();assert.equal(R.sizes,sizesBefore);
+if(touch){
+ const gate=$('turnGate');gate.showModal=()=>gate.open=true;gate.close=()=>gate.open=false;
+ const pos=[P.x,P.z],wasState=state,wasT=now(),oldW=innerWidth,oldH=innerHeight;
+ innerWidth=390;innerHeight=844;syncLandscape();resize();advance(500);tick();
+ assert(gate.open);assert.equal(R.sizes,sizesBefore);assert.equal(now(),wasT);
+ innerWidth=844;innerHeight=390;syncLandscape();resize();
+ assert(!gate.open);assert.equal(R.sizes,sizesBefore+1);assert.equal(cam.aspect,844/390);
+ assert.equal(state,wasState);assert.deepEqual([P.x,P.z],pos);assert.equal(now(),wasT);
+ innerWidth=oldW;innerHeight=oldH;resize();
+}
 const old=now();document.hidden=true;events.visibilitychange();advance(90000);tick()
 assert.equal(now(),old);document.hidden=false;events.visibilitychange();assert.equal(now(),old)
 assert(!grain.material.fragmentShader.includes('undefined'))

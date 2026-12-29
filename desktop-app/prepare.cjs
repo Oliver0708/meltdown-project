@@ -80,7 +80,7 @@ window.pcPause=on=>{
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)top.pcLostFocus()});
 `+lab.slice(j)
-lab=replace(lab,'if(turnBlocked||document.hidden){lastT=t;', 'if(backgroundAt!==null||document.hidden){lastT=t;')
+lab=replace(lab,'if(turnBlocked||document.hidden){scareFinish3();scareWatchClear3();lastT=t;', 'if(backgroundAt!==null||document.hidden){scareFinish3();scareWatchClear3();lastT=t;')
 lab=replace(lab,'Ctrl 누르는 동안 앉기 · C 앉기 전환','F10 PC 설정 · 조작 키 변경')
 lab=replace(lab,"(touch?'':'E · ')","(touch?'':pcName('KeyE')+' · ')")
 lab=replace(lab,'function pcLoadKeys(){',`function pcName(action){return (pcKeys[action]||action).replace(/^Key|Left$/g,'')}

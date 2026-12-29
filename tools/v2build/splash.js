@@ -239,7 +239,7 @@
    pw.classList.add('gone');setTimeout(()=>{pw.classList.remove('void');document.body.classList.remove('sig-on');window.__mdSig=0},1600);
    setTimeout(()=>{const crt=document.getElementById('crt');if(crt&&!crt.classList.contains('on')&&typeof boot==='function'&&!booting){try{boot()}catch(e){}}},1500)},VB*1000)}
  // 본편 화면이 뜨는 순간(부팅을 건너뛴 경우 포함) 노심을 바로 보이게: 1.6초 타이머를 기다리지 않음
- {const mo=new MutationObserver(()=>{const B=document.body;if(B.classList.contains('ui-in')&&!done){done=true;T.forEach(x=>{clearTimeout(x);clearInterval(x)});try{SX&&SX.close(600)}catch(e){}sp.classList.add('out');setTimeout(()=>{sp.remove();try{const d_=sp.querySelector('.wd-dust');if(d_){d_.width=0;d_.height=0}}catch(e){}glStop()},450);setTimeout(off,60)}
+ {const mo=new MutationObserver(()=>{const B=document.body;if(B.classList.contains('ui-in')&&!done){if(typeof menuWaiting!=='undefined'&&menuWaiting){idleMenu(false);idleUnlock()}done=true;T.forEach(x=>{clearTimeout(x);clearInterval(x)});try{SX&&SX.close(600)}catch(e){}sp.classList.add('out');setTimeout(()=>{sp.remove();try{const d_=sp.querySelector('.wd-dust');if(d_){d_.width=0;d_.height=0}}catch(e){}glStop()},450);setTimeout(off,60)}
   if(B.classList.contains('ui-in')&&(B.classList.contains('sig-on')||window.__mdSig)){B.classList.remove('sig-on');window.__mdSig=0;const p_=document.getElementById('pwr');p_&&p_.classList.remove('void')}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
  function walkSound(A){const t=A.currentTime+.05,o=A.createGain();o.gain.value=.55*Math.min(1.5,VOL.intro);o.connect(A.destination);
   // 건너뛰기 · 바로 시작하면 이미 예약해 둔 발소리 · 의자 · 전원 · 팬 소리를 0.12초 만에 줄이고 끊음
@@ -323,7 +323,7 @@
  // ── 타이틀 화면: PROJECT MELTDOWN · 시작 / 옵션 / 종료 (시작을 누르는 터치로 소리도 풀림)
  let unl=false;function unlockA(){if(!unl){unl=true;if(!SX)SX=mkSX(true);try{if(typeof aInit==='function')aInit()}catch(e){}try{if(typeof idleInit==='function')idleInit()}catch(e){}}
   try{SX&&SX.resume&&SX.resume()}catch(e){}try{if(typeof AC!=='undefined'&&AC&&AC.state!=='running')AC.resume()}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state!=='running')IDLE.ac.resume()}catch(e){}}
- function ungate(){if(!gated)return;gated=false;const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');if(!ttCalm())CITY&&CITY.burst();
+ function ungate(){if(!gated)return;gated=false;idleMenu(false);const BU=1250;ungAt=performance.now()+BU;unlockA();sx('slam');if(!ttCalm())CITY&&CITY.burst();
  setTimeout(()=>{tt.classList.add('go');ttRun=false;setTimeout(()=>{CITY&&CITY.stop();tt.remove()},700);setTimeout(startSig,520)},BU)}
  gated=true;window.__mdTitle=1;document.body.classList.add('sig-on');whenReady(()=>mdWarn(()=>{},1));if(LS.get('sigCss')!=='1'&&hasGL())loadGL();
  const tt=document.createElement('div');tt.className='tt ld tt-remaster';window.__mdSig=1;
@@ -353,7 +353,7 @@
    if(ok)preGL();set(70,'3D 노심 준비 중');await fr();
    if(window.C3D&&C3D.want){C3D.init();for(let i=0;i<60&&!C3D.k;i++)await new Promise(r=>setTimeout(r,50))}if(window.C3D&&C3D.k&&C3D.k.warm){await fr();C3D.k.warm()}set(90,'글꼴 확인 중');
    await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))])}catch(e){console.warn('preload',e)}
-  set(100,'준비 완료');await new Promise(r=>setTimeout(r,650));tt.querySelectorAll('.tl-log>div').forEach(d=>d.classList.add('ok'));await new Promise(r=>setTimeout(r,220));tt.classList.remove('ld');ttCalm();tt.classList.add('rdy');tt.querySelector('.tt-menu').removeAttribute('inert');sx('blip')})();
+  set(100,'준비 완료');await new Promise(r=>setTimeout(r,650));tt.querySelectorAll('.tl-log>div').forEach(d=>d.classList.add('ok'));await new Promise(r=>setTimeout(r,220));tt.classList.remove('ld');ttCalm();tt.classList.add('rdy');tt.querySelector('.tt-menu').removeAttribute('inert');idleMenu(true);sx('blip')})();
  ['pointerdown','pointerup','click','touchstart','touchend','wheel'].forEach(t=>tt.addEventListener(t,e=>e.stopPropagation()));
  let ttTouched=false;const ttMood=i=>{try{CITY&&CITY.mood(i==null?.12:[1,.12,-1][i])}catch(e){}};
  const ttItems=[...tt.querySelectorAll('.tt-menu button')];let ttSel=0,ttView='menu';
@@ -376,7 +376,7 @@
    {k:'sw',id:'vIntro',l:'시작할 때 인트로',d:'PROJECT MELTDOWN 부팅 화면'},{k:'sw',id:'vPet',l:'칼리 산책',d:'가끔 칼리가 화면을 돌아다녀요'}],
   gfx:[{k:'seg',hide:()=>!(window.mdDisp&&mdDisp.ok()),l:'화면 모드',d:'창모드는 창에 맞춤 · 전체화면은 선택 비율 유지 · 테두리 없음은 화면을 가득 채움 (Esc로 복귀)',get:()=>window.mdDisp?mdDisp.mode():'win',o:[['full','전체화면'],['win','창모드'],['borderless','테두리 없는 창모드']],set:v=>{window.mdDisp&&mdDisp.set(v)}},{k:'sel',hide:()=>!(window.mdDisp&&mdDisp.ok()),l:'해상도',d:'게임 화면의 기준 크기 · AUTO는 창에 맞춤',get:()=>window.mdDisp?mdDisp.res():'auto',o:[['auto','AUTO'],['1280x720','1280 × 720'],['1600x900','1600 × 900'],['1920x1080','1920 × 1080'],['2560x1440','2560 × 1440']],set:v=>{window.mdDisp&&mdDisp.set(null,v)}},{k:'swatch',l:'모니터 색',d:'터미널 형광 색'},{k:'sw',id:'vCore3d',l:'3D 노심',d:'입체 원자로 · 끄면 가벼운 2D 노심'},{k:'seg',l:'성능',d:'버벅이면 낮춰 보세요 · 자동은 기기에 맞춰 조절',get:()=>window.MDP?MDP.mode:'auto',o:[['auto','자동'],['hi','높음'],['mid','보통'],['lo','가벼움']],set:v=>{window.MDP&&MDP.set(v);const b=document.querySelector(`#vPerf button[data-perf="${v}"]`);b&&b.classList.add('on')}},{k:'sw',id:'vScan',l:'CRT 화면 질감',d:'주사선 · 형광 무늬 · 둥근 유리 · 반사'},{k:'seg',l:'질감 세기',d:'옛날 모니터 느낌을 얼마나 진하게',get:()=>String(window.mdCrt?mdCrt.get():2),o:[['1','은은하게'],['2','보통'],['3','진하게']],set:v=>{window.mdCrt&&mdCrt.set(+v)}},{k:'sw',id:'vFx',l:'화면 흔들림',d:'폭발 · 경보 · 저음 때 화면이 흔들려요'},{k:'sw',id:'vFlash',l:'섬광',d:'폭발 · 경보 때 화면이 번쩍여요'},{k:'sw',id:'vRedFx',l:'붉은 경보 효과',d:'경고 띠 · 경광등 · 붉은 번쩍임 · 화면 간섭'},
    {k:'lsw',key:'sigCss',inv:true,l:'3D 공방 시그니처',d:'끄면 가벼운 2D 버전으로 나와요'}],
-  snd:[{k:'sw',id:'vSnd',l:'조작음',d:'버튼을 누를 때 옛날 키보드·확인음이 나요'},{k:'sw',id:'vSiren',l:'사이렌',d:'출력이 높을 때 울리는 경보 사이렌 소리'},{k:'rng',id:'vVolFx',l:'효과음 볼륨',d:'버튼 · 칼리 목소리 · 도시 소리'},{k:'rng',id:'vVolIdle',l:'대기 음악 볼륨',d:'멈춰 있을 때 흐르는 음악'},{k:'rng',id:'vVolIntro',l:'인트로 소리 볼륨',d:'부팅 음악과 효과음'}],
+  snd:[{k:'sw',id:'vMusic',l:'대기 음악',d:'타이틀과 제어실의 오리지널 사운드트랙'},{k:'sw',id:'vSnd',l:'조작음',d:'버튼을 누를 때 옛날 키보드·확인음이 나요'},{k:'sw',id:'vSiren',l:'사이렌',d:'출력이 높을 때 울리는 경보 사이렌 소리'},{k:'rng',id:'vVolFx',l:'효과음 볼륨',d:'버튼 · 칼리 목소리 · 도시 소리'},{k:'rng',id:'vVolIdle',l:'대기 음악 볼륨',d:'타이틀과 제어실의 음악'},{k:'rng',id:'vVolIntro',l:'인트로 소리 볼륨',d:'부팅 음악과 효과음'}],
   info:[{k:'info'}]};
  let optTab='gen';const ob=tt.querySelector('.tt-body');
  addEventListener('md-display',()=>{if(optTab==='gfx'&&ttView==='opt')optRender()});
@@ -386,7 +386,7 @@
      <dl><dt>만든 곳</dt><dd>Karly &amp; Elli Workshop</dd><dt>안내</dt><dd>칼리 · 엘리</dd><dt>소리</dt><dd>13가지 원자로 공식으로 만든 신시사이저</dd><dt>빗소리</dt><dd>"rain ambience" · alex36917 (freesound.org/s/524605) · CC BY 4.0 · 반복용으로 편집</dd><dt>빌드</dt><dd>${(document.querySelector('meta[name=md-build]')||{}).content||('v'+(window.MD_VER||'2.3'))}</dd></dl>
      <a class="tt-btn" href="../v1/">예전 버전(v1) 열기</a>`;ob.appendChild(row);continue}
    row.innerHTML=`<div><b>${r.l}</b><small>${r.d}</small></div><div class="tt-ctl"></div>`;const c=row.querySelector('.tt-ctl');
-   if(r.k==='sw'||r.k==='lsw'){const on=r.k==='sw'?isOn(r.id):(LS.get(r.key)==='1')!==!!r.inv;const b=document.createElement('button');b.className='tt-sw'+(on?' on':'');b.innerHTML='<i></i>';
+   if(r.k==='sw'||r.k==='lsw'){const on=r.k==='sw'?(r.id==='vMusic'?!document.getElementById(r.id)?.classList.contains('off'):isOn(r.id)):(LS.get(r.key)==='1')!==!!r.inv;const b=document.createElement('button');b.className='tt-sw'+(on?' on':'');b.innerHTML='<i></i>';
     b.onclick=()=>{if(r.k==='sw'){const el=document.getElementById(r.id);el&&el.click()}else{const cur=LS.get(r.key)==='1';LS.set(r.key,cur?'0':'1')}sx('tick');setTimeout(optRender,30)};c.appendChild(b)}
    else if(r.k==='sel'){const cur=r.get(),se=document.createElement('select');se.className='tt-sel';se.setAttribute('translate','no');r.o.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.selected=cur===v;se.appendChild(o)});se.onchange=()=>{sx('tick');r.set(se.value)};c.appendChild(se)}
    else if(r.k==='seg'){const cur=r.get();r.o.forEach(([v,t])=>{const b=document.createElement('button');b.className='tt-seg'+(cur===v?' on':'');b.textContent=t;b.onclick=()=>{r.set(v);sx('tick');setTimeout(optRender,30)};c.appendChild(b)})}
@@ -397,8 +397,8 @@
  tt.querySelectorAll('.tt-tabs button').forEach(b=>b.onclick=()=>{optTab=b.dataset.tab;sx('tick');optRender()});
  tt.querySelectorAll('[data-a="back"]').forEach(b=>b.onclick=()=>ttAct('back'));
  function optOpen(){ttView='opt';optRender();tt.querySelector('.tt-opt').hidden=false;tt.classList.add('optv');sx('whoosh',1)}
- function ttBack(){if(ttView==='opt'){tt.querySelector('.tt-opt').hidden=true;tt.classList.remove('optv');ttView='menu';sx('tick')}else if(ttView==='off'){ttView='menu';tt.classList.remove('offv');tt.querySelector('.tt-off').hidden=true;sx('on')}}
- function ttQuit(){sx('off');try{window.close()}catch(e){}setTimeout(()=>{if(done)return;ttView='off';tt.classList.add('offv');tt.querySelector('.tt-off').hidden=false},320)}
+ function ttBack(){if(ttView==='opt'){tt.querySelector('.tt-opt').hidden=true;tt.classList.remove('optv');ttView='menu';sx('tick')}else if(ttView==='off'){idleMenu(true);ttView='menu';tt.classList.remove('offv');tt.querySelector('.tt-off').hidden=true;sx('on')}}
+ function ttQuit(){idleMenu(false);sx('off');try{window.close()}catch(e){}setTimeout(()=>{if(done)return;ttView='off';tt.classList.add('offv');tt.querySelector('.tt-off').hidden=false},320)}
  tt.querySelector('.tt-off').addEventListener('click',()=>ttBack());
  function ttKey(e){const k=e.key;if(tt.classList.contains('ld'))return;if(!ttTouched&&/^Arrow(Up|Down)$/.test(k)){ttTouched=true;ttMood(ttSel)}if(ttView==='off'){ttBack();return}
   if(ttView==='opt'){const tabs=['gen','gfx','snd','info'];if(k==='Escape'||k==='Backspace')ttBack();else if(k==='ArrowRight'||k==='ArrowLeft'){optTab=tabs[(tabs.indexOf(optTab)+(k==='ArrowRight'?1:3))%4];sx('tick');optRender()}return}

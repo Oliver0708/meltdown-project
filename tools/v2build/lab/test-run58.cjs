@@ -49,7 +49,7 @@ for(const fps of [15,30,60,120]){
  const dt=1/fps;Object.assign(EN,{x,z,st:'chase',ry,ph:0,stB:0,stepPh:0,ep:0,epS:0,stum:0,rush:0,ht:0,twT:9999,twX:0,twY:0,twZ:0,hy:0,hx:0,hz:0,roarKind:'none',roarAt:-999,lastAp:null,head:0,rxS:null,duckK:0});
  Object.assign(operatorRig,{feet31:null,footX:x,footZ:z,footAt:t,wasMoving:false,mode:'off',speed:0,stride:0,run:0,sprint:0,drive:0,accel:0,grab:0,follow:0,bank:0,pelvisDrop:0,tuck:0});
  ent.position.set(x,0,z);ent.visible=true;let buried=0,maxLift=0,supported=0,corrections=0,n=0,wide=0;
- for(let j=0;j<fps*1.8;j++){const speed=5.48;EN.x+=dx*speed*dt;EN.z+=dz*speed*dt;t+=dt;pose58(t,dt,speed*dt,false,8,dx*8,dz*8,true);ent.updateMatrixWorld(true);
+ for(let j=0;j<fps*1.8;j++){const speed=5.48;EN.x+=dx*speed*dt;EN.z+=dz*speed*dt;t+=dt;pose58(t,dt,speed*dt,false,3.8,dx*3.8,dz*3.8,true);ent.updateMatrixWorld(true);
  if(j<fps*.35)continue;n++;
  const feet=operatorRig.boots.map(b=>new T.Vector3(0,-.138,0).applyMatrix4(b.matrixWorld));const h=feet.map(p=>p.y-floorAt(p.x,p.z));buried=Math.min(buried,...h);maxLift=Math.max(maxLift,Math.min(...h));if(Math.min(...h)<.025)supported++;corrections+=operatorRig.footSlides;wide=Math.max(wide,...eArms.map(q=>Math.abs(q[0].rotation.z)));
  }

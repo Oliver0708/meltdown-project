@@ -402,14 +402,18 @@ assert(runCase);
  crawlClear43(true);CRAWL43.after=now()+20;operatorRig.feet31=null;
  Object.assign(operatorRig,{speed:0,stride:0,grab:0,follow:0,coil:0,clench:0,bank:0,drive:0,cry:roarPose28('none',9)});
  Object.assign(EN,{x,z,ry,st:'chase',lv:2,lvMin:2,path:[[tx,tz]],lost:0,ep:0,stum:0,cool:0,voiceT:99999,stumNext:99999,repath:.3,alarmT:0,keyGrace:0,roarKind:'none',roarAt:-999});ent.position.set(x,0,z);ent.visible=true;
- let handMax=0,shoulderMax=0,frontMin=Infinity,frontMax=-Infinity,n=0;
- for(let i=0;i<40;i++){msAdvance(1000/60);updateEntity(now(),1/60);if(i<12)continue;
+ let handMax=0,frontMin=Infinity,frontMax=-Infinity,n=0,quadN=0,uprightN=0,ground=0;
+ quadReset60();
+ for(let i=0;i<40;i++){msAdvance(1000/60);updateEntity(now(),1/60);if(i<7)continue;
   assert(!caught&&EN.st==='chase'&&operatorRig.speed>1.5&&!CRAWL43.event);
-  ent.updateMatrixWorld(true);eArms.forEach(([sh,e],j)=>{const hand=ent.worldToLocal(e.localToWorld(new T.Vector3(0,-.5,0)));handMax=Math.max(handMax,Math.abs(hand.x));shoulderMax=Math.max(shoulderMax,Math.abs(sh.rotation.z));if(j){frontMin=Math.min(frontMin,hand.z);frontMax=Math.max(frontMax,hand.z)}});
+  ent.updateMatrixWorld(true);
+  for(let j=0;j<2;j++){const p=quadTip60(j,new T.Vector3()),dx=p.x-EN.x,dz=p.z-EN.z,side=dx*Math.cos(EN.ry)-dz*Math.sin(EN.ry),along=dx*Math.sin(EN.ry)+dz*Math.cos(EN.ry);handMax=Math.max(handMax,Math.abs(side));if(j){frontMin=Math.min(frontMin,along);frontMax=Math.max(frontMax,along)}}
+  if(operatorRig.quad60>.85){quadN++;assert(ent.rotation.x>.85);ground=Math.max(ground,operatorRig.quadGround60)}
+  if(operatorRig.quad60<.15)uprightN++;
   n++
  }
- assert(n>10&&handMax<.69&&shoulderMax<.25,[handMax,shoulderMax]);assert(frontMax-frontMin>.06,'right arm fore-aft motion');
- console.log('PASS compact asymmetric running arms',handMax.toFixed(3),shoulderMax.toFixed(3),(frontMax-frontMin).toFixed(3))
+ assert(n>10&&handMax<.85,[handMax,quadN,uprightN]);assert(quadN>2&&uprightN>2&&ground>0,'actual chase folds then rises at reach distance');assert(frontMax-frontMin>.06,'right arm fore-aft motion');
+ console.log('PASS compact actual quadruped pursuit and rise to grab',handMax.toFixed(3),quadN,uprightN,(frontMax-frontMin).toFixed(3))
 }
 // Repeated teasing at one physically reachable low mouth, not ordinary
 // passage traversal. Four actual entries are checked without using an

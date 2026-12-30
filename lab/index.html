@@ -3386,7 +3386,7 @@ const _nPre=scene.children.length;const WING={water:null,drips:[],tex:[]};
 // 별관도 손전등 그림자를 받고 드리운다 (본관과 같은 규칙)
 if(HQ)scene.children.slice(_nPre).forEach(c=>{if(FAKES.some(f=>f.g===c))return;c.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!o.material.transparent&&!o.userData.ns){o.receiveShadow=true;const gm=o.geometry;if(gm&&!gm.boundingSphere)gm.computeBoundingSphere();o.castShadow=!(gm&&gm.type==='PlaneGeometry')&&!!gm&&gm.boundingSphere.radius>.08}})});
 // 제13 운전자 전용. 고정 부품만 합치고 가동부는 독립된 축을 유지한다.
-const operatorRig={claws:[],boots:[],stride:0,run:0,alert:0,wind:0,burst:0,mode:'off',shrouds:[]};
+const operatorRig={claws:[],boots:[],hands60:[],stride:0,run:0,alert:0,wind:0,burst:0,mode:'off',shrouds:[]};
 // The physical performances are keyed to the real recorded sounds, not
 // random facial movements. The curves use seconds and are framerate invariant.
 function roarPose28(kind,t){
@@ -3572,7 +3572,7 @@ function footPose31(hip,knee,ankle,q){
  const target=footLocal31(q),D=footDir31.copy(target).sub(hip.position),len=clamp(D.length(),.10,.8295);
  D.normalize();
  // The knee follows a forward-facing pole, even during a lateral turn.
- footPole31.set(hip.position.x*.19,0,1).addScaledVector(D,-footPole31.dot(D)).normalize();
+ if(q.quad60)footPole31.set(Math.sin(EN.ry),.26,Math.cos(EN.ry)).transformDirection(footInv31);else footPole31.set(hip.position.x*.19,0,1);footPole31.addScaledVector(D,-footPole31.dot(D)).normalize();
  const A=.48,B=.35,a=(A*A+len*len-B*B)/(2*len),h=Math.sqrt(Math.max(0,A*A-a*a));
  footKnee31.copy(D).multiplyScalar(a).addScaledVector(footPole31,h);
  footQuat31(footKnee31,footForward31,footUpper31);
@@ -3684,6 +3684,155 @@ function operatorFeet(t,dt,moved){
   }
   footPose31(hip,knee,ankle,q)
  }
+}
+
+// V60: asymmetric four-beat gallop. The body folds at the actual hip line,
+// then both forelimbs become load-bearing; hands use the existing claw rig.
+const Q60={inv:new T.Matrix4(),elInv:new T.Matrix4(),D:new T.Vector3(),U:new T.Vector3(),Z:new T.Vector3(),pole:new T.Vector3(),wrist:new T.Vector3(),target:new T.Vector3(),tip:new T.Vector3(),p:new T.Vector3(),down:new T.Vector3(),forward:new T.Vector3(),axis:new T.Vector3(1,0,0),rot:new QC(),base:[],limbs:null};
+function quadReset60(){
+ const r=operatorRig;r.quad60=0;r.quadPhase60=0;r.quadFeet60=null;r.quadAt60=-999;
+ for(const hand of r.hands60)if(hand)hand.quaternion.identity();
+}
+function quadHandReset60(){for(const hand of operatorRig.hands60)if(hand)hand.quaternion.identity()}
+function quadClear60(x,z){
+ return !solidP(x,z)&&!lowAt(x,z)&&!lockerBlocked(x,z)&&!obHit55(x,z,.10)&&Math.abs(floorAt(x,z)-floorAt(EN.x,EN.z))<.45&&clearSeg(EN.x,EN.z,x,z)
+}
+function quadPlace60(x,z){
+ // A contact can reach into the next open cell, never through a wall.
+ for(let i=0;i<7;i++){if(quadClear60(x,z))return [x,z];x=lerp(x,EN.x,.23);z=lerp(z,EN.z,.23)}
+ return [EN.x,EN.z]
+}
+function quadGait60(t,dt,moved,fx,fz){
+ const r=operatorRig,sx=Math.cos(EN.ry),sz=-Math.sin(EN.ry),stepLen=2.25;
+ r.quadPhase60=((r.quadPhase60||0)+moved/stepLen)%1;
+ const gap=Math.hypot(EN.x-(r.quadX60??EN.x),EN.z-(r.quadZ60??EN.z)),reset=!r.quadFeet60||gap>1.2||t-(r.quadAt60??t)>.30;
+ r.quadX60=EN.x;r.quadZ60=EN.z;r.quadAt60=t;
+ const phases60=[0,.145,.52,.655],duty=.355,phase=i=>(r.quadPhase60+phases60[i])%1,base=i=>{
+  const fore=i>=2,side=i%2?1:-1,f=fore?.78:-.53,spread=fore?(i%2?.35:.29):.205;
+  return [EN.x+fx*f+sx*side*spread,EN.z+fz*f+sz*side*spread]
+ };
+ if(reset)r.quadFeet60=Array.from({length:4},(_,i)=>{
+  const p=phase(i),[x,z]=base(i),s=p<duty,shift=s?.40-p*stepLen:-.40;
+  const [a,b]=quadPlace60(x+fx*shift,z+fz*shift);
+  return {x:a,z:b,lift:0,yaw:EN.ry,air:false,phase:p,quad60:true,touch:false}
+ });
+ let count=0;
+ for(let i=0;i<4;i++){
+  const q=r.quadFeet60[i],[bx,bz]=base(i),p=phase(i),air=p>=duty,fore=i>=2;
+  q.touch=false;
+  if(air){
+   const u=(p-duty)/(1-duty),ahead=.40+(1-u)*(1-duty)*stepLen;
+   const [wantX,wantZ]=quadPlace60(bx+fx*ahead,bz+fz*ahead);
+   if(!q.air){q.ax=q.x;q.az=q.z;q.u0=u;q.gx=wantX;q.gz=wantZ}
+   const a=1-Math.exp(-dt*19);q.gx=lerp(q.gx,wantX,a);q.gz=lerp(q.gz,wantZ,a);
+   const ease=clamp((u-q.u0)/Math.max(.001,1-q.u0),0,1),f=ease*ease*(3-2*ease);
+   q.x=lerp(q.ax,q.gx,f);q.z=lerp(q.az,q.gz,f);q.lift=Math.sin(Math.PI*ease)*(fore?(i===3?.35:.28):.26);
+   if(!quadClear60(q.x,q.z)){const [x,z]=quadPlace60(q.x,q.z);q.x=x;q.z=z}
+   q.pitch59=fore?0:.18*Math.sin(Math.PI*ease)*Math.sin(2*Math.PI*ease)
+  }else{
+   if(q.air){const [x,z]=quadPlace60(q.gx,q.gz);q.x=x;q.z=z;q.touch=!reset&&moved>.001}
+   q.lift=0;q.pitch59=0;count++;
+   if(Math.hypot(q.x-bx,q.z-bz)>1.10||!quadClear60(q.x,q.z)){const [x,z]=quadPlace60(bx,bz);q.x=x;q.z=z;q.touch=false}
+  }
+  q.air=air;q.phase=p;q.yaw=EN.ry;
+ }
+ r.quadGround60=count;return r.quadFeet60
+}
+// Shoulder is scaled along its Y axis in the shipped model. Solve the
+// elbow angle with that scale included (no bone scaling/stretching).
+// In shoulder coordinates the wrist is (0,-s*(A+B*cos(a)),B*sin(a)).
+function quadArmSolve60(i,wx,wy,wz,fx,fz){
+ const [sh,el]=eArms[i],h=operatorRig.hands60[i],v=Q60,scale=sh.scale.y,A=Math.abs(el.position.y),B=Math.abs(h.position.y);
+ const D=v.D.set(wx,wy,wz).applyMatrix4(v.inv).sub(sh.position),length=clamp(D.length(),.14,scale*(A+B)-.008);D.normalize();
+ let l=-1,hc=1;for(let j=0;j<17;j++){const c=(l+hc)*.5,L2=scale*scale*(A+B*c)**2+B*B*(1-c*c);if(L2<length*length)l=c;else hc=c}
+ const c=(l+hc)*.5,a=Math.acos(c),ca=scale*(A+B*c)/length,sa=B*Math.sin(a)/length;
+ // Elbow points back and a little outward, while the hand reaches ahead.
+ const pole=v.pole.set(-fx,(i?-.08:.06),-fz).transformDirection(v.inv).addScaledVector(D,-v.pole.dot(D));
+ if(pole.lengthSq()<.001)pole.set(i?.5:-.5,1,0).addScaledVector(D,-pole.dot(D));pole.normalize();
+ const U=v.U.copy(D).multiplyScalar(ca).addScaledVector(pole,sa).normalize();
+ const Z=v.Z.copy(D).addScaledVector(U,-D.dot(U)).normalize();if(Z.lengthSq()<.01)Z.set(0,0,1);
+ footQuat31(U,Z,v.rot);sh.quaternion.copy(v.rot);el.quaternion.setFromAxisAngle(v.axis,-a);
+ el.updateWorldMatrix(true,true);
+ // Align the palm/claws into the floor without losing the original hand
+ // scale. Use the inverse full parent transform including shoulder scale.
+ v.elInv.copy(el.matrixWorld).invert();
+ const down=v.down.set(fx*.24,-1,fz*.24).transformDirection(v.elInv),front=v.forward.set(fx,.10,fz).transformDirection(v.elInv);
+ footQuat31(down,front,v.rot);h.quaternion.copy(v.rot);h.updateWorldMatrix(false,true);
+}
+function quadTip60(i,out){
+ const r=operatorRig,v=Q60;
+ if(i){const q=r.claws.find(q=>q.i===2&&q.j===2);return out.set(0,-.079,.015).applyMatrix4(q.o.matrixWorld)}
+ const q=eFing[2];return out.set(-.003,-.115*.77,.015).applyMatrix4(q[2].matrixWorld)
+}
+function quadHandMin60(i){
+ let min=Infinity;const v=Q60.p;
+ if(i){for(const q of operatorRig.claws)if(q.j===2){v.set(0,q.i===4?-.049:q.i===0?-.064:-.079,.015).applyMatrix4(q.o.matrixWorld);min=Math.min(min,v.y-floorAt(v.x,v.z))}}
+ else for(const q of eFing){v.set(0,-.085,.015).applyMatrix4(q[2].matrixWorld);min=Math.min(min,v.y-floorAt(v.x,v.z))}
+ return min
+}
+function quadArm60(i,q,fx,fz){
+ const v=Q60,hand=operatorRig.hands60[i],y=floorAt(q.x,q.z)+q.lift+.012;
+ let wx=q.x-fx*.08,wy=y+(i?.39:.24),wz=q.z-fz*.08;
+ // Correct the wrist target by the actual articulated fingertip offset.
+ for(let j=0;j<3;j++){
+  quadArmSolve60(i,wx,wy,wz,fx,fz);
+  const tip=quadTip60(i,v.tip);wx+=q.x-tip.x;wy+=y-tip.y;wz+=q.z-tip.z
+ }
+ quadArmSolve60(i,wx,wy,wz,fx,fz);
+ const min=quadHandMin60(i);if(min<q.lift-.004)quadArmSolve60(i,wx,wy+q.lift+.008-min,wz,fx,fz)
+}
+function quadContactSound60(i,q,t){
+ if(!q.touch||operatorRig.quad60<.82)return;
+ const fore=i>=2,metal=i%2===1;
+ if(!fore)ePrint(i,q.x,q.z);
+ if(i===0||i===3)caption16(fore?'금속 발소리':'거칠게 돌진하는 발소리',q.x,q.z,2);
+ if(!AC||!eStepP)return;
+ // The hands hit and scrape, the rear boots have the existing heavy
+ // impact. Each cue follows the corresponding planted limb.
+ const at=AC.currentTime,r=operatorRig;
+ // Four persistent sources at ground level, not a new HRTF panner per strike.
+ if(r.quadAudioCtx60!==AC){r.quadAudioCtx60=AC;r.quadAudio60=Array.from({length:4},()=>panner(q.x,floorAt(q.x,q.z)+.14,q.z,2,1.1,FOLEY||MG))}
+ const p=r.quadAudio60[i];setP(p,q.x,floorAt(q.x,q.z)+.14,q.z);
+ if(fore){actorPlay27(metal?'brace':'step',6,p,metal?.69:.53,.89);thud(.16,p);sealNoise(at+.022,.09,1050,1.15,.075,p,.006)}
+ else if(!actorPlay27(metal?'brace':'step',6,p,metal?.88:.73,1.04))thud(.28,p)
+}
+function quadPose60(t,dt,moved,still,chase,d,lo){
+ const r=operatorRig,v=Q60,fx=Math.sin(EN.ry),fz=Math.cos(EN.ry),speed=moved/Math.max(.008,dt);
+ const special=caught||auto||ended||CRAWL43.event||BAIT46.warn||BAIT46.pull||BAIT46.fall||MOUTH48.active;
+ const clear=!solidP(EN.x+fx*.86,EN.z+fz*.86)&&!solidP(EN.x-fx*.50,EN.z-fz*.50)&&!lowAt(EN.x,EN.z);
+ const wanted=chase&&!special&&!still&&clear&&d>4.0&&speed>2.05;
+ if(special){quadReset60();return false}
+ r.quad60=lerp(r.quad60||0,wanted?1:0,1-Math.exp(-dt*(wanted?12:16)));
+ if(r.quad60<.012){quadReset60();return false}
+ const k=r.quad60,qs=quadGait60(t,dt,moved,fx,fz),air=r.quadGround60===0,cycle=r.quadPhase60;
+ // Preserve the biped joint quaternions for a smooth rise on reaching the
+ // player; never change EN's position, capture distance or navigation.
+ // Interpolate WORLD contact locations, not the joint angles. Blending
+ // angles with a lowering root can briefly swing feet underground.
+ const biped=(k<.995)?r.feet31?.map(q=>({x:q.x,z:q.z,lift:q.lift||0,yaw:q.yaw})):null;
+ const beforeHands=[];
+ if(k<.995){for(let i=0;i<2;i++){eArms[i][1].updateWorldMatrix(true,true);const p=quadTip60(i,v.tip);beforeHands.push({x:p.x,z:p.z,lift:Math.max(.012,p.y-floorAt(p.x,p.z))})}}
+ if(!v.headBase)v.headBase=new QC();v.headBase.copy(eHead.quaternion);
+ const base=operatorBaseY(EN.x,EN.z),rise=.085*Math.sin(cycle*Math.PI*4-.3),spring=air?.07:0;
+ ent.position.x=lerp(ent.position.x,EN.x-fx*.87,k);ent.position.z=lerp(ent.position.z,EN.z-fz*.87,k);
+ ent.position.y=lerp(ent.position.y,base+.15+rise*.35+spring,k);
+ ent.rotation.x=lerp(ent.rotation.x,1.12+.075*Math.sin(cycle*Math.PI*4+.5),k);
+ ent.rotation.y=lerp(ent.rotation.y,EN.ry,k);ent.rotation.z=lerp(ent.rotation.z,r.bank*.42+.075*Math.sin(cycle*Math.PI*2),k);
+ eHead.rotation.x=-ent.rotation.x-.10;eHead.rotation.y=EN.head*.34;eHead.rotation.z=.04+r.bank*.30;
+ ent.updateMatrix();v.inv.copy(ent.matrix).invert();footInv31.copy(v.inv);footUp31.set(0,1,0).transformDirection(footInv31);
+ for(let i=0;i<2;i++){
+  const q=qs[i],old=biped?.[i],target=old?{...q,x:lerp(old.x,q.x,k),z:lerp(old.z,q.z,k),lift:lerp(old.lift,q.lift,k),pitch59:(q.pitch59||0)*k,quad60:k>.45}:q;
+  footPose31(eLegs[i][0],eLegs[i][1],r.boots[i],target)
+ }
+ for(let i=0;i<2;i++){const q=qs[i+2],old=beforeHands[i],target=old?{...q,x:lerp(old.x,q.x,k),z:lerp(old.z,q.z,k),lift:lerp(old.lift,q.lift,k)}:q;quadArm60(i,target,fx,fz)}
+ if(k<.995){
+  v.rot.copy(eHead.quaternion);eHead.quaternion.copy(v.headBase).slerp(v.rot,k);
+  ent.updateMatrixWorld(true);let min=Math.min(quadHandMin60(0),quadHandMin60(1));
+  for(const boot of r.boots){v.p.set(0,-.138,0).applyMatrix4(boot.matrixWorld);min=Math.min(min,v.p.y-floorAt(v.p.x,v.p.z))}
+  if(min<-.008){ent.position.y+=Math.min(.17,-min+.006);ent.updateMatrixWorld(true)}
+ }
+ for(let i=0;i<4;i++)quadContactSound60(i,qs[i],t);
+ return k>.70
 }
 
 // 13-only material library. One coherent surface bake produces aligned
@@ -3941,7 +4090,7 @@ function opMaterial30(base,kind,side){
    cord(el,[[Math.cos(a)*R,.02,Math.sin(a)*R],[Math.cos(a)*R+s*.035,-.18,Math.sin(a)*R],[Math.cos(a)*R*.5-s*.025,-.36,Math.sin(a)*R*.5],[Math.cos(a)*R*.5,-.52,Math.sin(a)*R*.6]],.016,.008,q===0?arm:q===1?nerve:soot)
   }
   tear(el,-s*.035,-.13,.025,.055,.27,s*.6,s*.14);
-  const hand=new T.Group();hand.position.set(0,-.50,0);hand.scale.set(i?1.45:1.13,i?1.25:1.05,1.19);el.add(hand);
+  const hand=new T.Group();hand.position.set(0,-.50,0);hand.scale.set(i?1.45:1.13,i?1.25:1.05,1.19);el.add(hand);rig.hands60[i]=hand;
   lump(hand,0,-.022,0,.046,.059,.025,i?rust:soot,s*.15);
   for(let f=0;f<5;f++){
    let g=new T.Group();g.position.set((f-2)*.025,-.058+(f===4?.022:0),f===4?.014:0);g.rotation.set(.20+f*.04,0,(f-2)*.16+(f===4?.42:0));hand.add(g);
@@ -3976,7 +4125,7 @@ function updateFakes(){if(state!=='play')return;FAKES.forEach(f=>{if(f.turned||f
 function hangReal(){EN.roarKind=null;EN.recover31=EN.recoveryGoal31=null;EN.recoverUntil=EN.blocked31=0;operatorRig.feet31=null;operatorRig.attackAt=null;operatorRig.grab=operatorRig.follow=operatorRig.coil=operatorRig.clench=0;for(const q of operatorRig.strands){q.root.rotation.set(q.rx,0,q.rz);q.mid.rotation.set(0,0,0);q.tip.rotation.set(0,0,0)}operatorRig.mode='hang';operatorRig.stride=operatorRig.run=operatorRig.alert=operatorRig.wind=operatorRig.burst=0;operatorRig.boots.forEach(b=>b.rotation.set(0,0,0));const h=HANG[EN.hangI];EN.x=h[0];EN.z=h[1];EN.ry=h[2];EN.st='hang';EN.relT=0;ent.visible=true}
 function releaseHang(t){EN.st='patrol';EN.lvMin=Math.max(2,EN.lvMin);EN.glim=Math.max(3,EN.glim);EN.relT=t;EN.wantRel=0;EN.hangNear=0;ent.position.y=0;if(AC&&eStepP){setP(eStepP,EN.x,.2,EN.z);thud(.45,eStepP)}eTimers();EN.cool=2;EN.peekT=t+18;EN.behT=t+40;const fx=Math.sin(EN.ry),fz=Math.cos(EN.ry);EN.x+=fx*.35;EN.z+=fz*.35;snapFree();patrolNext();spawnSignal25()}
 function eTimers(){const n=now();EN.epNext=n+7+Math.random()*6;EN.voiceT=n+2.5;EN.stumNext=n+4;EN.ep=0;EN.stum=0}
-function spawnEntity(x,z){EN.recover31=EN.recoveryGoal31=null;EN.recoverUntil=EN.blocked31=EN.hearHold31=0;EN.heardAt31=-999;operatorRig.feet31=null;EN.lvMin=Math.max(2,EN.lvMin);EN.glim=Math.max(3,EN.glim);EN.listenAfter=0;EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext();spawnSignal25()}
+function spawnEntity(x,z){quadReset60();EN.recover31=EN.recoveryGoal31=null;EN.recoverUntil=EN.blocked31=EN.hearHold31=0;EN.heardAt31=-999;operatorRig.feet31=null;EN.lvMin=Math.max(2,EN.lvMin);EN.glim=Math.max(3,EN.glim);EN.listenAfter=0;EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext();spawnSignal25()}
 function maskOut(t,peak,a,hold,rel){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=920;lp.Q.value=.65;const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=475;pk.Q.value=.85;pk.gain.value=2;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel);lp.connect(pk);pk.connect(g);g.connect(eBreathP);return lp}
 function breathAt(t,dur,f0,f1,peak,trem){const s=noiseSrc(t,dur+.1),bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=.9;bp.frequency.setValueAtTime(f0*.77,t);bp.frequency.linearRampToValueAtTime(f1*.77,t+dur);s.connect(bp);let n=bp;if(trem){const am=AC.createGain();am.gain.value=.91;const l=AC.createOscillator();l.frequency.value=Math.min(4.2,trem);const lg=AC.createGain();lg.gain.value=.09;l.connect(lg);lg.connect(am.gain);l.start(t);l.stop(t+dur+.1);bp.connect(am);n=am}n.connect(maskOut(t,peak,dur*.25,dur*.35,dur*.4))}
 // 제13 운전자. 길게 휘는 음 대신 필터를 통과하는 압력과 짧게 닫히는 금속 밸브.
@@ -4029,7 +4178,7 @@ function eHeardCue(foot=false,t=now(),x=P.x,z=P.z){
  if(AC&&eBreathP&&!actorHear31())valvePair(AC.currentTime+.07,eBreathP,.85)
 }
 function eSeenCue(){if(!AC||!eBreathP)return;eScream(1)}
-function eStepSound(step=EN.stepPh){
+function eStepSound(step=EN.stepPh){if(typeof operatorRig!=='undefined'&&operatorRig.quad60>.70)return;
  const mechanical=(step&1)===1,wet=typeof wadeAt==='function'&&wadeAt(EN.x,EN.z),run=EN.st==='chase';
  caption16(wet?'물 밟는 발소리':mechanical?'금속 발소리':run?'무거운 발소리':'발소리',EN.x,EN.z,2);
  if(!AC||!eStepP)return;setP(eStepP,EN.x,.2,EN.z);
@@ -4750,7 +4899,7 @@ function updateEntity(t,dt){
  if(EN.keyGrace>0)EN.keyGrace=EN.st==='chase'?Math.max(0,EN.keyGrace-dt):0;
  EN.lv=Math.max(EN.lvMin,lvC,EN.alarmT>0?2:0);baitTick46(t,dt,lo);crawlTry43(t,lo);mouthTick48(t,dt,lo);
  // 걸려 있는 동안: 꼼짝 않고, 아주 가까이 가야 숨소리가 들린다
- if(EN.st==='hang'){hangPose(ent);ent.position.set(EN.x,.12,EN.z);ent.rotation.set(-.04,EN.ry,.03);eHead.position.y=1.64;operatorCables();window.__eLens.emissiveIntensity=0;
+ if(EN.st==='hang'){quadReset60();hangPose(ent);ent.position.set(EN.x,.12,EN.z);ent.rotation.set(-.04,EN.ry,.03);eHead.position.y=1.64;operatorCables();window.__eLens.emissiveIntensity=0;
   if(eBreathG){setP(eBreathP,EN.x,1.8,EN.z);if(operatorAudio3.spatial)operatorParam3(operatorAudio3.spatial.frequency,4200);if(operatorAudio3.spatialGain)operatorParam3(operatorAudio3.spatialGain.gain,1);operatorParam3(eBreathG.gain,d<2.6?.05:0);operatorParam3(window.__eBL.frequency,.22)}
   {const bp=Math.max(0,Math.sin(t*Math.PI*2*.2));eFogMat.opacity=(d<3.4&&torchOn)?torchLv*bp*bp*.22:0;eFx(t,dt,d,0,.2,d<4.5)}
   if(d<3.5)EN.hangNear=1;
@@ -4887,7 +5036,7 @@ function updateEntity(t,dt){
  if(!EN.bones){EN.bones=[eHead];eArms.forEach(q=>EN.bones.push(...q));EN.bPrev=new Float32Array(EN.bones.length*3)}
  if(apply)EN.bones.forEach((b,i)=>{EN.bPrev[i*3]=b.rotation.x;EN.bPrev[i*3+1]=b.rotation.y;EN.bPrev[i*3+2]=b.rotation.z});
  if(apply){
-
+  quadHandReset60();
   eArms.forEach(([s,e],i)=>{const sd=i?1:-1,dr=Math.sin(t*.83+i*1.7)*.032;
    const strike=i?gait.grab:gait.follow;
    const lag=Math.sin(EN.ph-(i?.64:.29))*gait.stride;
@@ -4926,14 +5075,14 @@ function updateEntity(t,dt){
   let roll=0;if(EN.leanK>.01&&EN.pkDoor){const lx=(EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry);roll=-Math.sign(lx)*.30*EN.leanK*(1-.55*gait.tuck)}
   ent.rotation.y=EN.ry+EN.head*.09+.072*sw-.09*gait.grab;ent.rotation.z=(.085+.052*Math.sin(EN.ph)*gait.stride+.035*gait.cry.flare-.075*gait.grab)*(1-EN.leanK)+roll;
   {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.04:.16)+gait.drive*.115+.19*(gait.sprint||0)+gait.accel*.006+impact*.09+gait.wind*.035+gait.burst*.048+stumP*.2+eK*(.38+sob*.03)+ .07+EN.duckK*.26-.13*gait.cry.recoil+.105*gait.cry.lean+.11*gait.grab;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
-  if(!stut&&!caught){EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev,k=1-Math.exp(-adt*(i===0?(chG?18:12):i%2?(chG?15:10):(chG?11:7)));r.x=o[i*3]+(r.x-o[i*3])*k;r.y=o[i*3+1]+(r.y-o[i*3+1])*k;r.z=o[i*3+2]+(r.z-o[i*3+2])*k})}
-  crawlPose43();baitPose46();operatorFeet(t,dt,moved);operatorClawClear28();operatorCables()}
+  if(!stut&&!caught&&!(operatorRig.quad60>.012)){EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev,k=1-Math.exp(-adt*(i===0?(chG?18:12):i%2?(chG?15:10):(chG?11:7)));r.x=o[i*3]+(r.x-o[i*3])*k;r.y=o[i*3+1]+(r.y-o[i*3+1])*k;r.z=o[i*3+2]+(r.z-o[i*3+2])*k})}
+  crawlPose43();baitPose46();operatorFeet(t,dt,moved);operatorClawClear28();quadPose60(t,dt,moved,still,chG,d,lo);operatorCables()}
  if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);if(!CRAWL43.event)eStepSound(EN.stepPh);
   if(hidden&&d<7){
    const side=(EN.x-P.x)*Math.cos(yaw)-(EN.z-P.z)*Math.sin(yaw);
    footfallCaption39(t,d,side)
   }
-  if(t>=shift13.quiet||d<=12||hidden||EN.st!=='chase')eRustle(EN.stepPh);ePrint(EN.stepPh)}
+  if(operatorRig.quad60<=.70){if(t>=shift13.quiet||d<=12||hidden||EN.st!=='chase')eRustle(EN.stepPh);ePrint(EN.stepPh)}}
  {const hx=EN.x-P.x,hz=EN.z-P.z,hd=Math.hypot(hx,hz)||1,cp=Math.cos(pitch),fw=(-Math.sin(yaw)*cp*hx-Math.cos(yaw)*cp*hz+Math.sin(pitch)*(1.7-eyeH))/Math.hypot(hd,1.7-eyeH);const fc=-(Math.sin(EN.ry+EN.head)*hx+Math.cos(EN.ry+EN.head)*hz)/hd;
   window.__eLens.emissiveIntensity=torchLv*clamp((fw-.9)/.08,0,1)*clamp((fc-.2)/.5,0,1)*clamp(1-hd/22,0,1)*1.8*(Math.random()<.035?.15:1);
   const lit=torchOn?torchLv*clamp((fw-.8)/.15,0,1)*clamp((fc-.05)/.5,0,1)*clamp(1-hd/14,0,1):0,bp=Math.max(0,Math.sin(t*Math.PI*2*bf));eFogMat.opacity=lit*(.12+.5*bp*bp);
@@ -4947,7 +5096,7 @@ function updateEntity(t,dt){
 }
 // 폰 진동: 지원하는 기기(주로 안드로이드)에서만, 짧고 무겁게. 잡힐 때, 그것에게 들켰을 때, 먼 충격, 정전
 function haptic(p){if(!touch||!navigator.vibrate)return;try{navigator.vibrate(p)}catch(e){}}
-function catchPlayer(t){
+function catchPlayer(t){quadReset60();
  if(caught)return;
  crawlClear43(true);baitReset46(true);mouthReset48(true);CT.take=hidden?2:(shift13.channel+shift13.deaths)%2;shift13.deaths++;
  $('trace13').style.opacity=0;leaveHide(true);setCrouch(false);caught=true;caughtT=t;if(reading)closeRead();operatorAudioSilent();haptic([90,40,240]);shock=CT.take===0?1.2:.65;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
@@ -8226,7 +8375,7 @@ async function type(el,txt,cls,sp){txt=tr16(txt);const d=document.createElement(
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // The finale is its own rig state: none of the last chase, stumble,
  // hanging or capture pose may survive into the theatrical tableau.
-function endPoseStart50(x,z,ry,t){
+function endPoseStart50(x,z,ry,t){quadReset60();
  const fx=Math.sin(ry),fz=Math.cos(ry),sx=Math.cos(ry),sz=-Math.sin(ry);
  ev.slumpT=0;ev.endPose50={x,z,ry,t,feet:[-.16,.16].map((v,i)=>{
   const a=i?-.12:.14;return {x:x+sx*v+fx*a,z:z+sz*v+fz*a,yaw:ry+(i?.10:-.09),lift:0}
@@ -9360,9 +9509,9 @@ function eDist(){return Math.hypot(EN.x-P.x,EN.z-P.z)}
 function eRustle(k){if(!AC||!eStepP)return;const t=AC.currentTime+.01,s=noiseSrc(t,.2),b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=1800+Math.random()*900;b.Q.value=.8;const l=AC.createBiquadFilter();l.type='lowpass';l.frequency.value=3200;s.connect(b);b.connect(l);env(l,t,.02,EN.st==='chase'?.09:.05,.13,eStepP);
  if(k%2===0&&EN.st!=='chase'&&Math.random()<.4){const t2=t+.08,n=noiseSrc(t2,.6),lp=AC.createBiquadFilter();lp.type='bandpass';lp.Q.value=1.4;lp.frequency.setValueAtTime(380,t2);lp.frequency.linearRampToValueAtTime(820,t2+.4);n.connect(lp);const g=env(lp,t2,.09,.11,.38,eStepP)}}
 const EPR={a:[],i:0,N:26};
-function ePrint(k){if(EN.st==='off'||EN.st==='hang'||EN.st==='vanish'||!ent.visible)return;if(!EPR.tx)EPR.tx=ftex(ctex(64,128,(g,w,h)=>{g.fillStyle='rgba(0,0,0,0)';g.fillRect(0,0,w,h);const blob=(x,y,rx,ry,a)=>{const gr=g.createRadialGradient(x,y,1,x,y,Math.max(rx,ry));gr.addColorStop(0,'rgba(255,255,255,'+a+')');gr.addColorStop(1,'rgba(255,255,255,0)');g.save();g.translate(x,y);g.scale(rx/Math.max(rx,ry),ry/Math.max(rx,ry));g.translate(-x,-y);g.fillStyle=gr;g.beginPath();g.arc(x,y,Math.max(rx,ry),0,7);g.fill();g.restore()};blob(32,38,22,32,.95);blob(32,98,15,21,.85);for(let i=0;i<14;i++)blob(32+(rnd()-.5)*40,20+rnd()*100,3+rnd()*5,3+rnd()*5,.5)},false));
+function ePrint(k,x60=null,z60=null){if(EN.st==='off'||EN.st==='hang'||EN.st==='vanish'||!ent.visible)return;if(!EPR.tx)EPR.tx=ftex(ctex(64,128,(g,w,h)=>{g.fillStyle='rgba(0,0,0,0)';g.fillRect(0,0,w,h);const blob=(x,y,rx,ry,a)=>{const gr=g.createRadialGradient(x,y,1,x,y,Math.max(rx,ry));gr.addColorStop(0,'rgba(255,255,255,'+a+')');gr.addColorStop(1,'rgba(255,255,255,0)');g.save();g.translate(x,y);g.scale(rx/Math.max(rx,ry),ry/Math.max(rx,ry));g.translate(-x,-y);g.fillStyle=gr;g.beginPath();g.arc(x,y,Math.max(rx,ry),0,7);g.fill();g.restore()};blob(32,38,22,32,.95);blob(32,98,15,21,.85);for(let i=0;i<14;i++)blob(32+(rnd()-.5)*40,20+rnd()*100,3+rnd()*5,3+rnd()*5,.5)},false));
  if(EPR.a.length<EPR.N){const m=new T.Mesh(new T.PlaneGeometry(.15,.3),new T.MeshStandardMaterial({color:0x050403,alphaMap:EPR.tx,transparent:true,opacity:0,depthWrite:false,roughness:.12,metalness:.1,polygonOffset:true,polygonOffsetFactor:-4}));m.rotation.order='YXZ';m.userData.noCol=1;m.visible=false;scene.add(m);EPR.a.push({m,t:-99})}
- const e=EPR.a[EPR.i];EPR.i=(EPR.i+1)%EPR.N;const sd=k%2?1:-1,x=EN.x+Math.cos(EN.ry)*.12*sd,z=EN.z-Math.sin(EN.ry)*.12*sd;if(solidP(x,z))return;e.m.position.set(x,floorAt(x,z)+.007,z);e.m.rotation.set(-Math.PI/2,EN.ry+Math.PI+(rnd()-.5)*.2,0);e.m.scale.set(sd,1,1);e.t=now();e.m.visible=true}
+ const e=EPR.a[EPR.i];EPR.i=(EPR.i+1)%EPR.N;const sd=k%2?1:-1,x=x60??(EN.x+Math.cos(EN.ry)*.12*sd),z=z60??(EN.z-Math.sin(EN.ry)*.12*sd);if(solidP(x,z))return;e.m.position.set(x,floorAt(x,z)+.007,z);e.m.rotation.set(-Math.PI/2,EN.ry+Math.PI+(rnd()-.5)*.2,0);e.m.scale.set(sd,1,1);e.t=now();e.m.visible=true}
 function ePrTick(t){const n=now();for(const e of EPR.a){if(!e.m.visible)continue;const age=n-e.t;if(age>40){e.m.visible=false;continue}const dd=Math.hypot(e.m.position.x-cam.position.x,e.m.position.z-cam.position.z);e.m.material.opacity=dd>28?0:.62*(1-age/40)*(age<.15?age/.15:1)}}
 // 물방울 하나가 바닥에 닿는 소리
 function eDrip(x,z){if(!AC||!eStepP)return;const t=AC.currentTime+.005;oneShotAt(x,z,pn=>{const o=AC.createOscillator();o.type='sine';const f=900+Math.random()*700;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.45,t+.06);o.start(t);o.stop(t+.12);env(o,t,.002,.05,.07,pn);const s=noiseSrc(t,.02),h=AC.createBiquadFilter();h.type='highpass';h.frequency.value=3000;s.connect(h);env(h,t,.0008,.03,.01,pn)})}

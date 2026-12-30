@@ -166,6 +166,24 @@ const pixels=cg.getImageData(0,0,w,h).data;
 for(let i=0;i<pixels.length;i+=4)assert(pixels[i]===pixels[i+1]&&pixels[i]===pixels[i+2]);
 const vals=[];for(let x=w/2;x<w;x++)vals.push(pixels[(Math.floor(h/2)*w+x)*4]);
 assert(vals.every((v,i)=>i===0||v<=vals[i-1]+1));assert(vals[0]>245&&vals.at(-1)<5);
+// Exterior is real instanced geometry, no extra lamps/overdraw in basement,
+ // with a bounded transparent rain pane and manufactured window frame.
+{
+ const prev=RG.cur;regSet('top',true);wxTick(1,.016);
+ const frame=scene.getObjectByName('windowFrames51');
+ assert(frame?.isInstancedMesh&&frame.count===WIN.length*6&&frame.userData.noCol);
+ assert(WX.glass.length===WIN.length&&city.length===4&&roof51.length>149);
+ for(const c of city){assert(c.mat.map.isTexture&&c.mat.map.image.width>=96);const d=c.mat.map.image.getContext('2d').getImageData(0,0,c.mat.map.image.width,c.mat.map.image.height).data;
+  let dark=0,bright=0;for(let i=0;i<d.length;i+=4){if(d[i+1]<42)dark++;if(d[i+1]>95)bright++}
+  assert(dark>d.length/4*.5&&bright>0,'dark facade with isolated lighted windows')
+ }
+ assert(WX.gm.transparent&&!WX.gm.depthWrite&&WX.gm.fragmentShader.includes('vPane')&&WX.gm.fragmentShader.includes('vec2(76.,48.)'));
+ assert(WX.rain.NR===(HQ?720:360));
+ const pane=exterior.filter(o=>o.material===WX.gm);assert.equal(pane.length,WIN.length);
+ assert(pane.every(o=>o.visible&&o.geometry.parameters.width<S&&o.geometry.parameters.height<1.6));
+ regSet('lab',true);wxTick(1.02,.016);assert(exterior.every(o=>!o.visible));
+ regSet(prev,true);wxTick(1.04,.016);console.log('PASS detailed facade textures, batched roofs and frames, rain visibility',WIN.length,roof51.length,WX.rain.NR)
+}
 // A working tube in the research wing must illuminate actual surfaces in the
 // finite renderer light pool; the source stays off the render layer.
 {

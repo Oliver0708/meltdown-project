@@ -101,10 +101,22 @@ console.log('PASS 12 transfers',initial,'scene nodes')
 // 경계선 80cm 이내는 전환하지 않고 진입 후 한 번만 로드
 P.x=17.5;P.z=48;cam.position.set(P.x,1.6,P.z);zoneTick(.02)
 assert.equal(RG.cur,'lab')
+staged.delete('maze');
 for(const z of [49,48.6,49.1,48.4,49.3]){P.z=z;zoneTick(.02);assert.equal(RG.load,0)}
 P.z=50;zoneTick(.02);assert.equal(RG.load,1)
-for(const delta of [240,780,425]){ms+=delta;zoneTick(.02)}
-assert.equal(RG.cur,'maze');assert.equal(RG.load,0)
+ms+=240;zoneTick(.02);assert.equal(RG.load,2);
+for(let i=0;i<30;i++){ms+=16;renderZone(ms/1000)}
+assert(staged.has('maze'));ms+=780;zoneTick(.02);ms+=425;zoneTick(.02);
+assert.equal(RG.cur,'maze');assert.equal(RG.load,0);
+P.z=47.7;zoneTick(.02);assert.equal(RG.cur,'lab');assert.equal(RG.load,0);
+P.z=50;zoneTick(.02);assert.equal(RG.cur,'maze');assert.equal(RG.load,0);
+console.log('PASS cold boundary is staged, warm connected return is seamless');
+const slots=[];for(const k of ['top','maze','lab','e5','e6','b2','b3','e7']){regSet(k,true);slots.push(LP.n)}
+assert.equal(new Set(slots).size,1,'constant light shader count per preset');
+regSet('maze',true);P.x=17.5;P.z=50;cam.position.set(P.x,1.6,P.z);optTick(.02);
+let sweep0=OC.sweeps51;for(let i=0;i<60;i++){cam.position.x=P.x+.035*Math.sin(i);cam.position.z=P.z+.035*Math.cos(i);optTick(.02)}
+assert(OC.sweeps51-sweep0<4,'sub-pixel motion should not repeat 720 static visibility rays');
+console.log('PASS stable shader count and no redundant 720-ray sweeps',slots[0],OC.sweeps51-sweep0);
 function slow(){for(let i=0;i<40;i++)frameBudget(.05)}
 frameBudget(1)
 slow();document.hidden=true;slow();document.hidden=false

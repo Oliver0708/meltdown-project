@@ -5,10 +5,11 @@ const part=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf
 const code=part('async function endPick(', "['p0','p1','p2','p3'].forEach")
 const engine=part('const carbon13=', 'function snapshot11(')
 async function verify(k){
- const nodes={},lines=[],title={},echo=[]
+ const nodes={},lines=[],title={},echo=[],cues=[]
  const $=id=>nodes[id]??={style:{setProperty(){}},querySelector:()=>title}
- const pick=new Function('$','type','echo','assert','k',`
+ const pick=new Function('$','type','echo','assert','k','cues',`
  let blackT,redT,sirenG,ev={},window={parent:{postMessage:m=>echo.push(m.k)}}
+ const cineBegin56=()=>{},cineCue56=name=>cues.push(name),cineStage56=()=>{},cineSound56=()=>{};
  const wait=async()=>{},now=()=>1,boom=()=>{},siren=boom,thud=boom,setTimeout=f=>f(),requestAnimationFrame=f=>f()
  const docs=['N1','N3','N5'].map(id=>({id,read:true})),clueAll=()=>docs
  ${engine}
@@ -26,9 +27,10 @@ async function verify(k){
   }
   await Promise.all([endPick(k),endPick((k+1)%3)])
   assert.equal(shift13.ledger,(k===3?16:0)|(1<<k))
- }`)($,async(_,line)=>lines.push(line),echo,assert,k)
+ }`)($,async(_,line)=>lines.push(line),echo,assert,k,cues)
  await pick()
  assert.equal(title.textContent,['PROJECT MELTDOWN','CORE-13 정지','WAIT UNTIL SOMEONE COMES','동시 퇴실'][k])
+ assert.deepEqual(cues,[['wide','core','wide','city'],['core','city'],['watcher','collapse','cards','empty'],['cards','collapse','exit']][k]);
  assert.deepEqual(echo,[k]);assert($('coda13').textContent)
  assert($('receipt').textContent.includes('0'+(k+1)))
  assert.equal($('end').style.opacity,1)

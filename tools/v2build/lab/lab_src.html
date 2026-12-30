@@ -618,6 +618,25 @@ const ANNEX47={r:13,c:43,rows:[
  "#.#.########"
 ],mouths:[[20,44],[20,46]],way:[[14,45],[16,47],[14,52],[18,49],[19,46]]};
 ANNEX47.rows.forEach((v,i)=>{const r=ANNEX47.r+i,c=ANNEX47.c;MAP[r]=MAP[r].slice(0,c)+v+MAP[r].slice(c+v.length)});
+// B3 pressure machinery hall: a separate authored underground volume.
+ // Preserve the previous south passage, lift and flame puzzle: only two
+ // south wall cells open into the new auxiliary loop.
+const HALL52={r:46,c:43,rows:[
+ '##.####.#######',
+ '##.####.#######',
+ '##.####.#######',
+ '#.............#',
+ '#.............#',
+ '#.............#',
+ '#.............#',
+ '#.............#',
+ '#.............#',
+ '#.............#',
+ '###############'
+],height:14.4,mouths:[[46,45],[46,50]],way:[[49,45],[49,50],[51,50],[54,50],[55,55],[55,45]],batches:[]};
+HALL52.rows.forEach((v,i)=>{const r=HALL52.r+i,c=HALL52.c;while(MAP.length<=r)MAP.push(' '.repeat(MAP[0].length));MAP[r]=MAP[r].slice(0,c)+v+MAP[r].slice(c+v.length)});
+const hall52Cell=(r,c)=>r>=49&&r<=55&&c>=44&&c<=56;
+const hall52Region=(x,z)=>x>=105.25&&x<=145&&z>=113.6&&z<=142.6;
 // B1 maintenance corridors only. All authored rooms, clues and storyline gates stay in place.
 // One independent passage per sector, and up to two safe alternate-route closures.
 // Pure deterministic layout; seed 0 is the original map for existing checkpoints.
@@ -688,8 +707,8 @@ const cellAt=(x,z)=>{const c=Math.round(x/S),r=Math.round(z/S);return r<0||r>=RO
 const solidP=(x,z)=>{const ch=cellAt(x,z);return ch!=='.'&&ch!==','&&ch!=='S'};
 const floorAt=(x,z)=>{const ch=cellAt(x,z);return ch===','?LV:ch==='S'?clamp((z-STZ0)/(STZ1-STZ0),0,1)*LV:x>66?Math.max(platY(x,z),sillY(x,z)):0};
 // 맵 구분: 출입 홀(top), 계단과 미로(maze), 연구동(lab), 새 맵 5·6·7(e5·e6·e7)
-const REGOF=(x,z)=>z>STZ1+.2?'top':x>102.5?(z<82.5?'b2':'b3'):x>66.25?(z<67.5?'e5':z<85?'e6':'e7'):z>48.75?'maze':'lab';
-const cellFC=(r,c)=>{if(r<0||r>=ROWS||c<0||c>=COLS)return null;const ch=MAP[r][c];return ch===','?[LV,LV+LH]:ch==='S'?[0,LV+H]:ch==='.'?[0,H]:null};
+const REGOF=(x,z)=>hall52Region(x,z)?'b3':z>STZ1+.2?'top':x>102.5?(z<82.5?'b2':'b3'):x>66.25?(z<67.5?'e5':z<85?'e6':'e7'):z>48.75?'maze':'lab';
+const cellFC=(r,c)=>{if(r<0||r>=ROWS||c<0||c>=COLS)return null;const ch=MAP[r][c];return ch===','?[LV,LV+LH]:ch==='S'?[0,LV+H]:ch==='.'?[0,hall52Cell(r,c)?HALL52.height:H]:null};
 const WIN=[];
 
 // ───────── 렌더러
@@ -1015,10 +1034,10 @@ M.pipe=SURFACE.pipe;
  // 미로와 입구 홀의 바닥, 천장: 칸마다 붙인 판을 하나로 묶는다 (무늬는 세계 좌표 기준이라 이음매가 없다)
  {const quads=(cells,y,up,mat)=>{const pos=[],uv=[],idx=[],h=S/2;cells.forEach(([x,z])=>{const b=pos.length/3;[[x-h,z-h],[x+h,z-h],[x+h,z+h],[x-h,z+h]].forEach(p=>{pos.push(p[0],y,p[1]);uv.push(p[0]/(2*S),-p[1]/(2*S))});if(up)idx.push(b,b+2,b+1,b,b+3,b+2);else idx.push(b,b+1,b+2,b,b+2,b+3)});
    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(new T.BufferAttribute(new Uint32Array(idx),1));g.computeVertexNormals();const m=new T.Mesh(g,mat);m.userData.noCol=1;m.receiveShadow=true;scene.add(m);return m};
-  const f0={},f1={};for(let r=9;r<ROWS;r++)for(let c=0;c<COLS;c++){if(r<20&&c<27)continue;const ch=MAP[r][c],k=REGOF(c*S,r*S)+'_'+(c>>3)+'_'+(r>>3);if(ch==='.')(f0[k]=f0[k]||[]).push([c*S,r*S]);else if(ch===',')(f1[k]=f1[k]||[]).push([c*S,r*S])}
+  const f0={},f1={};for(let r=9;r<ROWS;r++)for(let c=0;c<COLS;c++){if(r<20&&c<27)continue;const ch=MAP[r][c],k=REGOF(c*S,r*S)+'_'+(c>>3)+'_'+(r>>3)+(hall52Cell(r,c)?'_high':'');if(ch==='.')(f0[k]=f0[k]||[]).push([c*S,r*S]);else if(ch===',')(f1[k]=f1[k]||[]).push([c*S,r*S])}
   const fT=floorTex.clone(),cT=ceilTex.clone();fT.repeat.set(1,1);cT.repeat.set(1,1);fT.needsUpdate=cT.needsUpdate=true;
   const fm=M.floor.clone(),cm=M.ceil.clone();fm.map=fm.bumpMap=fT;cm.map=cm.bumpMap=cT;const lm=fm.clone();lm.color.setHex(0xa39d90);lm.roughness=.55;
-  for(const k in f0){quads(f0[k],0,1,SURFACE.floor(k,fm));quads(f0[k],H,0,SURFACE.ceil(k,cm))}for(const k in f1){quads(f1[k],LV,1,SURFACE.floor(k,lm));quads(f1[k],LV+LH,0,SURFACE.ceil(k,cm))}}}
+  for(const k in f0){quads(f0[k],0,1,SURFACE.floor(k,fm));quads(f0[k],k.endsWith('_high')?HALL52.height:H,0,SURFACE.ceil(k,cm))}for(const k in f1){quads(f1[k],LV,1,SURFACE.floor(k,lm));quads(f1[k],LV+LH,0,SURFACE.ceil(k,cm))}}}
 
 // ───────── 조명 (형광등 + 비상등 + 노심)
 // Working fluorescent banks should illuminate the body, not just their own white glass.
@@ -7126,6 +7145,109 @@ function fitAnnex47(){
  ANNEX47.way.forEach(w=>WAY.push(w));[seed,seed2,ms]=sv
 }
 fitAnnex47();
+// Vast vertical industrial bay. The real ceiling is over four times the
+// standard height; the low vestibules frame a sudden change in scale.
+// All fixed machinery uses a handful of material/shape instance batches.
+// Ground footprints are explicit, independently navigable OB rectangles.
+function fitHall52(){
+ const sv=[seed,seed2,ms];seed=521907;seed2=137329;ms=5263;
+ const packs=new Map(),geo={box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(.5,.5,1,HQ?20:12),cone:new T.CylinderGeometry(.37,.5,1,HQ?20:12),ring:new T.TorusGeometry(.5,.04,6,HQ?24:16)};
+ const steel=M.steel.clone(),iron=M.metal.clone(),pipe=M.pipe.clone(),rub=M.rubber.clone(),yellow=M.steel.clone();
+ steel.color.setHex(0x86908a);iron.color.setHex(0x49514f);pipe.color.setHex(0x77796b);rub.color.setHex(0x393d3a);yellow.color.setHex(0xa38b50);
+ const addBatch=(kind,mat,x,y,z,w,h,d,rx=0,ry=0,rz=0,shadow=false)=>{
+  const key=kind+':'+mat.uuid+':'+Number(shadow);if(!packs.has(key))packs.set(key,{kind,mat,shadow,list:[]});packs.get(key).list.push({x,y,z,w,h,d,rx,ry,rz})
+ };
+ const b=(mat,x,y,z,w,h,d,shadow=false)=>addBatch('box',mat,x,y,z,w,h,d,0,0,0,shadow);
+ const cyl=(mat,x,y,z,w,h,d,rx=0,rz=0,shadow=false)=>addBatch('cyl',mat,x,y,z,w,h,d,rx,0,rz,shadow);
+ // A genuine wall above each low tunnel so the 14.4m void is enclosed,
+ // not a hole into the exterior. Large steel lintels accent the reveal.
+ for(const x of [112.5,125]){
+  b(steel,x,8.8,121.04,2.49,11.2,.38);
+  b(iron,x,2.965,120.91,2.36,.35,.18);b(iron,x,2.965,113.73,2.28,.35,.15);
+  for(const u of [-1.13,1.13])b(iron,x+u,1.48,120.94,.12,2.96,.17,true);
+  vtube(x,H,117.5,0xc8d4c0,1.5,{dist:8});
+ }
+ const sign=(name,x,y,z,ry,w=1.9)=>{const o=litSign(signTex(name,'#c7cbb1','#212a25',49),w,.34,x,y,z,ry);o.userData.noCol=1};
+ sign('B3 · 대형 설비실',112.5,2.965,113.64,Math.PI,1.84);
+ sign('B3 · 설비실 우회로',125,2.965,113.64,Math.PI,1.84);
+ sign('격리 보관동 ←',112.5,2.965,121.02,0,1.68);
+ sign('격리 보관동 ←',125,2.965,121.02,0,1.68);
+ // Two enormous industrial flywheel/pump banks with bolted bases,
+ // reinforced ends and large intake ducts. The centre and outer lanes
+ // remain walkable, including a route behind the machinery.
+ for(const [x,z,serial] of [[118,129.6,'P-04'],[133,130.1,'P-07']]){
+  b(iron,x,.34,z,4.9,.68,5.05,true);
+  b(steel,x,.76,z,4.55,.24,4.75,true);
+  cyl(steel,x,2.16,z,3.05,4.35,3.05,Math.PI/2,0,true);
+  for(const dz of [-2.11,2.11]){
+   cyl(iron,x,2.16,z+dz,3.35,.30,3.35,Math.PI/2,0,true);
+   cyl(steel,x,2.16,z+dz+Math.sign(dz)*.20,1.34,.47,1.34,Math.PI/2,0,true);
+   for(let i=0;i<10;i++){const a=i*Math.PI/5;b(rub,x+Math.sin(a)*1.42,2.16+Math.cos(a)*1.42,z+dz+Math.sign(dz)*.17,.10,.10,.09,true)}
+  }
+  for(const u of [-1.43,1.43])for(let j=0;j<5;j++)b(iron,x+u,1.82,z-1.6+j*.78,.17,.46,.08,true);
+  // Feed pipes climb into a dark overhead manifold; valves are scenery,
+  // not new puzzle switches or weapon-specific machinery.
+  cyl(pipe,x-.69,5.54,z,1.22,5.4,1.22,0,0,false);
+  cyl(iron,x-.69,3.61,z,1.48,.20,1.48);
+  cyl(iron,x-.69,7.66,z,1.48,.24,1.48);
+  cyl(pipe,x-.69,8.03,z+1.8,1.17,3.6,1.17,Math.PI/2);
+  b(iron,x+1.03,1.24,z-2.55,1.04,1.02,.56,true);
+  sign(serial,x+1.03,1.36,z-2.84,Math.PI,.64);
+  OB.push([x-2.46,z-2.79,x+2.46,z+2.64]);
+ }
+ // Full-height separator towers along the far sides, with dark collars,
+ // maintenance plates and vertical braces; no walkable upper floor yet.
+ for(const [x,z] of [[111.7,134.8],[138.3,135.1]]){
+  cyl(iron,x,4.88,z,2.28,9.56,2.28,0,0,true);
+  cyl(steel,x,9.4,z,2.42,.33,2.42);
+  cyl(steel,x,9.73,z,1.58,.28,1.58);
+  for(const y of [.36,2.62,5.43,8.17])cyl(steel,x,y,z,2.47,.16,2.47,0,0,y<3);
+  for(const u of [-.91,.91])b(steel,x+u,4.2,z-.59,.16,8.2,.19);
+  OB.push([x-1.27,z-1.27,x+1.27,z+1.27]);
+ }
+ // Long trusses, tracks and an overhead maintenance platform; they are
+ // unreachable scenery in this expansion, clearly above the play volume.
+ for(const z of [123.4,128.1,133.2,138.1]){
+  b(iron,125,11.25,z,32.1,.42,.36);
+  b(steel,125,11.64,z,32.1,.16,.34);
+  for(const x of [110.2,139.8])b(iron,x,7.08,z,.43,13.42,.44);
+  for(const x of [119.5,130.5])b(iron,x,10.86,z,.16,.35,.62);
+ }
+ for(const x of [111.25,138.75]){
+  b(steel,x,7.54,130.1,2.2,.23,14.4);
+  for(const q of [-.99,.99]){
+   b(iron,x+q,8.56,130.1,.075,.07,14.4);
+   b(iron,x+q,8.07,130.1,.055,.055,14.4);
+   for(let k=0;k<10;k++)b(iron,x+q,8.03,123.12+k*1.54,.06,.96,.06)
+  }
+ }
+ for(const x of [121.6,128.4]){b(iron,x,10.64,130.4,.17,.26,14.8);b(iron,x,10.28,130.4,.28,.13,14.8)}
+ b(yellow,125,10.00,129.5,7.1,.52,.69);
+ b(iron,126.4,9.56,129.5,1.25,.36,.83);
+ cyl(iron,126.4,8.02,129.5,.034,2.7,.034);
+ b(iron,126.4,6.7,129.5,.24,.19,.24);
+ // Recessed floor markings, worn machine bases, thin rail lines running
+ // lengthwise; visual guidance without forcing the player down one route.
+ for(const z of [123.1,127.6,132.2,136.8]){
+  for(const x of [122.23,127.77])b(yellow,x,.018,z,.11,.012,3.7);
+ }
+ for(const x of [108.93,141.07])b(rub,x,.13,130,.09,.23,15.4);
+ // Dim hanging banks give long sightlines and silhouette against the
+ // machinery, while the very high roof stays in the dark.
+ for(const [x,z,col,v] of [[113.3,124,0xb7cbd0,4.1],[125,124,0xc1d1c8,4.6],[136.8,124,0xbccec8,3.6],[125,131.7,0xc6d4c7,4.4],[113.3,136.5,0xc3bda2,3.4],[136.8,136.5,0xbacbc8,3.8]]){
+  b(iron,x,8.92,z,.045,6.04,.045);vtube(x,5.75,z,col,v,{dist:19,flick:x===136.8&&z===124})
+ }
+ // Two low wall lamps and red mechanical status marks anchor scale.
+ vtube(112.5,2.92,122.65,0xbdcdbb,1.6,{dist:9});vtube(125,2.92,122.65,0xd2c8ac,1.45,{dist:9});
+ for(const [x,z] of [[118,127.0],[133,127.45]]){b(M.red,x+.72,1.73,z,.075,.066,.06);b(iron,x+.72,1.73,z+.09,.14,.14,.08)}
+ for(const [key,q] of packs){
+  const im=new T.InstancedMesh(geo[q.kind],q.mat,q.list.length),o=new T.Object3D();
+  for(const [i,a] of q.list.entries()){o.position.set(a.x,a.y,a.z);o.scale.set(a.w,a.h,a.d);o.rotation.set(a.rx,a.ry,a.rz);o.updateMatrix();im.setMatrixAt(i,o.matrix)}
+  im.userData.noCol=1;im.userData.hall52=1;im.castShadow=!!(HQ&&q.shadow);im.receiveShadow=true;im.computeBoundingBox();im.computeBoundingSphere();scene.add(im);HALL52.batches.push({im,q})
+ }
+ HALL52.way.forEach(q=>WAY.push(q));[seed,seed2,ms]=sv
+}
+fitHall52();
 // 벽을 따라 놓은 은신처. 방향은 +Z, +X, -Z, -X 순서.
 function fitRefuges(){
  const sites=[
@@ -7136,7 +7258,8 @@ function fitRefuges(){
   [98.19,95,3,'차폐복'],[69.31,100,1,'검사',1],
   [127.5,58.19,2,'관찰',1],[137.5,61.81,0,'실험복'],[117.5,74.31,0,'표본',1],
   [132.5,95.69,2,'반출',1],[120,108.19,2,'방열복'],[137.5,108.19,2,'정비',1],
-  [117.5,34.31,0,'정비 기록',1],[132.5,34.31,0,'배전 작업복']
+  [117.5,34.31,0,'정비 기록',1],[132.5,34.31,0,'배전 작업복'],
+  [117.5,138.19,2,'설비 작업대',1],[132.5,138.19,2,'방열 작업복']
  ];
  const mark=new T.MeshStandardMaterial({color:0x92b7a1,emissive:0x17332a,roughness:.85});
  const paint=M.steel.clone();paint.color.setHex(0x526560);
@@ -7186,7 +7309,7 @@ function mapDetails45(){
  const packs=new Map(),geo=new T.BoxGeometry(1,1,1),mat=M.steel.clone();mat.color.setHex(0xc3c7bc);mat.userData.mapDetail45=true;
  const tone=(v,a)=>new T.Color().setRGB(v*a,v,v*.94);
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-  if(MAP[r][c]!=='.')continue;
+  if(MAP[r][c]!=='.'||hall52Cell(r,c))continue;
   const x=c*S,z=r*S,k=REGOF(x,z);if(k==='top'||k==='e7')continue;
   const clinical=k==='lab'||k==='b2',wet=k==='e5'||k==='b3',key=k+':'+(r>>3)+':'+(c>>3);
   for(const [i,dx,dz] of [[0,1,0],[1,-1,0],[2,0,1],[3,0,-1]]){
@@ -7470,21 +7593,22 @@ const field3Data=[
  ['b2',111.2,55,'이름이 지워진 명찰','낡은 명찰에 이름을 지운 흔적이 여러 겹 남아 있다. 뒷부분에는 아주 작게 동그라미 하나가 그려져 있다. 다른 문양이나 번호는 없다.','어느 근무자의 물건인지 이제는 알 수 없다.','A nametag without a name','An old badge bears several layers of erased writing. A tiny circle is drawn on the back. There are no other symbols or numbers.','There is no way to know who wore it.','名前の消えた名札','古い名札に何度も文字を消した跡がある。裏には小さな丸だけが描かれている。','誰のものだったのか分からない。'],
  ['b3',111.2,90,'보관실의 종이별','벽 틈에 접힌 작은 종이별이 끼워져 있다. 모서리가 눌리고 변색됐지만 종이를 펼치지 않은 채 간직했던 흔적이 남아 있다.','누군가는 이곳에서도 작은 것을 소중히 여겼다.','Paper star in the archive','A tiny folded paper star is tucked into a crack. Its corners are crushed and faded, but someone kept it folded all this time.','Even here, someone treasured a small thing.','保管室の紙の星','壁の隙間に小さな紙の星が挟まっている。角はつぶれて色あせているが、折ったまま大切にされたようだ。','ここでも誰かは小さなものを大切にした。'],
  ['e7',82.5,88.5,'관측실의 마지막 낙서','벽의 낡은 표식 옆에 작은 글씨가 있다. “언젠가 조용해지겠지.” 누가 어떤 뜻으로 적었는지는 알 수 없다.','정답이나 명령이 아닌, 그냥 한 사람의 말.','The last scribble','Beside an old wall marker someone wrote, “Someday it will be quiet.” There is no way to know who wrote it, or what they meant.','Not an answer or an order. Just someone’s words.','観測室の最後の落書き','古い印の隣に「いつか静かになる」と小さく書かれている。誰がどんな意味で書いたかは分からない。','答えでも命令でもなく、ただ一人の言葉。'],
- ['b2',128.4,35,'보조 정비동 우회 점검표','오래된 배선 점검표다. 정비동에는 두 개의 출입구가 표시되어 있다. 가운데 통로를 빨간 연필로 둘러 놓고, 한쪽에 물건을 쌓아 두지 말라고 적혀 있다.','막다른 길이 아니라 순환하는 우회로. 한쪽이 막혀도 반대 출입구로 돌아갈 수 있다.','Auxiliary bypass inspection sheet','An old wiring inspection sheet marks two entrances to the auxiliary maintenance rooms. A red pencil loops around the central passage, with a note to keep both entrances clear.','A loop, not a dead end. If one entry is blocked, the other way around is still open.','補助整備棟の迂回点検表','古い配線点検表には補助整備棟の二つの入口が示されている。中央通路が赤鉛筆で囲まれ、入口を塞がないよう書かれている。','行き止まりではなく周回路。片方が塞がれてももう一方から戻れる。']
+ ['b2',128.4,35,'보조 정비동 우회 점검표','오래된 배선 점검표다. 정비동에는 두 개의 출입구가 표시되어 있다. 가운데 통로를 빨간 연필로 둘러 놓고, 한쪽에 물건을 쌓아 두지 말라고 적혀 있다.','막다른 길이 아니라 순환하는 우회로. 한쪽이 막혀도 반대 출입구로 돌아갈 수 있다.','Auxiliary bypass inspection sheet','An old wiring inspection sheet marks two entrances to the auxiliary maintenance rooms. A red pencil loops around the central passage, with a note to keep both entrances clear.','A loop, not a dead end. If one entry is blocked, the other way around is still open.','補助整備棟の迂回点検表','古い配線点検表には補助整備棟の二つの入口が示されている。中央通路が赤鉛筆で囲まれ、入口を塞がないよう書かれている。','行き止まりではなく周回路。片方が塞がれてももう一方から戻れる。'],
+ ['b3',125,137.5,'설비실 인수인계 대장','1995.02.27 야간 인계. 주간엔 냉각 펌프를, 야간엔 출입 기록을 확인할 것. 마지막 장에 두 사람이 서로 다른 필체로 서명했다. 한 칸은 붉은 연필로 비워 두었다.','장비와 출입 기록은 한때 함께 관리됐다. 누군가는 교대가 끝나기를 기다렸다.','Machinery hall handover log','1995.02.27 night handover. Check the cooling pumps by day and the access log by night. Two signatures in different hands occupy the last page. One square was left blank in red pencil.','The equipment and entry records were once checked together. Someone was waiting for their shift to end.','機械室の引継ぎ台帳','1995.02.27 夜間引継ぎ。昼は冷却ポンプ、夜は入退室記録を確認。最後のページに異なる筆跡の署名が二つ。赤鉛筆で一枠だけ空けてある。','設備と入退室記録はかつて一緒に管理されていた。誰かが交代を待っていた。']
 ];
 const field3Tr=(ko,en,ja)=>{docs16[ko]=[en,ja];return ko};
 field3Tr('현장 관찰','Field observations','現場観察');
 field3Tr('선택 관찰 · 메인 단서와 별도','Optional observations · separate from main clues','任意の観察・主要手掛かりとは別');
 field3Tr('살펴보기','Inspect','調べる');
 field3Tr('현장 관찰을 수첩에 기록했다','Field observation added to notebook','現場観察を手帳に記録した');
-field3Tr('현장 관찰 9/9 · 모든 흔적을 찾았다','Field observations 9/9 · all traces found','現場観察 9/9・すべての痕跡を発見した');
-for(let i=0;i<=9;i++)field3Tr('현장 관찰  '+i+'/9','Field observations  '+i+'/9','現場観察  '+i+'/9');
+field3Tr('현장 관찰 10/10 · 모든 흔적을 찾았다','Field observations 10/10 · all traces found','現場観察 10/10・すべての痕跡を発見した');
+for(let i=0;i<=10;i++)field3Tr('현장 관찰  '+i+'/10','Field observations  '+i+'/10','現場観察  '+i+'/10');
 function field3Read(it){
  if(state!=='play'||caught||ended||hidden||RG.load||auto||reading)return;
  blip(180);reading=it;$('read').classList.add('record');
  $('rt').textContent=it.title;$('rx').textContent=it.text;bImg('rimg',null);
  $('rh').textContent='선택 관찰 · 메인 단서와 별도';$('read').style.display='flex';$('read').querySelector('.p').scrollTop=0;
- if(!archive11.has(it.id)){archive11.add(it.id);it.read=true;it.foundT=now();it.newB=1;bToast(FIELD3.every(o=>archive11.has(o.id))?'현장 관찰 9/9 · 모든 흔적을 찾았다':'현장 관찰을 수첩에 기록했다')}
+ if(!archive11.has(it.id)){archive11.add(it.id);it.read=true;it.foundT=now();it.newB=1;bToast(FIELD3.every(o=>archive11.has(o.id))?'현장 관찰 10/10 · 모든 흔적을 찾았다':'현장 관찰을 수첩에 기록했다')}
 }
 function field3Build(){
  const occupied=[...items,...PIECES,...NOTES,...EAST.items,...BX.acts,...(WING.hides||[]),lockItem,consoleItem,bLock].filter(it=>it&&it.pos);
@@ -7493,7 +7617,7 @@ function field3Build(){
  const tex=ctex(512,384,(g,w,h)=>{
   const line=(x,y,u,v,color,th=1.5)=>{g.strokeStyle=color;g.lineWidth=th;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()};
   const paper=(x,y,ww,hh)=>{g.fillStyle='#b8b298';g.fillRect(x,y,ww,hh);g.fillStyle='#655d46';g.fillRect(x,y+hh-3,ww,3);for(let i=0;i<22;i++){g.fillStyle='#4d49382c';g.fillRect(x+3+(i*19)%(ww-6),y+3+(i*13)%(hh-6),3+i%5,1)}};
-  for(let i=0;i<9;i++){g.save();g.translate((i%4)*128,(i>>2)*128);g.beginPath();g.rect(3,3,122,122);g.clip();
+  for(let i=0;i<field3Data.length;i++){g.save();g.translate((i%4)*128,(i>>2)*128);g.beginPath();g.rect(3,3,122,122);g.clip();
    if(i===0){paper(27,14,75,100);g.fillStyle='#534b3c';g.font='bold 11px monospace';g.fillText('SHIFT',42,29);for(let y=40;y<=102;y+=15){line(32,y,96,y,'#5d5749');line(68,y-12,68,y,'#5d5749');if(y<102)line(38,y-5,55,y-7,'#6e5740',2)}}
    if(i===1){for(let k=0;k<8;k++){const x=22+k*10,y=28+k*7;line(x,y,x+3,y+18,'#2c3028aa',2);line(x+4,y+1,x+7,y+17,'#1a201c88',1)}line(86,96,112,103,'#20271ec0',3)}
    if(i===2){g.strokeStyle='#312b22bb';g.lineWidth=3;g.beginPath();g.arc(66,64,34,0,Math.PI*2);g.stroke();g.beginPath();g.arc(57,53,2,0,Math.PI*2);g.arc(76,53,2,0,Math.PI*2);g.stroke();g.beginPath();g.arc(65,64,16,.2,2.9);g.stroke();line(101,73,115,85,'#524932',1)}
@@ -7503,6 +7627,7 @@ function field3Build(){
    if(i===6){g.fillStyle='#c2b9a0';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?19:39;g.lineTo(64+Math.cos(a)*r,63+Math.sin(a)*r)}g.closePath();g.fill();for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5;line(64,63,64+Math.cos(a)*39,63+Math.sin(a)*39,'#8b8269',1.5)}}
    if(i===7){g.strokeStyle='#332d25cc';g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();for(let j=0;j<9;j++){const x=16+j*10,y=42+k*18+(j%2)*5;g.lineTo(x,y);g.lineTo(x+4,y+3)}g.stroke()}line(26,98,94,95,'#3f3529a0')}
    if(i===8){paper(19,13,90,104);g.fillStyle='#3c4938';g.font='bold 10px monospace';g.fillText('AUX / LOOP',30,28);g.strokeStyle='#677b59';g.lineWidth=2;g.strokeRect(34,43,61,47);line(46,42,46,33,'#6d3d32',3);line(82,91,82,106,'#6d3d32',3);line(51,61,81,61,'#515b40');line(32,100,69,100,'#615647')}
+   if(i===9){paper(22,11,84,108);g.fillStyle='#514b3d';g.font='bold 10px monospace';g.fillText('B3 / SHIFT',29,26);for(let y=39;y<105;y+=13){line(28,y,100,y,'#686150');line(69,y-11,69,y,'#686150');if(y<89)line(32,y-5,54,y-8,'#4e4938',2)}g.strokeStyle='#925746';g.strokeRect(70,91,27,12)}
    g.restore()
   }
  });
@@ -7512,7 +7637,7 @@ function field3Build(){
   const choices=[];
   for(let r=1;r<ROWS-1;r++)for(let c=1;c<COLS-1;c++){
    if(!['.',','].includes(MAP[r][c]))continue;
-   const annex=r>=13&&r<20&&c>=43&&c<=54;if(i===8&&!annex||i<8&&annex)continue;
+   const annex=r>=13&&r<20&&c>=43&&c<=54,hall=hall52Cell(r,c);if(i===8&&!annex||i<8&&annex||i===9&&!hall||i<9&&hall)continue;
    const x=c*S,z=r*S;if(REGOF(x,z)!==zone||Math.hypot(x-ax,z-az)>16)continue;
    for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){
     if(MAP[r+dr][c+dc]!=='#')continue;

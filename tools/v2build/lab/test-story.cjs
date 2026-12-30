@@ -84,17 +84,17 @@ for(const [id,title] of [['N1','출입 기록부'],['N3','떨어진 출입증 �
 }
 assert(release13());assert(memoOf(by('N1')).includes('노심실 콘솔'))
 reset();assert(!release13())
-assert.equal(FIELD3.length,9);assert.equal(new Set(FIELD3.map(o=>o.zone)).size,8);
+assert.equal(FIELD3.length,10);assert.equal(new Set(FIELD3.map(o=>o.zone)).size,8);
 const before=clueN();for(const it of FIELD3){
  assert(!archive11.has(it.id));target=it;interact();assert(reading===it);assert(it.read);closeRead();
  assert(archive11.has(it.id));assert.equal(clueN(),before);
  bookOpen(it);assert.equal(BOOK.sel,it);assert.equal($('bx').textContent,it.text);closeRead();
  lang16='en';assert.notEqual(tr16(it.text),it.text);lang16='ja';assert.notEqual(tr16(it.text),it.text);lang16='ko';
 }
-assert.equal(bookFound().length,10);assert.equal(archive11.size,9);
-target=FIELD3[0];interact();closeRead();assert.equal(archive11.size,9);
-const saved3=snapshot11('playing');assert.equal(saved3.read.length,0);assert.equal(saved3.archive.filter(k=>k.startsWith('FD')).length,9);
-console.log('PASS nine optional observations, translations, notebook, idempotence, main clue independence');
+assert.equal(bookFound().length,11);assert.equal(archive11.size,10);
+target=FIELD3[0];interact();closeRead();assert.equal(archive11.size,10);
+const saved3=snapshot11('playing');assert.equal(saved3.read.length,0);assert.equal(saved3.archive.filter(k=>k.startsWith('FD')).length,10);
+console.log('PASS ten optional observations, translations, notebook, idempotence, main clue independence');
 console.log('PASS 40 records, 16 lining states, bidirectional notebook links, camera and duty roster')
 `
 new Function('msAdvance','events','assert',...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',test))(n=>{ms+=n},events,assert,...Object.values(context))

@@ -64,7 +64,7 @@ if(layoutSeed3){
  console.log('PASS core sectors, zone fog, torch cut-off and drop contact')
 }
 
-assert.equal(FIELD3.length,9);
+assert.equal(FIELD3.length,10);
 // The two new mouths belong to the entrance wing only, and create a
 // physically navigable loop north of the original B2. All anchors use the
 // actual quarter-metre collision grid, not a schematic cell layout.
@@ -87,6 +87,43 @@ assert.equal(FIELD3.length,9);
  console.log('PASS new optional annex with two independent entrances',seen.size,'real nav cells, old photo wall, free patrol and 40 main records');
 }
 
+// Actual geometry and navigation of the industrial pressure hall: low
+// vestibules, tall roof, two exits on the same side of the lift hazard.
+{
+ const a=[112.5,115],b=[125,115],hub=[125,127.5];assert(HALL52.height===14.4&&cellFC(47,45)[1]===H&&cellFC(51,50)[1]===HALL52.height);
+ assert(REGOF(...hub)==='b3'&&floorAt(...hub)===0&&free(...hub));
+ assert(free(...a)&&free(...b)&&fpath(...a,...hub).length&&fpath(...b,...hub).length);
+ const start=gj(a[1])*GW+gi(a[0]),finish=gj(b[1])*GW+gi(b[0]),q=[start],seen=new Set(q);
+ for(let j=0;j<q.length&&!seen.has(finish);j++){
+  const k=q[j],gx=k%GW,gz=Math.floor(k/GW);
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const n=(gz+dz)*GW+gx+dx;if(seen.has(n)||NAV[n])continue;
+   const [x,z]=cellXZ(n);if(!hall52Region(x,z)||z<114.1)continue;seen.add(n);q.push(n)
+  }
+ }
+ assert(seen.has(finish)&&seen.size>1000,'large real floor loop independent of the original corridor');
+ for(const [r,c] of HALL52.way){assert(free(c*S,r*S),[r,c]);assert(fpath(...a,c*S,r*S).length)}
+ assert(!free(118,129.6)&&!free(133,130.1),'real bulky machine footprints cannot be walked through');
+ // CPU triangle coverage for horizontal surfaces at this exact x/z. The
+ // bundled graphics library has no Raycaster; scan actual vertex buffers.
+ scene.updateMatrixWorld(true);regSet('b3',true);const hits=[],v=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
+ ZN.g.b3.traverse(o=>{
+  if(!o.isMesh||o.isInstancedMesh||!o.geometry)return;
+  const g=o.geometry,attr=g.attributes.position,ix=g.index,count=ix?ix.count:attr.count;
+  for(let i=0;i<count;i+=3){
+   for(let k=0;k<3;k++){const j=ix?ix.getX(i+k):i+k;v[k].fromBufferAttribute(attr,j).applyMatrix4(o.matrixWorld)}
+   const [a,b,c]=v;if(Math.max(Math.abs(a.y-b.y),Math.abs(a.y-c.y))>.001||a.y<2.75||a.y>15)continue;
+   const qx=125,qz=126.5,cross=(p,q)=>(q.x-p.x)*(qz-p.z)-(q.z-p.z)*(qx-p.x);
+   const u=cross(a,b),w=cross(b,c),h=cross(c,a);
+   if((u>=-1e-5&&w>=-1e-5&&h>=-1e-5||u<=1e-5&&w<=1e-5&&h<=1e-5)&&Math.abs((b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x))>.0001)hits.push(a.y)
+  }
+ });
+ hits.sort((a,b)=>a-b);assert(hits.length&&hits[0]>9&&hits.some(y=>Math.abs(y-HALL52.height)<.01),hits.slice(0,4));
+ assert(HALL52.batches.length<16&&HALL52.batches.some(q=>q.im.count>20));
+ const obs=FIELD3.find(o=>o.id==='FD10');assert(obs&&obs.zone==='b3'&&hall52Region(obs.pos.x,obs.pos.z));
+ assert(clueAll().length===40);
+ console.log('PASS real 14.4m hall roof, machine collision, two exit loop, optional story',hits[0].toFixed(2),seen.size,HALL52.batches.length)
+}
 const list=[...items,...PIECES,...NOTES,lockItem,consoleItem,...EAST.items,...WING.hides,...BX.acts,bLock,...FIELD3];
 for(const g of Object.values(ZN.g))g.visible=true;
 assert(sightBins.size);

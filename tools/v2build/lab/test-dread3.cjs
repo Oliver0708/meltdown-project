@@ -27,7 +27,7 @@ console.log('PASS broad distance tension, quiet hiding, sound volume, no music u
 if(process.argv.includes('--render')){
  const sr=16000,seconds=42,n=sr*seconds,b=Buffer.alloc(44+n*2);
  b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);
- let heat=0,q=1;const gains=[0,0,0],phase=[0,3.3,6.6],fl=[390,520,460].map(freq=>{const w=2*Math.PI*freq/sr,co=Math.cos(w),al=Math.sin(w)/(2*.55),a0=1+al,b0=(1-co)/2/a0,b1=(1-co)/a0,b2=b0,a1=-2*co/a0,a2=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;return x=>{const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;return y}});
+ let heat=0,q=1;const gains=[0,0,0],phase=[0,3.3,6.6],fl=[390,620,460].map(freq=>{const w=2*Math.PI*freq/sr,co=Math.cos(w),al=Math.sin(w)/(2*.55),a0=1+al,b0=(1-co)/2/a0,b1=(1-co)/a0,b2=b0,a1=-2*co/a0,a2=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;return x=>{const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;return y}});
  let peak=0;
  for(let i=0;i<n;i++){const t=i/sr;const mode=t<10?{enemy:'off',distance:99}:t<19?{enemy:'search',distance:12}:t<24?{enemy:'search',distance:4,hidden:true}:t<34?{enemy:'chase',distance:6}:{enemy:'patrol',distance:19};
   const k=dreadTarget3({...v,...mode});const a=k.heat>heat?(mode.enemy==='chase'?1.3:.48):.087;heat+=(k.heat-heat)*a/sr;q+=(k.quiet-q)*(k.quiet<q?2.7:.45)/sr;

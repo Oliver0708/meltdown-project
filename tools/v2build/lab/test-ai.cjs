@@ -10,6 +10,7 @@ const decide=part(" if(!caught&&EN.cool<=0&&(EN.st==='patrol'",' // 걷기: 멈�
 const run=new Function('dt',mind+`
  const P={x:0,z:8},EN={x:0,z:0,head:0,ry:0,st:'patrol',lv:2,cool:0,ep:0,calm:0,path:[],glim:3,glimRoll:1,repath:0,lost:0}
  let caught=false,hidden=false,hideSeen=false,torchOn=true,torchLv=1,lk=1,pitch=0,lo=true,runNow=false,moving=false,crouch=false,t=10,shock=0,paths=0,hearCues=0
+ let walls=1;const S=2.5,cellAt=(x,z)=>lo?'.':z>1.3&&z<3.8?'#':walls>1&&z>5.0&&z<7.5?'#':'.';
  const RG={},eBreathP=null,free=()=>true,clearSeg=()=>lo,lowAt=()=>false,lowCover=()=>false,wadeAt=()=>false
  const squelch=()=>{},eValveTick=squelch,eHeardCue=(foot,t,x,z)=>{if(foot){hearCues++;EN.heardAt31=t;EN.heardX31=x;EN.heardZ31=z}},eSeenCue=squelch,eScream=squelch,stinger=squelch,haptic=squelch
  function goTo(x,z){paths++;EN.path=[[x,z]]}
@@ -21,7 +22,7 @@ const run=new Function('dt',mind+`
  }
  const advance=secs=>{for(let i=0;i<Math.round(secs/dt);i++)tick()}
  return {EN,P,tick,advance,inspect:()=>operatorInspect(t+=dt,dt),
- turn(){lk=0;torchLv=0},wall(){lo=false},hide(){hidden=true},run(){runNow=moving=true},
+ turn(){lk=0;torchLv=0},wall(n=1){lo=false;walls=n},hide(){hidden=true},run(){runNow=moving=true},walk(){moving=true;runNow=false},duck(){moving=true;runNow=false;crouch=true},
  caught:()=>caught,paths:()=>paths,hearCues:()=>hearCues}
 `)
 const sprint=new Function('EN','t','dt','hidden','runNow','d','lo','eCrack',
@@ -46,8 +47,13 @@ for(const fps of [15,30,60,120]){
  q=sim();q.EN.st='search';q.P.z=.7;q.wall();q.tick();assert(!q.caught())
  q=sim();q.EN.st='chase';q.EN.last=[0,6];q.hide();q.turn();q.advance(2.5)
  assert.deepEqual(q.EN.path,[[0,6]]);assert(!q.caught())
- q=sim();q.turn();q.run();q.wall();q.advance(.3);assert.equal(q.paths(),0)
- q.P.z=5;q.advance(2);assert(q.paths()>=3&&q.paths()<=5);assert.equal(q.hearCues(),1)
+ q=sim();q.turn();q.run();q.wall();q.advance(.3);assert.equal(q.EN.st,'search');assert.equal(q.hearCues(),1);
+ assert.deepEqual(q.EN.path,[[0,7.5]]);q.advance(2);assert.equal(q.paths(),1,'same acoustic cell does not repath each step');
+ q.P.z=5;q.advance(1);assert.deepEqual(q.EN.path,[[0,5]]);assert.equal(q.hearCues(),1);
+ q=sim();q.turn();q.run();q.wall(2);q.P.z=11;q.advance(.5);assert.equal(q.paths(),0,'several walls attenuate distant running');
+ q=sim();q.turn();q.walk();q.wall();q.P.z=5;q.advance(.5);assert.equal(q.hearCues(),1,'ordinary walk heard through one wall');
+ q=sim();q.turn();q.duck();q.wall();q.P.z=5;q.advance(.5);assert.equal(q.hearCues(),0,'crouching remains quiet');
+ q=sim();q.turn();q.run();q.wall();q.hide();q.P.z=5;q.advance(.5);assert.equal(q.hearCues(),0,'hidden player not exposed by hearing')
  q=sim();q.turn();q.run();q.advance(.6)
  q.EN.path=[];q.EN.x=0;q.EN.z=8
  for(let i=0;i<fps;i++)q.inspect()

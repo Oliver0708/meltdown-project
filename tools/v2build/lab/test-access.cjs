@@ -36,5 +36,17 @@ for(const lang of ['ko','en','ja']){
  assert(h.tr16(docs[34]).includes('--:14:07'))
  assert(h.tr16(docs[36]).includes('△'))
 }
+// The directional footstep hint is separate from regular captions but must
+// respect the same accessibility switch in either kind of hiding place.
+h.hidden={desk:true,fadeAt:0};h.lang('ko');h.load({captions:true});
+h.footfallCaption39(3,2,-2);assert($('footfall').textContent.includes('바닥의 울림')&&parseFloat($('footfall').style.opacity)>0);
+h.load({captions:false});h.footfallCaption39(4,2,-2);assert.equal($('footfall').textContent,'');assert.equal($('footfall').style.opacity,'0');assert.equal(h.hidden.fadeAt,0);
+h.hidden={desk:false,fadeAt:0};h.lang('en');h.load({captions:true});h.footfallCaption39(5,3,2);
+assert($('footfall').textContent.includes('Metal panel vibrating')&&$('footfall').textContent.endsWith('›'));
+h.cam={updateProjectionMatrix(){}};h.document.body={style:{setProperty(){}},classList:{toggle(){}}};
+h.load({captions:false});h.apply16();assert.equal($('footfall').textContent,'');assert.equal($('footfall').style.opacity,'0');
+h.footfallCaption39(6,1,0);assert(!$('footfall').textContent);
+assert(!h.hidden.fadeAt);
+console.log('PASS both hiding sound captions, immediate off and localization');
 for(const id of ['gfxClose','gfxCancel','gfxSave','turnExit','rc','bc','stay','back','retry','labx'])assert(page.includes('id="'+id+'"'))
 console.log('PASS touch, safe defaults, pad navigation and disconnect, 41 records in three languages, exit controls')

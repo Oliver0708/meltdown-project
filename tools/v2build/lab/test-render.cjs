@@ -64,6 +64,26 @@ for(const k of ['top','maze','lab','e5','e6','b2','b3','e7']){
  }
  console.log(k,Math.round(calls/32),Math.round(tris/32),lit/32);sum+=calls;total+=tris
 }
+// Use an actual wall cell and two real walkable positions from the current
+// map, not just the synthetic AI harness.
+let audibleWall=null;
+outer:for(let r=2;r<ROWS-2;r++)for(let c=2;c<COLS-2;c++){
+ if(MAP[r][c]!=='#')continue;
+ for(const [dc,dr] of [[1,0],[0,1]]){
+  const a=[(c-dc)*S,(r-dr)*S],b=[(c+dc)*S,(r+dr)*S];
+  if(REGOF(...a)!=='lab'||REGOF(...b)!=='lab'||cellAt(...a)!=='.'||cellAt(...b)!=='.'||!free(...a)||!free(...b)||los(...a,...b))continue;
+  const route=fpath(...a,...b);if(!route.length)continue;audibleWall={a,b,route};break outer
+ }
+}
+assert(audibleWall,'connected lab rooms separated by a concrete wall');
+const {a:wa,b:wb,route:wr}=audibleWall,barrier=acousticBarrier39(...wa,...wb,false),wd=Math.hypot(wb[0]-wa[0],wb[1]-wa[1]);
+assert(barrier>.75&&barrier<1.35);
+assert(acousticReach39(false,true,false,false,barrier,false)>wd,'walking carries through one actual concrete wall');
+assert(acousticReach39(true,true,false,false,barrier,false)>wd);
+assert(acousticReach39(false,true,true,false,barrier,false)<wd);
+assert.deepEqual(acousticPoint39(wb[0]+.22,wb[1]-.18,false),wb);
+assert(wr.length>1&&wd<routeMeters(...wa,wr));
+console.log('PASS actual concrete partition transmits walking/running, quiet crouch, traversable indirect search');
 console.log('views',256,'mesh submissions',sum,'triangles',total)
 assert(sum>0&&total>0)
 if(touch){assert(total<7000000);assert(sum<27200)}
@@ -239,6 +259,24 @@ ent.traverse(o=>{
 assert.equal(opKinds.size,6);assert(maskUV>=1&&receives>100);if(!touch)assert(casts>100);
 assert(E13.plate.map!==E13.plate.emissiveMap);
 assert(FAKES.every(f=>{let ok=true;f.g.traverse(o=>{if(o.material?.userData?.op30)ok=false});return ok}));
+// B2 observer is an independent human-proportioned garment, not another
+// clone of the live 13 mesh/material set. Verify placement and script pivot.
+{
+ const f=BX.fig,h=BX.figH;
+ assert(f.userData.subject39&&h.userData.subject39Head&&h.parent===f);
+ const models=new Set();let mCount=0;f.traverse(o=>{if(o.isMesh){mCount++;assert(!o.material.userData.op30);assert(!opMat.has(o.material));models.add(o.material);assert(o.userData.noCol)}});
+ assert(mCount>=5&&models.size>=5);
+ scene.updateMatrixWorld(true);const B=zBox(f);
+ assert(B.mn[1]>.04&&B.mn[1]<.16&&B.mx[1]>1.45&&B.mx[1]<1.67);
+ assert(B.mn[0]>124.58&&B.mx[0]<125.42&&B.mn[2]>51.87&&B.mx[2]<53.05,'observer fits existing chair and stays behind glass');
+ const old={x:P.x,z:P.z,yaw,rg:RG.cur,figL:BX.figL,figA:BX.figA,figDone:BX.figDone,figT:BX.figT,ry:h.rotation.y,rz:h.rotation.z};
+ P.x=125;P.z=56.2;yaw=0;RG.cur='b2';BX.figL=BX.figA=BX.figDone=BX.figT=0;
+ for(let i=0;i<84;i++)subjectTick39(20+i/60,1/60);assert(BX.figL>=1.2&&!BX.figDone);
+ yaw=Math.PI;P.x=126;for(let i=0;i<100;i++)subjectTick39(22+i/60,1/60);
+ assert(BX.figDone&&BX.figT&&Math.abs(h.rotation.y-old.ry)>.04);
+ P.x=old.x;P.z=old.z;yaw=old.yaw;RG.cur=old.rg;BX.figL=old.figL;BX.figA=old.figA;BX.figT=old.figT;BX.figDone=old.figDone;h.rotation.y=old.ry;h.rotation.z=old.rz;
+ console.log('PASS independent seated garment, original chair fit, real head-turn trigger',mCount,models.size);
+}
 console.log('PASS 13-specific maps, face UV, body shadow response and original fakes',opKinds.size,opMat.size,maskUV,receives);
 // Actual catch entry point and retry on both device layouts with no AudioContext.
 ev.cp=[17.5,45,0];P.x=17.5;P.z=45;regSet('lab',true);const nClue=clueN(),initialDeaths=shift13.deaths;

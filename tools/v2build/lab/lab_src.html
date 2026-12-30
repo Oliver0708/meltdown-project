@@ -3746,6 +3746,33 @@ function operatorStep31(a,t,dt,speed){
  return moved
 }
 
+// Hearing is not sight. A single industrial partition transmits strong
+// footsteps through its structure; several solid partitions suppress them.
+// Sample actual map material and thickness rather than a binary LOS penalty.
+function acousticBarrier39(ax,az,bx,bz,clear){
+ if(clear)return 0;
+ const d=Math.hypot(bx-ax,bz-az),n=Math.max(2,Math.ceil(d/.24)),step=d/n;
+ let depth=0,sections=0,inWall=false;
+ for(let i=1;i<n;i++){
+  const ch=cellAt(ax+(bx-ax)*i/n,az+(bz-az)*i/n);
+  const w=ch==='#'||ch===' '?1:ch==='D'?.48:ch==='W'||ch==='G'?.34:0;
+  if(w){depth+=w*step;if(!inWall)sections++;inWall=true}else inWall=false
+ }
+ // LOS can be blocked by a locker, pillar or glass geometry not in MAP.
+ return Math.max(.32,depth/2.5+Math.max(0,sections-1)*.35)
+}
+function acousticReach39(run,moving,duck,wet,barrier,focused){
+ const base=!moving?0:run?13:wet?(duck?4.5:9):(duck?1.45:6.55);
+ const transmission=Math.exp(-(duck?.42:.185)*barrier);
+ return base*transmission*(focused&&!duck?1.35:1)
+}
+function acousticPoint39(x,z,clear){
+ if(clear)return [x,z];
+ // Through a partition the operator hears approximately where the sound
+ // originated, not the player's live position. Search a navigable cell.
+ const xx=Math.round(x/S)*S,zz=Math.round(z/S)*S;
+ return free(xx,zz)?[xx,zz]:[x,z]
+}
 function updateEntity(t,dt){
  if(EN.st!=='search')EN.sweep=null;
  if(EN.st!=='patrol'||RG.load||auto||caught||EN.cool>0)EN.watch=null;
@@ -3802,14 +3829,20 @@ function updateEntity(t,dt){
    else{if(EN.st!=='chase')eSeenCue();EN.voiceT=t+2.4;EN.ep=0;shock=Math.max(shock,.5);if(EN.st!=="chase")haptic([28,70,28]);EN.st='chase';EN.last=[P.x,P.z];EN.lost=0}}
   else if(see){EN.last=[P.x,P.z];if(!EN.noWay&&!(lowAt(P.x,P.z)&&d>1.6))EN.lost=0}
   else if(!hidden&&EN.lv>=1&&t>=(EN.hearNext||0)){
-   const radius=runNow?13:moving?(wadeAt(P.x,P.z)?(crouch?5:9):(crouch?1.4:3.2)):0;
-   if(d<radius*(lo?1:.55)*(EN.st==="search"&&EN.sweep?.hushed&&!EN.sweep.checked&&!crouch?1.35:1)){
+   const focus=EN.st==="search"&&EN.sweep?.hushed&&!EN.sweep.checked&&!crouch;
+   const wet=wadeAt(P.x,P.z),openRadius=acousticReach39(runNow,moving,crouch,wet,0,focus);
+   const barrier=d<openRadius?acousticBarrier39(EN.x,EN.z,P.x,P.z,lo):0;
+   const radius=acousticReach39(runNow,moving,crouch,wet,barrier,focus);
+   if(d<radius){
     EN.hearNext=t+(runNow?.48:.72);
-    operatorTrace(t,P.x,P.z);
-    if(EN.st==='chase'){EN.last=[P.x,P.z];EN.lost=0}
+    const [hx,hz]=acousticPoint39(P.x,P.z,lo);
+    operatorTrace(t,hx,hz);
+    if(EN.st==='chase'){EN.last=[hx,hz];EN.lost=0}
     else{
-     if(EN.st!=='search'||(t-(EN.heardAt31??-999)>6.2&&Math.hypot(P.x-(EN.heardX31??P.x),P.z-(EN.heardZ31??P.z))>1.8))eHeardCue(true,t,P.x,P.z)
-     operatorSearch(t,P.x,P.z)
+     if(EN.st!=='search'||(t-(EN.heardAt31??-999)>6.2&&Math.hypot(hx-(EN.heardX31??hx),hz-(EN.heardZ31??hz))>1.8))eHeardCue(true,t,hx,hz)
+     const goal=EN.sweep?.goal;
+     // Avoid restarting a route every step toward the same occluded cell.
+     if(lo||EN.st!=='search'||!goal||Math.hypot(hx-goal[0],hz-goal[1])>.65)operatorSearch(t,hx,hz)
     }
    }
   }
@@ -3921,8 +3954,7 @@ function updateEntity(t,dt){
  if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);eStepSound(EN.stepPh);
   if(hidden&&d<7){
    const side=(EN.x-P.x)*Math.cos(yaw)-(EN.z-P.z)*Math.sin(yaw);
-   const el=$('footfall');el.textContent=(side<-.9?'‹  ':'')+(hidden.desk?'바닥의 울림':'철판의 떨림')+(side>.9?'  ›':'');
-   el.style.opacity=String(.92-d*.075);hidden.fadeAt=t+.32
+   footfallCaption39(t,d,side)
   }
   if(t>=shift13.quiet||d<=12||hidden||EN.st!=='chase')eRustle(EN.stepPh);ePrint(EN.stepPh)}
  {const hx=EN.x-P.x,hz=EN.z-P.z,hd=Math.hypot(hx,hz)||1,cp=Math.cos(pitch),fw=(-Math.sin(yaw)*cp*hx-Math.cos(yaw)*cp*hz+Math.sin(pitch)*(1.7-eyeH))/Math.hypot(hd,1.7-eyeH);const fc=-(Math.sin(EN.ry+EN.head)*hx+Math.cos(EN.ry+EN.head)*hz)/hd;
@@ -4277,7 +4309,9 @@ function actorHear31(){
  // A forceful warning carries substantially farther than idle breathing,
  // but remains a real point source and gets muffled by intervening walls.
  const p=panner(EN.x,1.45,EN.z,5.7,.82,FOLEY),f=AC.createBiquadFilter();
- f.type='lowpass';f.Q.value=.62;f.frequency.value=typeof los==='function'&&!los(EN.x,EN.z,P.x,P.z)?1250:4100;f.connect(p);
+ f.type='lowpass';f.Q.value=.62;const clear=typeof los!=='function'||los(EN.x,EN.z,P.x,P.z);
+ const barrier=!clear&&typeof acousticBarrier39==='function'?acousticBarrier39(EN.x,EN.z,P.x,P.z,false):1;
+ f.frequency.value=clear?4100:Math.max(920,1860-270*barrier);f.connect(p);
  const done=()=>{f.disconnect();p.disconnect()};
  if(actorPlay27('hear',2,f,1.08,.94,done)){REC27.voiceAt=REC27.hearAt=t;return true}
  done();
@@ -5274,7 +5308,7 @@ let hidden=null,hideSeen=false;
 function enterHide(h){
  if(hidden||RG.load||caught||ended||h.off?.())return;
  const seen=EN.st==='chase'&&Math.hypot(EN.x-P.x,EN.z-P.z)<11&&los(EN.x,EN.z,P.x,P.z)&&!crossesLocker(EN.x,EN.z,P.x,P.z);
- $('footfall').style.opacity=0;h.fadeAt=0;h.listenNear=false;h.back=[P.x,P.z,crouch];relKeys();setCrouch(false);hidden=h;
+ clearFootfall39();h.fadeAt=0;h.listenNear=false;h.back=[P.x,P.z,crouch];relKeys();setCrouch(false);hidden=h;
  if(h.door)h.door.visible=false;
  if(!h.refuge)h.door.parent.children[0].visible=false;
  P.x=h.x;P.z=h.z;yaw=h.face??Math.PI;pitch=-.05;blinkT=Math.max(blinkT,.25);
@@ -5284,7 +5318,7 @@ function enterHide(h){
 function leaveHide(quiet){
  if(!hidden)return;
  const h=hidden;hidden=null;hideSeen=false;relKeys();
- $('footfall').style.opacity=0;if(h.door)h.door.visible=true;
+ clearFootfall39();if(h.door)h.door.visible=true;
  if(!h.refuge){h.door.parent.children[0].visible=true;h.door.rotation.y=h.dr}
  P.x=h.back[0];P.z=h.back[1];setCrouch(h.back[2]);$('vent').style.display='none';
  lockerAcoustics37(false);if(!quiet){blinkT=Math.max(blinkT,.2);if(!h.desk)lockerSnd(false)}
@@ -5325,7 +5359,7 @@ function apply16(){
   document.body.style.setProperty('--shake16',ux16.shake/100);
   document.body.classList.toggle('calm16',ux16.flash===0);
   document.body.classList.toggle('still16',ux16.shake===0);
-  $('cc16').hidden=true
+  $('cc16').hidden=true;clearFootfall39()
  }
 }
 function form16(u){
@@ -5340,6 +5374,13 @@ function save16(){
  for(const k in ux16){const el=$('ux-'+k);r[k]=ranges16[k]?+el.value:typeof ux16[k]==='boolean'?el.checked:el.value}
  ux16=clean16(r);try{localStorage.setItem(prefs16,JSON.stringify(ux16))}catch{}
  apply16();translate16()
+}
+// The hiding cue is a sound caption, even though it uses a separate location.
+function clearFootfall39(){const el=$('footfall');if(el.style.opacity!=='0')el.style.opacity='0';if(el.textContent)el.textContent='';if(hidden)hidden.fadeAt=0}
+function footfallCaption39(t,d,side){
+ if(!ux16.captions||state!=='play'||reading||ended||caught||document.hidden||!hidden){clearFootfall39();return}
+ const el=$('footfall');el.textContent=(side<-.9?'‹  ':'')+tr16(hidden.desk?'바닥의 울림':'철판의 떨림')+(side>.9?'  ›':'');
+ el.style.opacity=String(.92-d*.075);hidden.fadeAt=t+.32
 }
 let capAt16=-5,capPriority16=0;
 function caption16(label,x,z,priority=1){
@@ -5410,6 +5451,7 @@ words16['무거운 발소리']=['Heavy footsteps','重い足音'];
 words16['물 밟는 발소리']=['Footsteps in water','水を踏む足音'];
 words16['중압감 음악']=['Dread score','緊張感のある音楽'];words16['숨이 차오른다']=['Out of breath','息が上がった'];words16['숨을 고르는 중']=['Catching breath','息を整えている'];words16['발걸음이 가까워진다']=['Footsteps are approaching','足音が近づく'];
 words16['방독면의 거친 숨소리']=['Ragged respirator breathing','防毒マスクの荒い息'];
+words16['바닥의 울림']=['Floor vibrations','床の振動'];words16['철판의 떨림']=['Metal panel vibrating','鉄板の震え'];
 words16['쇠문이 울리고 숨이 막힌다']=['Metal door rings; breath catches','鉄扉が響き、息が詰まる'];
 words16['방독면의 포효와 충격음']=['Respirator roar and impact','防毒マスクの咆哮と衝撃音'];
 words16['바닥에 떨어지는 손전등']=['Flashlight clatters to the floor','懐中電灯が床に落ちる'];
@@ -5897,6 +5939,81 @@ function lowAt(x,z){return (x>81.25&&x<83.75&&z>59.4&&z<68.1)||(x>111.25&&x<113.
 // ───────── 지하 2층 · 3층: 송전 제어실 남쪽 통로 옆 비상계단으로 내려간다. 노심실 문은 지하 3층 화물 승강기가 올라와야 열린다
 // 지도 동쪽 빈 자리(열 43~57)에 두 층을 나란히 놓았다. 계단과 승강기는 로딩 화면 뒤에서 자리를 옮긴다 (실제로 잇지 않는다)
 const BX={acts:[],done:0,dev:0,devT:0,step:0,key:0,elT:0,elev:0,eo:0,figL:0,figA:0,figT:0,figDone:0,b2:0,b3:0,chk:0,hs:0,fs:0,ft:0,sd:0,sdT:0,blk:0,VB3:[]};
+// Subject in the observation chair: a human-proportioned earlier protective
+// garment, sealed/obscured face, sewn canvas and short work gloves. No
+// 13-specific face LEDs, skeleton, dangling cables, claws or locomotor rig.
+function buildSubject39(x,z){
+ const f=grp(x,0,z,0);f.name='observation_subject';f.userData.subject39=1;f.userData.noCol=1;
+ const fabric=ENV37.bind(new T.MeshStandardMaterial({side:T.DoubleSide}),'cloth',0xb2becb),
+  canvas=ENV37.bind(new T.MeshStandardMaterial({side:T.DoubleSide}),'cloth',0xc1b296),
+  padding=ENV37.bind(new T.MeshStandardMaterial(),'cloth',0x838f8b),
+  seal=ENV37.bind(new T.MeshStandardMaterial(),'rubber',0xa0a69e),
+  visor=new T.MeshStandardMaterial({color:0x17201d,roughness:.49,metalness:.12});
+ const part=(g,geo,m,x,y,z,rx,ry,rz)=>{const o=add(g,geo,m,x,y,z,rx,ry,rz);o.userData.noCol=1;return o};
+ const round=(g,x,y,z,a,b,c,m)=>{const o=part(g,new T.SphereGeometry(1,HQ?16:12,HQ?12:8),m,x,y,z);o.scale.set(a,b,c);return o};
+ const seg=(g,A,B,r0,r1,m,phase=0)=>{
+  const d=new T.Vector3(B[0]-A[0],B[1]-A[1],B[2]-A[2]);
+  const o=part(g,limb(d.length(),r0,r1,.09,phase),m,...A);
+  o.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),d.normalize());return o
+ };
+ const seam=(g,pts,r,m)=>{
+  return part(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),Math.max(10,pts.length*3),r,5,false),m,0,0,0)
+ };
+ // A compact seated pelvis and broad, insulated work jacket. Distinct
+ // layered cuffs, shoulder patches and sewn cloth instead of a bony shell.
+ const pelvis=part(f,crumple(lathe([[0,0],[.153,.02],[.177,.08],[.17,.15],[.128,.19],[0,.20]],HQ?22:16),.008,2.2,1),fabric,0,.54,.037);pelvis.scale.z=.79;
+ const torso=part(f,crumple(lathe([[0,0],[.132,.02],[.168,.11],[.155,.23],[.175,.38],[.198,.51],[.176,.57],[.115,.61],[.092,.64],[0,.65]],HQ?24:18),.012,2.4,1),fabric,0,.62,-.044);torso.scale.z=.74;
+ const neck=part(f,new T.TorusGeometry(.084,.023,7,20),seal,0,1.235,-.01,Math.PI/2);neck.scale.set(1.2,.88,1);
+ seam(f,[[0,.76,.111],[.008,.91,.089],[.005,1.08,.115],[.003,1.205,.064]],.008,seal);
+ for(const side of [-1,1]){
+  seam(f,[[side*.12,.75,.085],[side*.15,.91,.069],[side*.153,1.10,.074],[side*.115,1.19,.06]],.004,padding);
+  part(f,RB(.083,.10,.009,.006),canvas,side*.091,.935,.087,-.06,side*.23,side*.025);
+  part(f,new T.BoxGeometry(.072,.006,.013),seal,side*.091,.976,.089,0,side*.23,side*.025);
+ }
+ // Torn, unreadable badge, deliberately no serial 13 or newly invented identity.
+ part(f,RB(.083,.052,.007,.005),canvas,-.10,1.165,.106,0,-.14,-.065);
+ part(f,new T.BoxGeometry(.043,.006,.009),M.dark,-.106,1.169,.111,0,-.14,-.08);
+ for(const side of [-1,1]){
+  const hip=[side*.112,.64,.022],knee=[side*.149,.592,.414],ankle=[side*.103,.235,.469],
+   shoulder=[side*.197,1.155,-.026],elbow=[side*.287,.75,.003],wrist=[side*.31,.700,.297];
+  seg(f,hip,knee,.103,.086,fabric,side*.7);round(f,...knee,.087,.088,.083,padding);
+  seg(f,knee,ankle,.082,.056,fabric,side*1.6);
+  round(f,side*.104,.186,.476,.063,.075,.069,seal);
+  part(f,RB(.131,.106,.236,.022),seal,side*.103,.151,.551,.02,side*.04,-side*.01);
+  part(f,RB(.139,.029,.247,.009),M.rubber,side*.103,.105,.551,0,side*.04);
+  // Broad elbow folds and glove placed on the chair's real armrest.
+  round(f,...shoulder,.089,.098,.088,fabric);
+  seg(f,shoulder,elbow,.087,.061,fabric,side*.9);round(f,...elbow,.065,.067,.067,padding);
+  seg(f,elbow,wrist,.066,.041,fabric,side*.8);
+  round(f,side*.31,.698,.29,.046,.048,.043,seal);
+  part(f,RB(.093,.052,.127,.017),seal,side*.31,.683,.367,0,side*.04,side*.045);
+  for(let i=0;i<4;i++){
+   const xx=side*.31+(i-1.5)*.020,zz=.428-(i===0||i===3?.011:0);
+   part(f,RB(.018,.026,.047,.007),seal,xx,.677,zz,0,side*.035,-side*.04);
+  }
+  round(f,side*.31-side*.047,.679,.365,.017,.018,.038,seal);
+  for(let i=0;i<3;i++){const y=.254+i*.019;part(f,new T.BoxGeometry(.084,.007,.013),padding,side*.103,y,.516)}
+ }
+ // An independent, drooped cloth hood and obscured human-sized face shield.
+ // The scripted head-turn pivots this actual group; the body stays seated.
+ const hd=new T.Group();hd.name='subject_head';hd.userData.subject39Head=1;hd.position.set(-.018,1.237,-.018);hd.rotation.order='YXZ';hd.rotation.set(.37,.075,.105);f.add(hd);
+ const hood=part(hd,crumple(lathe([[0,.011],[.085,.017],[.102,.075],[.111,.154],[.104,.218],[.075,.26],[.020,.278],[0,.279]],HQ?26:20),.006,2.6,1),canvas,0,0,0);hood.scale.z=.94;
+ seam(hd,[[0,.035,-.08],[.006,.12,-.11],[.009,.23,-.06],[.004,.279,0],[.003,.236,.065]],.004,padding);
+ // The entire front is obscured; the smoked pane has no eyes or glow.
+ const frame=part(hd,RB(.187,.139,.039,.018),seal,0,.151,.093,.05,0,0);
+ const glass=part(hd,RB(.155,.107,.022,.016),visor,0,.154,.117,.05,0,0);
+ for(const side of [-1,1]){
+  seam(hd,[[side*.089,.09,.094],[side*.105,.13,.032],[side*.101,.14,-.057]],.006,padding);
+  part(hd,new T.BoxGeometry(.012,.024,.012),M.steel,side*.083,.152,.121,.05,0,0);
+ }
+ // Lower cloth breathing panel, vertical stitching and folded neck.
+ part(hd,RB(.120,.062,.018,.011),fabric,0,.075,.086,.16,0,0);
+ for(let i=0;i<4;i++)part(hd,new T.BoxGeometry(.004,.042,.003),padding,(i-1.5)*.024,.075,.097,.16);
+ mergeKids(hd);mergeKids(f);
+ f.traverse(o=>{o.userData.noCol=1;if(o.isMesh){o.receiveShadow=true;o.castShadow=false}});
+ return {f,hd}
+}
+
 const rgrp=k=>k==='b2'||k==='b3'?k:'m';
 function wayG(){const g=rgrp(REGOF(P.x,P.z)),L=WAY.filter(w=>rgrp(REGOF(w[1]*S,w[0]*S))===g);return L.length?L:WAY}
 function bFar(){const L=wayG();let best=L[0],bd=-1;L.forEach(w=>{const d=Math.hypot(w[1]*S-P.x,w[0]*S-P.z);if(d>bd){bd=d;best=w}});return [best[1]*S,best[0]*S]}
@@ -6043,17 +6160,9 @@ let bLock=null;
    mergeKids(c);c.traverse(o=>o.userData.noCol=1);
    nc(add(scene,new T.TubeGeometry(new T.CatmullRomCurve3([[125,1.2,51.96],[125.05,.7,51.85],[125.2,.03,51.7],[125.8,.02,51.42],[126.2,.03,51.3],[126.3,.75,51.28]].map(p=>new T.Vector3(...p))),40,.014,6),new T.MeshStandardMaterial({color:0x151614,roughness:.38,metalness:.2}),0,0,0));
    nc(box(.22,.3,.1,126.3,.9,51.31,fm));nc(box(.04,.04,.02,126.36,.98,51.37,new T.MeshStandardMaterial({color:0x3a0c08,roughness:.4})))}
-  // 의자에 앉힌 방호복: 그것과 같은 옷이다. 가슴 번호판은 뜯겨 있고 고개를 떨구고 있다
-  const f=entClone(),mm=new T.MeshStandardMaterial({color:0x0c0d0c,roughness:.55,metalness:.3}),mc=new Map();f.visible=true;f.position.set(125,-.28,52.2);f.rotation.set(0,0,0);f.scale.set(1,1,1);scene.add(f);
-  f.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.receiveShadow=true;m.userData.noCol=1;const q=m.material;if(!q||Array.isArray(q))return;
-   if(q===E13.plate){m.visible=false;return}if(q.isMeshBasicMaterial||q===window.__eLens){m.material=mm;return}
-   if(q.emissive&&q.emissive.getHex()&&q.emissiveIntensity>0){let k=mc.get(q);if(!k){k=q.clone();k.emissive.setHex(0);k.emissiveIntensity=0;mc.set(q,k)}m.material=k}});
-  let hd=null;f.children.forEach(o=>{const sd=o.position.x>0?1:-1;
-   if(o.name==='hip'){o.rotation.set(-Math.PI/2,0,sd*.05);o.children.forEach(k=>{if(k.name==='knee')k.rotation.set(Math.PI/2-.04,0,0)})}
-   else if(o.name==='sh'){o.rotation.set(.08,0,sd*.16);o.scale.y=o.userData.bs||1;o.children.forEach(e=>{if(e.name==='el')e.rotation.set(-1.65,0,0)})}
-   else if(o.name==='head'){hd=o;o.position.y=1.62;o.rotation.set(.42,.08,.16)}
-   else if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.heightSegments===7)o.scale.y=.45});
-  if(!hd){hd=new T.Group();f.add(hd)}BX.fig=f;BX.figH=hd}
+  // 독립적인 피험용 방호복. 앉은 사람의 비례와 밀폐된 두건.
+  const subject=buildSubject39(125,52.2);BX.fig=subject.f;BX.figH=subject.hd}
+
  desk(122.2,57.4,Math.PI);chair(122.4,56.6,0);
  bNote({title:'관찰 일지 · 피험 12',at:[122.4,.8,57.4],text:`(관찰창 앞 책상. 타자로 친 일지 위에 손글씨가 덧붙어 있다)
 
@@ -6375,6 +6484,13 @@ function bElev(){if(BX.elev&&BX.eo<1){bToast('문이 완전히 열릴 때까지 
  if(!BX.key){blip(110);bToast('열쇠 구멍 옆에 ‘당직 후 보관함에 반납’이라고 새겨져 있다');return}
  if(!BX.elT){BX.elT=now();click();thud(.4);bHum(141,112.5,4.5);bToast('열쇠를 돌렸다. 위에서 무언가 내려온다');BX.eLed.color.set(0xb88a20);setTimeout(()=>{if(!ended&&!caught&&RG.cur==='b3')bSum(false)},1000);return}
  bToast('승강기가 내려오는 중이다')}
+function subjectTick39(t,dt){
+ // 관찰실 의자의 머리: 오래 보다가 눈을 돌리면 한 번 돌아본다
+ if(BX.fig&&RG.cur==='b2'){const hx=125,hz=52.2,dx=P.x-hx,dz=P.z-hz,d=Math.hypot(dx,dz)||1;
+  if(!BX.figDone&&P.x>118.75&&P.x<131.25&&P.z>53.6&&P.z<58.8){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),dot=-(dx*fx+dz*fz)/d;
+   if(BX.figL<1.2){if(dot>.9)BX.figL+=dt}else{BX.figA=dot<.55?BX.figA+dt:0;if(BX.figA>1.4){BX.figDone=1;BX.figT=t;click();setTimeout(click,80);setTimeout(()=>{subDrop();haptic([30,30,60])},160)}}}
+  if(BX.figT){const want=clamp(Math.atan2(dx,dz),-1.25,1.25),k=t-BX.figT<.4?Math.min(1,dt*14):Math.min(1,dt*.7);BX.figH.rotation.y=lerp(BX.figH.rotation.y,want,k);BX.figH.rotation.z=lerp(BX.figH.rotation.z,t-BX.figT<.4?.0:.28,Math.min(1,dt*2))}}
+}
 function bTick(t,dt){if(BX.pud&&state==='play'&&t>(BX.dripT||0)){BX.dripT=t+1.1+Math.random()*2.4;let q0=null,bd=12;const rg=REGOF(P.x,P.z);for(const q of BX.pud){const d=Math.hypot(P.x-q[0],P.z-q[1]);if(d<bd&&REGOF(q[0],q[1])===rg){bd=d;q0=q}}if(q0)wdrip(q0[0]+(Math.random()-.5)*.3,q0[1]+(Math.random()-.5)*.3)}
 
  // 노심실 문이 닫힌 채 통로에 처음 들어오면
@@ -6390,11 +6506,7 @@ function bTick(t,dt){if(BX.pud&&state==='play'&&t>(BX.dripT||0)){BX.dripT=t+1.1+
  if(!ev.bduct&&RG.cur==='b2'&&!crouch&&Math.abs(P.x-112.5)<1.3&&P.z>57.6&&P.z<59.4){ev.bduct=1;eastMsg(touch?'앉기 버튼을 누르고 무너진 덕트 아래로 이동':'몸을 숙여 무너진 덕트 아래로 (C · 앉기)')}
  // 계단문
  BX.sd=clamp(BX.sd+(bLock&&bLock.done&&t-BX.sdT>.6?dt*.45:0),0,1);BX.sDoor.position.y=1.15+BX.sd*2.25;
- // 관찰실 의자의 머리: 오래 보다가 눈을 돌리면 한 번 돌아본다
- if(BX.fig&&RG.cur==='b2'){const hx=125,hz=52.2,dx=P.x-hx,dz=P.z-hz,d=Math.hypot(dx,dz)||1;
-  if(!BX.figDone&&P.x>118.75&&P.x<131.25&&P.z>53.6&&P.z<58.8){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),dot=-(dx*fx+dz*fz)/d;
-   if(BX.figL<1.2){if(dot>.9)BX.figL+=dt}else{BX.figA=dot<.55?BX.figA+dt:0;if(BX.figA>1.4){BX.figDone=1;BX.figT=t;click();setTimeout(click,80);setTimeout(()=>{subDrop();haptic([30,30,60])},160)}}}
-  if(BX.figT){const want=clamp(Math.atan2(dx,dz),-1.25,1.25),k=t-BX.figT<.4?Math.min(1,dt*14):Math.min(1,dt*.7);BX.figH.rotation.y=lerp(BX.figH.rotation.y,want,k);BX.figH.rotation.z=lerp(BX.figH.rotation.z,t-BX.figT<.4?.0:.28,Math.min(1,dt*2))}}
+ subjectTick39(t,dt);
  // 암실: 다 현상하면 붉은 등이 터지고, 그것이 듣고 온다
  if(BX.devT&&!BX.pop&&t-BX.devT>1.3){BX.pop=1;BX.safeV.dead=true;BX.safeV.on=0;BX.safe.color.setHex(0x1a0604);crackle();thud(.55);setTimeout(()=>{if(!ended&&!caught&&RG.cur==='b2'){bSum(false);const w=bFar();if(AC)oneShotAt(w[0],w[1],p=>farScream(p))}},700)}
  // 보관함 문
@@ -7753,7 +7865,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
  hintUpd();if(!NAV)buildNav();const elapsed=t-lastT;let dt=Math.min(.05,elapsed);lastT=t;zoneTick(dt,true);if(active11&&t>=next11&&!RG.load){next11=t+(failed11?8:1);persist11()}stairSensor(dt);eastTick(t,dt);bTick(t,dt);r13Tick(t,dt);
  // 이동
  moving=false;runNow=false;
- if(hidden){if(hidden.fadeAt&&t>hidden.fadeAt){$('footfall').style.opacity=0;hidden.fadeAt=0}
+ if(hidden){if(!ux16.captions||hidden.fadeAt&&t>hidden.fadeAt)clearFootfall39();
   const face=hidden.face??Math.PI,limit=hidden.desk?1.23:.76;
   const a=yaw-face;yaw=face+clamp(Math.atan2(Math.sin(a),Math.cos(a)),-limit,limit);pitch=clamp(pitch,-.4,.3)}
  if(state==='play'&&!reading&&!auto&&!caught&&!hidden&&!RG.load){let fx=px16,fz=pz16;if(key.KeyW||key.ArrowUp)fz+=1;if(key.KeyS||key.ArrowDown)fz-=1;if(key.KeyA||key.ArrowLeft)fx-=1;if(key.KeyD||key.ArrowRight)fx+=1;

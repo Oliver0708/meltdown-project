@@ -4079,16 +4079,16 @@ function dreadTarget3(v){
 function dreadMix3(heat,quiet,enabled,vol,presence=0,chase=0){
  const q=Math.max(0,Math.min(1,quiet)),h=Math.max(0,Math.min(1,heat)),c=Math.max(0,Math.min(1,chase));
  const gain=enabled?Math.max(0,Math.min(1,vol)):0;
- // Separate states. Presence preserves the previously approved motif plus
- // pressure; pursuit ducks that bed as two synchronized chase stems enter.
+ // Separate states. Approved presence/pressure is unchanged. Pursuit
+ // ducks it as the non-metrical drum shocks and bowed panic mass enter.
  const old=1-.71*c,near=1-.94*c;
  return [(.12+.21*h)*(1-.27*presence)*old*q*gain,
  (.080+.245*h*h)*(1-.32*presence)*old*q*gain,
  Math.max(0,h-.48)*.27*(1-.52*c)*q*gain,
  .46*presence*near*q*gain,
- .79*c*q*gain,
+ .66*c*q*gain,
  (.36+.17*h)*presence*near*q*gain,
- .72*c*q*gain]
+ .81*c*q*gain]
 }
 const DREAD3={heat:0,quiet:1,presence:0,chase:0,enabled:false,score:null,next:0,wakeAt:0,wakeDone:false,readAt:0,windHint:false};
 function dreadSource32(ac,m,l,offset=0,at=ac.currentTime+.012){

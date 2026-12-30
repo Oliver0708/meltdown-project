@@ -32,6 +32,12 @@ console.log('PASS broad distance tension, quiet hiding, sound volume, no music u
 const runtime=cut('const DREAD3=','function dreadSprint3(');
 const win={};vm.runInNewContext(fs.readFileSync(__dirname+'/../../../lab/threat33.js','utf8'),{window:win});
 const decode=new Function('DREAD_PERIOD3',cut('function dreadDecode33(', 'function dreadInit3(')+';return dreadDecode33')(DREAD_PERIOD3);
+// The user approved the presence track. Its instrument data must not
+// change during a chase revision, nor may the near-only mixer be changed.
+const crypto=require('node:crypto');
+assert.equal(crypto.createHash('sha256').update(win.MD_THREAT33.presence).digest('hex'),'f673f1a6d751db6b61dab71391962e48de1fb388980b198cca9eab3de79c9faa');
+const expectedNear=[(.12+.21*.78)*(1-.27*.88)*.85,(.080+.245*.78*.78)*(1-.32*.88)*.85,Math.max(0,.78-.48)*.27*.85,.46*.88*.85,0,(.36+.17*.78)*.88*.85,0];
+assert(dreadMix3(.78,1,true,.85,.88,0).every((v,i)=>Math.abs(v-expectedNear[i])<1e-9));
 const arranged=decode(win.MD_THREAT33,16000);assert.equal(Object.keys(arranged).length,3);
 for(const key of [4,5,6]){let peak=0,rms=0;for(const x of arranged[key]){assert(Number.isFinite(x));peak=Math.max(peak,Math.abs(x));rms+=x*x}
  assert(Math.abs(arranged[key][0]-arranged[key].at(-1))<.022);assert(arranged[key].length===16000*16&&peak>.65&&peak<.95&&Math.sqrt(rms/arranged[key].length)>.17);
@@ -68,5 +74,5 @@ if(process.argv.includes('--render')){
   x*=DREAD_MASTER33*Math.min(1,t/1.1,(seconds-t)/1.4);peak=Math.max(peak,Math.abs(x));const sec=t<5?0:t<18?1:t<32?2:3;section[sec]+=x*x;frames[sec]++;
   b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,x))*32767),44+i*2);
  }
- console.log('raw peak',peak.toFixed(3));assert(peak<.98);fs.writeFileSync('/tmp/meltdown-dread-score33.wav',b);console.log('Rendered actual score states and mix, peak',peak.toFixed(3),'section RMS',section.map((v,i)=>Math.sqrt(v/frames[i]).toFixed(3)));
+ console.log('raw peak',peak.toFixed(3));assert(peak<.98);fs.writeFileSync('/tmp/meltdown-dread-score34.wav',b);console.log('Rendered actual score states and mix, peak',peak.toFixed(3),'section RMS',section.map((v,i)=>Math.sqrt(v/frames[i]).toFixed(3)));
 }

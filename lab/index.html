@@ -3066,18 +3066,125 @@ function operatorFeet(){
  }
 }
 
+// 13-only material library. One coherent surface bake produces aligned
+// albedo, tangent normal and packed roughness/metalness maps. All patterns
+// are periodic; no per-frame noise, screen-space particles or false lights.
+// Local hash deliberately does not consume the geometry's random sequence.
+function opMaps30(kind,size){
+ const N=size,TAU=Math.PI*2,keys={cloth:11,soot:23,rust:37,iron:41,nerve:53,bone:67},id=keys[kind];
+ const mix=(a,b,t)=>a+(b-a)*t,limit=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
+ const smooth=(a,b,x)=>{const t=limit((x-a)/(b-a));return t*t*(3-2*t)};
+ const hash=(x,y,s)=>{let h=Math.imul(x+91,374761393)^Math.imul(y+313,668265263)^Math.imul(s+id,1274126177);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295};
+ const grid=(nx,ny,s)=>{const g=new Float32Array(nx*ny);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)g[y*nx+x]=hash(x,y,s);
+  return(u,v)=>{const X=u*nx,Y=v*ny,ix=Math.floor(X),iy=Math.floor(Y),fx=X-ix,fy=Y-iy,a=fx*fx*(3-2*fx),b=fy*fy*(3-2*fy);
+   const x0=((ix%nx)+nx)%nx,y0=((iy%ny)+ny)%ny,x1=(x0+1)%nx,y1=(y0+1)%ny;
+   return mix(mix(g[y0*nx+x0],g[y0*nx+x1],a),mix(g[y1*nx+x0],g[y1*nx+x1],a),b)}
+ };
+ let maps=null;
+ const bake=()=>{
+  if(maps)return maps;
+  const A=new Uint8ClampedArray(N*N*4),R=new Uint8ClampedArray(N*N*4),B=new Uint8ClampedArray(N*N*4),H=new Float32Array(N*N);
+  const broad=grid(4,5,1),mid=grid(12,9,2),small=grid(33,31,3),fine=grid(64,61,4);
+  const fibers=grid(10,46,5),striations=grid(7,57,6),streaks=grid(45,6,7),stains=grid(5,12,8);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+   const u=x/N,v=y/N,k=y*N+x,i=k*4;
+   const l=broad(u,v),m=mid(u,v),f=small(u,v),p=fine(u,v),grain=hash(x,y,9)-.5;
+   const mott=.53*l+.30*m+.17*f,wet=smooth(.48,.76,.52*stains(u,v)+.31*l+.17*m);
+   const fiber=fibers(u,v),scratch=smooth(.75,.91,striations(u,v)*.76+f*.24),drip=smooth(.43,.78,streaks(u,v)*.54+l*.46);
+   let r,g,b,rough,metal=0,h;
+   if(kind==='cloth'){
+    // Burnt laminated canvas: woven threads, creased seams, embedded soot,
+    // old dark residue and brighter frayed yarns along split creases.
+    const warp=.5+.5*Math.cos(TAU*(u*42+.11*Math.sin(v*TAU*3)));
+    const weft=.5+.5*Math.cos(TAU*(v*43+.08*Math.sin(u*TAU*5)));
+    const weave=(warp*.65+weft*.35)*(.72+.28*fiber);
+    const fold=Math.pow(Math.max(0,Math.cos(TAU*(v*3+.19*Math.sin(TAU*u)+.15*l))),12);
+    const burnt=smooth(.47,.70,mott+.09*wet),raw=smooth(.51,.69,fiber*.63+f*.37)*(1-burnt),seam=Math.pow(Math.max(0,Math.cos(TAU*(u+.035*Math.sin(v*TAU*2)))),150)*(1-smooth(.45,.73,small(u,v)));
+    const t=69+27*(l-.5)+22*(m-.5)+12*(weave-.5)-burnt*31-wet*19-fold*11+raw*30+seam*18+grain*9;
+    r=t*1.07+8*wet;g=t*.99-6*wet;b=t*.85-8*wet;
+    rough=limit(.78+.15*burnt-.32*wet+.05*raw,.43,.98);
+    h=.36+weave*.062+raw*.08+fold*.18+seam*.10-burnt*.15+grain*.015;
+   }else if(kind==='soot'){
+    // Melted rubber and split insulation. Axial gouges reveal bundled
+    // oxidized conductor fibres; the rubber is not a flat black colour.
+    const groove=Math.pow(Math.max(0,Math.cos(TAU*(v*9+.11*Math.sin(u*TAU*3)+.14*l))),12);
+    const split=smooth(.56,.74,.57*fiber+.30*l+.13*p);
+    const ridge=.5+.5*Math.cos(TAU*(v*22+.16*Math.sin(TAU*u*2)));
+    const exposed=split*smooth(.38,.68,.55*m+.45*fiber)*(.50+.50*ridge);
+    const scuff=smooth(.53,.78,fiber*.57+f*.43),t=33+20*(l-.5)+17*(m-.5)+scuff*22+groove*9+scratch*14-wet*9+grain*7;
+    r=mix(t*1.06,t+89,exposed);g=mix(t*.97,t+48,exposed);b=mix(t*.86,t+25,exposed);
+    rough=limit(.76+.13*scuff-.34*wet-.22*exposed,.35,.96);metal=.11+.60*exposed;
+    h=.41+groove*.11+ridge*.032+scuff*.055-exposed*.18-scratch*.10+grain*.013;
+   }else if(kind==='rust'||kind==='iron'){
+    // Layered oxidised metal, with scale lifting away around abrasion.
+    // Bare metal reflects flashlight highlights; corrosion stays matte.
+    const oxide=smooth(kind==='rust'?.32:.46,kind==='rust'?.60:.69,mott+.10*drip);
+    const chip=smooth(.58,.69,.63*f+.37*p)*(1-oxide*.67);
+    const rim=smooth(.11,.22,Math.abs(mott-(kind==='rust'?.46:.56)));
+    const pitting=smooth(.66,.88,.55*p+.45*f);
+    const bare=119+36*(l-.5)+19*(m-.5)+chip*35+scratch*23-grain*10;
+    const ox=61+32*(m-.5)+34*(f-.5)+15*drip-14*wet;
+    r=mix(bare*.99,ox*1.30,oxide);g=mix(bare*.98,ox*.72,oxide);b=mix(bare*.91,ox*.49,oxide);
+    r-=pitting*17;g-=pitting*16;b-=pitting*14;
+    const edge=(1-rim)*oxide*(1-oxide)*35;r+=edge;g+=edge*.65;b+=edge*.40;
+    rough=limit(.46+.46*oxide+.12*pitting-.21*wet-.12*chip,.31,.97);
+    metal=limit(.81-.63*oxide+.12*chip,.12,.93);
+    h=.53+oxide*.21+chip*.10-pitting*.21-scratch*.085+grain*.015;
+   }else if(kind==='nerve'){
+    // Heat-damaged fibrous lining with damp exposed seams. Deep warm
+    // colour stays muted; sheen follows the actual flashlight angle.
+    const ridge=.5+.5*Math.cos(TAU*(v*17+.23*Math.sin(TAU*u*2)+.66*m+.19*fiber));
+    const fissure=Math.pow(1-ridge,13)*smooth(.20,.64,.52*fiber+.48*m),split=smooth(.60,.87,.62*streaks(u,v)+.38*f);
+    const t=55+24*(l-.5)+24*(m-.5)+24*(fiber-.5)+ridge*9-fissure*19-split*17+grain*8;
+    r=t*1.29+9*wet;g=t*.79-7*wet;b=t*.63-7*wet;
+    rough=limit(.67-.37*wet+.09*fissure,.31,.80);metal=.09+.09*wet;
+    h=.38+.11*ridge+.12*fiber-.22*fissure-.14*split+.06*wet+grain*.012;
+   }else{
+    // Scorched fibrous pale braces/hand remains, chipped edges and dark
+    // longitudinal cracks, visually separate from the iron and cloth.
+    const fissure=Math.pow(Math.max(0,Math.cos(TAU*(v*7+.19*Math.sin(TAU*u*2)+.51*m+.12*fiber))),18)*smooth(.23,.66,.58*fiber+.42*l);
+    const char=smooth(.47,.72,mott+.12*wet);
+    const t=126+34*(m-.5)+24*(l-.5)+19*(fiber-.5)-char*62-fissure*33+scratch*25+grain*8;
+    r=t*1.06;g=t*.91;b=t*.76;
+    rough=limit(.70+.20*char-.24*wet,.38,.96);metal=.05;
+    h=.46+.15*fiber+.09*f-.22*fissure+.09*char+grain*.016;
+   }
+   A[i]=r;A[i+1]=g;A[i+2]=b;A[i+3]=255;
+   R[i]=255;R[i+1]=rough*255;R[i+2]=metal*255;R[i+3]=255;H[k]=h;
+  }
+  const amp=N/256*3.2;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+   const i=(y*N+x)*4,dx=(H[y*N+(x+N-1)%N]-H[y*N+(x+1)%N])*amp,
+    dy=(H[((y+1)%N)*N+x]-H[((y+N-1)%N)*N+x])*amp,n=Math.hypot(dx,dy,1);
+   B[i]=127.5+127.5*dx/n;B[i+1]=127.5+127.5*dy/n;B[i+2]=127.5+127.5/n;B[i+3]=255
+  }
+  maps=[A,R,B];return maps
+ };
+ const mk=(i,linear)=>{const t=ctex(N,N,(g,w,h)=>{const a=g.createImageData(w,h);a.data.set(bake()[i]);g.putImageData(a,0,0)},true);if(t&&linear)t.colorSpace=T.NoColorSpace!==undefined?T.NoColorSpace:'';return t};
+ const result={map:mk(0,false),orm:mk(1,true),normal:mk(2,true)};maps=null;return result
+}
+function opMaterial30(base,kind,side){
+ const N=HQ&&(kind==='cloth'||kind==='iron'||kind==='rust')?512:256,t=opMaps30(kind,N);
+ const m=(base?base.clone():new T.MeshStandardMaterial());m.userData.op30=kind;
+ // No second old bump map beneath the tangent normal map. A single shared
+ // packed texture supplies independently varying roughness and metalness.
+ m.map=t.map;m.normalMap=t.normal;m.normalScale=new T.Vector2(HQ?.66:.52,HQ?.66:.52);m.bumpMap=null;m.bumpScale=0;
+ m.roughnessMap=t.orm;m.metalnessMap=t.orm;m.roughness=1;m.metalness=kind==='cloth'?0:kind==='bone'?.15:kind==='nerve'?.32:kind==='soot'?.50:.83;
+ if(t.map)m.color.setHex(0xffffff);else m.color.setHex({cloth:0x585749,soot:0x26221c,rust:0x60443a,iron:0x77746a,nerve:0x312622,bone:0x837461}[kind]);
+ if(side!==undefined)m.side=side;return m
+}
 // 13: a ruptured pressure suit, not a humanoid robot. Rebuild visible
 // anatomy from scratch; only the original locomotion pivots and ID survive.
 {const _s13=seed;seed=13131313;
- const cloth=eSuit.clone();cloth.color.set(0x585749);cloth.roughness=.97;
- const soot=eRub.clone();soot.color.set(0x26221c);soot.roughness=.83;
- const rust=eTank.clone();rust.color.set(0x60443a);rust.roughness=.81;rust.metalness=.34;
- const iron=eTank.clone();iron.color.set(0x77746a);iron.roughness=.72;iron.metalness=.38;
- const nerve=new T.MeshStandardMaterial({color:0x312622,roughness:.63,metalness:.12});
- const bone=new T.MeshStandardMaterial({color:0x837461,roughness:.82,bumpMap:suitBump,bumpScale:.35});
+ const cloth=opMaterial30(eSuit,'cloth',T.DoubleSide);
+ const soot=opMaterial30(eRub,'soot');
+ const rust=opMaterial30(eTank,'rust');
+ const iron=opMaterial30(eTank,'iron');
+ const nerve=opMaterial30(null,'nerve');
+ const bone=opMaterial30(null,'bone');
  const hole=new T.MeshBasicMaterial({color:0x030302});
  const dot=new T.MeshBasicMaterial({color:0x87a847,transparent:true,opacity:.68}),dot2=dot.clone();
- E13.glass=new T.MeshStandardMaterial({color:0x030403,roughness:.22,metalness:.35});
+ E13.glass=new T.MeshStandardMaterial({color:0x030403,roughness:.42,metalness:.12,normalMap:soot.normalMap,normalScale:new T.Vector2(.20,.20)});
  const rig=operatorRig,keep=new Set([eHead,eNeck,eTw,...eArms.map(a=>a[0]),...eLegs.map(a=>a[0])]);
  for(const c of ent.children.slice())if(!keep.has(c))ent.remove(c);
  eNeck.visible=eTw.visible=false;eHead.clear();eFing.length=0;
@@ -3089,7 +3196,10 @@ function operatorFeet(){
   const v=new T.Vector3();
   for(let i=0;i<=seg;i++){const u=i/seg,c=curve.getPointAt(u),k=(1-u)+u*r1/r0;
    for(let j=0;j<=sides;j++){const n=i*(sides+1)+j;v.fromBufferAttribute(p,n).sub(c).multiplyScalar(k*(1+.10*Math.sin(u*23+j*1.7))).add(c);p.setXYZ(n,v.x,v.y,v.z)}}
-  geo.computeVertexNormals();return add(g,geo,m,0,0,0)
+  geo.computeVertexNormals();
+  const uv=geo.attributes.uv,L=curve.getLength(),phase=(Math.sin(pts[0][0]*83+pts[0][1]*37+pts[0][2]*129+r0*67)*.5+.5);
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*Math.max(.28,L/.37)+phase,uv.getY(i)+phase*.73);
+  uv.needsUpdate=true;return add(g,geo,m,0,0,0)
  }
  function lump(g,x,y,z,rx,ry,rz,m,tw=0){const o=add(g,crumple(new T.SphereGeometry(1,16,10),.12,1.7),m,x,y,z);o.scale.set(rx,ry,rz);o.rotation.z=tw;return o}
  function tear(g,x,y,z,w,len,ry,rz){const o=rag(g,x,y,z,w,len,ry,rz);o.material=cloth;return o}
@@ -3163,12 +3273,12 @@ function operatorFeet(){
  lump(hm,-.042,.008,-.047,.109,.171,.115,soot,.22);
  lump(hm,.071,.075,-.073,.061,.122,.075,cloth,-.30);
  const face=new T.Group();hm.add(face);
- lump(face,0,-.032,.070,.081,.132,.055,hole,.12);
+ lump(face,0,-.032,.070,.081,.132,.055,E13.glass,.12);
  const edge=[[-.091,.11,.11],[-.128,.015,.113],[-.058,-.105,.148],[.005,-.09,.155],[.055,-.02,.152],[.07,.126,.124]];
  cord(face,edge,.024,.012,rust,19);
  cord(face,[[-.097,.105,.10],[-.08,.168,.041],[.013,.194,.018],[.107,.106,-.025],[.106,.018,.03]],.026,.014,iron,16);
  // Fractured wedge plates with deliberately missing right cheek.
- const shard=(pts,m)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts.flat(),3));g.computeVertexNormals();const mat=m.clone();mat.side=T.DoubleSide;return add(face,g,mat,0,0,0)};
+ const shard=(pts,m)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(pts.flatMap(q=>[(q[0]+.15)/.30,(q[1]+.17)/.34]),2));g.computeVertexNormals();const mat=m.clone();mat.side=T.DoubleSide;return add(face,g,mat,0,0,0)};
  shard([[-.10,.115,.133],[-.115,.025,.15],[-.024,.05,.16],[-.10,.115,.133],[-.024,.05,.16],[.025,.13,.135]],iron);
  shard([[-.095,-.085,.136],[-.043,-.14,.16],[-.026,-.04,.16]],rust);
  for(let i=0;i<6;i++)cord(hm,[[.063,.11-i*.023,-.015],[.123,.085-i*.024,.012],[.12,.008-i*.029,.08],[.075,-.04-i*.025,.09]],.013,.004,i%2?rust:soot,9);
@@ -3181,8 +3291,15 @@ function operatorFeet(){
  for(let k=0;k<3;k++)cord(hm,[[.055,-.05,-.02],[.08,-.09,.03],[.065,-.18,.075],[.02,-.21,.09]],.011+k*.002,.004,soot);
  // preserve the serial number, but the plate hangs on one strap across a
  // torn chest rather than serving as a bright robot breastplate.
- const pT=ftex(ctex(112,76,(g,w,h)=>{g.fillStyle='#302d22';g.fillRect(0,0,w,h);g.font='700 58px monospace';g.textAlign='center';g.fillStyle='#b5ae8a';g.fillText('13',w/2,h*.78);g.strokeStyle='#191713';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6)},false));
- const pM=new T.MeshStandardMaterial({map:pT,emissive:0xccb981,emissiveMap:pT,emissiveIntensity:.16,roughness:.86});E13.plate=pM;
+ const sign30=(g,w,h,glow)=>{g.fillStyle=glow?'#000':'#393025';g.fillRect(0,0,w,h);
+  if(!glow&&rust.map?.image)g.drawImage(rust.map.image,0,0,w,h);
+  if(!glow){g.fillStyle='rgba(15,12,9,.37)';g.fillRect(w*.045,h*.065,w*.91,h*.87);g.strokeStyle='#231a13';g.lineWidth=w*.02;g.strokeRect(w*.04,h*.07,w*.92,h*.86)}
+  g.font='700 '+Math.floor(h*.77)+'px monospace';g.textAlign='center';g.fillStyle=glow?'#736445':'#c5b78e';g.fillText('13',w/2,h*.77);
+  // Distress ink coherently in the diffuse and the number-only emission.
+  for(let i=0;i<42;i++){const x=(Math.sin(i*45.731+3)*.5+.5)*w,y=(Math.sin(i*73.123+9)*.5+.5)*h;g.fillStyle=glow?'#000':'rgba(35,24,17,.74)';g.fillRect(x,y,w*(.012+(i%5)*.006),h*(.009+(i%3)*.011))}
+ };
+ const pT=ftex(ctex(256,128,(g,w,h)=>sign30(g,w,h,false),false)),pE=ftex(ctex(256,128,(g,w,h)=>sign30(g,w,h,true),false));
+ const pM=new T.MeshStandardMaterial({map:pT,emissive:0xccb981,emissiveMap:pE,emissiveIntensity:.16,roughness:1,roughnessMap:rust.roughnessMap,normalMap:rust.normalMap,normalScale:new T.Vector2(.27,.27),metalness:.28,metalnessMap:rust.metalnessMap});E13.plate=pM;
  rig.tag=new T.Group();rig.tag.position.set(-.09,1.39,.17);ent.add(rig.tag);
  cord(rig.tag,[[0,0,0],[.019,-.071,.04],[.021,-.102,.041]],.009,.005,soot);
  add(rig.tag,RB(.16,.12,.021,.004),rust,.02,-.14,.04,0,.14,.20);add(rig.tag,new T.PlaneGeometry(.13,.091),pM,.02,-.14,.054,0,.14,.20);
@@ -3233,7 +3350,7 @@ function operatorFeet(){
  // Merge only fixed meshes within individual pivots. The live articulated
  // strands and collar geometry remain independent.
  for(const g of [trunk,pack,rig.regulator,rig.tag,hm,face,rig.jaw,rig.aperture,...rig.strands.flatMap(q=>[q.root,q.mid,q.tip]),...eArms.flat(),...eLegs.flat()])mergeKids(g);
- if(HQ)ent.traverse(o=>{if(o.isMesh&&o.visible)o.castShadow=true});
+ ent.traverse(o=>{if(o.isMesh&&o.visible&&o.material?.isMeshStandardMaterial){o.castShadow=HQ;o.receiveShadow=true}});
  seed=_s13}
 function updateFakes(){if(state!=='play')return;FAKES.forEach(f=>{if(f.turned||f.scare3Watch)return;const x=f.g.position.x,z=f.g.position.z;if(Math.hypot(x-P.x,z-P.z)<3.2&&lookAtAt(x,z)<.2&&Math.random()<.02){f.turned=true;if(f.sit){f.head.rotation.set(.12,(Math.random()<.5?-1:1)*.3,.18);return}f.head.rotation.y=(Math.random()<.5?-1:1)*(.45+Math.random()*.3);f.head.rotation.x=.35}})}
 function hangReal(){EN.roarKind=null;operatorRig.attackAt=null;operatorRig.grab=operatorRig.follow=operatorRig.coil=operatorRig.clench=0;for(const q of operatorRig.strands){q.root.rotation.set(q.rx,0,q.rz);q.mid.rotation.set(0,0,0);q.tip.rotation.set(0,0,0)}operatorRig.mode='hang';operatorRig.stride=operatorRig.run=operatorRig.alert=operatorRig.wind=operatorRig.burst=0;operatorRig.boots.forEach(b=>b.rotation.set(0,0,0));const h=HANG[EN.hangI];EN.x=h[0];EN.z=h[1];EN.ry=h[2];EN.st='hang';EN.relT=0;ent.visible=true}
@@ -6502,7 +6619,7 @@ function indexTextures(k,material){
  const seen=indexed.get(k);
  if(seen.has(material))return;
  seen.add(material);
- for(const key of ['map','bumpMap','normalMap','roughnessMap','emissiveMap','alphaMap']){
+ for(const key of ['map','bumpMap','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap']){
   const tex=material[key];
   if(tex?.isTexture&&tex.image&&!seen.has(tex)){seen.add(tex);textureQueue.get(k).push(tex)}
  }
@@ -7271,7 +7388,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
   if(muff&&(frames%6)===0&&!caught){const fear=EN.st==='chase'?1:EN.st==='stare'||EN.st==='vanish'?.85:near*near;muff.frequency.setTargetAtTime(lerp(18000,1300,fear),AC.currentTime,.25)}
   // The body in the corridor, not a fake breath behind the camera, supplies the warning.
  }
- spark.material.opacity*=Math.pow(.02,dt);shock*=Math.pow(.15,dt);grain.uniforms.uShock.value=shock*ux16.flash/100*(hidden||!torchOn?.07:1);grain.uniforms.uDark.value=hidden?1:darkLv;autoExpo(dt);if(shaderBad===1)shaderFallback();if(E13.dots.length>1){const gl=Math.min(2,(window.__eLens&&window.__eLens.emissiveIntensity)||0),a=E13.dots[1].material,b=E13.dots[0].material;E13.lk=lerp(E13.lk||0,(EN.st==='chase'||EN.st==='stare')?1:EN.st==='behind'?.75:EN.st==='search'?.4:.25,Math.min(1,dt*(EN.st==='chase'||EN.st==='stare'?6:1.2)));a.opacity=.22+.6*E13.lk+.22*Math.sin(t*1.7)*(1-E13.lk*.8)+gl*.2;a.color.setRGB(.23+gl*.09,.39+gl*.15,.065);b.opacity=Math.random()<.04*(1-E13.lk*.9)?.05:.3+.55*E13.lk+.2*Math.sin(t*9.3)*(1-E13.lk*.7)+gl*.2;if(E13.glass){const fg=Math.pow(Math.max(0,Math.sin(t*Math.PI*2*(EN.bfq||.3))),2)*(EN.st==='off'||EN.st==='hang'?0:1);E13.glass.color.setRGB(.002+fg*.009,.004+fg*.011,.002+fg*.008);E13.glass.roughness=.06+fg*.5}ePrTick(t);b.color.copy(a.color);if(E13.plate)E13.plate.emissiveIntensity=.23+.045*Math.sin(t*.8)+(Math.random()<.01?-.06:0)}
+ spark.material.opacity*=Math.pow(.02,dt);shock*=Math.pow(.15,dt);grain.uniforms.uShock.value=shock*ux16.flash/100*(hidden||!torchOn?.07:1);grain.uniforms.uDark.value=hidden?1:darkLv;autoExpo(dt);if(shaderBad===1)shaderFallback();if(E13.dots.length>1){const gl=Math.min(2,(window.__eLens&&window.__eLens.emissiveIntensity)||0),a=E13.dots[1].material,b=E13.dots[0].material;E13.lk=lerp(E13.lk||0,(EN.st==='chase'||EN.st==='stare')?1:EN.st==='behind'?.75:EN.st==='search'?.4:.25,Math.min(1,dt*(EN.st==='chase'||EN.st==='stare'?6:1.2)));a.opacity=.22+.6*E13.lk+.22*Math.sin(t*1.7)*(1-E13.lk*.8)+gl*.2;a.color.setRGB(.23+gl*.09,.39+gl*.15,.065);b.opacity=Math.random()<.04*(1-E13.lk*.9)?.05:.3+.55*E13.lk+.2*Math.sin(t*9.3)*(1-E13.lk*.7)+gl*.2;if(E13.glass){const fg=Math.pow(Math.max(0,Math.sin(t*Math.PI*2*(EN.bfq||.3))),2)*(EN.st==='off'||EN.st==='hang'?0:1);E13.glass.color.setRGB(.002+fg*.009,.004+fg*.011,.002+fg*.008);E13.glass.roughness=.39+fg*.24}ePrTick(t);b.color.copy(a.color);if(E13.plate)E13.plate.emissiveIntensity=.23+.045*Math.sin(t*.8)+(Math.random()<.01?-.06:0)}
  if((frames&3)===0){const id=staticPixels,d=id.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255*(blackT>0?.3:1);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}staticG.putImageData(id,0,0);staticTex.needsUpdate=true}
  // 비상등
  const red=redT>0?clamp((t-redT)/2,0,1):0;emg.forEach((e,i)=>{const b=red*(.6+.4*Math.max(0,Math.sin(t*3.2+i*1.6)));e.l.intensity=b*9;e.s.material.color.setRGB(.2+b*.8,.03+b*.1,.02)});grain.uniforms.uRed.value=red*.35;
@@ -7295,7 +7412,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
 // 폰에서는 큰 그림(가로세로 합쳐 512×512 이상)을 절반 크기로 줄여 올린다: 그래픽 메모리를 3/4 가까이 덜 쓴다. 나중에 다시 그려지는 그림(키패드, 화면)은 원본에 그린 뒤 자동으로 줄인 판에 옮긴다
 function texSlim(){if(HQ)return;const SL=new Map();let saved=0;
  const patch=(t,e)=>{Object.defineProperty(t,'needsUpdate',{configurable:true,set(v){if(v===true){e.g.clearRect(0,0,e.w,e.h);e.g.drawImage(e.o,0,0,e.w,e.h);this.version++;if(this.source)this.source.needsUpdate=true}}})};
- scene.traverse(m=>{const ms=m.material?(Array.isArray(m.material)?m.material:[m.material]):[];for(const mt of ms)for(const k of ['map','bumpMap','roughnessMap','normalMap','emissiveMap','alphaMap']){const t=mt[k];if(!t||!t.isTexture)continue;const im=t.image;
+ scene.traverse(m=>{const ms=m.material?(Array.isArray(m.material)?m.material:[m.material]):[];for(const mt of ms)for(const k of ['map','bumpMap','roughnessMap','metalnessMap','normalMap','emissiveMap','alphaMap']){const t=mt[k];if(!t||!t.isTexture)continue;const im=t.image;
   if(!im||!im.getContext)continue;if(SL.has(im)){const e=SL.get(im);if(e!=='skip'&&!e.ts.has(t)){e.ts.add(t);patch(t,e)}continue}
   if(im.width*im.height<262144){SL.set(im,'skip');continue}
   const w=im.width>>1,hh=im.height>>1,c=document.createElement('canvas');c.width=w;c.height=hh;const g=c.getContext('2d');g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high'}catch(e){}g.drawImage(im,0,0,w,hh);

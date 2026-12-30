@@ -182,6 +182,24 @@ for(const key of families){
 assert.equal(colors.size,5);
 assert.strictEqual(SURFACE.floor('b3',M.floor).map.source,SURFACE.floor('e5',M.floor).map.source);
 console.log('PASS 3.0 five material families, color/relief alignment and source sharing');
+// Live 13 meshes actually bind the new maps, including the broken mask
+// plates; environmental fakes and scenery do not receive those materials.
+const opMat=new Set(),opKinds=new Set();let maskUV=0,casts=0,receives=0;
+ent.traverse(o=>{
+ if(!o.isMesh||!o.material)return;
+ const m=o.material;if(m.userData.op30){
+  opKinds.add(m.userData.op30);opMat.add(m);
+  assert(o.geometry.attributes.uv&&o.geometry.attributes.uv.count===o.geometry.attributes.position.count);
+  assert(m.map?.isTexture&&m.normalMap?.isTexture&&m.roughnessMap?.isTexture&&m.metalnessMap===m.roughnessMap);
+  assert(m.map.image.width===m.normalMap.image.width&&m.map.image.width===m.roughnessMap.image.width);
+  if(m.side===T.DoubleSide&&o.geometry.type==='BufferGeometry'&&o.geometry.attributes.position.count===6)maskUV++;
+  if(o.castShadow)casts++;if(o.receiveShadow)receives++;
+ }
+});
+assert.equal(opKinds.size,6);assert(maskUV>=1&&receives>100);if(!touch)assert(casts>100);
+assert(E13.plate.map!==E13.plate.emissiveMap);
+assert(FAKES.every(f=>{let ok=true;f.g.traverse(o=>{if(o.material?.userData?.op30)ok=false});return ok}));
+console.log('PASS 13-specific maps, face UV, body shadow response and original fakes',opKinds.size,opMat.size,maskUV,receives);
 // Actual catch entry point and retry on both device layouts with no AudioContext.
 ev.cp=[17.5,45,0];P.x=17.5;P.z=45;regSet('lab',true);const nClue=clueN(),initialDeaths=shift13.deaths;
 for(let i=0;i<3;i++){

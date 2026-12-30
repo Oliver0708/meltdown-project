@@ -39,3 +39,24 @@ for(const key of ['see','hear0']){
  assert(results[1][1]>results[0][1],'larger room sustains longer tail');
 }
 console.log('PASS actual recorded roars with decaying stereo tail, direct cue unchanged, geometry-dependent room and persistent wet bus');
+// The one-time mercy throw uses a special layered rage roar, never a
+// volume change to the ordinary spawn/discovery/footstep sound.
+const starts=[],pans=[],gains=[];
+const mkGain=()=>{const n=node();n.gain={value:1,changes:[],setValueAtTime(v,t){this.value=v;this.changes.push([v,t])},linearRampToValueAtTime(v,t){this.value=v;this.changes.push([v,t])}};gains.push(n);return n};
+const fullAC={...AC,currentTime:11,createGain:mkGain,createBufferSource(){return {...node(),playbackRate:{value:1},start(...a){starts.push({s:this,a})}}}};
+const REC27={buffers:{see:{duration:2},spawn:{duration:3.4}},live:new Set(),voiceSource:null};
+const api2=new Function('AC','FOLEY','P','REC27','document','pans','cellAt',`
+ let ended=false,caught=false;
+ const panner=(...a)=>{pans.push(a);return {connect(){},disconnect(){}}};
+ ${code}
+ ${src.slice(src.indexOf('const CUE25='),src.indexOf('function spawnSignal25()'))}
+ return {playCue25,CUE25}
+`)(fullAC,FOLEY,P,REC27,{hidden:false},pans,()=>'.');
+assert(api2.playCue25('see',2,3));assert(!api2.playCue25('see',2,3));assert.equal(starts.length,1);
+const dry=starts[0].s;assert.equal(dry.playbackRate.value,1);assert.equal(dry.dest[0].gain.value,.88);
+fullAC.currentTime+=.2;assert(api2.playCue25('see',2,3,true));assert.equal(starts.length,3);
+const rage=starts[2].s,layer=starts[1].s;
+assert.equal(rage.buffer,REC27.buffers.see);assert.equal(rage.playbackRate.value,.87);assert(rage.dest[0].gain.value>dry.dest[0].gain.value*1.3);
+assert.equal(layer.buffer,REC27.buffers.spawn);assert.equal(layer.playbackRate.value,.76);assert.equal(layer.dest[0].frequency.value,620);assert(layer.dest[0].dest[0].gain.changes.some(([v])=>v===.38));
+assert.equal(pans.at(-1)[3],7);assert(!api2.playCue25('see',2,3));
+console.log('PASS one-time rage shout has stronger direct voice, slower and filtered secondary growl, spatial tail and normal cooldown');

@@ -329,6 +329,55 @@ assert(runCase);
  assert(n>10&&handMax<.69&&shoulderMax<.25,[handMax,shoulderMax]);assert(frontMax-frontMin>.06,'right arm fore-aft motion');
  console.log('PASS compact asymmetric running arms',handMax.toFixed(3),shoulderMax.toFixed(3),(frontMax-frontMin).toFixed(3))
 }
+// Repeated teasing at one physically reachable low mouth, not ordinary
+// passage traversal. Four actual entries are checked without using an
+// invented geometry or granting pursuit access through the barrier.
+for(let i=0;i<LOW43.length;i++)for(const dir of [1,-1]){
+ const q=LOW43[i],edge=dir>0?q.n:q.s,x=(q.a+q.b)/2;
+ const p={x,z:edge+dir*.34,crouch:true,hidden:null},before={x,z:edge-dir*.55};
+ const e={x,z:edge-dir*.75,st:'chase',lv:2,cool:0,keyGrace:0};
+ const counts=new Map();
+ assert(baitNear46(p,e,q,dir,edge,true),'near actual entry');
+ assert(baitPullPlan46(p,e,q,dir,edge),'actual pull path');
+ assert.equal(baitObserve46(0,p,{...e,st:'patrol'},before,true,counts),null);
+ assert.equal(baitObserve46(0,p,e,before,false,counts),null);
+ assert.equal(baitObserve46(0,{...p,crouch:false},e,before,true,counts),null);
+ assert.equal(baitObserve46(0,p,e,before,true,counts).count,1);
+ assert.equal(baitObserve46(.1,p,e,before,true,counts),null,'micro spam not counted');
+ assert.equal(baitObserve46(1.5,p,e,before,true,counts).count,2);
+ assert.equal(baitObserve46(3,p,e,before,true,counts).count,3);
+ assert.equal(baitObserve46(42,p,e,before,true,counts).count,1,'old entries expire');
+ assert(!baitNear46({...p,z:edge+dir*1.15},e,q,dir,edge,true));
+}
+{
+ const q=LOW43[1],dir=1,edge=q.n,x=(q.a+q.b)/2;
+ P.x=x;P.z=edge-.55;crouch=true;eyeH=EYE-.62;cam.position.set(P.x,eyeH,P.z);RG.load=0;regSet('b2',true);
+ Object.assign(EN,{x,z:edge-.75,ry:0,st:'chase',lv:2,lvMin:2,cool:0,keyGrace:0,path:[],ep:0,stum:0,lost:0,alarmT:0,voiceT:99999,stumNext:99999});
+ ent.visible=true;ent.position.set(EN.x,0,EN.z);crawlClear43(true);CRAWL43.after=now()+90;baitReset46(true);
+ const entry=()=>{P.z=edge-.55;msAdvance(1000);baitTick46(now(),.016,true);P.z=edge+.34;msAdvance(150);baitTick46(now(),.016,true)};
+ entry();assert(!BAIT46.warn&&!BAIT46.pull);entry();assert(!BAIT46.warn&&!BAIT46.pull);
+ entry();assert(BAIT46.warn&&!BAIT46.pull);baitPose46();
+ P.z=edge+1.13;baitTick46(now(),.1,true);assert(!BAIT46.warn&&!BAIT46.pull&&!caught,'retreat deeper cancels telegraph');
+ msAdvance(3400);entry();assert(BAIT46.warn);
+ const serial=BAIT46.serial;
+ for(let j=0;j<12&&!BAIT46.pull;j++){msAdvance(50);baitTick46(now(),.05,true);baitPose46()}
+ assert(BAIT46.pull&&BAIT46.serial===serial+1&&!caught);
+ const p0=P.z;let delta=0;
+ for(let j=0;j<20&&!BAIT46.fall;j++){msAdvance(50);const prior=P.z;baitPlayerTick46(now(),.05);baitPose46();delta+=Math.abs(P.z-prior);assert(!solidP(P.x,P.z))}
+ assert(!caught&&BAIT46.mercyUsed&&BAIT46.fall&&!lowAt(P.x,P.z)&&P.z<p0-.7&&delta>.7&&!lowAt(EN.x,EN.z));
+ let roared=false;for(let j=0;j<25&&BAIT46.fall;j++){msAdvance(50);baitPlayerTick46(now(),.05);if(BAIT46.fall?.roared)roared=true;assert(!solidP(P.x,P.z))}
+ assert(roared&&!caught&&!BAIT46.fall&&EN.keyGrace>1&&EN.st==='chase'&&BAIT46.rageRushAt>now(),'one real chance and rage pursuit');
+ // A second deliberate repeat in this life is fatal. No repeated mercy,
+ // and an actual retry starts the next attempt with one chance again.
+ msAdvance(6000);EN.keyGrace=0;EN.x=x;EN.z=edge-.75;crouch=true;eyeH=EYE-.62;
+ entry();entry();entry();assert(BAIT46.warn);
+ for(let j=0;j<12&&!BAIT46.pull;j++){msAdvance(50);baitTick46(now(),.05,true);baitPose46()}
+ assert(BAIT46.pull);
+ for(let j=0;j<20&&!caught;j++){msAdvance(50);baitPlayerTick46(now(),.05)}
+ assert(caught&&!BAIT46.pull&&!BAIT46.fall&&!lowAt(P.x,P.z));
+ $('retry').onclick();assert(!caught&&!BAIT46.pull&&!BAIT46.warn&&!BAIT46.mercyUsed&&BAIT46.counts.size===0);
+ console.log('PASS repeated entry, deliberate retreat, one throw/rage escape, second capture and reset',delta.toFixed(2))
+}
 crawlClear43(true);EN.st='off';crouch=false;crouchK=0;P.x=82.5;P.z=71;RG.load=0;
 const exitButton=$('labx'),messages=[];
 exitButton.blur=()=>{};window.parent={postMessage:m=>messages.push(m.md)};

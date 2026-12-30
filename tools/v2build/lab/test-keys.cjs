@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm')
 const page=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8')
 const tip={hidden:true},handlers={},key={};let opens=0,closes=0;
-const h={BOOK:{},state:'play',ended:false,reading:null,caught:false,hidden:null,crouch:false,gfxStart:null,touch:false,
+const h={BOOK:{},BAIT46:{pull:null},state:'play',ended:false,reading:null,caught:false,hidden:null,crouch:false,gfxStart:null,touch:false,
  key,addEventListener:(k,f)=>handlers[k]=f,relKeys:()=>{key.KeyW=false},setCrouch:v=>h.crouch=v,
  $:()=>tip,clearTimeout(){},setTimeout(){},useFocused(){opens++;h.reading={}},readCloseAction40(){closes++;h.reading=null}}
 const start=page.indexOf('let ctrlHintTimer;')

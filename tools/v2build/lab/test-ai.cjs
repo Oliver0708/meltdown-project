@@ -26,7 +26,7 @@ const run=new Function('dt',mind+part('function hideExposed41(){','function ente
  caught:()=>caught,paths:()=>paths,hearCues:()=>hearCues}
 `)
 const sprint=new Function('EN','t','dt','hidden','runNow','d','lo','eCrack',
- 'let spd=3;'+part(" if(EN.st!=='chase'||EN.lost>0||EN.alarmT>0"," EN.jT-=dt;")+part(' if(EN.rush>0){spd=', '\n')+';return spd')
+ 'let spd=3;const BAIT46={rageRushAt:0};'+part(" if(EN.st!=='chase'||EN.lost>0||EN.alarmT>0"," EN.jT-=dt;")+part(' if(EN.rush>0){spd=', '\n')+';return spd')
 for(const fps of [15,30,60,120]){
  let cue=0
  const a={st:'chase',lost:0,alarmT:10},step=i=>sprint(a,i/fps,1/fps,false,true,8,true,()=>cue++)

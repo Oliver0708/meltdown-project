@@ -360,7 +360,10 @@ for(let i=0;i<LOW43.length;i++)for(const dir of [1,-1]){
  const e={x,z:edge-dir*.75,st:'chase',lv:2,cool:0,keyGrace:0};
  const counts=new Map();
  assert(baitNear46(p,e,q,dir,edge,true),'near actual entry');
- assert(baitPullPlan46(p,e,q,dir,edge),'actual pull path');
+ const pull=baitPullPlan46(p,e,q,dir,edge);assert(pull,'actual pull path');
+ const origX=EN.x,origZ=EN.z;EN.x=e.x;EN.z=e.z;const toss=baitThrowPlan46({...pull,dir});EN.x=origX;EN.z=origZ;
+ assert(toss.length>1.4&&!lowAt(toss.x,toss.z)&&free(toss.x,toss.z),[i,dir,toss]);
+ console.log('PASS clear throw route at entrance',i,dir,toss.length.toFixed(2));
  assert.equal(baitObserve46(0,p,{...e,st:'patrol'},before,true,counts),null);
  assert.equal(baitObserve46(0,p,e,before,false,counts),null);
  assert.equal(baitObserve46(0,{...p,crouch:false},e,before,true,counts),null);
@@ -387,11 +390,17 @@ for(let i=0;i<LOW43.length;i++)for(const dir of [1,-1]){
  const p0=P.z;let delta=0;
  for(let j=0;j<20&&!BAIT46.fall;j++){msAdvance(50);const prior=P.z;baitPlayerTick46(now(),.05);baitPose46();delta+=Math.abs(P.z-prior);assert(!solidP(P.x,P.z))}
  assert(!caught&&BAIT46.mercyUsed&&BAIT46.fall&&!lowAt(P.x,P.z)&&P.z<p0-.7&&delta>.7&&!lowAt(EN.x,EN.z));
- let roared=false;for(let j=0;j<25&&BAIT46.fall;j++){msAdvance(50);baitPlayerTick46(now(),.05);if(BAIT46.fall?.roared)roared=true;assert(!solidP(P.x,P.z))}
+ const f0={x:P.x,z:P.z};let roared=false,landed=false,hi=0,lo=Infinity,bank=0,airDist=0,travel=0;
+ for(let j=0;j<30&&BAIT46.fall;j++){msAdvance(50);const before={x:P.x,z:P.z};baitPlayerTick46(now(),.05);travel+=Math.hypot(P.x-before.x,P.z-before.z);
+  const f=BAIT46.fall;if(f){if(f.roared)roared=true;if(f.landed)landed=true;hi=Math.max(hi,f.h);lo=Math.min(lo,f.h);bank=Math.max(bank,Math.abs(f.roll));if(f.age<=.36)airDist=Math.hypot(P.x-f0.x,P.z-f0.z)}
+  assert(!solidP(P.x,P.z)&&!lowAt(P.x,P.z))
+ }
+ assert(landed&&hi>1.15&&lo<.39&&bank>.6&&travel>1.4&&airDist>travel*.65,[hi,lo,bank,travel,airDist]);
+ console.log('PASS airborne throw, ground impact, skid and stagger',hi.toFixed(2),lo.toFixed(2),travel.toFixed(2));
  assert(roared&&!caught&&!BAIT46.fall&&EN.keyGrace>1&&EN.st==='chase'&&BAIT46.rageRushAt>now(),'one real chance and rage pursuit');
  // A second deliberate repeat in this life is fatal. No repeated mercy,
  // and an actual retry starts the next attempt with one chance again.
- msAdvance(6000);EN.keyGrace=0;EN.x=x;EN.z=edge-.75;crouch=true;eyeH=EYE-.62;
+ msAdvance(6000);EN.keyGrace=0;EN.x=x;EN.z=edge-.75;P.x=x;crouch=true;eyeH=EYE-.62;
  entry();entry();entry();assert(BAIT46.warn);
  for(let j=0;j<12&&!BAIT46.pull;j++){msAdvance(50);baitTick46(now(),.05,true);baitPose46()}
  assert(BAIT46.pull);

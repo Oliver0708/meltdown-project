@@ -3924,6 +3924,28 @@ function crawlHit43(q,t){
  crawlDustSpawn43(q);crawlImpactSound43(q);
  caption16(q.material==='concrete'?'콘크리트에 둔탁한 충격':'금속 구조물이 크게 울린다',q.hitX,q.hitZ,4);haptic([65,25,85]);
 }
+// A committed charge has its own heavier, localized boot/brace impacts.
+ // Trigger by actual movement, not by a timer or a fake sound behind the wall.
+function crawlFoot49(q,x,z,moved){
+ if(moved<=0)return;
+ q.footTravel=(q.footTravel||0)+moved;
+ if(q.footTravel<(q.footN?.72:.045))return;
+ q.footTravel=0;q.footN=(q.footN||0)+1;
+ const metal=q.footN%2===0,k=clamp(1-q.near/4,0,1),side=metal?.15:-.15;
+ const sx=x+Math.cos(q.heading)*side,sz=z-Math.sin(q.heading)*side;
+ caption16('거칠게 돌진하는 발소리',sx,sz,3);
+ if(!AC||!eStepP)return;
+ // Keep the real position, spatial occlusion and master SFX controls.
+ setP(eStepP,sx,.18,sz);
+ const t=AC.currentTime,vol=.99+.20*k,rate=(metal?.82:.78)+.08*k;
+ if(!actorPlay27(metal?'brace':'step',6,eStepP,vol,rate)){
+  sbPlay(metal?'ebrace3':'eheel3',t,vol,eStepP,rate,.55)
+ }
+ // The weight of the foot is a short, subdued low-mid body impact,
+ // distinct from the subsequent wall/steel collision. No added shriek.
+ thud(.19+.10*k,eStepP);
+ if(wadeAt(sx,sz))sbPlay('splashrun',t+.018,.27,eStepP,null,.48)
+}
 function crawlDrive43(t,dt){
  const q=CRAWL43.event;if(!q)return 0;
  if(RG.load||auto||caught||ended||EN.st!=='chase'){crawlClear43(true);return 0}
@@ -3946,7 +3968,7 @@ function crawlDrive43(t,dt){
  if(!free(x,z)||lowAt(x,z)||!clearSeg(EN.x,EN.z,x,z)||crossesLocker(EN.x,EN.z,x,z)){
   crawlClear43();EN.repath=0;return 0
  }
- EN.x=x;EN.z=z;q.near=L-v;if(q.near<.065)crawlHit43(q,t);
+ EN.x=x;EN.z=z;q.near=L-v;crawlFoot49(q,x,z,v);if(q.near<.065)crawlHit43(q,t);
  return v
 }
 function crawlPose43(){
@@ -4055,17 +4077,34 @@ function baitTick46(t,dt,lo){
  }
 }
 function baitThrowPlan46(p){
- // Cast away from the low mouth into a clear adjacent part of the corridor,
- // never through a wall or back under the obstruction.
- const options=[];
- for(const side of [-1,1,0])for(const len of [1.45,1.10,.72]){
-  const x=p.x+side*len*.66,z=p.z-p.dir*len;
+ // Throw sideways/out of the mouth, as far as there is real free ground.
+ // Prefer a clear 2-3m flight; a tight corner naturally shortens the toss.
+ const options=[],r=.32;
+ for(const len of [3.05,2.55,2.05,1.55,1.1,.72])for(const side of [-1,1,-.48,.48,0]){
+  const x=p.x+side*len*.68,z=p.z-p.dir*len;
   if(!free(x,z)||lowAt(x,z)||!clearSeg(p.x,p.z,x,z)||crossesLocker(p.x,p.z,x,z))continue;
-  let safe=true;for(let i=0;i<=10;i++){const u=lerp(p.x,x,i/10),v=lerp(p.z,z,i/10);
-   if(OB.some(o=>u>o[0]-.28&&u<o[2]+.28&&v>o[1]-.28&&v<o[3]+.28)||[-.28,.28].some(dx=>[-.28,.28].some(dz=>solidP(u+dx,v+dz)))){safe=false;break}}
-  if(safe)options.push({x,z,side,d:Math.hypot(x-EN.x,z-EN.z)})
+  let safe=true;for(let i=0;i<=Math.ceil(len/.10);i++){const f=i/Math.ceil(len/.10),u=lerp(p.x,x,f),v=lerp(p.z,z,f);
+   if(lowAt(u,v)||lockerBlocked(u,v)||OB.some(o=>u>o[0]-r&&u<o[2]+r&&v>o[1]-r&&v<o[3]+r)||[-r,r].some(dx=>[-r,r].some(dz=>solidP(u+dx,v+dz)))){safe=false;break}}
+  if(safe)options.push({x,z,side:side||1,d:Math.hypot(x-EN.x,z-EN.z),length:Math.hypot(x-p.x,z-p.z),score:Math.hypot(x-EN.x,z-EN.z)+Math.abs(side)*.23})
  }
- options.sort((a,b)=>b.d-a.d);return options[0]||{x:p.x,z:p.z,side:1,d:eDist()}
+ options.sort((a,b)=>b.score-a.score);return options[0]||{x:p.x,z:p.z,side:1,d:eDist(),length:0}
+}
+// The camera follows a quick release, ballistic-looking flight, hard floor
+// landing, short slide and stagger back up. No teleport, safe path checked.
+const THROW49={air:.36,slide:.57,end:1.28};
+function throwMotion49(a,len){
+ const air=clamp(a/THROW49.air,0,1),skid=clamp((a-THROW49.air)/(THROW49.slide-THROW49.air),0,1);
+ const rise=hideEase41(.75,THROW49.end,a);
+ const k=a<THROW49.air?.82*air:.82+.18*(1-(1-skid)**2);
+ const apex=1.16+Math.min(.18,len*.06);
+ const h=a<THROW49.air?lerp(.89,.33,air)+4*(apex-.61)*air*(1-air):lerp(.32,EYE-.12,rise)+Math.sin(skid*Math.PI)*.045;
+ const roll=a<THROW49.air?lerp(.12,.76,air):.76*(1-hideEase41(.48,THROW49.end,a));
+ const pitch=a<THROW49.air?lerp(-.21,.38,air):lerp(.38,-.025,rise);
+ return {k,h,roll,pitch,rise}
+}
+function throwLanding49(){
+ if(AC){thud(.52,FOLEY||MG);rustle(true);actorPlay27('step',6,FOLEY||MG,.42,.72)}
+ haptic([95,45,55])
 }
 function rageBait46(t){
  operatorRoar28('see',t);
@@ -4076,13 +4115,15 @@ function rageBait46(t){
 function baitFallTick46(t,dt){
  const q=BAIT46.fall;if(!q)return false;
  if(RG.load||caught||ended||auto){baitReset46();return false}
- q.age=Math.min(.94,q.age+dt);const a=q.age,move=hideEase41(0,.30,a),down=hideEase41(0,.25,a),up=hideEase41(.43,.94,a);
- P.x=lerp(q.fromX,q.x,move);P.z=lerp(q.fromZ,q.z,move);q.h=lerp(lerp(.62,.35,down),EYE-.22,up);
- yaw=hideAngle41(q.ay,q.face,hideEase41(.05,.43,a));pitch=lerp(-.18,.12,down)-.12*up;relKeys();target=null;
- if(!q.roared&&a>=.28){q.roared=true;rageBait46(t)}
- if(a>=.94){
-  BAIT46.fall=null;BAIT46.after=t+4.5;setCrouch(false);crouchK=.25;relKeys();
-  // Just enough grace to gain a few steps while 13 recovers and pursues.
+ q.age=Math.min(THROW49.end,q.age+dt);const a=q.age,m=throwMotion49(a,q.length);
+ P.x=lerp(q.fromX,q.x,m.k);P.z=lerp(q.fromZ,q.z,m.k);q.h=m.h;q.roll=m.roll;q.rise=m.rise;
+ const turn=hideEase41(.42,1.13,a),look=hideAngle41(q.ay,q.cast,hideEase41(0,.24,a));
+ yaw=hideAngle41(look,q.face,turn);pitch=m.pitch;relKeys();target=null;
+ if(!q.landed&&a>=THROW49.air){q.landed=true;throwLanding49()}
+ if(!q.roared&&a>=.43){q.roared=true;rageBait46(t)}
+ if(a>=THROW49.end){
+  BAIT46.fall=null;BAIT46.after=t+4.5;setCrouch(false);crouchK=.16;relKeys();roll=0;
+  // A real chance to run after standing, not during the forced fall.
   EN.st='chase';EN.keyGrace=1.65;EN.lost=0;EN.last=[P.x,P.z];EN.repath=0;EN.path=[];EN.voiceT=t+2.25;
   EN.rushAfter=t+1.7;BAIT46.rageRushAt=t+1.65;EN.calm=0
  }
@@ -4094,13 +4135,13 @@ function baitPlayerTick46(t,dt){
  q.age=Math.min(.84,q.age+Math.max(0,dt));const k=hideEase41(.04,.73,q.age);
  P.x=lerp(q.fromX,q.x,k);P.z=lerp(q.fromZ,q.z,k);
  yaw=hideAngle41(q.ay,q.face,hideEase41(0,.34,q.age));pitch=lerp(q.ap,-.18,hideEase41(0,.28,q.age));
- q.h=lerp(q.eye,.62,hideEase41(.02,.34,q.age));relKeys();target=null;
+ q.h=lerp(lerp(q.eye,.62,hideEase41(.02,.34,q.age)),.89,hideEase41(.53,.84,q.age));relKeys();target=null;
  if(q.age>=.84){
   if(!BAIT46.mercyUsed){
    const end=baitThrowPlan46(q);BAIT46.mercyUsed=true;BAIT46.pull=null;
-   BAIT46.fall={...end,fromX:P.x,fromZ:P.z,ay:yaw,face:Math.atan2(-(EN.x-end.x),-(EN.z-end.z)),age:0,h:.62,roared:false};
-   EN.st='chase';EN.keyGrace=2.6;EN.path=[];EN.lost=0;EN.rush=EN.wind=0;EN.ep=0;
-   if(AC){thud(.36);rustle(true)}
+   BAIT46.fall={...end,fromX:P.x,fromZ:P.z,ay:yaw,cast:end.length>.1?Math.atan2(P.x-end.x,P.z-end.z):yaw,face:Math.atan2(-(EN.x-end.x),-(EN.z-end.z)),age:0,h:.89,roll:.12,rise:0,landed:false,roared:false};
+   EN.st='chase';EN.keyGrace=3.0;EN.path=[];EN.lost=0;EN.rush=EN.wind=0;EN.ep=0;
+   if(AC){rustle(true);thud(.18,FOLEY||MG)}
   }else{baitReset46();catchPlayer(t)}
  }
  return true
@@ -4108,9 +4149,11 @@ function baitPlayerTick46(t,dt){
 function baitPose46(){
  const f=BAIT46.fall;
  if(f){
-  const k=1-hideEase41(.08,.45,f.age),[s,e]=eArms[1];
-  s.rotation.x=lerp(s.rotation.x,-1.02,k);s.rotation.y=lerp(s.rotation.y,f.side*.54,k);s.rotation.z=lerp(s.rotation.z,.20,k);
-  e.rotation.x=lerp(e.rotation.x,-.23,k);ent.rotation.x=lerp(ent.rotation.x,.31,k);
+  const k=1-hideEase41(.11,.46,f.age),[s,e]=eArms[1],flick=hideEase41(0,.09,f.age);
+  s.rotation.x=lerp(s.rotation.x,-.68-.63*flick,k);s.rotation.y=lerp(s.rotation.y,-f.side*(.25+.67*flick),k);s.rotation.z=lerp(s.rotation.z,.19+.24*flick,k);
+  e.rotation.x=lerp(e.rotation.x,-.76+.64*flick,k);ent.rotation.x=lerp(ent.rotation.x,.31+.16*flick,k);
+  ent.rotation.z=lerp(ent.rotation.z,-f.side*.21*flick,k);
+  for(const c of operatorRig.claws)c.o.rotation.x=lerp(c.o.rotation.x,c.base+(1-flick)*.55,k);
   return
  }
  const w=BAIT46.warn,p=BAIT46.pull,q=w||p;if(!q)return;
@@ -4416,7 +4459,7 @@ function updateEntity(t,dt){
   {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.04:.16)+gait.drive*.115+gait.accel*.006+impact*.09+gait.wind*.035+gait.burst*.048+stumP*.2+eK*(.38+sob*.03)+ .07+EN.duckK*.26-.13*gait.cry.recoil+.105*gait.cry.lean+.11*gait.grab;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
   if(!stut&&!caught){EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev,k=1-Math.exp(-adt*(i===0?(chG?18:12):i%2?(chG?15:10):(chG?11:7)));r.x=o[i*3]+(r.x-o[i*3])*k;r.y=o[i*3+1]+(r.y-o[i*3+1])*k;r.z=o[i*3+2]+(r.z-o[i*3+2])*k})}
   crawlPose43();baitPose46();operatorFeet(t,dt,moved);operatorClawClear28();operatorCables()}
- if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);eStepSound(EN.stepPh);
+ if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);if(!CRAWL43.event)eStepSound(EN.stepPh);
   if(hidden&&d<7){
    const side=(EN.x-P.x)*Math.cos(yaw)-(EN.z-P.z)*Math.sin(yaw);
    footfallCaption39(t,d,side)
@@ -6062,6 +6105,7 @@ words16['천이 바스락거린다']=['Fabric rustles','布がこすれる'];
 words16['빠르게 스치는 발소리']=['Footsteps dart past','素早く通り過ぎる足音'];
 words16['쇠가 긁히는 소리']=['Metal scraping','金属がこすれる音'];
 words16['무거운 발소리']=['Heavy footsteps','重い足音'];
+words16['거칠게 돌진하는 발소리']=['Pounding charging footsteps','荒々しく突進する足音'];
 words16['물 밟는 발소리']=['Footsteps in water','水を踏む足音'];
 words16['중압감 음악']=['Dread score','緊張感のある音楽'];words16['숨이 차오른다']=['Out of breath','息が上がった'];words16['숨을 고르는 중']=['Catching breath','息を整えている'];words16['발걸음이 가까워진다']=['Footsteps are approaching','足音が近づく'];
 words16['방독면의 거친 숨소리']=['Ragged respirator breathing','防毒マスクの荒い息'];
@@ -8607,11 +8651,11 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
  crouchK=lerp(crouchK,crouch?1:0,Math.min(1,dt*7));eyeH=BAIT46.fall?BAIT46.fall.h:BAIT46.pull?BAIT46.pull.h??.72:HIDE41?HIDE41.eye:hidden?.desk ? .56 : EYE-crouchK*.62;{const fyT=floorAt(P.x,P.z);camFY=Math.abs(fyT-camFY)>1.2?fyT:camFY+(fyT-camFY)*Math.min(1,dt*14)}
  const motion16=ux16.shake/100,bobA=motion16*lerp(.029,.043,clamp((spd-2.1)/1.8,0,1))*(1-crouchK*.45),idle=motion16*Math.sin(t*1.6)*.006*(1+exert*2);let shk=0;if(EN.st!=='off'){const ed=Math.hypot(P.x-EN.x,P.z-EN.z);shk=EN.st==='chase'?clamp(1-ed/12,0,1)*.012:0}
  if(caught){capturePose36(t,dt);shk=0}
- shk*=motion16;cam.position.set(P.x+Math.cos(bob*.5)*bobA*.45+(Math.random()-.5)*shk,camFY+eyeH+Math.sin(bob)*bobA+idle+(Math.random()-.5)*shk,P.z);const hh=motion16*(.0016+exert*.003)*(state==='play'?1:.4),hx=(Math.sin(t*1.13)+Math.sin(t*2.71+1.3)*.55+Math.sin(t*5.3+.4)*.18)*hh,hy=(Math.sin(t*.91+2)+Math.sin(t*2.23)*.5+Math.sin(t*4.7+1)*.2)*hh;cam.rotation.set(pitch+Math.sin(bob)*bobA*.05+hx,yaw+hy,roll*motion16+Math.cos(bob*.5)*bobA*.1+hx*.4);if(HIDE41){cam.rotation.z+=(HIDE41.h.desk?.035:.024)*HIDE41.lean*motion16*(HIDE41.out?-1:1)}if(BAIT46.fall)cam.rotation.z+=BAIT46.fall.side*.16*(ux16.shake/100)*Math.sin(Math.PI*BAIT46.fall.age/.94);if(BAIT46.pull)cam.rotation.z+=.085*(ux16.shake/100)*Math.sin(Math.PI*BAIT46.pull.age/.84);if(caught)ctCam(t,dt);else crawlCamera43(t);crawlDustTick43(dt);
+ shk*=motion16;cam.position.set(P.x+Math.cos(bob*.5)*bobA*.45+(Math.random()-.5)*shk,camFY+eyeH+Math.sin(bob)*bobA+idle+(Math.random()-.5)*shk,P.z);const hh=motion16*(.0016+exert*.003)*(state==='play'?1:.4),hx=(Math.sin(t*1.13)+Math.sin(t*2.71+1.3)*.55+Math.sin(t*5.3+.4)*.18)*hh,hy=(Math.sin(t*.91+2)+Math.sin(t*2.23)*.5+Math.sin(t*4.7+1)*.2)*hh;cam.rotation.set(pitch+Math.sin(bob)*bobA*.05+hx,yaw+hy,roll*motion16+Math.cos(bob*.5)*bobA*.1+hx*.4);if(HIDE41){cam.rotation.z+=(HIDE41.h.desk?.035:.024)*HIDE41.lean*motion16*(HIDE41.out?-1:1)}if(BAIT46.fall)cam.rotation.z+=BAIT46.fall.side*BAIT46.fall.roll*motion16;if(BAIT46.pull)cam.rotation.z+=.085*(ux16.shake/100)*Math.sin(Math.PI*BAIT46.pull.age/.84);if(caught)ctCam(t,dt);else crawlCamera43(t);crawlDustTick43(dt);
  if(AC){const L=AC.listener,fx2=-Math.sin(yaw),fz2=-Math.cos(yaw);if(L.positionX){L.positionX.value=P.x;L.positionY.value=camFY+eyeH;L.positionZ.value=P.z;L.forwardX.value=fx2;L.forwardY.value=0;L.forwardZ.value=fz2;L.upX.value=0;L.upY.value=1;L.upZ.value=0}else{L.setPosition(P.x,camFY+EYE,P.z);L.setOrientation(fx2,0,fz2,0,1,0)}}
  readThreatTick40(t);
  if(state==='play'&&!caught&&(!reading||enemyRunsWhileReading40()))updateEntity(t,dt);else operatorAudioSilent();dreadTick3(t,dt);if(ent.visible)eTwUpd();
- hand.position.set(vmHX()+Math.cos(bob*.5)*bobA*.25+swX*.3,-.3+Math.sin(bob)*bobA*.3+swY*.3,-.48);hand.visible=state==='play'&&!(caught&&CT.s>0);vmTick(dt);if(BAIT46.fall||BAIT46.pull){hand.position.y-=.23;hand.rotation.z+=.22;hand.rotation.x-=.35}if(HIDE41){const v=HIDE41.lean||0;hand.position.y-=.15*v;hand.position.z+=.08*v;hand.rotation.x-=.34*v;hand.rotation.z+=.14*v*(HIDE41.out?-1:1)}if(caught){const g=captureEase36(.11,.60,t-caughtT);hand.position.x+=.16*g;hand.position.y-=.24*g;hand.rotation.z+=.36*g;bookVM.visible=false}lensMat.color.setScalar(.15+.85*torchLv);
+ hand.position.set(vmHX()+Math.cos(bob*.5)*bobA*.25+swX*.3,-.3+Math.sin(bob)*bobA*.3+swY*.3,-.48);hand.visible=state==='play'&&!(caught&&CT.s>0);vmTick(dt);if(BAIT46.fall||BAIT46.pull){const f=BAIT46.fall,k=f?1-f.rise:1;hand.position.y-=.23*k;hand.rotation.z+=(f?f.side*.68:.22)*k;hand.rotation.x-=(f?.55:.35)*k;if(f){hand.position.x+=f.side*.19*k;hand.position.z+=.13*k}}if(HIDE41){const v=HIDE41.lean||0;hand.position.y-=.15*v;hand.position.z+=.08*v;hand.rotation.x-=.34*v;hand.rotation.z+=.14*v*(HIDE41.out?-1:1)}if(caught){const g=captureEase36(.11,.60,t-caughtT);hand.position.x+=.16*g;hand.position.y-=.24*g;hand.rotation.z+=.36*g;bookVM.visible=false}lensMat.color.setScalar(.15+.85*torchLv);
  // 대상
  if(state==='play'&&!reading&&!auto&&!caught){target=findTarget();const pr=$('prompt');if(target){const hint16=(touch?'':'E · ')+(target.hide?(hidden?hidden.name+'에서 나가기'+(torchOn?' · 손전등 빛이 샌다':''):target.name+'에 숨기'):target.console?'노심 콘솔에 접속':target.lock?(target.kpName||'출입문 키패드')+' 누르기':target.use?vb(target):target.name+(target.photo?' 보기':' 읽기'));if(pr.dataset?.hint16!==hint16){pr.textContent=tr16(hint16);if(pr.dataset)pr.dataset.hint16=hint16}pr.style.display='block';if(touch){$('ab').style.display='block';const act16=target.hide?(hidden?'나가기':'숨기'):target.console?'접속':target.use?(target.ab||'사용'):target.lock?'누르기':'읽기';if($('ab').textContent!==tr16(act16))$('ab').textContent=tr16(act16)}}else{pr.style.display='none';if(touch)$('ab').style.display=reading?'block':'none'}}
  if(touch&&reading)$('ab').style.display='block',$('ab').textContent='닫기';

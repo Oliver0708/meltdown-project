@@ -121,6 +121,28 @@ const pixels=cg.getImageData(0,0,w,h).data;
 for(let i=0;i<pixels.length;i+=4)assert(pixels[i]===pixels[i+1]&&pixels[i]===pixels[i+2]);
 const vals=[];for(let x=w/2;x<w;x++)vals.push(pixels[(Math.floor(h/2)*w+x)*4]);
 assert(vals.every((v,i)=>i===0||v<=vals[i-1]+1));assert(vals[0]>245&&vals.at(-1)<5);
+// A working tube in the research wing must illuminate actual surfaces in the
+// finite renderer light pool; the source stays off the render layer.
+{
+ const saved={x:P.x,z:P.z,cam:cam.position.clone(),yaw,rg:RG.cur,blackT,torchOn,torchLv};
+ const lamp=WING.tB.l;
+ P.x=44;P.z=28;cam.position.set(P.x,1.6,P.z);yaw=0;regSet('lab',true);scene.updateMatrixWorld(true);
+ lpPick(true);lpCopy(0);
+ const pool=LP.P.find(q=>q.s===lamp);
+ assert(pool&&pool.l.layers.test(cam.layers)&&!lamp.layers.test(cam.layers),'working wing fixture has a rendered light');
+ assert(pool.l.intensity>2.5*(2.4*1.3)&&pool.l.distance>8);
+ // Inverse-square irradiance at chest height beneath the actual fixture.
+ const d=Math.hypot(pool.l.position.y-1.45,1.4),falloff=(1-Math.min(1,(d/pool.l.distance)**4))**2;
+ const current=pool.l.intensity/(d*d)*falloff,previous=2.4*1.3/(d*d)*(1-Math.min(1,(d/8)**4))**2;
+ assert(current/previous>2.7);
+ const priorLamp=lamp.intensity;lamp.intensity=0;lpCopy(.2);assert.equal(pool.l.intensity,0,'unpowered tube stays dark');lamp.intensity=priorLamp;
+ blackT=0;air14.update(0,10);assert(ceiling14.intensity>.35&&ceiling14.groundColor.g>.03);
+ blackT=1;air14.update(0,10);assert(Math.abs(ceiling14.intensity-.25)<.01&&ceiling14.groundColor.g<.01);
+ // Light budget must not be increased to make the silhouette visible.
+ assert(LP.n<=gfx.lights&&VPOOL.length===(touch?3:4));
+ console.log('PASS enhanced working fixture pool irradiance', (current/previous).toFixed(2)+'x', 'blackout and unchanged light budgets');
+ P.x=saved.x;P.z=saved.z;cam.position.copy(saved.cam);yaw=saved.yaw;blackT=saved.blackT;torchOn=saved.torchOn;torchLv=saved.torchLv;regSet(saved.rg,true);air14.update(0,10);
+}
 console.log('PASS clean flashlight projection, no foreground particles, single RGB sample and regional fog');
 assert(!grain.material.fragmentShader.includes('c.rgb+=(h')&&!GRAIN0.includes('c.rgb+=(h'))
 torchOn=false;autoExpo(.1);assert.equal(grain.uniforms.uGain.value,0)

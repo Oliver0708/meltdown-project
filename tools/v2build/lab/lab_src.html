@@ -981,8 +981,10 @@ M.pipe=SURFACE.pipe;
   for(const k in f0){quads(f0[k],0,1,SURFACE.floor(k,fm));quads(f0[k],H,0,cm)}for(const k in f1){quads(f1[k],LV,1,SURFACE.floor(k,lm));quads(f1[k],LV+LH,0,cm)}}}
 
 // ───────── 조명 (형광등 + 비상등 + 노심)
+// Working fluorescent banks should illuminate the body, not just their own white glass.
+const fixturePower35=(n,def)=>2.0+3.3*(n||def);
 const lights=[];
-function tube(x,z,col,int,dist){const m=M.tube.clone();const t=box(1.4,.06,.16,x,H-.05,z,m);const l=new T.PointLight(col||0xcfeedd,(int||5)*1.3,dist||9,2);l.position.set(x,H-.35,z);scene.add(l);const o={l,m,base:(int||5)*1.3,on:1,flick:false,t};lights.push(o);return o}
+function tube(x,z,col,int,dist){const m=M.tube.clone();const t=box(1.4,.06,.16,x,H-.05,z,m);const power=fixturePower35(int,5),l=new T.PointLight(col||0xcfeedd,power,(dist||9)*1.12,2);l.position.set(x,H-.35,z);l.userData.fixture35=1;scene.add(l);const o={l,m,base:power,on:1,flick:false,t};lights.push(o);return o}
 tube(17.5,44);const flick=tube(17.5,36.5);flick.flick=true;const junction=tube(17.5,26,0xbfe6d0,4);
 const corrT=tube(17.5,16.5,0xcfeedd,4);tube(9,6,0xbfe6d0,3);tube(26,6,0xbfe6d0,3);
 const deskLampA=new T.PointLight(0xd9e8c8,2.2,6,2);deskLampA.position.set(5,1.6,34.2);scene.add(deskLampA);
@@ -1648,7 +1650,7 @@ function vtube(x,y,z,col,int,o){
   const part=new T.Mesh(geo,mat);part.userData.noCol=1;
   part.position.set(x,y,z);part.rotation.set(0,o.ry||0,o.rz||0,'YXZ');scene.add(part)
  }
-const v={x,y:y-.35,z,col:new T.Color(col||0xcfeedd),base:(int||4)*1.3,dist:o.dist||9,flick:!!o.flick,dead:!!o.dead,m,on:o.dead?0:1,d:99};VL.push(v);if(v.dead)m.color.setScalar(.06);return v}
+const v={x,y:y-.35,z,col:new T.Color(col||0xcfeedd),base:fixturePower35(int,4),dist:(o.dist||9)*1.12,flick:!!o.flick,dead:!!o.dead,m,on:o.dead?0:1,d:99};VL.push(v);if(v.dead)m.color.setScalar(.06);return v}
 // 네 개의 광원을 재사용한다. 가려진 등은 우선순위와 간접광을 낮춘다.
 function lightPath(x,z,u,v){
  const n=Math.ceil(Math.hypot(u-x,v-z)/.45);
@@ -1665,7 +1667,7 @@ function vlTick(t,dt){const cy=cam.position.y,act=EN.st!=='off'&&EN.st!=='vanish
   v.on=lerp(v.on,on,1-Math.exp(-dt*26));v.m.color.copy(v.tint).multiplyScalar(.1+.88*v.on)}
  vlT-=dt;if(vlT<=0){vlT=.2;for(const v of VL)if(!v.dead){
    v.d=Math.hypot(v.x-P.x,v.z-P.z,(v.y-cy)*1.5);
-   if(v.d<26){v.path=lightPath(P.x,P.z,v.x,v.z);if(v.path<1)v.d+=6}
+   if(v.d<26){v.path=lightPath(P.x,P.z,v.x,v.z);if(v.path<1)v.d+=9}
   }const near=VL.filter(v=>!v.dead&&v.d<26).sort((a,b)=>a.d-b.d).slice(0,VPOOL.length);
   VPOOL.forEach(l=>{if(l.v&&!near.includes(l.v))l.v=null});
   near.forEach(v=>{if(!VPOOL.some(l=>l.v===v)){const l=VPOOL.find(q=>!q.v);if(l){l.v=v;l.fade=0;l.position.set(v.x,v.y,v.z);l.color.copy(v.col);l.distance=v.dist}}})}
@@ -2245,12 +2247,14 @@ function shaderFallback(){shaderBad=2;edgeAA.enabled=false;grain.material.fragme
 let useComp=true;
 // 자동 노출: 주변이 얼마나 밝은지 어림해서 노출을 천천히 맞춘다. 손전등을 끄면 몇 초에 걸쳐 어둠 속 형체가 떠오르고, 다시 켜면 잠깐 눈이 부시다. 필름 입자는 노출과 분리하고 어둠과 은신 중에는 끈다
 const EXP={L:1,e:1,ls:null};
-function autoExpo(dt){if(!EXP.ls){EXP.ls=[];scene.traverse(o=>{if((o.isPointLight||o.isSpotLight)&&o!==torch&&o!==torchFill&&!o.userData.lp)EXP.ls.push(o)})}
+function autoExpo(dt){if(!EXP.ls){EXP.ls=[];scene.traverse(o=>{if((o.isPointLight||o.isSpotLight)&&o!==torch&&o!==torchFill)EXP.ls.push(o)})}
  let L=torchOn?.25+torchLv*.4:0;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;
- for(const o of EXP.ls){if(!o.visible||o.intensity<=0)continue;const w=o.matrixWorld.elements,dx=w[12]-cx,dy=w[13]-cy,dz=w[14]-cz,d2=dx*dx+dy*dy+dz*dz;if(d2<260)L+=o.intensity*.045/(1+d2*.6)}
- EXP.L=L;const tg=clamp(Math.pow(1.1/(L+.08),.45),.72,hidden?1.25:torchOn?1.72:1.46);EXP.e+=(tg-EXP.e)*Math.min(1,dt*(tg>EXP.e?.4:2.8));
+ for(const o of EXP.ls){if(!o.visible||o.intensity<=0||!o.layers.test(cam.layers))continue;
+  let p=o.parent,vis=true;while(p&&p!==scene){if(!p.visible){vis=false;break}p=p.parent}if(!vis)continue;
+  const w=o.matrixWorld.elements,dx=w[12]-cx,dy=w[13]-cy,dz=w[14]-cz,d2=dx*dx+dy*dy+dz*dz;if(d2<260)L+=o.intensity*.032/(1+d2*.6)}
+ EXP.L=L;const tg=clamp(Math.pow(1.1/(L+.08),.45),.72,hidden?1.25:torchOn?1.72:blackT>0?1.46:1.60);EXP.e+=(tg-EXP.e)*Math.min(1,dt*(tg>EXP.e?.4:2.8));
  const darkRoom=typeof RG!=='undefined'&&RG.cur&&RG.cur!=='top';
- R.toneMappingExposure=(darkRoom?1.14:1.22)*Math.min(EXP.e,darkRoom?1.54-.24*(1-torchLv):1.46+.26*(1-torchLv));
+ R.toneMappingExposure=(darkRoom?1.14:1.22)*Math.min(EXP.e,darkRoom?(blackT>0?1.54-.24*(1-torchLv):1.54+.06*(1-torchLv)):1.46+.26*(1-torchLv));
  bloom.strength=lerp(bloom.strength,hidden?.055:.1+.32*torchLv,Math.min(1,dt*8));
  grain.uniforms.uGain.value=gfx.grain&&torchOn&&!hidden?.012*torchLv:0}
 let renderSizeKey='';
@@ -2288,12 +2292,16 @@ const air14=(()=>{
   b3:[0x727e9c,0x05050d,.023],e7:[0x5d9a87,0x020b08,.015]
  };
  for(const v of Object.values(profiles)){v[0]=new T.Color(v[0]);v[1]=new T.Color(v[1])}
- const groundTints={top:0x141710,maze:0x10180c,lab:0x0a1410,e5:0x071820,e6:0x1b1008,b2:0x19170d,b3:0x080f1b,e7:0x071a14};
+ const groundTints={top:0x252b24,maze:0x2b3626,lab:0x283b31,e5:0x233844,e6:0x3d3021,b2:0x383529,b3:0x252d40,e7:0x253c34};
+ const blackoutGround={top:0x141710,maze:0x10180c,lab:0x0a1410,e5:0x071820,e6:0x1b1008,b2:0x19170d,b3:0x080f1b,e7:0x071a14};
+ for(const k of Object.keys(blackoutGround))blackoutGround[k]=new T.Color(blackoutGround[k]);
  for(const k of Object.keys(groundTints))groundTints[k]=new T.Color(groundTints[k]);
  function update(t,dt){
   const [sky,fog,density]=profiles[RG.cur]||profiles.top,k=1-Math.exp(-dt*1.8);
-  const ambient=({top:.42,maze:.21,lab:.25,e5:.22,e6:.24,b2:.21,b3:.19,e7:.24})[RG.cur]??.30;ceiling14.intensity+=(ambient-ceiling14.intensity)*k;
-  ceiling14.color.lerp(sky,k);ceiling14.groundColor.lerp(groundTints[RG.cur]||groundTints.top,k);scene.fog.color.lerp(fog,k);scene.fog.density+=(density-scene.fog.density)*k;
+  const powerOut=blackT>0;
+  const ambient=(powerOut?{top:.42,maze:.21,lab:.25,e5:.22,e6:.24,b2:.21,b3:.19,e7:.24}:{top:.46,maze:.32,lab:.37,e5:.33,e6:.35,b2:.32,b3:.30,e7:.35})[RG.cur]??.30;ceiling14.intensity+=(ambient-ceiling14.intensity)*k;
+  const ground=powerOut?blackoutGround:groundTints;
+  ceiling14.color.lerp(sky,k);ceiling14.groundColor.lerp(ground[RG.cur]||ground.top,k);scene.fog.color.lerp(fog,k);scene.fog.density+=(density-scene.fog.density)*k;
  }
  return {update,profiles}
 })();
@@ -6902,7 +6910,10 @@ const FC={on:false,L:[]};
 function lpVis(o){let p=o;while(p&&p!==scene){if(!p.visible)return false;p=p.parent}return o.intensity>0}
 function lpPick(now){const cp=cam.position,fx=-Math.sin(yaw),fz=-Math.cos(yaw),V=new T.Vector3();
  const c=[];for(const s of LP.src){if(!s.userData.lpSrc||!lpVis(s))continue;s.getWorldPosition(V);const dx=V.x-cp.x,dz=V.z-cp.z,d=Math.hypot(dx,V.y-cp.y,dz),r=s.distance||30;if(d>r+26)continue;
-  let sc=d-r*.6;if(d>r*.5&&(dx*fx+dz*fz)/(Math.hypot(dx,dz)||1)<-.2)sc+=2.5;if(LP.P.some(q=>q.s===s))sc-=.75;c.push([sc,s])}
+  let sc=d-r*.6;
+  if(d>r*.5&&(dx*fx+dz*fz)/(Math.hypot(dx,dz)||1)<-.2)sc+=3.5;
+  if(s.userData.fixture35&&d<27&&lightPath(cp.x,cp.z,V.x,V.z)<1)sc+=8;
+  if(LP.P.some(q=>q.s===s))sc-=.75;c.push([sc,s])}
  c.sort((a,b)=>a[0]-b[0]);const want=c.slice(0,LP.n).map(q=>q[1]);
  LP.P.forEach((q,i)=>{q.w=i<LP.n&&q.s&&want.includes(q.s)});
  want.forEach(s=>{if(LP.P.some(q=>q.s===s))return;const q=LP.P.find((q,i)=>i<LP.n&&!q.w&&(!q.s||q.f<=0))||(now&&LP.P.find((q,i)=>i<LP.n&&!q.w));if(q){q.s=s;q.w=true;q.f=now?1:0}});

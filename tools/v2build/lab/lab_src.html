@@ -1129,7 +1129,7 @@ function winTex(rows,lit,col){
 const exteriorStart=scene.children.length;const city=[],roof51=[];
 function blocks(n,hmin,hmax,rows,lit,col,isSpire){const tex=winTex(rows,lit,col);const mat=new T.MeshBasicMaterial({map:tex,color:0xffffff});const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat,n),o=new T.Object3D();
  for(let i=0;i<n;i++){const side=i%2?1:-1;let x,z;{const a=rnd(),b=rnd();if(i%3===2){x=41.25+(a-.5)*200;z=LZ+32+b*90}else{x=side<0?-16-a*80:152+a*70;z=LZ-65+b*130}}
-  const h=hmin+rnd()*(hmax-hmin),w=isSpire?7+rnd()*3:5+rnd()*8,depth=w*(.7+rnd()*.6),base=-4+LV;
+  const h=hmin+rnd()*(hmax-hmin),w=isSpire?7+rnd()*3:5+rnd()*8,depth=w*(.63+rnd()*.8),base=-4+LV;
   o.position.set(x,h/2+base,z);o.scale.set(w,h,depth);o.updateMatrix();im.setMatrixAt(i,o.matrix);
   const variation=.74+.26*(.5+.5*Math.sin(i*12.417+rows*.7));im.setColorAt(i,new T.Color(variation,variation*.97,variation*.94));
   roof51.push([x,base+h+.14,z,w*1.03,.28,depth*1.03]);
@@ -1146,8 +1146,30 @@ const winLight=[];[[23.9,LZ],[58.6,LZ]].forEach(p=>{const l=new T.PointLight(0x9
 // ───────── 비 오는 밤 (본편 타이틀 도시와 같은 날씨): 유리에 흐르는 빗물, 창밖 빗줄기, 냉각탑 김, 낮은 구름에 번진 불빛, 먼 번개
 const WX={L:0,next:18+Math.random()*20,glass:[],rain:null,steam:[],sky:[],th:[],snd:null};
 {let ws=777;const rr=()=>{ws=(ws*16807)%2147483647;return ws/2147483647};
- const skyT=ctex(64,256,(g,w,h)=>{const gr=g.createLinearGradient(0,h,0,0);gr.addColorStop(0,'rgba(61,68,73,.32)');gr.addColorStop(.28,'rgba(39,50,55,.25)');gr.addColorStop(.65,'rgba(12,20,25,.18)');gr.addColorStop(1,'rgba(3,9,14,.08)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
- [-1,1,0].forEach(sd=>{const m=new T.MeshBasicMaterial({map:skyT,transparent:true,depthWrite:false,fog:false,color:0x7f8f86});const o=new T.Mesh(new T.PlaneGeometry(320,90),m);o.position.set(sd<0?-110:sd>0?190:41.25,30+LV,sd?LZ:LZ+190);o.rotation.y=sd<0?Math.PI/2:sd>0?-Math.PI/2:Math.PI;o.userData.noCol=1;scene.add(o);WX.sky.push(m)});
+ // Continuous rainy night panorama. The old three translucent rectangles
+ // visibly ended halfway across the window. A far sky sphere has no edges.
+ const skyT=ctex(512,256,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#081115');gr.addColorStop(.35,'#122027');gr.addColorStop(.51,'#263338');gr.addColorStop(.62,'#1a2528');gr.addColorStop(1,'#090f11');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
+   const u=x/w,v=y/h,a=fbm(Math.cos(u*Math.PI*2)*2.8+v*2+8,Math.sin(u*Math.PI*2)*2.8+v*4+12,4)*.65+fbm(Math.cos(u*Math.PI*2)*8+v*5+9,Math.sin(u*Math.PI*2)*8+v*9+20,3)*.35;
+   const band=Math.exp(-(((v-.43)/.23)**2)),v0=Math.max(0,(a-.43)*.65)*band;
+   g.fillStyle='rgba(51,59,65,'+(v0*.35)+')';g.fillRect(x,y,2,2)
+  }
+ });
+ const skyM=new T.MeshBasicMaterial({map:skyT,side:T.BackSide,depthWrite:false,fog:false,color:0x7f8f86});
+ const sky=new T.Mesh(new T.SphereGeometry(280,32,16),skyM);sky.position.set(41.25,LV+6,LZ+10);sky.renderOrder=-1000;sky.frustumCulled=false;sky.userData.noCol=1;sky.name='continuousNight58';scene.add(sky);WX.sky.push(skyM);
+ // The façade bases meet a continuous wet road network instead of floating
+ // above a flat green void. It is outside the playable map and non-colliding.
+ const asphalt=ctex(512,512,(g,w,h)=>{
+  g.fillStyle='#151a1b';g.fillRect(0,0,w,h);
+  pix(g,w,h,(u,v,c)=>{const n=.84+.23*fbm(u*45,v*45,3);c[0]*=n;c[1]*=n;c[2]*=n});
+  for(let i=0;i<3;i++){
+   const k=i*170+20;g.fillStyle='#080e10';g.fillRect(k,0,24,h);g.fillRect(0,k,w,24);
+   g.fillStyle='#292e2d';g.fillRect(k-2,0,2,h);g.fillRect(k+24,0,2,h);g.fillRect(0,k-2,w,2);g.fillRect(0,k+24,w,2);
+   g.strokeStyle='rgba(102,106,92,.18)';g.lineWidth=1;g.setLineDash([5,9]);g.beginPath();g.moveTo(k+12,0);g.lineTo(k+12,h);g.moveTo(0,k+12);g.lineTo(w,k+12);g.stroke()
+  }
+ },true);asphalt.repeat.set(5,5);
+ const outsideFloor=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshBasicMaterial({map:asphalt,color:0x7f8d8c}));outsideFloor.rotation.x=-Math.PI/2;outsideFloor.position.set(41.25,LV-4.04,LZ+4);outsideFloor.userData.noCol=1;outsideFloor.name='cityGround58';scene.add(outsideFloor);
  // 창문 자리: 지도에서 W 칸을 찾아 유리 안쪽에 빗물 막을 붙인다
  // Thin, nearly clear glass with a cool edge reflection, non-uniform
  // millimetre-scale droplets and narrow gravity-driven rivulets. No
@@ -1162,8 +1184,8 @@ const WX={L:0,next:18+Math.random()*20,glass:[],rain:null,steam:[],sky:[],th:[],
    vec2 s=uv*vec2(76.,48.);vec2 id=floor(s),f=fract(s)-.5;float r=h(id+pane);
    vec2 off=vec2(h(id+pane+1.7)-.5,h(id+pane+3.1)-.5)*.62;
    vec2 d=(f-off)*vec2(1.22,.92);
-   float size=.07+.105*h(id+pane+7.);float drop=(1.-smoothstep(size*.62,size,length(d)))*step(.62,r);
-   float rim=(1.-smoothstep(size*.15,size*.45,abs(length(d)-size*.76)))*step(.62,r)*smoothstep(-.01,.12,-d.y);
+   float cluster=h(floor(id/vec2(6.,5.))+pane);float gateDrop=step(.70+.18*cluster,r);float size=.055+.098*h(id+pane+7.);float drop=(1.-smoothstep(size*.62,size,length(d)))*gateDrop;
+   float rim=(1.-smoothstep(size*.15,size*.45,abs(length(d)-size*.76)))*gateDrop*smoothstep(-.01,.12,-d.y);
    float streak=0.;float head=0.;
    for(int k=0;k<2;k++){
     float cols=k==0?43.:67.;float X=uv.x*cols;float cid=floor(X);
@@ -1178,7 +1200,7 @@ const WX={L:0,next:18+Math.random()*20,glass:[],rain:null,steam:[],sky:[],th:[],
    float fres=pow(1.-abs(dot(normalize(vV),normalize(vN))),3.);
    float edge=pow(1.-min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y))*2.,7.);
    float damp=.5+.5*sin(uv.x*46.+sin(uv.y*3.)*2.+pane);
-   float a=clamp(.014+.047*fres+.036*edge*damp+.11*drop+.20*rim+.055*streak+.15*head+uL*.13,0.,.42);
+   float a=clamp(.012+.038*fres+.033*edge*damp+.067*drop+.13*rim+.067*streak+.10*head+uL*.11,0.,.33);
    vec3 c=uC*(.28+.22*fres+.18*drop+.46*rim+.12*streak+.27*head)+vec3(.44,.53,.59)*uL*.45;
    gl_FragColor=vec4(c,a);
   }`});
@@ -2360,6 +2382,7 @@ const lockItem={id:'L',lock:true,name:'출입문 키패드'};
 function doorTick(t,dt){const act=EN.st!=='off'&&EN.st!=='vanish'&&EN.st!=='hang';
  if(!LOCK.unlocked&&act&&EN.z<19.5*S&&Math.hypot(EN.x-7*S,EN.z-19.5*S)<4.2){if(!LOCK.ent){LOCK.ent=1;thud(.4)}LOCK.entT=t+2.2}
  const pIn=Math.abs(P.x-7*S)<1.6&&Math.abs(P.z-19.5*S)<.75;
+ if(LOCK.pending58){if(NAV)obSet(DOB,true);return}
  const want=LOCK.unlocked||t<LOCK.entT||(pIn&&LOCK.open>.3);if(!want&&LOCK.ent&&LOCK.open>.98){LOCK.ent=0;thud(.3)}
  let rate=LOCK.unlocked?.55:2.6,jit=0,tilt=0;if(LOCK.unlocked&&LOCK.unT){const el=t-LOCK.unT;if(el<.62){rate=0;jit=Math.abs(Math.sin(el*70))*.018*(1-el/.62)}else{rate=.26*(.3+.7*Math.abs(Math.sin(el*2.4)))*(el<1.3?.55:1);if(LOCK.open<1)tilt=Math.sin(el*1.7)*.008}if(LOCK.open>=1&&!LOCK.endC){LOCK.endC=1}}
  LOCK.open=clamp(LOCK.open+(want?dt*rate:-dt*1.5),0,1);doorG.position.y=LOCK.open*2.95+jit;doorG.rotation.z=tilt;
@@ -2383,7 +2406,7 @@ function kpCheck(){kpBusy=false;if(!reading||!reading.lock||kpDone())return;cons
  if(KP===(mine?lockCode():L.code)){kpSnd('ok');if(mine)unlockDoor();else L.ok();return}
  if(mine)kpBad++;else L.bad++;kpBusy=true;kpDraw('bad');kpLed('bad');buzz();$('rx').textContent=mine?lockText():L.txt();
  kpBusy=false;KP='';closeRead();puzzleAlarm(true);bToast('인증 실패. 금속 발소리가 가까워진다')}
-function unlockDoor(){LOCK.unlocked=true;solvedSignal25();persist11();LOCK.unT=now();kpLed('ok');setTimeout(()=>doorCreak(7*S,19.5*S,4.4),600);lockItem.lamp.color.set(0x2bd65a);lockItem.glow.material.opacity=.18;lockItem.glow.children[0].visible=false;if(sbHas('kok')){thud(.3);doorShud(7*S,19.5*S)}else{thud(.5);blip(520)}codeUpd();$('goal').textContent='연구동 기록을 살피고 제어 홀 단말 찾기';
+function unlockDoor(){LOCK.unlocked=true;solvedSignal25();persist11();LOCK.unT=now();kpLed('ok');if(!gateBegin58())setTimeout(()=>doorCreak(7*S,19.5*S,4.4),600);lockItem.lamp.color.set(0x2bd65a);lockItem.glow.material.opacity=.18;lockItem.glow.children[0].visible=false;if(sbHas('kok')){thud(.3);doorShud(7*S,19.5*S)}else{thud(.5);blip(520)}codeUpd();$('goal').textContent='연구동 기록을 살피고 제어 홀 단말 찾기';
  kpDraw('ok');$('rt').textContent='연구동 출입문';$('rx').textContent=`키패드가 한 번 울리고, 철문이 천천히 올라간다.
 장화 자국은 문 안쪽으로 이어진다.`;setTimeout(()=>{if(reading===lockItem){$('kp').style.display='none';if(document.body.classList)document.body.classList.remove('kpo')}},900)}
 function useLock(){reading=lockItem;KP='';kpBusy=false;{const kb=$('khb');if(kb)kb.textContent='SEC-LOCK · B1 연구동';const ri=$('rimg');if(ri)ri.style.display='none'}$('rh').textContent=touch?'':'숫자 키로 입력 · ESC로 닫기';$('rt').textContent='연구동 출입문 · 키패드';$('rx').textContent=lockText();
@@ -2729,6 +2752,12 @@ function vmTick(dt){if(torchOn&&!TQ.pend&&TQ.tgt===0){TQ.tgt=1;TQ.k=1}
  hand.position.y-=.035*b}
 // ───────── 수습반원: 방호복과 방독면, 붉은 머리등. 빛과 소리를 따라 찾아다닌다
 const E13={dots:[],plate:null};const EN={duckK:0,lv:0,lvMin:0,relT:0,calm:0,men:0,peekT:0,behT:0,behDelay:0,pk:0,pkT:0,pkSeen:0,pkDoor:null,bT:0,bSeen:0,bOut:0,home:[0,0],jT:0,jF:0,jB:0,strI:-1,strK:0,bendI:-1,bendK:0,neckK:0,leanK:0,pAcc:0,pNext:.1,wait:0,hangI:0,wantRel:0,hangNear:0,stare:0,vanish:0,glim:0,glimRoll:1,stumNext:0,ep:0,epNext:0,epK:0,twT:0,twY:0,twZ:0,twX:0,hy:0,hz:0,hx:0,voiceT:0,x:0,z:0,ry:0,st:'off',path:[],tgt:null,last:null,lost:0,look:0,cool:0,ph:0,head:0,stepPh:0,repath:0,seen:false,lunge:0};
+const RUN58={walk:2.1,crouch:1.05,player:5.2,enemy:5.48,blind:4.55,burst:6.50,charge:6.50};
+const runRatio58=v=>clamp((v-RUN58.walk)/(RUN58.player-RUN58.walk),0,1);
+const runStepRate58=v=>lerp(3.45,3.04,clamp((v-3.2)/2.25,0,1));
+function pursuitSpeed58(lo,lost,phase){return (lo&&!lost?RUN58.enemy:RUN58.blind)*(.96+.10*Math.max(0,Math.sin(phase)))}
+function playerSpeed58(v,canRun,crouched,input,dt){const goal=canRun?RUN58.player:crouched?RUN58.crouch:RUN58.walk;
+ if(!input)v=Math.min(v,RUN58.walk);return lerp(v,goal,1-Math.exp(-dt*(goal>v?6.4:9.2)))}
 const ent=new T.Group();ent.rotation.order='YXZ';scene.add(ent);ent.visible=false;
 const eLegs=[],eArms=[],eFing=[];
 // 그것에게만 있는 부분(걸린 방호복, 가짜에는 없다)
@@ -3292,10 +3321,11 @@ function operatorMotion(t,dt,moved,still,chase,d,toP,lo){
  const walk=moved>0&&!still&&!caught;
  if(walk&&!r.wasMoving&&r.stride<.15){const phase=((EN.ph%Math.PI)+Math.PI)%Math.PI;if(phase<Math.PI*.36)EN.ph+=Math.PI*.36-phase}
  r.wasMoving=walk;
- const targetSpeed=walk?Math.min(5,moved/Math.max(.008,dt)):0,oldSpeed=r.speed||0;
+ const targetSpeed=walk?Math.min(RUN58.burst,moved/Math.max(.008,dt)):0,oldSpeed=r.speed||0;
  r.speed=oldSpeed+(targetSpeed-oldSpeed)*(1-Math.exp(-dt*(walk?10:8)));
  r.accel=(r.accel||0)+(clamp((r.speed-oldSpeed)/Math.max(.008,dt),-8,8)-(r.accel||0))*(1-Math.exp(-dt*8));
- r.drive=clamp(r.speed/3.05,0,1.5);
+ r.drive=clamp(r.speed/3.05,0,1)+.5*clamp((r.speed-3.05)/(RUN58.burst-3.05),0,1);
+ r.sprint=lerp(r.sprint||0,chase?clamp((r.speed-3.65)/1.68,0,1):0,1-Math.exp(-dt*10));
  const tight=typeof free==='function'&&[[-.36,0],[.36,0],[0,.30]].some(([x,z])=>!free(EN.x+Math.cos(EN.ry)*x+Math.sin(EN.ry)*z,EN.z-Math.sin(EN.ry)*x+Math.cos(EN.ry)*z));
  r.tuck=(r.tuck||0)+((tight?1:0)-(r.tuck||0))*(1-Math.exp(-dt*9));
  r.stride+=((walk?1:0)-r.stride)*(1-Math.exp(-dt*(walk?12:16)));
@@ -3414,7 +3444,9 @@ function footPose31(hip,knee,ankle,q){
  ankle.quaternion.copy(footLower31).invert().multiply(footQ31);
 }
 function operatorFeet(t,dt,moved){
- const r=operatorRig,rx=EN.x,rz=EN.z,rate=EN.st==='chase'?3.45:4.1,half=Math.PI/rate,lead=half*.49;
+ const r=operatorRig,rx=EN.x,rz=EN.z,rate=EN.st==='chase'?(EN.stepRate58||3.45):4.1,half=Math.PI/rate,lead=half*(.49-.055*(r.sprint||0));
+ const flightK=(r.sprint||0)*(1-(r.tuck||0))*(Math.abs(EN.x-72.5)>1.3||Math.min(Math.abs(EN.z-51.25),Math.abs(EN.z-58.75))>1.1?1:0);
+ const stanceEnd=Math.PI*(1-.14*flightK);
  const dx=rx-(r.footX??rx),dz=rz-(r.footZ??rz),distance=Math.hypot(dx,dz);
  const jump=distance>1.25||r.footAt!=null&&t-r.footAt>.45;
  const moving=moved>.0001&&r.stride>.015,dir=distance>.0001&&distance<1.25?Math.atan2(dx,dz):EN.ry;
@@ -3432,7 +3464,8 @@ function operatorFeet(t,dt,moved){
  }
  for(let i=0;i<2;i++){
   const q=r.feet31[i],side=(i?1:-1)*.151,baseX=cx+sx*side,baseZ=cz+sz*side,heading=EN.ry+(i?.09:-.10);
-  const phase=((EN.ph+i*Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),u=phase%Math.PI/Math.PI,air=moving&&phase>=Math.PI;
+  const phase=((EN.ph+i*Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),air=moving&&phase>=stanceEnd,
+   u=air?clamp((phase-stanceEnd)/(2*Math.PI-stanceEnd),0,1):clamp(phase/stanceEnd,0,1);
   if(air){
    const wantX=baseX+fx*(lead+half*(1-u)*travel),wantZ=baseZ+fz*(lead+half*(1-u)*travel);
    if(!q.air){q.startX=q.x;q.startZ=q.z;q.startYaw=q.yaw;q.startU=u;q.goalX=wantX;q.goalZ=wantZ;q.goalYaw=heading;q.pivot=0}
@@ -3440,7 +3473,7 @@ function operatorFeet(t,dt,moved){
    const f=easing(clamp((u-q.startU)/(1-q.startU||1),0,1));
    q.x=lerp(q.startX,q.goalX,f);q.z=lerp(q.startZ,q.goalZ,f);q.yaw=q.startYaw+angle(q.startYaw,q.goalYaw)*f;
    const lift=Math.sin(Math.PI*clamp((u-q.startU)/(1-q.startU||1),0,1));
-   q.lift=lift*lift*(i?.075+r.run*.12:.145+r.run*.13)*r.stride;
+   q.lift=lift*lift*(i?.075+r.run*.12+.09*flightK:.145+r.run*.13+.075*flightK)*r.stride;
   }else if(q.air){
    // Last swing sample is not necessarily u=1 at low framerates.
    // Touch down on the predicted target, and retain that exact contact.
@@ -3468,7 +3501,7 @@ function operatorFeet(t,dt,moved){
  // A large turn may require a corrective footprint before solving; this
  // exceptional adjustment is bounded and not part of the normal gait.
  const baseline=ent.position.y,nearStair=Math.abs(EN.x-72.5)<1.25&&Math.min(Math.abs(EN.z-51.25),Math.abs(EN.z-58.75))<1.1;
- const maxDrop=nearStair?.30:.18;
+ const maxDrop=nearStair?.30:.18+.065*flightK;
  for(let pass=0;pass<4;pass++){
   ent.updateMatrix();footInv31.copy(ent.matrix).invert();footUp31.set(0,1,0).transformDirection(footInv31);
   let excess=0;
@@ -4039,7 +4072,7 @@ function operatorStep31(a,t,dt,speed){
  if(moved>0){
   a.x=x;a.z=z;
   const yaw=Math.atan2(x-ax,z-az)-a.ry;
-  a.ry+=Math.atan2(Math.sin(yaw),Math.cos(yaw))*(1-Math.exp(-dt*(a.st==='chase'?5.8:3.8)));
+  a.ry+=Math.atan2(Math.sin(yaw),Math.cos(yaw))*(1-Math.exp(-dt*(a.st==='chase'?7.4:3.8)));
  }
  a.blocked31=moved<step*.22?(a.blocked31||0)+dt:Math.max(0,(a.blocked31||0)-dt*2);
  if(a.blocked31>.24&&t>=(a.nextRecover31||0)){
@@ -4203,8 +4236,8 @@ function crawlHit43(q,t){
 function crawlFoot49(q,x,z,moved){
  if(moved<=0)return;
  q.footTravel=(q.footTravel||0)+moved;
- if(q.footTravel<(q.footN?.72:.045))return;
- q.footTravel=0;q.footN=(q.footN||0)+1;
+ const stride=q.footN?1.0:.045;if(q.footTravel<stride)return;
+ q.footTravel-=stride;q.footN=(q.footN||0)+1;
  const metal=q.footN%2===0,k=clamp(1-q.near/4,0,1),side=metal?.15:-.15;
  const sx=x+Math.cos(q.heading)*side,sz=z-Math.sin(q.heading)*side;
  caption16('거칠게 돌진하는 발소리',sx,sz,3);
@@ -4238,7 +4271,7 @@ function crawlDrive43(t,dt){
  q.near=L;
  if(L<.065){crawlHit43(q,t);return 0}
  if(t-q.at>1.75){crawlClear43();EN.repath=0;return 0}
- const v=Math.min(L,dt*4.65),x=EN.x+dX/L*v,z=EN.z+dZ/L*v;
+ const v=Math.min(L,dt*RUN58.charge),x=EN.x+dX/L*v,z=EN.z+dZ/L*v;
  if(!free(x,z)||lowAt(x,z)||!clearSeg(EN.x,EN.z,x,z)||crossesLocker(EN.x,EN.z,x,z)){
   crawlClear43();EN.repath=0;return 0
  }
@@ -4633,8 +4666,14 @@ function updateEntity(t,dt){
   if(!(EN.keyGrace>0)&&lo&&EN.lv>=2&&(EN.st==='chase'||EN.st==='search')&&(hidden?hideSeen&&d<1.7:!lowAt(P.x,P.z)&&d<(EN.st==='chase'?1.12:.98)&&reachClear48(EN.x,EN.z,P.x,P.z))&&!RG.load){catchPlayer(t);return}}
  // 걷기: 멈췄다가 튀듯 움직이고, 가끔 비틀거리거나 멈춰 흐느낀다
  const still=EN.st==='stare'||EN.st==='vanish'||EN.st==='behind'||(EN.st==='peek'&&EN.pk);
- let spd=EN.st==='chase'?3.05:EN.st==='search'?(EN.sweep?.returning?2.8:1.75):1.1;
- spd*=EN.st==='chase'?(.89+.13*Math.max(0,Math.sin(EN.ph))):(.79+.28*Math.max(0,Math.sin(EN.ph+.46)));if(EN.stum>0)spd*=.45;
+ let spd=EN.st==='chase'?pursuitSpeed58(lo,EN.lost,EN.ph):EN.st==='search'?(EN.sweep?.returning?2.8:1.75):1.1;
+ if(EN.st!=='chase')spd*=.79+.28*Math.max(0,Math.sin(EN.ph+.46));
+ // The large body carries momentum and has to bank/brake at a sharp bend;
+ // a player who breaks sight still has the intended escape opportunity.
+ if(EN.st==='chase'&&EN.path.length&&!EN.rush){
+  const [tx,tz]=EN.path[0],a=Math.atan2(tx-EN.x,tz-EN.z)-EN.ry,turn=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));
+  spd*=lerp(1,.67,clamp((turn-.46)/1.45,0,1))
+ }if(EN.stum>0)spd*=.45;
  // 달리는 표적을 오래 볼 때 쇳소리와 함께 멎은 뒤 한 번 몰아친다.
  if(EN.st!=='chase'||EN.lost>0||EN.alarmT>0||EN.keyGrace>0||hidden){
   EN.wind=EN.rush=0
@@ -4647,7 +4686,7 @@ function updateEntity(t,dt){
  if(BAIT46.rageRushAt&&t>=BAIT46.rageRushAt){if(EN.st!=='chase'||hidden||!lo||t>BAIT46.rageRushAt+1.2)BAIT46.rageRushAt=0;else if(EN.keyGrace<=.05){EN.keyGrace=0;EN.rush=.96;EN.wind=0;EN.rushAfter=t+12;BAIT46.rageRushAt=0}}
  EN.jT-=dt;if(EN.jT<=0){const r=Math.random();EN.jT=.45+Math.random()*1.1;if(r<(EN.st==='chase'?.1:.35)){EN.jF=EN.st==='chase'?.06+Math.random()*.1:.16+Math.random()*.32;if(eDist()<9&&Math.random()<.22)eCrack()}else if(r<.62)EN.jB=.22+Math.random()*.22}
  if(EN.jF>0){EN.jF-=dt;spd*=EN.st==='chase'?.91:.78}else if(EN.jB>0){EN.jB-=dt;spd*=EN.st==='chase'?1.06:1.14}
- if(EN.rush>0){spd=EN.rush>.98?0:d>3?4.65:Math.min(spd,3.05);EN.rush=Math.max(0,EN.rush-dt)}
+ if(EN.rush>0){spd=EN.rush>.98?0:d>3?RUN58.burst:Math.min(spd,RUN58.enemy);EN.rush=Math.max(0,EN.rush-dt)}
  if(EN.st==='chase'||EN.st==='behind')EN.ep=0;if(EN.ep>0){EN.ep-=dt;spd=0}
  else if(!EN.watch&&!EN.sweep&&(EN.st==='patrol'||EN.st==='search')&&!caught&&t>EN.epNext){EN.ep=3+Math.random()*2.5;EN.epNext=t+14+Math.random()*14;EN.epK=Math.random();EN.voiceT=t+EN.ep+1;eSob()}
  if(EN.watch&&EN.st==='patrol')spd=EN.watch.stepping?1.42:0;
@@ -4665,7 +4704,7 @@ function updateEntity(t,dt){
  if(EN.st==='peek'&&EN.pk){let a=Math.atan2(dx,dz)-EN.ry;a=Math.atan2(Math.sin(a),Math.cos(a));EN.ry+=a*Math.min(1,dt*2)}
  if(moved>0&&EN.stum<=0&&t>EN.stumNext){EN.stum=.9;EN.stumNext=t+7+Math.random()*10;thud(.18,eStepP);if(eDist()<14&&Math.random()<.7)eCrack()}
  if(!caught&&EN.ep<=0&&(EN.st==='patrol'||EN.st==='search'||EN.st==='chase')&&t>EN.voiceT){EN.voiceT=t+(EN.st==='chase'?2.4+Math.random()*2.4:EN.st==='search'?5+Math.random()*5:8+Math.random()*10);const r=Math.random();if(EN.st==='chase')eGasp();else if(EN.st==='search'){r<.5?eSob():eGasp()}else{r<.55?eSob():eMoan()}}
- EN.ph+=moved*(EN.st==='chase'?3.45:4.1);const ep=EN.ep>0;EN.epS=lerp(EN.epS||0,ep?1:0,Math.min(1,dt*(ep?2.2:3.2)));const eK=EN.epS<.002?0:EN.epS,chG=EN.st==='chase';
+ EN.ph+=moved*(EN.stepRate58=EN.st==='chase'?runStepRate58(moved/Math.max(.008,dt)):4.1);const ep=EN.ep>0;EN.epS=lerp(EN.epS||0,ep?1:0,Math.min(1,dt*(ep?2.2:3.2)));const eK=EN.epS<.002?0:EN.epS,chG=EN.st==='chase';
  // 경련: 짧게 꺾이고, 가끔 고개가 너무 많이 돌아가거나 팔이 늘어나거나 팔꿈치가 반대로 꺾인다
  EN.twT-=dt;if(EN.twT<=0){EN.twT=1.4+Math.random()*4;const r=Math.random();
   if(r<.18){EN.twY=(Math.random()<.5?-1:1)*(.45+Math.random()*.2);EN.twZ=(Math.random()-.5)*.5}
@@ -4701,8 +4740,10 @@ function updateEntity(t,dt){
    // Limbs do not swing like matched human arms: the heavy right arm trails
    // low, the bent left arm protects the broken chest.
    if(ep||still){s.rotation.x=(i?.16:-.19)+dr+sob*.05;s.rotation.z=sd*(i?.25:.24);e.rotation.x=i?-.16:-.82}
-   else if(chG){s.rotation.x=(i?lag:-lag)*(i?.17:.34)+(i?.32:-.29)+dr+.024*gait.accel;
-    s.rotation.z=sd*((i?.095:.065)+.022*Math.abs(lag));e.rotation.x=(i?-.78:-1.04)-Math.max(0,lag*sd)*.18}
+   else if(chG){const sprint=gait.sprint||0;
+    // A forward-pumping left arm and lower trailing right arm, not a T-pose.
+    s.rotation.x=(i?lag:-lag)*(i?.17+.19*sprint:.34+.16*sprint)+(i?.32+.045*sprint:-.29-.075*sprint)+dr+.024*gait.accel;
+    s.rotation.z=sd*((i?.095:.065)-.025*sprint+.022*Math.abs(lag));e.rotation.x=(i?-.78+.06*sprint:-1.04-.13*sprint)-Math.max(0,lag*sd)*(.18+.10*sprint)}
    else{s.rotation.x=(i?lag:-lag)*(i?.13:.29)+(i?.19:-.16)+dr-stumP*.30+.027*gait.accel;s.rotation.z=sd*(i?.26:.16);e.rotation.x=i?-.16:-.68}
    s.position.y=(i?1.66:1.47)+heave+sd*.024*sw-gait.load*(i?.038:.019)+gait.cry.chest*(i?.038:.021);
    s.rotation.y=chG?sd*(.024*sw-.045*impact)+gait.bank*.30:sd*(.06*sw-.10*impact)+gait.bank*.71;
@@ -4727,10 +4768,10 @@ function updateEntity(t,dt){
   let pkS=0;if(EN.leanK>.01&&EN.pkDoor){pkS=Math.sign((EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry))||1}
   eHead.position.set(-.085-.038*gait.grab,1.60+.025*EN.neckK-EN.duckK*.05+.067*gait.cry.chest,.235+.09*gait.grab+EN.duckK*.05-.035*gait.cry.recoil);eHead.rotation.y=EN.head*.83-gait.bank+gait.aim*.22;eHead.rotation.z=gait.load*.067+gait.bank*.45+(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-EN.fixation*.29-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=-.15*gait.listen+(EN.st==='chase'?.07:lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21-EN.fixation*.32-.16*gait.wind+.09*gait.burst-.70*gait.cry.recoil-.34*gait.cry.mouth+.21*gait.cry.lean;
   const px=Math.cos(EN.ry),pz=-Math.sin(EN.ry),wob=-Math.cos(EN.ph-.35)*gait.stride*(.047-.019*gait.drive)+gait.bank*.075;
-  ent.position.set(EN.x+px*wob,operatorBaseY(EN.x,EN.z)+(.018-.075*gait.load-.032*Math.cos(EN.ph)**2)*gait.stride-stumP*.06-eK*.04+sob*.012,EN.z+pz*wob);
+  ent.position.set(EN.x+px*wob,operatorBaseY(EN.x,EN.z)+(.018-.075*gait.load-.032*Math.cos(EN.ph)**2+.035*(gait.sprint||0)*Math.max(0,-Math.cos(2*EN.ph)))*gait.stride-stumP*.06-eK*.04+sob*.012,EN.z+pz*wob);
   let roll=0;if(EN.leanK>.01&&EN.pkDoor){const lx=(EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry);roll=-Math.sign(lx)*.30*EN.leanK*(1-.55*gait.tuck)}
   ent.rotation.y=EN.ry+EN.head*.09+.072*sw-.09*gait.grab;ent.rotation.z=(.085+.052*Math.sin(EN.ph)*gait.stride+.035*gait.cry.flare-.075*gait.grab)*(1-EN.leanK)+roll;
-  {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.04:.16)+gait.drive*.115+gait.accel*.006+impact*.09+gait.wind*.035+gait.burst*.048+stumP*.2+eK*(.38+sob*.03)+ .07+EN.duckK*.26-.13*gait.cry.recoil+.105*gait.cry.lean+.11*gait.grab;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
+  {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.04:.16)+gait.drive*.115+.08*(gait.sprint||0)+gait.accel*.006+impact*.09+gait.wind*.035+gait.burst*.048+stumP*.2+eK*(.38+sob*.03)+ .07+EN.duckK*.26-.13*gait.cry.recoil+.105*gait.cry.lean+.11*gait.grab;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
   if(!stut&&!caught){EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev,k=1-Math.exp(-adt*(i===0?(chG?18:12):i%2?(chG?15:10):(chG?11:7)));r.x=o[i*3]+(r.x-o[i*3])*k;r.y=o[i*3+1]+(r.y-o[i*3+1])*k;r.z=o[i*3+2]+(r.z-o[i*3+2])*k})}
   crawlPose43();baitPose46();operatorFeet(t,dt,moved);operatorClawClear28();operatorCables()}
  if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);if(!CRAWL43.event)eStepSound(EN.stepPh);
@@ -8539,7 +8580,7 @@ $('go').onclick=()=>answer(false);$('ans').addEventListener('keydown',e=>{if(e.k
 
 function now0(){return performance.now()/1000}
 // ───────── 루프
-let roll=0,nextAmb=now0()+14,nextDrip=0,nextBeat=0,darkLv=0,shock=0;const ev={};
+let sprintView58=0;let roll=0,nextAmb=now0()+14,nextDrip=0,nextBeat=0,darkLv=0,shock=0;const ev={};
 let pausedMs=0,backgroundAt=null;
 const now=()=>((backgroundAt??performance.now())-pausedMs)/1000;const FCAP=navigator.userAgent==='node'?0:1/60;
 function framePeriod(){
@@ -8683,6 +8724,7 @@ function coldBoot57(){
  $('lname').textContent=RG.nm[k]||'';const el=$('load');el.style.display='flex';el.style.opacity=1
 }
 function warmNext(){
+ if(RG.load===4){if(!warmCompile57('lab'))warmTextures('lab',FCAP?3:1);return}
  if(RG.load){
   // compileAsync도 첫 순회는 동기 실행이므로 검은 화면에서 소량씩만 요청한다.
   const key=LP.n+':'+Number(!!gfx.shadow),idx=actorPrograms.get(key)||0;
@@ -8706,10 +8748,58 @@ function warmNext(){
  // Prepare reverse travel as well. At most one upload per idle frame.
  for(const k in RNB[RG.cur])if(textureQueue.get(k)?.length){warmTextures(k);break}
 }
+const GATE58={active:false,index:0,views:0,last:-Infinity,total:0,layerRoots:[],ready:false};
+function gateKeypadWarm58(t){
+ if(!FCAP||reading!==lockItem||LOCK.unlocked||staged.has('lab')||t-GATE58.last<.11)return;
+ GATE58.last=t;
+ if(!warmCompile57('lab'))warmTextures('lab',1)
+}
+function gateBegin58(force=false){
+ if((!FCAP&&!force)||GATE58.active||RG.load||staged.has('lab')||!ZN.g.lab||LOCK.open>.05)return false;
+ GATE58.active=true;GATE58.index=GATE58.views=0;GATE58.ready=false;GATE58.total=ZN.g.lab.children.length;
+ GATE58.layerRoots=[];ZN.g.lab.traverse(o=>{if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&!o.layers.test(cam.layers))GATE58.layerRoots.push(o)});
+ LOCK.pending58=true;RG.load=4;RG.want='lab';RG.t0=now();RG.progress51=0;RG.fast51=true;
+ $('lname').textContent='연구동 · 출입 승인 / 준비 중';const el=$('load');el.style.display='flex';el.style.opacity=1;return true
+}
+function gateRender58(t){
+ if(!GATE58.active||RG.load!==4||t-RG.t0<.21)return false;
+ const g=ZN.g.lab,roots=g.children,cp=cam.position.clone(),cr=cam.rotation.clone(),hv=hand.visible,bv=bookVM.visible;
+ const vis=Object.values(ZN.g).map(o=>[o,o.visible]),hidden=[],sh=torch.shadow.autoUpdate,need=torch.shadow.needsUpdate;
+ const layers=GATE58.layerRoots.map(o=>[o,o.layers.mask]),oldEnt=ent.visible;
+ const stagedWarm=GATE58.index<roots.length,quota=Math.max(12,Math.ceil(roots.length/14)),end=stagedWarm?Math.min(roots.length,GATE58.index+quota):roots.length;
+ try{
+  for(const [o] of vis)o.visible=o===g||o===ZN.g.maze;
+  for(const [o] of layers)o.layers.enable(0);
+  // Render the real arrival corridor while the screen is black. Four actual
+  // viewpoints warm the visible material/geometry/shadow variants as well.
+  cam.position.set(17.5,1.64,46.5);cam.rotation.set(0,stagedWarm?0:[0,.8,-.8,Math.PI][GATE58.views%4],0,'YXZ');cam.updateMatrixWorld(true);
+  hand.visible=false;bookVM.visible=false;ent.visible=false;torch.shadow.autoUpdate=!!gfx.shadow;torch.shadow.needsUpdate=!!gfx.shadow;
+  if(stagedWarm)for(let i=end;i<roots.length;i++)if(roots[i].visible&&!roots[i].isLight){hidden.push(roots[i]);roots[i].visible=false}
+  drawScene57();
+  GATE58.index=end;if(!stagedWarm)GATE58.views++;
+  RG.progress51=Math.min(.98,.10+.65*end/Math.max(1,roots.length)+.23*GATE58.views/4);
+  if(end===roots.length&&GATE58.views>=4)GATE58.ready=true
+ }finally{
+  for(const o of hidden)o.visible=true;for(const [o,mask] of layers)o.layers.mask=mask;
+  for(const [o,was] of vis)o.visible=was;cam.position.copy(cp);cam.rotation.copy(cr);cam.updateMatrixWorld(true);
+  torch.shadow.autoUpdate=sh;torch.shadow.needsUpdate=need||!!gfx.shadow;ent.visible=oldEnt;hand.visible=hv;bookVM.visible=bv
+ }
+ return true
+}
+function gateLoad58(t){
+ if(!GATE58.active||RG.load!==4)return false;
+ if(GATE58.ready&&t-RG.t0>.52){
+  // The cold sector is warmed before the shutter actually starts to move.
+  GATE58.active=false;GATE58.layerRoots=[];staged.add('lab');LOCK.pending58=false;LOCK.unT=t;
+  RG.progress51=1;RG.load=3;RG.fast51=true;RG.t0=t;$('load').style.opacity=0;
+  setTimeout(()=>doorCreak(7*S,19.5*S,4.4),600)
+ }
+ return true
+}
 const stageScratch=[];
 let stageKey='',stageEnd=0;
 function renderZone(t){
- if(cineRender56(t))return;const group=ZN.g[RG.cur],part=RG.load===2&&!staged.has(RG.cur)&&group;
+ if(gateRender58(t)||cineRender56(t))return;const group=ZN.g[RG.cur],part=RG.load===2&&!staged.has(RG.cur)&&group;
  if(!part){drawScene57();return}
  const hiddenRoots=stageScratch;hiddenRoots.length=0;
  {
@@ -8745,6 +8835,7 @@ const RNB={lab:{maze:()=>LOCK.open>.02&&zSee(51.3,16.3,18.7),e5:()=>EAST.gate>.0
  b2:{},b3:{}};
 // 로딩 화면: 검게 덮고, 그 뒤에서 맵을 바꾸고, 다시 걷힌다. 숫자 없이 맵 이름과 가는 선 하나
 function loadTick(t){const el=$('load');
+ if(gateLoad58(t)){$('lbar').style.transform=`scaleX(${RG.progress51||.12})`;return}
  if(RG.load===1&&t-RG.t0>.22){RG.load=2;RG.fast51=staged.has(RG.want);RG.progress51=RG.fast51?1:0;if(RG.warp){const w=RG.warp;RG.warp=null;P.x=w[0];P.z=w[1];camFY=floorAt(P.x,P.z);yaw=w[2];pitch=0;cam.position.set(P.x,camFY+eyeH,P.z);RG.lp[0]=P.x;RG.lp[1]=P.z;if(crouch&&!lowAt(P.x,P.z))setCrouch(false);ev.cp=[P.x,P.z,yaw];if(w[3])w[3]();bEnt()}regSet(RG.want);RG.t0=t}
  else if(RG.load===2&&t-RG.t0>(RG.fast51?.38:.75)&&staged.has(RG.cur)&&coldReady57(t)){RG.load=3;RG.t0=t;el.style.opacity=0}
  else if(RG.load===3&&t-RG.t0>(RG.fast51?.30:.4)){RG.load=0;el.style.display='none';persist11()}
@@ -9435,14 +9526,14 @@ function tick(stamp){requestAnimationFrame(tick);if(perfHUD)perfRaf57(stamp);con
  const dragged46=baitPlayerTick46(t,clamp(elapsed,0,.12));
  if(state==='play'&&!reading&&!auto&&!caught&&!hidden&&!RG.load&&!BAIT46.pull&&!BAIT46.fall&&!dragged46){let fx=px16,fz=pz16;if(key.KeyW||key.ArrowUp)fz+=1;if(key.KeyS||key.ArrowDown)fz-=1;if(key.KeyA||key.ArrowLeft)fx-=1;if(key.KeyD||key.ArrowRight)fx+=1;
   if(joy.id!==null){fx+=joy.x;fz-=joy.y}const l=Math.hypot(fx,fz);if(l>1){fx/=l;fz/=l}
-  const wantRun=(run16||key.ShiftLeft||key.ShiftRight||(joy.id!==null&&joy.run))&&(fx||fz);if(crouch&&(key.ShiftLeft||key.ShiftRight))setCrouch(false);const canRun=wantRun&&!crouch&&!winded&&stamina>0;const tgt=canRun?3.9:crouch?1.05:2.1;if(!(fx||fz))spd=Math.min(spd,2.1);spd=lerp(spd,tgt,1-Math.exp(-dt*(tgt>spd?5:8)));const runK=clamp((spd-2.1)/1.8,0,1);const sp=spd*dt*(wadeAt(P.x,P.z)?.7:1);const sy=Math.sin(yaw),cy=Math.cos(yaw);
+  const wantRun=(run16||key.ShiftLeft||key.ShiftRight||(joy.id!==null&&joy.run))&&(fx||fz);if(crouch&&(key.ShiftLeft||key.ShiftRight))setCrouch(false);const canRun=wantRun&&!crouch&&!winded&&stamina>0;spd=playerSpeed58(spd,canRun,crouch,!!(fx||fz),dt);const runK=runRatio58(spd);const sp=spd*dt*(wadeAt(P.x,P.z)?.7:1);const sy=Math.sin(yaw),cy=Math.cos(yaw);
   const mx=(-sy*fz+cy*fx)*sp,mz=(-cy*fz-sy*fx)*sp,r=.32;
   const ok=(x,z)=>!lockerBlocked(x,z)&&!(lowAt(x,z)&&!crouch)&&!solidP(x-r,z-r)&&!solidP(x+r,z-r)&&!solidP(x-r,z+r)&&!solidP(x+r,z+r)&&!obHit55(x,z,r);
   const beforeX=P.x,beforeZ=P.z;
   if(ok(P.x+mx,P.z))P.x+=mx;if(ok(P.x,P.z+mz))P.z+=mz;
   const moved=Math.hypot(P.x-beforeX,P.z-beforeZ);
   moving=moved>dt*.035;runNow=moving&&!!canRun;
-  if(moving){const b0=bob;bob+=moved*(crouch?6.6:lerp(5.15,4.55,runK));const ph=Math.floor((bob-4.712)/6.2832),st0=stepAcc>.45&&(4.712-b0%6.2832+6.2832)%6.2832>2.4;stepAcc=0;if(ph!==Math.floor((b0-4.712)/6.2832)||st0){splashNear=wadeAt(P.x,P.z)?2:PUD.some(q=>Math.hypot(P.x-q[0],P.z-q[1])<q[2])||MPUD.some(q=>Math.hypot(P.x-q[0],P.z-q[1])<q[2]);rememberStride(t);step(splashNear,runK>.5,crouch,surfAt(P.x,P.z));r13Feet()}}else stepAcc+=dt;
+  if(moving){const b0=bob;bob+=moved*(crouch?6.6:lerp(5.15,4.20,runK));const ph=Math.floor((bob-4.712)/6.2832),st0=stepAcc>.45&&(4.712-b0%6.2832+6.2832)%6.2832>2.4;stepAcc=0;if(ph!==Math.floor((b0-4.712)/6.2832)||st0){splashNear=wadeAt(P.x,P.z)?2:PUD.some(q=>Math.hypot(P.x-q[0],P.z-q[1])<q[2])||MPUD.some(q=>Math.hypot(P.x-q[0],P.z-q[1])<q[2]);rememberStride(t);step(splashNear,runK>.5,crouch,surfAt(P.x,P.z));r13Feet()}}else stepAcc+=dt;
   roll=lerp(roll,-fx*.025,dt*5)}
  if(state==='play'&&!caught&&!ended&&!RG.load&&!auto){const rs=dreadSprint3({stamina,winded,run:runNow,recover:!reading,moving},dt);stamina=rs.stamina;winded=rs.winded;
   if(winded&&!DREAD3.windHint){DREAD3.windHint=true;caption16('숨이 차오른다')}else if(!winded)DREAD3.windHint=false}
@@ -9452,13 +9543,22 @@ function tick(stamp){requestAnimationFrame(tick);if(perfHUD)perfRaf57(stamp);con
  if(brG){brL.frequency.value=.25+exert*.55}brTick(dt,hidNear);spTick(now());
  if(auto&&ended){let d=(ev.lookYaw!==undefined?ev.lookYaw:Math.PI/2*.92)-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*dt*.8;pitch+=(0.03-pitch)*dt*.8}
  crouchK=lerp(crouchK,crouch?1:0,Math.min(1,dt*7));eyeH=BAIT46.fall?BAIT46.fall.h:BAIT46.pull?BAIT46.pull.h??.72:HIDE41?HIDE41.eye:hidden?.desk ? .56 : EYE-crouchK*.62;{const fyT=floorAt(P.x,P.z);camFY=Math.abs(fyT-camFY)>1.2?fyT:camFY+(fyT-camFY)*Math.min(1,dt*14)}
- const motion16=ux16.shake/100,bobA=motion16*lerp(.029,.043,clamp((spd-2.1)/1.8,0,1))*(1-crouchK*.45),idle=motion16*Math.sin(t*1.6)*.006*(1+exert*2);let shk=0;if(EN.st!=='off'){const ed=Math.hypot(P.x-EN.x,P.z-EN.z);shk=EN.st==='chase'?clamp(1-ed/12,0,1)*.012:0}
+ const motion16=ux16.shake/100;
+ const running58=state==='play'&&runNow&&!reading&&!auto&&!caught&&!hidden&&!RG.load;
+ sprintView58=lerp(sprintView58,running58?runRatio58(spd):0,1-Math.exp(-dt*(running58?7.5:11)));
+ if(auto||caught||hidden||reading||RG.load||motion16===0)sprintView58=0;
+ const fov58=ux16.fov+4.5*sprintView58*motion16;
+ if(Math.abs(cam.fov-fov58)>.025){cam.fov=fov58;cam.updateProjectionMatrix()}
+ const bobA=motion16*lerp(.029,.056,runRatio58(spd))*(1-crouchK*.45),idle=motion16*Math.sin(t*1.6)*.006*(1+exert*2);let shk=0;if(EN.st!=='off'){const ed=Math.hypot(P.x-EN.x,P.z-EN.z);shk=EN.st==='chase'?clamp(1-ed/12,0,1)*.012:0}
  if(caught){capturePose36(t,dt);shk=0}
- shk*=motion16;cam.position.set(P.x+Math.cos(bob*.5)*bobA*.45+(Math.random()-.5)*shk,camFY+eyeH+Math.sin(bob)*bobA+idle+(Math.random()-.5)*shk,P.z);const hh=motion16*(.0016+exert*.003)*(state==='play'?1:.4),hx=(Math.sin(t*1.13)+Math.sin(t*2.71+1.3)*.55+Math.sin(t*5.3+.4)*.18)*hh,hy=(Math.sin(t*.91+2)+Math.sin(t*2.23)*.5+Math.sin(t*4.7+1)*.2)*hh;cam.rotation.set(pitch+Math.sin(bob)*bobA*.05+hx,yaw+hy,roll*motion16+Math.cos(bob*.5)*bobA*.1+hx*.4);if(HIDE41){cam.rotation.z+=(HIDE41.h.desk?.035:.024)*HIDE41.lean*motion16*(HIDE41.out?-1:1)}if(BAIT46.fall)cam.rotation.z+=BAIT46.fall.side*BAIT46.fall.roll*motion16;if(BAIT46.pull)cam.rotation.z+=.085*(ux16.shake/100)*Math.sin(Math.PI*BAIT46.pull.age/.84);if(caught)ctCam(t,dt);else crawlCamera43(t);crawlDustTick43(dt);
+ shk*=motion16;cam.position.set(P.x+Math.cos(bob*.5)*bobA*.45+(Math.random()-.5)*shk,camFY+eyeH+Math.sin(bob)*bobA+.012*sprintView58*motion16*Math.sin(bob*2+.8)+idle+(Math.random()-.5)*shk,P.z);const hh=motion16*(.0016+exert*.003)*(state==='play'?1:.4),hx=(Math.sin(t*1.13)+Math.sin(t*2.71+1.3)*.55+Math.sin(t*5.3+.4)*.18)*hh,hy=(Math.sin(t*.91+2)+Math.sin(t*2.23)*.5+Math.sin(t*4.7+1)*.2)*hh;cam.rotation.set(pitch+Math.sin(bob)*bobA*.05+hx+.010*sprintView58*motion16*Math.sin(bob-.55),yaw+hy,roll*motion16+Math.cos(bob*.5)*bobA*.1+hx*.4+.009*sprintView58*motion16*Math.sin(bob*.5));if(HIDE41){cam.rotation.z+=(HIDE41.h.desk?.035:.024)*HIDE41.lean*motion16*(HIDE41.out?-1:1)}if(BAIT46.fall)cam.rotation.z+=BAIT46.fall.side*BAIT46.fall.roll*motion16;if(BAIT46.pull)cam.rotation.z+=.085*(ux16.shake/100)*Math.sin(Math.PI*BAIT46.pull.age/.84);if(caught)ctCam(t,dt);else crawlCamera43(t);crawlDustTick43(dt);
  if(AC){const L=AC.listener,fx2=-Math.sin(yaw),fz2=-Math.cos(yaw);if(L.positionX){L.positionX.value=P.x;L.positionY.value=camFY+eyeH;L.positionZ.value=P.z;L.forwardX.value=fx2;L.forwardY.value=0;L.forwardZ.value=fz2;L.upX.value=0;L.upY.value=1;L.upZ.value=0}else{L.setPosition(P.x,camFY+EYE,P.z);L.setOrientation(fx2,0,fz2,0,1,0)}}
  readThreatTick40(t);
  if(state==='play'&&!caught&&(!reading||enemyRunsWhileReading40()))updateEntity(t,dt);else operatorAudioSilent();dreadTick3(t,dt);if(ent.visible)eTwUpd();
- hand.position.set(vmHX()+Math.cos(bob*.5)*bobA*.25+swX*.3,-.3+Math.sin(bob)*bobA*.3+swY*.3,-.48);hand.visible=state==='play'&&!(caught&&CT.s>0);vmTick(dt);if(BAIT46.fall||BAIT46.pull){const f=BAIT46.fall,k=f?1-f.rise:1;hand.position.y-=.23*k;hand.rotation.z+=(f?f.side*.68:.22)*k;hand.rotation.x-=(f?.55:.35)*k;if(f){hand.position.x+=f.side*.19*k;hand.position.z+=.13*k}}if(HIDE41){const v=HIDE41.lean||0;hand.position.y-=.15*v;hand.position.z+=.08*v;hand.rotation.x-=.34*v;hand.rotation.z+=.14*v*(HIDE41.out?-1:1)}if(caught){const g=captureEase36(.11,.60,t-caughtT);hand.position.x+=.16*g;hand.position.y-=.24*g;hand.rotation.z+=.36*g;bookVM.visible=false}lensMat.color.setScalar(.15+.85*torchLv);
+ hand.position.set(vmHX()+Math.cos(bob*.5)*bobA*.25+swX*.3,-.3+Math.sin(bob)*bobA*.3+swY*.3,-.48);hand.visible=state==='play'&&!(caught&&CT.s>0);vmTick(dt);if(sprintView58>.001&&hand.visible){const v=sprintView58*motion16;
+  hand.position.x+=Math.cos(bob*.5+.3)*.014*v;hand.position.y+=.030*v*Math.sin(bob+.7)-.015*v;hand.position.z+=.026*v*Math.cos(bob+.6);
+  hand.rotation.x+=.075*v+.052*v*Math.sin(bob-.45);hand.rotation.z+=.044*v*Math.sin(bob*.5+.6)
+ }if(BAIT46.fall||BAIT46.pull){const f=BAIT46.fall,k=f?1-f.rise:1;hand.position.y-=.23*k;hand.rotation.z+=(f?f.side*.68:.22)*k;hand.rotation.x-=(f?.55:.35)*k;if(f){hand.position.x+=f.side*.19*k;hand.position.z+=.13*k}}if(HIDE41){const v=HIDE41.lean||0;hand.position.y-=.15*v;hand.position.z+=.08*v;hand.rotation.x-=.34*v;hand.rotation.z+=.14*v*(HIDE41.out?-1:1)}if(caught){const g=captureEase36(.11,.60,t-caughtT);hand.position.x+=.16*g;hand.position.y-=.24*g;hand.rotation.z+=.36*g;bookVM.visible=false}lensMat.color.setScalar(.15+.85*torchLv);
  // 대상
  if(state==='play'&&!reading&&!auto&&!caught){target=findTarget();const pr=$('prompt');if(target){const hint16=(touch?'':'E · ')+(target.hide?(hidden?hidden.name+'에서 나가기'+(torchOn?' · 손전등 빛이 샌다':''):target.name+'에 숨기'):target.console?'노심 콘솔에 접속':target.lock?(target.kpName||'출입문 키패드')+' 누르기':target.use?vb(target):target.name+(target.photo?' 보기':' 읽기'));if(pr.dataset?.hint16!==hint16){pr.textContent=tr16(hint16);if(pr.dataset)pr.dataset.hint16=hint16}pr.style.display='block';if(touch){$('ab').style.display='block';const act16=target.hide?(hidden?'나가기':'숨기'):target.console?'접속':target.use?(target.ab||'사용'):target.lock?'누르기':'읽기';if($('ab').textContent!==tr16(act16))$('ab').textContent=tr16(act16)}}else{pr.style.display='none';if(touch)$('ab').style.display=reading?'block':'none'}}
  if(touch&&reading)$('ab').style.display='block',$('ab').textContent='닫기';
@@ -9529,7 +9629,7 @@ function tick(stamp){requestAnimationFrame(tick);if(perfHUD)perfRaf57(stamp);con
  const submitStart57=perfHUD?performance.now():0;if(perfHUD)gpuPerfStart57();
  try{renderZone(t)}finally{if(perfHUD)gpuPerfStop57()}
  const submit57=perfHUD?performance.now()-submitStart57:0;
- if(reading?.lock)prepareKeypad();
+ if(RG.load===4)warmNext();else if(reading?.lock){prepareKeypad();gateKeypadWarm58(t)}
  else if(RG.load||elapsed<Math.max(.012,framePeriod()+.006)&&performance.now()-workStart<Math.max(3,framePeriod()*700))warmNext();
  // 느리면 자동으로 가볍게
  frames=(frames+1)%120;frameBudget(elapsed);if(perfHUD)samplePerf(elapsed,perfStart,submit57);

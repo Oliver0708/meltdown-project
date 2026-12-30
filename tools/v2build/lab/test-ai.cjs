@@ -26,7 +26,7 @@ const run=new Function('dt',mind+part('function hideExposed41(){','function ente
  caught:()=>caught,paths:()=>paths,hearCues:()=>hearCues}
 `)
 const sprint=new Function('EN','t','dt','hidden','runNow','d','lo','eCrack',
- 'let spd=3;const BAIT46={rageRushAt:0};'+part(" if(EN.st!=='chase'||EN.lost>0||EN.alarmT>0"," EN.jT-=dt;")+part(' if(EN.rush>0){spd=', '\n')+';return spd')
+ 'let spd=3;'+part('const RUN58=','\n')+';const BAIT46={rageRushAt:0};'+part(" if(EN.st!=='chase'||EN.lost>0||EN.alarmT>0"," EN.jT-=dt;")+part(' if(EN.rush>0){spd=', '\n')+';return spd')
 for(const fps of [15,30,60,120]){
  let cue=0
  const a={st:'chase',lost:0,alarmT:10},step=i=>sprint(a,i/fps,1/fps,false,true,8,true,()=>cue++)
@@ -35,7 +35,7 @@ for(const fps of [15,30,60,120]){
  for(let i=0;i<fps*2;i++)step(i)
  assert.equal(cue,1);assert.equal(step(2*fps),0)
  for(let i=2*fps;i<fps*2.5;i++)step(i)
- assert.equal(step(3*fps),4.65);a.lost=.1;assert.equal(step(3*fps+1),3)
+ assert.equal(step(3*fps),6.50);a.lost=.1;assert.equal(step(3*fps+1),3)
  const sim=()=>run(1/fps)
  let q=sim()
  q.advance(.55);assert(q.EN.watch&&!q.EN.path.length)

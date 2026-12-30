@@ -3691,7 +3691,7 @@ function updateEntity(t,dt){
     goTo(EN.last[0],EN.last[1]);if(EN.alarmT>0)EN.alarmGoal=EN.last.slice();EN.noWay=!EN.path.length&&Math.hypot(EN.last[0]-EN.x,EN.last[1]-EN.z)>1.2?1:0;
     if(EN.noWay&&EN.alarmT>0&&!hidden&&!lo)alarmRoute(...EN.last,EN.keyAlarm)}}}
   }
-  if(!(EN.keyGrace>0)&&lo&&EN.lv>=2&&(EN.st==='chase'||EN.st==='search')&&(hidden?hideSeen&&d<1.7:d<(lowAt(P.x,P.z)?.6:.95))&&!RG.load)catchPlayer(t)}
+  if(!(EN.keyGrace>0)&&lo&&EN.lv>=2&&(EN.st==='chase'||EN.st==='search')&&(hidden?hideSeen&&d<1.7:d<(lowAt(P.x,P.z)?.6:.95))&&!RG.load){catchPlayer(t);return}}
  // 걷기: 멈췄다가 튀듯 움직이고, 가끔 비틀거리거나 멈춰 흐느낀다
  const still=EN.st==='stare'||EN.st==='vanish'||EN.st==='behind'||(EN.st==='peek'&&EN.pk);
  let spd=EN.st==='chase'?3.05:EN.st==='search'?(EN.sweep?.returning?2.8:1.75):1.1;
@@ -3815,7 +3815,7 @@ function catchPlayer(t){
  CT.take=hidden?2:(shift13.channel+shift13.deaths)%2;shift13.deaths++;
  $('trace13').style.opacity=0;leaveHide(true);setCrouch(false);caught=true;caughtT=t;operatorAudioSilent();haptic([90,40,240]);shock=CT.take===0?1.2:.65;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
  dreadMute3(.07);ctStart();
- setTimeout(()=>{$('fp').textContent=`${['운영자 신호가 끊겼습니다.','카메라에는 당신이 쓰러지기 전에 출입증부터 떨어졌다.','문을 열어 본 기록은 없다. 안쪽 손잡이에만 지문이 남았다.'][CT.take]} 찾은 단서 ${clueN()}/${clueAll().length}개는 그대로 남아 있어요.`;$('fail').style.display='flex';if(!touch)$('retry').focus()},2900)}
+ const seq=CT.seq;setTimeout(()=>{if(!caught||CT.seq!==seq)return;$('fp').textContent=`${['운영자 신호가 끊겼습니다.','카메라에는 당신이 쓰러지기 전에 출입증부터 떨어졌다.','문을 열어 본 기록은 없다. 안쪽 손잡이에만 지문이 남았다.'][CT.take]} 찾은 단서 ${clueN()}/${clueAll().length}개는 그대로 남아 있어요.`;$('fail').style.display='flex';if(!touch)$('retry').focus()},2900)}
 $('retry').onclick=()=>{$('fail').style.display='none';ctReset();RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;if(!EAST.E6.solved){EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
  relKeys();target=null;cam.position.set(P.x,camFY+EYE,P.z);
  if(ev.cp){const zone=REGOF(P.x,P.z);if(zone&&zone!==RG.cur)regSet(zone,true)}
@@ -4612,9 +4612,23 @@ function spTick(t){if(!AC||!SB.pdrip||!SB.creak||state!=='play'||caught||ended||
  const d=k==='knock'?6+Math.random()*10:9+Math.random()*11,x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;
  spAt(k,x,k==='scrape'?1:3,z,k==='creak'?.2:k==='knock'?.55:.36,Math.max(700,1700-d*35),at)}
 // ───────── 잡히는 장면: 덮쳐서 움켜쥐고(목이 막히는 숨), 바닥에 쓰러지며 손전등이 떨어져 꺼지고, 어둠 속에서 소리가 먹먹해지며 심장이 느려진다
-const CT={s:0,side:1,voice:null,mix:null,played:false};
+const CT={s:0,side:1,voice:null,roar:null,mix:null,played:false,pose:null,seq:0};
 function captureRamp(param,to,t,d){
  param.cancelScheduledValues(t);param.setValueAtTime(param.value,t);param.linearRampToValueAtTime(to,t+d)
+}
+function captureRoar36(t){
+ if(typeof REC27==='undefined'||!AC.createGain)return false;
+ const b=REC27.buffers.see||REC27.buffers.hear0;
+ if(!b)return false;
+ try{
+  const source=AC.createBufferSource(),g=AC.createGain(),at=t+.045;
+  source.buffer=b;source.playbackRate.value=.91;
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.72,at+.16);
+  g.gain.setValueAtTime(.65,at+.67);g.gain.linearRampToValueAtTime(.035,at+1.35);
+  source.connect(g);g.connect(CAPTURE);CT.roar=source;
+  source.onended=()=>{try{source.disconnect();g.disconnect()}catch{}if(CT.roar===source)CT.roar=null};
+  source.start(at);source.stop(at+1.38);return true
+ }catch(e){CT.roar=null;return false}
 }
 function captureSound(){
  if(!AC||!CAPTURE||CT.played)return false;
@@ -4627,6 +4641,12 @@ function captureSound(){
   else source.connect(CAPTURE);
   CT.voice=source;CT.played=true;
   source.onended=()=>{source.disconnect();pan?.disconnect();if(CT.voice===source)CT.voice=null};
+  if(captureRoar36(t)){
+   // Keep the original fall and heartbeat sound but leave headroom for the real roar.
+   const dry=AC.createGain();dry.gain.setValueAtTime(.58,t);dry.gain.linearRampToValueAtTime(.67,t+.85);dry.gain.linearRampToValueAtTime(1,t+1.14);
+   if(pan){pan.disconnect();pan.connect(dry)}else{source.disconnect();source.connect(dry)}dry.connect(CAPTURE);
+   const end=source.onended;source.onended=()=>{end();dry.disconnect()}
+  }
   source.start(t);
   // The catch sound bypasses chase muffling and heartbeat ducking; no competing footstep or heartbeat peaks.
   CT.mix=[[MG.gain,.85],[FOLEY.gain,.78],[HB.gain,1]];
@@ -4638,23 +4658,98 @@ function captureSound(){
 function captureReset(){
  const t=AC?AC.currentTime:0;
  if(CT.voice){try{CT.voice.stop(t)}catch{}CT.voice=null}
+ if(CT.roar){try{CT.roar.stop(t)}catch{}CT.roar=null}
  if(CT.mix){for(const [g,v] of CT.mix)captureRamp(g,v,t,.22);CT.mix=null}
  if(AC&&muff)captureRamp(muff.frequency,18000,t,.18);
  CT.played=false
 }
-function ctStart(){CT.s=0;CT.side=Math.random()<.5?-1:1;
+// Dedicated capture performance: use the actual actor and a fixed world-space
+// position, not normal chase AI or a model sliding into the camera.
+function captureEase36(a,b,k){const u=clamp((k-a)/(b-a),0,1);return u*u*(3-2*u)}
+function captureAngle36(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
+function capturePoseStart36(){
+ const d=Math.hypot(EN.x-P.x,EN.z-P.z);
+ if(!ent.visible||!Number.isFinite(d)||d>3)return null;
+ const face=Math.atan2(P.x-EN.x,P.z-EN.z),dx=Math.sin(face),dz=Math.cos(face);
+ // Where the catch started is authoritative. Never drag 13 through a wall
+ // or closer than the face/claw can be rendered.
+ const desired=Math.min(.19,Math.max(0,d-.78)),nx=EN.x+dx*desired,nz=EN.z+dz*desired;
+ const approach=desired>0&&free(nx,nz)&&!crossesLocker(EN.x,EN.z,nx,nz)?desired:0;
+ const bones=[eHead,...eArms.flat(),...eFing.flatMap(q=>[q[0],q[2]])];
+ const poses=bones.map(b=>({b,x:b.rotation.x,y:b.rotation.y,z:b.rotation.z}));
+ return {x:EN.x,z:EN.z,face,dx,dz,approach,startYaw:ent.rotation.y,startX:ent.rotation.x,startZ:ent.rotation.z,
+  startY:ent.position.y,head:eHead.position.clone(),poses,lookYaw:yaw,lookPitch:pitch,headWorld:new T.Vector3(),cameraTarget:new T.Vector3()}
+}
+function capturePose36(t,dt){
+ const q=CT.pose;if(!q)return;
+ const k=Math.max(0,t-caughtT),ease=(a,b)=>captureEase36(a,b,k);
+ const swivel=ease(0,.26),coil=ease(0,.13)*(1-ease(.16,.32)),strike=ease(.11,.32),
+  grip=ease(.27,.50),release=ease(1.11,1.50),lean=strike*(1-.65*release),roar=ease(.045,.22)*(1-ease(.70,1.22));
+ // A planted, asymmetrical upper-body lunge followed by a slow loom above the fallen player.
+ const step=q.approach*ease(.04,.28);
+ EN.x=q.x+q.dx*step;EN.z=q.z+q.dz*step;EN.ry=q.startYaw+captureAngle36(q.startYaw,q.face)*swivel;
+ ent.position.set(EN.x,lerp(q.startY,operatorBaseY(EN.x,EN.z)-.075*lean,ease(0,.30)),EN.z);
+ ent.rotation.set(lerp(q.startX,.15+.22*lean-.055*coil,ease(0,.23)),EN.ry,lerp(q.startZ,-CT.side*.10*lean+.065,ease(0,.28)));
+ const set=(b,x,y,z,w)=>{const a=q.poses.find(v=>v.b===b);if(!a)return;b.rotation.set(lerp(a.x,x,w),a.y+captureAngle36(a.y,y)*w,lerp(a.z,z,w))};
+ eArms.forEach(([sh,el],i)=>{
+  const a=i?strike:ease(.21,.43),s=i?1:-1,w=ease(0,.24);
+  // First the right shoulder draws back, then the claw crosses in front of
+  // the victim; the other arm follows and fingers actually close.
+  set(sh,lerp(i?.38:.07,i?-1.30:-1.04,a*(1-.46*release))+.26*coil,
+   s*(i?-.38:-.15)*a,s*(.27-.19*a)+CT.side*.10*coil,w);
+  set(el,lerp(i?-.35:-.80,i?-.67:-.85,a)+.23*grip*(1-release),0,-s*.10*a,w);
+  sh.scale.y=sh.userData.bs||1;
+ });
+ eFing.forEach(([f,b,tp,tb])=>{
+  const g=grip*(1-release*.80);set(f,b+.88*g,0,0,ease(.15,.48));set(tp,tb+1.12*g,0,0,ease(.19,.53))
+ });
+ const blend=ease(0,.30);
+ eHead.position.set(lerp(q.head.x,-.09,blend),lerp(q.head.y,1.59-.06*lean,blend),lerp(q.head.z,.25+.075*lean,blend));
+ const rig=operatorRig;
+ rig.jaw.rotation.x=-.10-.72*roar;rig.jaw.position.y=-.13-.035*roar;
+ if(rig.aperture)rig.aperture.scale.y=1+.44*roar;
+ if(rig.chest){rig.chest.scale.set(1+.075*roar,1+.029*roar,1+.20*roar);rig.chest.rotation.x=.15*lean;rig.chest.rotation.y=CT.side*.12*strike*(1-release)}
+ for(const c of rig.claws)c.o.rotation.x=c.base+(c.i===4?-1:1)*(.08-.24*strike+.92*grip*(1-.7*release))*(.55+c.j*.24);
+ for(const c of rig.strands){const drag=Math.sin(Math.PI*ease(.14+c.k*.012,.54+c.k*.025))*.22;
+  c.root.rotation.x=c.rx-.26*lean+drag;c.root.rotation.z=c.rz+c.s*(.15*roar+.09*drag);c.mid.rotation.x=-.16*lean+drag*.60;c.tip.rotation.x=.14*lean-drag*.35}
+
+ set(eHead,-.14-.23*roar+.25*release,0,.09+CT.side*.06*lean,ease(0,.28));
+ operatorFeet(t,dt,step>0&&k<.28?dt*.55:0);operatorClawClear28();operatorCables();
+ window.__eLens.emissiveIntensity=Math.min(1.25,torchLv*.95);
+ eHead.getWorldPosition(q.headWorld);q.cameraTarget.copy(q.headWorld);
+ // The actual skull remains framed during the first-person grab.
+ q.cameraTarget.y-=.065+(1-strike)*.20;
+}
+function ctStart(){CT.s=0;CT.side=Math.random()<.5?-1:1;CT.pose=capturePoseStart36();if(CT.pose){eHead.getWorldPosition(CT.pose.headWorld);CT.pose.cameraTarget.copy(CT.pose.headWorld)}const seq=++CT.seq;
  if(AC&&!captureSound()){stinger();sbPlay('grab',AC.currentTime,.65);sbPlay('choke',AC.currentTime+.19,.44)}
  caption16(CT.take===2?'쇠문이 울리고 숨이 막힌다':'방독면의 포효와 충격음',P.x,P.z,4);
- blinkT=0;torchDip=1.1;const f=$('flash');f.style.transition='none';f.style.background=['#3a0000','#08141e','#171407'][CT.take];f.style.opacity=(CT.take===0?.8:.52)*ux16.flash/100;requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=.22*ux16.flash/100})}
-function ctCam(t,dt){const k=t-caughtT;
- if(CT.s===0&&k>1.15){CT.s=1;torchOn=false;const b=document.getElementById('fb');if(b)b.classList.remove('on');
-  haptic([60]);if(AC&&!CT.played){sbPlay('fall',AC.currentTime,.72);sbPlay('tdrop',AC.currentTime+.12,.44)}caption16('바닥에 떨어지는 손전등',P.x,P.z,4);
-  const f=$('flash');f.style.transition='opacity 1.6s, background-color 1.6s';f.style.background='#000';f.style.opacity=.9}
+ $('prompt').style.display='none';$('ab').style.display='none';CT.cross=$('cross').style.opacity??'';$('cross').style.opacity='0';
+ TQ.pend=false;TQ.tgt=torchOn?1:0;eFxHide();blinkT=0;torchDip=.46;const f=$('flash');f.style.transition='none';f.style.background=['#290000','#08141e','#171407'][CT.take];f.style.opacity=.26*ux16.flash/100;
+ requestAnimationFrame(()=>{if(CT.seq===seq&&caught&&CT.s===0){f.style.transition='opacity .22s';f.style.opacity=.065*ux16.flash/100}})
+}
+function ctCam(t,dt){const k=Math.max(0,t-caughtT),ease=(a,b)=>captureEase36(a,b,k),motion=ux16.shake/100;
+ const fall=ease(1.15,1.68),grab=ease(.09,.30),impact=ease(.13,.23)*(1-ease(.23,.43));
+ if(CT.s===0&&k>1.15){CT.s=1;torchOn=false;TQ.pend=false;TQ.tgt=0;const b=document.getElementById('fb');if(b)b.classList.remove('on');
+  haptic([95]);if(AC&&!CT.played){sbPlay('fall',AC.currentTime,.72);sbPlay('tdrop',AC.currentTime+.12,.44)}caption16('바닥에 떨어지는 손전등',P.x,P.z,4);
+  const f=$('flash');f.style.transition='opacity 1.20s, background-color .45s';f.style.background='#000';f.style.opacity=1}
  if(CT.s===1&&k>1.7){CT.s=2;caption16('심장박동이 잦아든다',P.x,P.z,4)}
- const fall=clamp((k-1.15)/.45,0,1),fe=fall*fall*(3-2*fall),grab=clamp(k/.18,0,1),sh=k<1.15?.05*(1-k/1.5)+.02:k<1.6?.035:.004,R0=()=>(Math.random()-.5)*sh*ux16.shake/100;
- cam.position.x+=R0();cam.position.z+=R0();cam.position.y+=R0()-fe*Math.max(0,eyeH-.3);
- cam.rotation.z+=fe*[1.1,.22,.65][CT.take]*CT.side*ux16.shake/100+(k<1.15?ux16.shake/100*Math.sin(k*23)*.05:0);cam.rotation.x+=k<1.15?-.12*grab+ux16.shake/100*Math.sin(k*17)*.035:-.12+fe*(CT.take===1?-.68:.55)}
-function ctReset(){captureReset();$('cc16').hidden=true;CT.s=0;const f=$('flash');f.style.transition='none';f.style.opacity=0;f.style.background=''}
+ const q=CT.pose,sh=(.006+.017*grab*(1-fall)+.025*impact)*motion;
+ cam.position.x+=Math.sin(k*29)*sh;cam.position.z+=Math.sin(k*23+1)*sh;
+ cam.position.y-=fall*Math.max(0,eyeH-.30);cam.position.y+=Math.sin(k*32)*sh-.035*grab*(1-fall)*motion;
+ if(q){
+  // Follow the real head through the turn before the claw reaches the lens.
+  const a=q.cameraTarget.x-cam.position.x,b=q.cameraTarget.z-cam.position.z,
+   targetYaw=Math.atan2(-a,-b),targetPitch=Math.atan2(q.cameraTarget.y-cam.position.y,Math.max(.12,Math.hypot(a,b)));
+  const turn=ease(0,.24);yaw=q.lookYaw+captureAngle36(q.lookYaw,targetYaw)*turn;
+  pitch=lerp(q.lookPitch,targetPitch,turn);
+  cam.rotation.set(pitch-.055*impact*motion,yaw+.018*Math.sin(k*14)*grab*(1-fall)*motion,
+   CT.side*motion*(.12*grab*(1-fall)+fall*[1.03,.66,.86][CT.take])+.035*Math.sin(k*24)*grab*(1-fall)*motion)
+ }else{
+  cam.rotation.z+=fall*[1.03,.66,.86][CT.take]*CT.side*motion;
+  cam.rotation.x+=-.12*grab+fall*.48
+ }
+}
+function ctReset(){captureReset();CT.seq++;CT.pose=null;operatorRig.feet31=null;if(CT.cross!=null){$('cross').style.opacity=CT.cross;CT.cross=null}$('cc16').hidden=true;CT.s=0;const f=$('flash');f.style.transition='none';f.style.opacity=0;f.style.background=''}
 // 샤워실 추격: 그것은 샤워실이 아니라 13~21미터 떨어진, 보이지 않는 곳에서 나타난다. 젖은 발소리와 숨소리도 그쪽에서 다가온다
 function shcSpot(){if(!NAV)buildNav();const c=wayG().map(w=>[w[1]*S,w[0]*S]).filter(([x,z])=>{const d=Math.hypot(x-P.x,z-P.z);return d>12&&d<22&&!los(x,z,P.x,P.z)});
  const sc=q=>Math.abs(Math.hypot(q[0]-P.x,q[1]-P.z)-16);c.sort((p,q)=>sc(p)-sc(q));const ok=[];
@@ -7523,12 +7618,12 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
  if(auto&&ended){let d=(ev.lookYaw!==undefined?ev.lookYaw:Math.PI/2*.92)-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*dt*.8;pitch+=(0.03-pitch)*dt*.8}
  crouchK=lerp(crouchK,crouch?1:0,Math.min(1,dt*7));eyeH=hidden?.desk ? .56 : EYE-crouchK*.62;{const fyT=floorAt(P.x,P.z);camFY=Math.abs(fyT-camFY)>1.2?fyT:camFY+(fyT-camFY)*Math.min(1,dt*14)}
  const motion16=ux16.shake/100,bobA=motion16*lerp(.029,.043,clamp((spd-2.1)/1.8,0,1))*(1-crouchK*.45),idle=motion16*Math.sin(t*1.6)*.006*(1+exert*2);let shk=0;if(EN.st!=='off'){const ed=Math.hypot(P.x-EN.x,P.z-EN.z);shk=EN.st==='chase'?clamp(1-ed/12,0,1)*.012:0}
- if(caught){let a=Math.atan2(-(EN.x-P.x),-(EN.z-P.z))-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));yaw+=a*Math.min(1,dt*8);pitch+=(.12-pitch)*Math.min(1,dt*8);const ex=EN.x-P.x,ez=EN.z-P.z,el=Math.hypot(ex,ez);if(el>.55){EN.x-=ex/el*dt*3;EN.z-=ez/el*dt*3;ent.position.set(EN.x,0,EN.z)}shk=.02}
+ if(caught){capturePose36(t,dt);shk=0}
  shk*=motion16;cam.position.set(P.x+Math.cos(bob*.5)*bobA*.45+(Math.random()-.5)*shk,camFY+eyeH+Math.sin(bob)*bobA+idle+(Math.random()-.5)*shk,P.z);const hh=motion16*(.0016+exert*.003)*(state==='play'?1:.4),hx=(Math.sin(t*1.13)+Math.sin(t*2.71+1.3)*.55+Math.sin(t*5.3+.4)*.18)*hh,hy=(Math.sin(t*.91+2)+Math.sin(t*2.23)*.5+Math.sin(t*4.7+1)*.2)*hh;cam.rotation.set(pitch+Math.sin(bob)*bobA*.05+hx,yaw+hy,roll*motion16+Math.cos(bob*.5)*bobA*.1+hx*.4);if(caught)ctCam(t,dt);
  if(AC){const L=AC.listener,fx2=-Math.sin(yaw),fz2=-Math.cos(yaw);if(L.positionX){L.positionX.value=P.x;L.positionY.value=camFY+eyeH;L.positionZ.value=P.z;L.forwardX.value=fx2;L.forwardY.value=0;L.forwardZ.value=fz2;L.upX.value=0;L.upY.value=1;L.upZ.value=0}else{L.setPosition(P.x,camFY+EYE,P.z);L.setOrientation(fx2,0,fz2,0,1,0)}}
  if(state==='play'&&reading&&!auto&&!RG.load&&!hidden&&!caught&&(EN.st==='chase'||EN.st==='search'&&eDist()<7)){if(!DREAD3.readAt)DREAD3.readAt=t;if(t-DREAD3.readAt>.45){closeRead();caption16('발걸음이 가까워진다',EN.x,EN.z,3)}}else DREAD3.readAt=0;
- if(state==='play'&&!reading)updateEntity(t,dt);else operatorAudioSilent();dreadTick3(t,dt);if(ent.visible)eTwUpd();
- hand.position.set(vmHX()+Math.cos(bob*.5)*bobA*.25+swX*.3,-.3+Math.sin(bob)*bobA*.3+swY*.3,-.48);hand.visible=state==='play'&&!(caught&&CT.s>0);vmTick(dt);lensMat.color.setScalar(.15+.85*torchLv);
+ if(state==='play'&&!reading&&!caught)updateEntity(t,dt);else operatorAudioSilent();dreadTick3(t,dt);if(ent.visible)eTwUpd();
+ hand.position.set(vmHX()+Math.cos(bob*.5)*bobA*.25+swX*.3,-.3+Math.sin(bob)*bobA*.3+swY*.3,-.48);hand.visible=state==='play'&&!(caught&&CT.s>0);vmTick(dt);if(caught){const g=captureEase36(.11,.60,t-caughtT);hand.position.x+=.16*g;hand.position.y-=.24*g;hand.rotation.z+=.36*g;bookVM.visible=false}lensMat.color.setScalar(.15+.85*torchLv);
  // 대상
  if(state==='play'&&!reading&&!auto&&!caught){target=findTarget();const pr=$('prompt');if(target){const hint16=(touch?'':'E · ')+(target.hide?(hidden?hidden.name+'에서 나가기'+(torchOn?' · 손전등 빛이 샌다':''):target.name+'에 숨기'):target.console?'노심 콘솔에 접속':target.lock?(target.kpName||'출입문 키패드')+' 누르기':target.use?vb(target):target.name+(target.photo?' 보기':' 읽기'));if(pr.dataset?.hint16!==hint16){pr.textContent=tr16(hint16);if(pr.dataset)pr.dataset.hint16=hint16}pr.style.display='block';if(touch){$('ab').style.display='block';const act16=target.hide?(hidden?'나가기':'숨기'):target.console?'접속':target.use?(target.ab||'사용'):target.lock?'누르기':'읽기';if($('ab').textContent!==tr16(act16))$('ab').textContent=tr16(act16)}}else{pr.style.display='none';if(touch)$('ab').style.display=reading?'block':'none'}}
  if(touch&&reading)$('ab').style.display='block',$('ab').textContent='닫기';

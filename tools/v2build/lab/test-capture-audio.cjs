@@ -26,7 +26,7 @@ const events=[],params=v=>({value:v,cancelScheduledValues(t){events.push(['cance
  setValueAtTime(x,t){this.value=x;events.push(['set',x,t])},linearRampToValueAtTime(x,t){this.value=x;events.push(['ramp',x,t])}});
 const node=()=>({connect(dest){this.dest=dest},disconnect(){this.disconnected=true}});
 const AC={currentTime:10,sampleRate:44100,
- createBufferSource(){const s={...node(),start(t){events.push(['start',this,t])},stop(t){events.push(['stop',this,t])}};return s},
+ createBufferSource(){const s={...node(),playbackRate:{value:1},start(t){events.push(['start',this,t])},stop(t){events.push(['stop',this,t])}};return s},
  createStereoPanner(){return {...node(),pan:params(0)}},
  createBuffer(c,n,r){const data=new Float32Array(n);return{duration:n/r,getChannelData(){return data}}}
 };
@@ -56,5 +56,21 @@ assert.equal(events.filter(e=>e[0]==='brFade').length,3);
 assert(src.includes('CAPTURE.connect(cp)')&&src.includes('if(caught)return;\n CT.take='));
 assert(!cut('function ctStart()','function ctReset()').includes('beat('));
 assert(src.includes("if(!caught&&!ended&&RG.cur!=='top'&&(near>0"));assert(src.includes('dreadMute3(.07);ctStart()'));
-assert(src.includes('},2900)')&&src.includes('captureReset();$(\'cc16\').hidden=true'));
+assert(src.includes('},2900)')&&src.includes('CT.pose=null;operatorRig.feet31=null;'))
+// Capture uses a real 13 recording when available, in its own clean bus with a bounded envelope.
+const recorded={buffers:{see:{duration:2.55}}};
+AC.createGain=()=>({...node(),gain:params(1)});
+const enhanced=new Function('AC','CAPTURE','MG','FOLEY','HB','muff','brG','SB','sbGen','events','REC27',`
+ const brFade=()=>{},operatorAudioSilent=()=>{};
+ ${cut('const CT={','function captureEase36(')}
+ return {CT,captureSound,captureReset};
+`)(AC,CAPTURE,MG,FOLEY,HB,muff,brG,banks,gen,events,recorded);
+const before=events.filter(e=>e[0]==='start').length;
+enhanced.CT.take=0;assert(enhanced.captureSound());
+assert(enhanced.CT.roar&&enhanced.CT.roar.buffer===recorded.buffers.see);
+assert(enhanced.CT.roar.dest.dest===CAPTURE);
+assert.equal(events.filter(e=>e[0]==='start').length,before+2);
+assert(events.some(e=>e[0]==='stop'&&e[1]===enhanced.CT.roar));
+enhanced.captureReset();assert(!enhanced.CT.roar&&!enhanced.CT.voice);
+console.log('PASS real capture roar, independent direct bus, bounded duration and cleanup');
 console.log('PASS single direct capture timeline, no duplicate heartbeat, early capture, retry restores mix');

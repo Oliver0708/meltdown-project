@@ -227,10 +227,19 @@ ev.cp=[17.5,45,0];P.x=17.5;P.z=45;regSet('lab',true);const nClue=clueN(),initial
 for(let i=0;i<3;i++){
  if(i===2)hidden={refuge:true,back:[17.5,45,false],desk:true};
  const expected=i===2?2:(shift13.channel+shift13.deaths)%2;
- catchPlayer(now());assert(caught);assert.equal(CT.take,expected);
+ EN.st='chase';EN.x=17.5;EN.z=44.12;EN.ry=Math.PI/2;ent.visible=true;ent.position.set(EN.x,0,EN.z);ent.rotation.set(.15,EN.ry,0);
+ cam.position.set(17.5,1.6,45);yaw=Math.PI;pitch=0;
+ catchPlayer(now());assert(caught);assert.equal(CT.take,expected);assert(CT.pose);
+ const x0=EN.x,z0=EN.z,claw=operatorRig.claws.find(c=>c.j===1&&c.i===2);
+ capturePose36(caughtT+.22,.016);assert(operatorRig.jaw.rotation.x<-.5);
+ capturePose36(caughtT+.58,.016);
+ assert(Math.abs(claw.o.rotation.x-claw.base)>.3&&Math.hypot(EN.x-x0,EN.z-z0)<=.2);
+ ctCam(caughtT+.58,.016);cam.updateMatrixWorld(true);
+ const face=CT.pose.headWorld.clone().project(cam);assert(Math.abs(face.x)<.8&&Math.abs(face.y)<.8,'actual head remains on screen');
+ assert(CT.s===0&&torchOn);
  const death=shift13.deaths;catchPlayer(now());assert.equal(shift13.deaths,death);
- ctCam(caughtT+1.16,.016);assert.equal(CT.s,1);assert(!torchOn);
- ctCam(caughtT+1.71,.016);assert.equal(CT.s,2);
+ capturePose36(caughtT+1.16,.016);cam.position.set(P.x,1.6,P.z);ctCam(caughtT+1.16,.016);assert.equal(CT.s,1);assert(!torchOn);
+ capturePose36(caughtT+1.71,.016);cam.position.set(P.x,1.6,P.z);ctCam(caughtT+1.71,.016);assert.equal(CT.s,2);assert(cam.position.y<.4);
  $('retry').onclick();assert(!caught&&torchOn);assert.equal(CT.s,0);
  assert.deepEqual([P.x,P.z],[17.5,45]);assert.equal(clueN(),nClue)
 }

@@ -3625,7 +3625,9 @@ function quadArmSolve60(i,wx,wy,wz,fx,fz){
  let l=-1,hc=1;for(let j=0;j<17;j++){const c=(l+hc)*.5,L2=scale*scale*(A+B*c)**2+B*B*(1-c*c);if(L2<length*length)l=c;else hc=c}
  const c=(l+hc)*.5,a=Math.acos(c),ca=scale*(A+B*c)/length,sa=B*Math.sin(a)/length;
  // Elbow points back and a little outward, while the hand reaches ahead.
- const pole=v.pole.set(-fx,(i?-.08:.06),-fz).transformDirection(v.inv).addScaledVector(D,-v.pole.dot(D));
+ const side=i?1:-1,sx=fz*side,sz=-fx*side;
+ // Explicit outward bend prevents the elbow folding across the chest.
+ const pole=v.pole.set(-fx+sx*.68,(i?-.08:.06),-fz+sz*.68).transformDirection(v.inv).addScaledVector(D,-v.pole.dot(D));
  if(pole.lengthSq()<.001)pole.set(i?.5:-.5,1,0).addScaledVector(D,-pole.dot(D));pole.normalize();
  const U=v.U.copy(D).multiplyScalar(ca).addScaledVector(pole,sa).normalize();
  const Z=v.Z.copy(D).addScaledVector(U,-D.dot(U)).normalize();if(Z.lengthSq()<.01)Z.set(0,0,1);

@@ -3186,7 +3186,11 @@ function operatorClawClear28(){
   for(const q of operatorRig.claws){_claw28.set(0,q.j===2?-.115:-.105,0).applyMatrix4(q.o.matrixWorld);min=Math.min(min,_claw28.y-floorAt(_claw28.x,_claw28.z))}
   if(min>=.038)break;
   elbow.rotation.x=Math.max(-1.36,elbow.rotation.x-clamp((.045-min)*2.5,.07,.44));
-  if(pass>1){shoulder.rotation.x=Math.min(-.12,shoulder.rotation.x-.16);shoulder.rotation.z+=.095}
+  if(pass>1){
+   const running=EN.st==='chase'&&!caught&&!CRAWL43.event&&operatorRig.grab<.35;
+   shoulder.rotation.x=Math.min(running?-.18:-.12,shoulder.rotation.x-(running?.22:.16));
+   shoulder.rotation.z=running?Math.min(.15,shoulder.rotation.z+.012):shoulder.rotation.z+.095
+  }
   if(pass>3)shoulder.scale.y*=.975
  }
 }
@@ -3908,7 +3912,7 @@ function acousticPoint39(x,z,clear){
 }
 // The operator can physically crash into either end of a low pipe corridor
 // or the collapsed duct. The root never crosses the established nav boundary.
-const CRAWL43={event:null,after:-Infinity,used:null,dust:[],impact:null,serial:0};
+const CRAWL43={event:null,after:-Infinity,used:null,dust:[],impact:null,serial:0,lastSight:-Infinity};
 function crawlPlan43(p,e,clear,atFree,seg,blocked){
  if(!p.crouch||p.hidden||e.st!=='chase'||e.lv<2||e.cool>0||e.keyGrace>0||!clear)return null;
  const d=Math.hypot(p.x-e.x,p.z-e.z);
@@ -3924,7 +3928,23 @@ function crawlPlan43(p,e,clear,atFree,seg,blocked){
   const x=clamp(p.x,q.a+.56,q.b-.56);
   if(!atFree(e.x,e.z)||!atFree(x,stop)||!seg(e.x,e.z,x,stop)||blocked(e.x,e.z,x,stop))continue;
   if(dir*(stop-e.z)<-.18)continue;
-  return {key:i+':'+dir,dir,edge,x,z:stop,bar,y:q.y,phase:'charge',age:0,at:0,near:Math.hypot(e.x-x,e.z-stop)}
+  return {kind:'low',material:'metal',key:i+':'+dir,dir,edge,x,z:stop,bar,y:q.y,hitX:x,hitZ:bar,heading:dir>0?0:Math.PI,gap:Math.abs(bar-stop),phase:'charge',age:0,at:0,near:Math.hypot(e.x-x,e.z-stop)}
+ }
+ return null
+}
+// The turn has to have just broken real visual contact. Check the first
+// physical grid surface along the actor's previous run heading, not a wall
+// chosen near the player. Do not charge glass, a door, or a blocked path.
+function wallPlan44(p,e,cell,atFree,seg,blocked,isLow){
+ if(p.hidden||e.st!=='chase'||e.lv<2||e.cool>0||e.keyGrace>0||!Number.isFinite(e.ry)||Math.hypot(p.x-e.x,p.z-e.z)>7)return null;
+ const fx=Math.sin(e.ry),fz=Math.cos(e.ry);
+ for(let d=.30;d<=1.56;d+=.045){
+  const hx=e.x+fx*d,hz=e.z+fz*d,ch=cell(hx,hz);
+  if(ch==='.'){continue}
+  if(ch!=='#'||d<.64||d>1.55)return null;
+  const step=Math.max(0,d-.70),x=e.x+fx*step,z=e.z+fz*step;
+  if(!atFree(e.x,e.z)||!atFree(x,z)||isLow(x,z)||!seg(e.x,e.z,x,z)||blocked(e.x,e.z,x,z))return null;
+  return {kind:'wall',material:'concrete',key:'wall',x,z,hitX:hx-fx*.035,hitZ:hz-fz*.035,y:1.43,heading:e.ry,gap:Math.max(.60,d-step-.035),phase:'charge',age:0,at:0,near:step}
  }
  return null
 }
@@ -3934,10 +3954,14 @@ function crawlClear43(clearDust=false){
 }
 function crawlTry43(t,lo){
  if(!lowAt(P.x,P.z))CRAWL43.used=null;
+ if(EN.st==='chase'&&lo&&!RG.load&&!caught)CRAWL43.lastSight=t;
  if(CRAWL43.event||t<CRAWL43.after||RG.load||auto||caught||ended)return;
- const q=crawlPlan43({x:P.x,z:P.z,crouch,hidden},EN,lo,free,clearSeg,crossesLocker);
- if(!q||q.key===CRAWL43.used)return;
- CRAWL43.used=q.key;CRAWL43.after=t+12;CRAWL43.event=q;q.at=t;EN.path=[];EN.rush=EN.wind=0;EN.ep=0;EN.lost=0;EN.noWay=0
+ const p={x:P.x,z:P.z,crouch,hidden};
+ let q=crawlPlan43(p,EN,lo,free,clearSeg,crossesLocker);
+ if(!q&&!lo&&t-CRAWL43.lastSight<.34&&operatorRig.speed>2.65&&EN.lost<.55)
+  q=wallPlan44(p,EN,cellAt,free,clearSeg,crossesLocker,lowAt);
+ if(!q||q.kind==='low'&&q.key===CRAWL43.used)return;
+ if(q.kind==='low')CRAWL43.used=q.key;CRAWL43.after=t+12;CRAWL43.event=q;q.at=t;EN.path=[];EN.rush=EN.wind=0;EN.ep=0;EN.lost=0;EN.noWay=0
 }
 function crawlDustSpawn43(q){
  const n=touch?9:15;
@@ -3947,9 +3971,10 @@ function crawlDustSpawn43(q){
    const o=new T.Sprite(new T.SpriteMaterial({map:ePuffTex,color:0x9b9787,transparent:true,opacity:0,depthWrite:false}));
    o.userData.noCol=o.userData.ns=1;o.visible=false;scene.add(o);p={o,vel:new T.Vector3(),age:99};CRAWL43.dust.push(p)
   }
-  const beam=i%3!==0,side=(Math.random()-.5),x=q.x+side*(beam?1.05:1.6);
-  p.o.position.set(x,beam?q.y+.08+Math.random()*.22:Math.min(H-.15,q.y+.8+Math.random()*.48),q.bar+(Math.random()-.5)*.21);
-  p.age=0;p.life=.72+Math.random()*.85;p.size=.07+Math.random()*.15;p.vel.set(side*.3,-.28-Math.random()*.6,(Math.random()-.5)*.34);
+  const beam=i%3!==0,side=Math.random()-.5,fx=Math.sin(q.heading),fz=Math.cos(q.heading),span=side*(beam?1.05:1.6),back=q.material==='concrete'?.10:.04;
+  p.o.position.set(q.hitX+fz*span-fx*back,beam?q.y+.08+Math.random()*.22:Math.min(H-.15,q.y+.8+Math.random()*.48),q.hitZ-fx*span-fz*back);
+  p.o.material.color.setHex(q.material==='concrete'?0xa09a8d:0x9b9787);
+  p.age=0;p.life=.72+Math.random()*.85;p.size=.07+Math.random()*.15;p.vel.set(fz*side*.3-fx*.13,-.28-Math.random()*.6,-fx*side*.3-fz*.13);
   p.o.scale.set(p.size,p.size,1);p.o.material.opacity=0;p.o.visible=true
  }
 }
@@ -3965,7 +3990,15 @@ function crawlDustTick43(dt){
 }
 function crawlImpactSound43(q){
  if(!AC||!FOLEY)return;
- const p=panner(q.x,q.y,q.bar,3.8,.85,FOLEY),t=AC.currentTime;
+ const p=panner(q.hitX,q.y,q.hitZ,3.8,.85,FOLEY),t=AC.currentTime;
+ if(q.material==='concrete'){
+  // Stone/boot impact uses an existing real concrete recording. No metallic
+  // ring, latch, beep or clang; short diffuse rubble grit and body mass.
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1180;f.Q.value=.45;f.connect(p);
+  actorPlay27('step',6,f,.95,.69);thud(.49,p);
+  sealNoise(t+.012,.21,165,.8,.20,p,.012);sealNoise(t+.085,.24,670,.55,.075,p,.006);
+  setTimeout(()=>{try{f.disconnect();p.disconnect()}catch(e){}},1800);return
+ }
  // Reuse the approved actual metal-and-boot recordings. The latter part
  // of the recorded locker exit contains a separate metal closing impact.
  const hit=REC27.buffers.lockerOut;
@@ -3981,18 +4014,19 @@ function crawlImpactSound43(q){
 }
 function crawlHit43(q,t){
  if(q.phase!=='charge')return;
- q.phase='hit';q.age=0;CRAWL43.serial++;CRAWL43.impact={t,x:q.x,z:q.bar};
+ q.phase='hit';q.age=0;CRAWL43.serial++;CRAWL43.impact={t,x:q.hitX,z:q.hitZ};
  crawlDustSpawn43(q);crawlImpactSound43(q);
- caption16('금속 구조물이 크게 울린다',q.x,q.bar,4);haptic([65,25,85]);
+ caption16(q.material==='concrete'?'콘크리트에 둔탁한 충격':'금속 구조물이 크게 울린다',q.hitX,q.hitZ,4);haptic([65,25,85]);
 }
 function crawlDrive43(t,dt){
  const q=CRAWL43.event;if(!q)return 0;
  if(RG.load||auto||caught||ended||EN.st!=='chase'){crawlClear43(true);return 0}
  // If the player turns back into the open approach, resume ordinary pursuit.
- const d=eDist();if(q.dir*(P.z-q.edge)<-.05&&!lowAt(P.x,P.z)){
+ const d=eDist();if(q.kind==='low'&&q.dir*(P.z-q.edge)<-.05&&!lowAt(P.x,P.z)){
   crawlClear43();EN.repath=0;if(d<.95&&los(EN.x,EN.z,P.x,P.z))catchPlayer(t);return 0
  }
- EN.path=[];EN.last=[q.x,q.z];EN.ry=hideAngle41(EN.ry,q.dir>0?0:Math.PI,1-Math.exp(-dt*13));
+ if(q.kind==='wall'&&!lowAt(P.x,P.z)&&d<.95&&los(EN.x,EN.z,P.x,P.z)){crawlClear43();catchPlayer(t);return 0}
+ EN.path=[];EN.last=[q.x,q.z];EN.ry=hideAngle41(EN.ry,q.heading,1-Math.exp(-dt*13));
  if(q.phase==='hit'){
   q.age+=dt;
   if(q.age>=1.05){crawlClear43();EN.lost=0;operatorSearch(t,q.x,q.z);EN.sweep.feint=false;EN.sweep.listen=.8;EN.repath=0}
@@ -4013,17 +4047,18 @@ function crawlPose43(){
  const q=CRAWL43.event;if(!q)return;
  const hit=q.phase==='hit',a=hit?q.age:0,k=hit?1-hideEase41(.35,1.05,a):hideEase41(.95,.12,q.near);
  const strike=hit?1-hideEase41(.015,.16,a):0,reb=hit?hideEase41(.035,.15,a)*(1-hideEase41(.25,.60,a)):0;
- ent.rotation.y=hideAngle41(ent.rotation.y,q.dir>0?0:Math.PI,k*.95);
+ ent.rotation.y=hideAngle41(ent.rotation.y,q.heading,k*.95);
  // Torso carries the momentum, then jolts backwards. Keep the planted
  // feet at the stop point, and fold the forearms instead of reaching through.
- const stopLean=clamp((Math.abs(q.bar-q.z)-.14-.20)/1.57,.19,.34);
+ const stopLean=clamp((q.gap-.14-.20)/1.57,.19,.34);
  ent.rotation.x=lerp(ent.rotation.x,.18+(stopLean-.18)*strike-.29*reb,k);ent.rotation.z=lerp(ent.rotation.z,-.045+.12*reb,k);
  eHead.rotation.x=lerp(eHead.rotation.x,.14+.13*strike-.24*reb,k);
  for(let i=0;i<eArms.length;i++){
   const [s,e]=eArms[i],side=i?1:-1;
-  s.rotation.x=lerp(s.rotation.x,(i?-.83:-.52)-.21*strike+.33*reb,k);
-  s.rotation.y=lerp(s.rotation.y,side*.15,k);s.rotation.z=lerp(s.rotation.z,side*(.32+.10*reb),k);
-  e.rotation.x=lerp(e.rotation.x,(i?-.95:-.73)-.15*reb,k);e.rotation.z=lerp(e.rotation.z,side*.10,k)
+  const spread=hit?(.19+.12*strike+.10*reb):.09;
+  s.rotation.x=lerp(s.rotation.x,(i?-.56:-.33)-.42*strike+.33*reb,k);
+  s.rotation.y=lerp(s.rotation.y,side*(hit?.15:.05),k);s.rotation.z=lerp(s.rotation.z,side*spread,k);
+  e.rotation.x=lerp(e.rotation.x,(i?-.95:-1.03)-.15*reb,k);e.rotation.z=lerp(e.rotation.z,side*(hit?.08:-.035),k)
  }
  operatorRig.jaw.rotation.x=lerp(operatorRig.jaw.rotation.x,-.19-.36*reb,k);
 }
@@ -4180,14 +4215,15 @@ function updateEntity(t,dt){
    // Limbs do not swing like matched human arms: the heavy right arm trails
    // low, the bent left arm protects the broken chest.
    if(ep||still){s.rotation.x=(i?.16:-.19)+dr+sob*.05;s.rotation.z=sd*(i?.25:.24);e.rotation.x=i?-.16:-.82}
-   else if(chG){s.rotation.x=(i?lag:-lag)*(i?.25:.48)+(i?.34:-.25)+dr+.036*gait.accel;s.rotation.z=sd*(i?.30:.21);e.rotation.x=(i?-.31:-.84)-Math.max(0,lag*sd)*.26}
+   else if(chG){s.rotation.x=(i?lag:-lag)*(i?.17:.34)+(i?.32:-.29)+dr+.024*gait.accel;
+    s.rotation.z=sd*((i?.095:.065)+.022*Math.abs(lag));e.rotation.x=(i?-.78:-1.04)-Math.max(0,lag*sd)*.18}
    else{s.rotation.x=(i?lag:-lag)*(i?.13:.29)+(i?.19:-.16)+dr-stumP*.30+.027*gait.accel;s.rotation.z=sd*(i?.26:.16);e.rotation.x=i?-.16:-.68}
    s.position.y=(i?1.66:1.47)+heave+sd*.024*sw-gait.load*(i?.038:.019)+gait.cry.chest*(i?.038:.021);
-   s.rotation.y=sd*(.06*sw-.10*impact)+gait.bank*.71;
-   e.rotation.z=sd*(.09+.055*gait.stride+.07*gait.load);
+   s.rotation.y=chG?sd*(.024*sw-.045*impact)+gait.bank*.30:sd*(.06*sw-.10*impact)+gait.bank*.71;
+   e.rotation.z=chG?-sd*(.042+.022*gait.load):sd*(.09+.055*gait.stride+.07*gait.load);
    s.rotation.x+=gait.coil*(i?.56:.12)-gait.wind*(i?.16:.10)-gait.burst*(i?.20:.05);
    e.rotation.x-=gait.coil*(i?.65:.2)+gait.wind*(i?.21:.09);
-   s.rotation.z+=sd*(i?.31:.24)*gait.cry.flare;
+   s.rotation.z+=sd*(chG&&moved>dt*.6?(i?.075:.055):(i?.31:.24))*gait.cry.flare;
    s.rotation.x+=gait.cry.recoil*(i?.24:.14)-gait.cry.lean*(i?.32:.17);
    e.rotation.x-=gait.cry.flare*(i?.14:.24);
    if(strike>.001){
@@ -4236,7 +4272,7 @@ function catchPlayer(t){
  $('trace13').style.opacity=0;leaveHide(true);setCrouch(false);caught=true;caughtT=t;if(reading)closeRead();operatorAudioSilent();haptic([90,40,240]);shock=CT.take===0?1.2:.65;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
  dreadMute3(.07);ctStart();
  const seq=CT.seq;setTimeout(()=>{if(!caught||CT.seq!==seq)return;$('fp').textContent=`${['운영자 신호가 끊겼습니다.','카메라에는 당신이 쓰러지기 전에 출입증부터 떨어졌다.','문을 열어 본 기록은 없다. 안쪽 손잡이에만 지문이 남았다.'][CT.take]} 찾은 단서 ${clueN()}/${clueAll().length}개는 그대로 남아 있어요.`;$('fail').style.display='flex';if(!touch)$('retry').focus()},2900)}
-$('retry').onclick=()=>{$('fail').style.display='none';ctReset();crawlClear43(true);CRAWL43.after=-Infinity;CRAWL43.used=null;RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;if(!EAST.E6.solved){EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
+$('retry').onclick=()=>{$('fail').style.display='none';ctReset();crawlClear43(true);CRAWL43.after=-Infinity;CRAWL43.used=null;CRAWL43.lastSight=-Infinity;RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;if(!EAST.E6.solved){EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
  relKeys();target=null;cam.position.set(P.x,camFY+EYE,P.z);
  if(ev.cp){const zone=REGOF(P.x,P.z);if(zone&&zone!==RG.cur)regSet(zone,true)}
  stamina=6;winded=false;DREAD3.windHint=false;DREAD3.heat=.46;spd=2.1;torchOn=true;const b=document.getElementById('fb');if(b)b.classList.add('on');
@@ -5797,7 +5833,7 @@ words16['물 밟는 발소리']=['Footsteps in water','水を踏む足音'];
 words16['중압감 음악']=['Dread score','緊張感のある音楽'];words16['숨이 차오른다']=['Out of breath','息が上がった'];words16['숨을 고르는 중']=['Catching breath','息を整えている'];words16['발걸음이 가까워진다']=['Footsteps are approaching','足音が近づく'];
 words16['방독면의 거친 숨소리']=['Ragged respirator breathing','防毒マスクの荒い息'];
 words16['위험이 가까워 단서를 내려놓았다.']=['Danger is close; the record was lowered.','危険が迫り、記録を置いた。'];
-words16['금속 구조물이 크게 울린다']=['Metal structure crashes','金属構造物が激しく響く'];words16['바닥의 울림']=['Floor vibrations','床の振動'];words16['철판의 떨림']=['Metal panel vibrating','鉄板の震え'];
+words16['콘크리트에 둔탁한 충격']=['A dull concrete impact','コンクリートに鈍い衝撃'];words16['금속 구조물이 크게 울린다']=['Metal structure crashes','金属構造物が激しく響く'];words16['바닥의 울림']=['Floor vibrations','床の振動'];words16['철판의 떨림']=['Metal panel vibrating','鉄板の震え'];
 words16['쇠문이 울리고 숨이 막힌다']=['Metal door rings; breath catches','鉄扉が響き、息が詰まる'];
 words16['방독면의 포효와 충격음']=['Respirator roar and impact','防毒マスクの咆哮と衝撃音'];
 words16['바닥에 떨어지는 손전등']=['Flashlight clatters to the floor','懐中電灯が床に落ちる'];

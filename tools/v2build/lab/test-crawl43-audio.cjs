@@ -18,10 +18,17 @@ const api=new Function('AC','FOLEY','REC27','panner','actorPlay27','thud','sealN
  ${cut('function crawlImpactSound43(q){','function crawlDrive43(t,dt){')}
  return {crawlHit43,CRAWL43}
 `)(AC,FOLEY,REC27,panner,actorPlay27,thud,sealNoise,noiseSrc,env,timer,events);
-const q={x:82.5,bar:59.8,y:1.34,phase:'charge'};
+const q={x:82.5,z:59.08,hitX:82.5,hitZ:59.8,material:'metal',heading:0,y:1.34,phase:'charge'};
 api.crawlHit43(q,5);api.crawlHit43(q,5.01);
 assert.equal(api.CRAWL43.serial,1);assert.equal(events.filter(e=>e[0]==='dust').length,1);
 const pan=events.find(e=>e[0]==='panner');assert.deepEqual(pan.slice(1,4),[82.5,1.34,59.8]);assert.equal(pan.at(-1),FOLEY);
 const hit=events.find(e=>e[0]==='start');assert.equal(hit[1].buffer,REC27.buffers.lockerOut);assert.equal(hit[1].to.to,dst);assert.equal(hit[3],1.08);assert(hit[4]>.5);
 assert(events.some(e=>e[0]==='recorded'&&e[1]==='brace'&&e[3]===dst));assert(events.some(e=>e[0]==='body'&&e[2]===dst));
+const wall={x:82.5,z:59.08,hitX:83.3,hitZ:59.08,material:'concrete',heading:Math.PI/2,y:1.43,phase:'charge'};
+const nStart=events.filter(e=>e[0]==='start').length,nRecord=events.length;
+api.crawlHit43(wall,8);api.crawlHit43(wall,8.1);
+assert.equal(api.CRAWL43.serial,2);assert.equal(events.filter(e=>e[0]==='start').length,nStart,'concrete must not play metal clang');
+const wEvents=events.slice(nRecord),wp=wEvents.find(e=>e[0]==='panner');assert.deepEqual(wp.slice(1,4),[83.3,1.43,59.08]);
+const wr=wEvents.find(e=>e[0]==='recorded');assert.equal(wr[1],'step');assert.equal(wr[3].type,'lowpass');assert.equal(wr[3].to,dst);assert(wEvents.some(e=>e[0]==='body'&&e[1]>.45));
+console.log('PASS distinct spatial concrete impact without metal ring');
 console.log('PASS recorded metal strike, positional foley, existing heavy impact and once-only dust',peak.toFixed(3),Math.sqrt(ss/n).toFixed(3));

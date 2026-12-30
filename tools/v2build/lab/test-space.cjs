@@ -271,6 +271,64 @@ for(let j=0;j<LOW43.length;j++)for(const dir of [1,-1]){
  EN.st='chase';crawlTry43(now(),true);assert(!CRAWL43.event);
  console.log('PASS real low entrance charge, impact, dust and recovery',j,dir,maxDust)
 }
+// A real wall on a navigable corridor. No scripted collision without an
+// actual blocked forward ray, recent lost sight and high pursue speed.
+let wallCase=null;
+outer44:for(let r=2;r<ROWS-2;r++)for(let c=2;c<COLS-2;c++){
+ if(MAP[r][c]!=='#')continue;
+ for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  if(MAP[r-dr][c-dc]!=='.'||MAP[r+dr][c+dc]!=='.')continue;
+  const a={x:c*S-dc*2.62,z:r*S-dr*2.62,ry:Math.atan2(dc,dr),st:'chase',lv:2,lvMin:2,cool:0,keyGrace:0};
+  const p={x:(c+dc)*S,z:(r+dr)*S,hidden:null};
+  if(los(a.x,a.z,p.x,p.z))continue;
+  const q=wallPlan44(p,a,cellAt,free,clearSeg,crossesLocker,lowAt);
+  if(q){wallCase={a,p,q};break outer44}
+ }
+}
+assert(wallCase,'real corridor wall');
+{
+ const {a,p,q}=wallCase;assert.equal(q.material,'concrete');
+ assert.equal(wallPlan44(p,{...a,st:'patrol'},cellAt,free,clearSeg,crossesLocker,lowAt),null);
+ assert.equal(wallPlan44(p,a,()=>'.',free,clearSeg,crossesLocker,lowAt),null);
+ P.x=p.x;P.z=p.z;crouch=false;cam.position.set(P.x,EYE,P.z);RG.load=0;regSet(REGOF(P.x,P.z),true);operatorRig.feet31=null;
+ Object.assign(EN,a,{path:[],lost:0,ep:0,stum:0,voiceT:99999,stumNext:99999,repath:0,alarmT:0});ent.visible=true;ent.position.set(a.x,0,a.z);
+ crawlClear43(true);CRAWL43.after=-Infinity;CRAWL43.lastSight=-Infinity;operatorRig.speed=3.05;
+ crawlTry43(now(),false);assert(!CRAWL43.event,'no stale visual contact');
+ CRAWL43.lastSight=now();const base=CRAWL43.serial;let got=false;
+ for(let i=0;i<120;i++){
+  msAdvance(1000/60);updateEntity(now(),1/60);assert(free(EN.x,EN.z)&&!solidP(EN.x,EN.z));
+  if(CRAWL43.event?.phase==='hit'){got=true;assert.equal(CRAWL43.event.material,'concrete');assert(Math.hypot(EN.x-q.x,EN.z-q.z)<.085)}
+  if(got&&!CRAWL43.event)break
+ }
+ assert(got&&!caught&&CRAWL43.serial===base+1&&EN.st==='search');
+ console.log('PASS actual concrete wall momentum collision and search recovery')
+}
+// Measure the actual pursuit rig while 13 is running, before reach distance:
+ // arms remain close in the actor's frame, not in a symmetric lateral spread.
+let runCase=null;
+outerRun44:for(let r=2;r<ROWS-2;r++)for(let c=2;c<COLS-2;c++){
+ if(MAP[r][c]!=='.')continue;const x=c*S,z=r*S;
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const tx=x+dx*6,tz=z+dz*6;if(free(x,z)&&free(tx,tz)&&clearSeg(x,z,tx,tz)&&los(x,z,tx,tz)&&!lowAt(tx,tz)){
+   runCase={x,z,tx,tz,ry:Math.atan2(dx,dz)};break outerRun44
+  }
+ }
+}
+assert(runCase);
+{
+ const {x,z,tx,tz,ry}=runCase;P.x=tx;P.z=tz;crouch=false;torchOn=true;torchLv=1;RG.load=0;regSet(REGOF(x,z),true);cam.position.set(tx,EYE,tz);yaw=ry+Math.PI;
+ crawlClear43(true);CRAWL43.after=now()+20;operatorRig.feet31=null;
+ Object.assign(operatorRig,{speed:0,stride:0,grab:0,follow:0,coil:0,clench:0,bank:0,drive:0,cry:roarPose28('none',9)});
+ Object.assign(EN,{x,z,ry,st:'chase',lv:2,lvMin:2,path:[[tx,tz]],lost:0,ep:0,stum:0,cool:0,voiceT:99999,stumNext:99999,repath:.3,alarmT:0,keyGrace:0,roarKind:'none',roarAt:-999});ent.position.set(x,0,z);ent.visible=true;
+ let handMax=0,shoulderMax=0,frontMin=Infinity,frontMax=-Infinity,n=0;
+ for(let i=0;i<40;i++){msAdvance(1000/60);updateEntity(now(),1/60);if(i<12)continue;
+  assert(!caught&&EN.st==='chase'&&operatorRig.speed>1.5&&!CRAWL43.event);
+  ent.updateMatrixWorld(true);eArms.forEach(([sh,e],j)=>{const hand=ent.worldToLocal(e.localToWorld(new T.Vector3(0,-.5,0)));handMax=Math.max(handMax,Math.abs(hand.x));shoulderMax=Math.max(shoulderMax,Math.abs(sh.rotation.z));if(j){frontMin=Math.min(frontMin,hand.z);frontMax=Math.max(frontMax,hand.z)}});
+  n++
+ }
+ assert(n>10&&handMax<.69&&shoulderMax<.25,[handMax,shoulderMax]);assert(frontMax-frontMin>.06,'right arm fore-aft motion');
+ console.log('PASS compact asymmetric running arms',handMax.toFixed(3),shoulderMax.toFixed(3),(frontMax-frontMin).toFixed(3))
+}
 crawlClear43(true);EN.st='off';crouch=false;crouchK=0;P.x=82.5;P.z=71;RG.load=0;
 const exitButton=$('labx'),messages=[];
 exitButton.blur=()=>{};window.parent={postMessage:m=>messages.push(m.md)};

@@ -42,11 +42,11 @@ env.SND=true;env.VOL.intro=0;env.skipIgnition();assert.equal(ignitions,1)
 env.AC=null;env.VOL.intro=1;env.skipIgnition();assert.equal(ignitions,1)
 const idle=fs.readFileSync(__dirname+'/idle.js','utf8').trim()
 assert(html.includes(idle))
-const bg={IDLE:{on:true,unlocked:false,mode:'idle',ac:{state:'running'}},introDone:false,ctx:null,document:{hidden:false,body:{classList:{contains:()=>false}}},idleSet:v=>bg.live=v}
+const bg={window:{__mdAR:{overlay:false}},IDLE:{on:true,unlocked:false,mode:'idle',ac:{state:'running'}},introDone:false,ctx:null,document:{hidden:false,body:{classList:{contains:()=>false}}},idleSet:v=>bg.live=v}
 vm.runInNewContext(idle.slice(idle.indexOf('let titleWaiting'),idle.indexOf("['pointerdown','keydown']")),bg)
 bg.idleTitle();bg.idleUpdate();assert(bg.live)
 bg.document.hidden=true;bg.idleUpdate();assert(!bg.live)
 bg.document.hidden=false;bg.IDLE.on=false;bg.idleUpdate();assert(!bg.live)
 bg.IDLE.on=true;bg.introDone=true;bg.ctx={};bg.timer=1;bg.idleUpdate();assert(!bg.live)
-bg.timer=0;bg.idleUpdate();assert(bg.live)
+bg.timer=0;bg.idleUpdate();assert(bg.live);bg.window.__mdAR.overlay=true;bg.idleUpdate();assert(!bg.live);bg.window.__mdAR.overlay=false;bg.idleUpdate();assert(bg.live)
 console.log('PASS single ignition, 25 scan ticks and original cadence, mute, title music, background and playback transitions')

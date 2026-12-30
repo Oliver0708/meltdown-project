@@ -34,7 +34,7 @@ function idleMenuProfile(){const c=IDLE.ac;if(!c)return;const t=c.currentTime;ID
  IDLE.padG.gain.cancelScheduledValues(t);IDLE.padG.gain.setTargetAtTime(.038,t,.8);
  IDLE.pf.frequency.cancelScheduledValues(t);IDLE.pf.frequency.setTargetAtTime(435,t,.7);
  IDLE.lg.gain.setTargetAtTime(160,t,.6);IDLE.humG.gain.setTargetAtTime(.036,t,.7)}
-function idleSched(){const c=IDLE.ac;if(!c||!IDLE.live)return;
+function idleSched(){const c=IDLE.ac;if(!c||!IDLE.live||window.__mdAR?.overlay)return;
  if(IDLE.mode==='menu'&&IDLE.next<c.currentTime-.25){const n=Math.floor((c.currentTime+.08-IDLE.next)/ISTEP);IDLE.next+=n*ISTEP;IDLE.step+=n}
  while(IDLE.next<c.currentTime+.25){if(IDLE.mode==='cine'){cineStep(IDLE.next,IDLE.step);if(IDLE.mode==='cine'){IDLE.step++;IDLE.next+=ISTEP;continue}}const t=IDLE.next,s=IDLE.step,bar=Math.floor(s/16),pos=s%16,ch=ICH[((Math.floor((bar+8-IDLE.off)/4))%4+4)%4],st=IDLE.stage,gap=s>=IDLE.gapA&&s<IDLE.gapB;
   if(pos===0&&((bar+8-IDLE.off)%4+4)%4===0)IDLE.voices.forEach((os,k)=>os.forEach(o=>o.frequency.setTargetAtTime(mf(ch[k]),t,.6)));
@@ -84,14 +84,14 @@ function idleTitle(){
  idleUnlock()
 }
 function idleUpdate(){
- const inLab=document.body.classList.contains('lab-on')||document.body.classList.contains('md-shift-on'),notice=!!document.getElementById?.('mdWarn');
+ const inLab=window.__mdAR?.overlay||document.body.classList.contains('lab-on')||document.body.classList.contains('md-shift-on'),notice=!!document.getElementById?.('mdWarn');
  const want=IDLE.on&&IDLE.unlocked&&(introDone||titleWaiting||IDLE.mode==='intro'||IDLE.mode==='cine'||menuWaiting&&!notice)&&!(ctx&&timer)&&!document.hidden&&!inLab;
  if(want&&!IDLE.ac&&!idleInit())return;idleSet(want)
 }
 function idleUnlock(){
  if(!introDone&&!titleWaiting&&!menuWaiting)return;
  IDLE.unlocked=true;
- if(IDLE.on&&!document.hidden&&!(ctx&&timer)&&!document.body.classList.contains('lab-on')){
+ if(IDLE.on&&!document.hidden&&!window.__mdAR?.overlay&&!(ctx&&timer)&&!document.body.classList.contains('lab-on')){
   if(!IDLE.ac)idleInit();
   if(IDLE.ac&&['suspended','interrupted'].includes(IDLE.ac.state))IDLE.ac.resume().catch(()=>{})
  }

@@ -47,10 +47,10 @@ window.mdCitySfx=function(o){
  function carDrop(n){const t=now();try{n.g.gain.setTargetAtTime(0,t,.2);n.eg.gain.setTargetAtTime(0,t,.2);n.s.stop(t+1);n.e.stop(t+1)}catch(e){}}
  return{
   // 첫 클릭/키 입력 뒤에 켜짐(브라우저 규칙)
-  start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.7*vol(),.6)},
+  start(){want=true;if(window.__mdAR?.overlay||!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.7*vol(),.6)},
   stop(){want=false;on=false;if(!ac)return;set(out.gain,0,.7);setTimeout(()=>{if(!on&&ac&&ac.state==='running')ac.suspend().catch(()=>{})},3500)},
   unlock(){if(want&&(!ac||ac.state!=='running'))this.start()},
-  update(dt,s){if(!ready||!on)return;set(out.gain,.7*vol(),.3);const {P,D,rainK}=s,lit=Math.max(0,P);
+  update(dt,s){if(window.__mdAR?.overlay||!ready||!on)return;set(out.gain,.7*vol(),.3);const {P,D,rainK}=s,lit=Math.max(0,P);
    set(L.g1.gain,.42*rainK+.03,.8);
    set(L.hg.gain,(.012+.03*lit)*(1-D),.5);set(L.hg2.gain,(.006+.016*lit)*(1-D),.5);set(L.hum.frequency,55*(1-.35*D),.6);
    set(L.tg.gain,(.03+.05*lit)*(1-D*.9),.6);set(L.ng.gain,.009*s.neon,.15);set(L.cg.gain,.05*lit*Math.min(1,s.people/6)*(1-D),.8);
@@ -68,7 +68,7 @@ window.mdCitySfx=function(o){
    // 횡단보도: 보행 신호 '띵동' + 시각장애인용 뚜뚜(깜빡일 땐 빨라짐)
    const sg=s.sig;if(sg){if(sg.ph!==sigPh){if(sg.ph===3&&sg.on){const pl=place(6.6,3);tone({f:1046.5,r:.35,v:.05,p:pl.p});tone({f:784,r:.5,v:.05,p:pl.p,at:.22})}sigPh=sg.ph;sigBeep=0}
     if(sg.on&&(sg.ph===3||sg.ph===4)){sigBeep-=dt;if(sigBeep<0){sigBeep=sg.ph===3?.85:.32;const pl=place(6.6,3);tone({f:sg.ph===3?1568:1760,type:'square',a:.002,r:.05,v:.012,p:pl.p})}}}},
-  ev(k,a,b,c){if(!ready||!on)return;
+  ev(k,a,b,c){if(window.__mdAR?.overlay||!ready||!on)return;
    if(k==='step'){stepT=stepT||0;if(performance.now()-stepT<70)return;stepT=performance.now();const pl=place(a,b);if(pl.g<.35)return;shot({f:1400+Math.random()*900,q:1.1,r:.05,v:.06*pl.g*(c||1),p:pl.p,lp:3500});shot({type:'lowpass',f:300,r:.04,v:.05*pl.g,p:pl.p})}
    if(k==='umb'){const pl=place(a,b);if(pl.g<.25)return;shot({f:520,f2:200,q:.9,a:.01,r:.18,v:.16*pl.g,p:pl.p});tone({f:2400,type:'square',a:.001,r:.012,v:.02*pl.g,p:pl.p,at:.02})}
    if(k==='burst'){// 전력 복구: 쿵 + 변압기 웅 올라감 + 가운데서 바깥으로 계전기 딸깍딸깍

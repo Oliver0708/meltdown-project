@@ -70,19 +70,29 @@
 //  2) 없으면: 잠깐 멈췄다 다시 켬(suspend → resume) → 크로미움은 이때 현재 기본 장치로 다시 엶
 //  3) 사파리 'interrupted'(이어폰 뽑힘 · 전화 등)는 다음 터치 · 키 입력이나 화면 복귀 때 다시 켬
 (()=>{const W=window,Base=W.AudioContext||W.webkitAudioContext;if(!Base||W.__mdAR)return;
- const L=new Set();W.__mdAR={list:L,heals:0,last:null};
- function Wrap(...a){const c=new Base(...a);try{L.add(c);if(W.__mdAR.hid){c.__bg=true;c.__healing=true;Promise.resolve().then(()=>c.suspend()).catch(()=>{}).finally(()=>{c.__healing=false})}c.__want=c.state==='running';c.addEventListener('statechange',()=>{if(c.state==='running')c.__want=true;else if(c.state==='closed')L.delete(c)})}catch(e){}return c}
+ const L=new Set(),locks=new Set();let serial=0;W.__mdAR={list:L,heals:0,last:null,overlay:false};
+ // An embedded game owns its own document and audio contexts. Silence the
+ // parent document only, including city rain, controller ambience and busy
+ // asynchronous decodes. Hold the lock across any overlapping transitions.
+ function overlayPause(c,fresh=false){
+  if(c.state==='closed'||c.__overlay)return;
+  c.__overlay=true;c.__overlayFresh=fresh;
+  c.__overlayResume=c.state==='running'||c.__bg||(!c.__userPause&&c.__want&&c.state==='interrupted');
+  c.__healing=true;try{Promise.resolve(c.suspend()).catch(()=>{}).finally(()=>{c.__healing=false})}catch(e){c.__healing=false}
+ }
+ function Wrap(...a){const c=new Base(...a);try{L.add(c);c.__want=c.state==='running';if(W.__mdAR.overlay)overlayPause(c,true);else if(W.__mdAR.hid){c.__bg=true;c.__healing=true;Promise.resolve().then(()=>c.suspend()).catch(()=>{}).finally(()=>{c.__healing=false})}
+  c.addEventListener('statechange',()=>{if(c.state==='running'){c.__want=true;if(W.__mdAR.overlay){if(!c.__overlay)overlayPause(c);else{c.__healing=true;Promise.resolve(c.suspend()).catch(()=>{}).finally(()=>{c.__healing=false})}}}else if(c.state==='closed')L.delete(c)})}catch(e){}return c}
  Wrap.prototype=Base.prototype;try{Object.setPrototypeOf(Wrap,Base)}catch(e){}
  try{W.AudioContext=Wrap;if(W.webkitAudioContext)W.webkitAudioContext=Wrap}catch(e){}
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- async function heal1(c){if(c.state==='closed')return;const was=c.state==='running'||c.__want&&!c.__userPause&&c.state==='interrupted';if(!was)return;c.__healing=true;
+ async function heal1(c){if(c.state==='closed'||W.__mdAR.overlay)return;const was=c.state==='running'||c.__want&&!c.__userPause&&c.state==='interrupted';if(!was)return;c.__healing=true;
   try{if(typeof c.setSinkId==='function'){try{await c.setSinkId({type:'none'})}catch(e){}await sleep(60);await c.setSinkId('');if(c.state!=='running')await c.resume();c.__healing=false;return}}catch(e){}
   try{if(c.state==='running'){await c.suspend();await sleep(120)}await c.resume()}catch(e){}finally{c.__healing=false}}
  let t=0;function heal(why){clearTimeout(t);t=setTimeout(()=>{W.__mdAR.heals++;W.__mdAR.last=why;L.forEach(c=>{heal1(c)})},350)}
  W.__mdAR.heal=heal;
  try{const md=navigator.mediaDevices;if(md&&md.addEventListener)md.addEventListener('devicechange',()=>heal('devicechange'))}catch(e){}
  // 멈춰 버린(interrupted · 원치 않은 suspended) 소리는 다음 입력 · 화면 복귀 때 되살림
- const wake=()=>{if(document.hidden)return;L.forEach(c=>{if(c.__want&&!c.__bg&&(c.state==='interrupted'||c.state==='suspended')&&!c.__userPause){try{c.resume()}catch(e){}}})};
+ const wake=()=>{if(document.hidden||W.__mdAR.overlay)return;L.forEach(c=>{if(c.__want&&!c.__bg&&(c.state==='interrupted'||c.state==='suspended')&&!c.__userPause){try{c.resume()}catch(e){}}})};
  ['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{capture:true,passive:true}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(wake,200)});
  // ── 화면을 떠나면 소리도 멈춤 ──
@@ -90,12 +100,27 @@
  //  · PC: 다른 탭으로 가도 연주 중인 곡은 계속(음악 듣기용). 그 밖의 소리(빗소리 · 거리 소리 · 부팅음 등)는 멈춤
  //  · 탭을 닫거나 다른 페이지로 넘어가면(pagehide): 전부 멈추고, 완전히 떠나는 경우엔 닫아 버림
  const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const MED=new Set();try{const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){MED.add(this);return pl.apply(this,arguments)}}catch(e){}
+ const MED=new Set();try{const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){MED.add(this);if(W.__mdAR.overlay){if(!this.paused){this.__overlayResume=true;this.pause()}return Promise.resolve()}return pl.apply(this,arguments)}}catch(e){}
+ function enterOverlay(){
+  const token=++serial;locks.add(token);if(locks.size>1)return token;
+  W.__mdAR.overlay=true;L.forEach(c=>overlayPause(c));try{document.querySelectorAll('audio,video').forEach(m=>MED.add(m))}catch(e){}
+  MED.forEach(m=>{try{m.__overlayResume=!m.paused||!!m.__bg;if(!m.paused)m.pause()}catch(e){}});
+  return token
+ }
+ function leaveOverlay(token){
+  if(!locks.delete(token)||locks.size)return;
+  W.__mdAR.overlay=false;
+  L.forEach(c=>{const resume=c.__overlayResume;delete c.__overlay;delete c.__overlayFresh;delete c.__overlayResume;
+   if(resume&&c.state!=='closed'){if(document.hidden||W.__mdAR.hid)c.__bg=true;else{c.__bg=false;try{c.resume().catch(()=>{})}catch(e){}}}});
+  MED.forEach(m=>{const resume=m.__overlayResume;delete m.__overlayResume;if(resume){if(document.hidden||W.__mdAR.hid)m.__bg=true;else{m.__bg=false;try{const p=m.play();p&&p.catch&&p.catch(()=>{})}catch(e){}}}})
+ }
+ W.__mdAR.enterOverlay=enterOverlay;W.__mdAR.leaveOverlay=leaveOverlay;
+ document.addEventListener('play',e=>{if(W.__mdAR.overlay&&e.target instanceof HTMLMediaElement){MED.add(e.target);try{e.target.pause()}catch(_){}}},true);
  W.__mdAR.mob=MOB;W.__mdAR.bg=0;
  function bgPause(all){W.__mdAR.bg++;W.__mdAR.hid=true;const keep=all?[]:((W.__mdBgKeep&&W.__mdBgKeep())||[]);
   L.forEach(c=>{if(c.state==='running'&&!keep.includes(c)){c.__bg=true;c.__healing=true;c.suspend().catch(()=>{}).finally(()=>{c.__healing=false})}});
   MED.forEach(m=>{try{if(!m.paused&&(all||!m.controls)){m.__bg=true;m.pause()}}catch(e){}})}
- function bgResume(){W.__mdAR.hid=false;L.forEach(c=>{if(c.__bg&&c.state!=='closed'){c.__bg=false;c.resume().catch(()=>{})}});MED.forEach(m=>{if(m.__bg){m.__bg=false;try{const p=m.play();p&&p.catch&&p.catch(()=>{})}catch(e){}}})}
+ function bgResume(){W.__mdAR.hid=false;if(W.__mdAR.overlay)return;L.forEach(c=>{if(c.__bg&&c.state!=='closed'){c.__bg=false;c.resume().catch(()=>{})}});MED.forEach(m=>{if(m.__bg){m.__bg=false;try{const p=m.play();p&&p.catch&&p.catch(()=>{})}catch(e){}}})}
  W.__mdAR.bgPause=bgPause;W.__mdAR.bgResume=bgResume;
  document.addEventListener('visibilitychange',()=>{if(document.hidden)bgPause(MOB);else bgResume()});
  addEventListener('pagehide',e=>{bgPause(true);if(!e.persisted){L.forEach(c=>{try{c.close()}catch(_){}});MED.forEach(m=>{try{m.pause();m.removeAttribute('src');m.load()}catch(_){}})}});
@@ -103,7 +128,7 @@
  addEventListener('freeze',()=>bgPause(true));addEventListener('resume',()=>{if(!document.hidden)bgResume()});
  // 게임이 일부러 멈출 때는 되살리지 않도록 표시
  const sp=Base.prototype.suspend;if(sp)Base.prototype.suspend=function(){if(!this.__healing)this.__userPause=true;return sp.apply(this,arguments)};
- const rs=Base.prototype.resume;if(rs)Base.prototype.resume=function(){this.__userPause=false;return rs.apply(this,arguments)};
+ const rs=Base.prototype.resume;if(rs)Base.prototype.resume=function(){if(W.__mdAR.overlay){L.add(this);if(!this.__overlay)overlayPause(this,true);if(this.__overlayFresh)this.__overlayResume=true;return Promise.resolve()}this.__userPause=false;return rs.apply(this,arguments)};
 })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -2886,7 +2911,7 @@ function roarPose28(kind,t){
   const w=pulse(0,.16,.75,1.75);
   return {mouth:w,chest:Math.min(1,w*.86+pulse(0,.12,.23,.48)*.3),flare:w,recoil:pulse(0,.12,.27,.55),lean:pulse(.38,.67,1.35,2.25)*.78}
  }
- if(kind==='hear'){const w=pulse(.04,.19,.66,1.26)*.68;return {mouth:w,chest:w*.73,flare:w*.13,recoil:w*.16,lean:0}}
+ if(kind==='hear'){const w=pulse(.015,.15,.80,1.37)*.95;return {mouth:w,chest:w*.90,flare:w*.43,recoil:w*.28,lean:0}}
  if(kind==='idle'){const w=pulse(0,.22,.85,1.9)*.37;return {mouth:w,chest:w,flare:w*.27,recoil:w*.13,lean:0}}
  return {mouth:0,chest:0,flare:0,recoil:0,lean:0}
 }
@@ -3492,7 +3517,7 @@ function eHeardCue(foot=false,t=now(),x=P.x,z=P.z){
  if(!foot){caption16('밸브 마찰음',EN.x,EN.z,3);if(AC&&eStepP)valvePair(AC.currentTime+.19,eStepP,1.12);return}
  if(t-(EN.heardAt31??-999)<5.8)return;
  EN.heardAt31=t;EN.heardX31=x;EN.heardZ31=z;EN.hearHold31=t+.46;
- operatorRoar28('hear',t);caption16('제13 운전자가 낮게 으르렁거린다',EN.x,EN.z,3);
+ operatorRoar28('hear',t);caption16('제13 운전자의 거친 경고 포효',EN.x,EN.z,3);
  if(AC&&eBreathP&&!actorHear31())valvePair(AC.currentTime+.07,eBreathP,.85)
 }
 function eSeenCue(){if(!AC||!eBreathP)return;eScream(1)}
@@ -3943,6 +3968,82 @@ function threatPulse27(t,start,len,f,v){
  const ph=2*Math.PI*f*x+.23*Math.sin(x*6);
  return v*a*(Math.sin(ph)*.65+Math.sin(ph*2+.5)*.35+Math.sin(ph*3+.6)*.12)
 }
+// Original 13 score: the established nearby phrase is retained. A very
+// slow detuned pressure bed belongs only to presence. Pursuit has its own
+// 150-BPM asymmetric accents, a struck low membrane and a broken bowed pedal.
+// No melodic or recording material from any reference soundtrack is used.
+const DREAD_FILTERS32=[390,620,460,720,1080,620,1180],DREAD_OFFSETS32=[0,3.3,6.6,9.9,0,1.7,0];
+const DREAD_COUNT32=DREAD_FILTERS32.length;
+const CHASE_ACCENT32=[
+ [1,0,.36,0,.82,0,.55,0,1,0],
+ [1,0,0,.73,0,.38,1,0,.49,.26],
+ [.90,0,.42,0,.74,.34,0,1,0,.44],
+ [1,0,.54,.31,0,.86,0,.41,0,0],
+ [1,0,.43,0,.81,0,.60,0,.94,.23],
+ [.93,0,0,.76,.36,0,1,0,.52,0],
+ [1,0,.40,.21,0,.87,0,.43,.98,0],
+ [1,0,.33,0,.84,0,.47,0,.66,0]
+];
+const CHASE_ROOT32=[53,53,49,52,55,49,52,50];
+const CHASE_PEDAL32=[
+ [0,0,1,0,-3,-3,0,1,0,-3],
+ [0,-3,0,1,1,0,-2,0,1,0],
+ [0,0,3,0,-1,0,-1,3,0,0],
+ [0,1,0,-2,0,0,1,-2,0,-2],
+ [0,0,1,0,-3,0,-3,1,0,-3],
+ [0,1,0,3,0,0,-1,0,3,-1],
+ [0,0,-2,1,0,1,-2,0,-2,1],
+ [0,0,1,-1,0,-2,0,1,-2,-2]
+];
+function pressure32(t){
+ const u=((t%16)+16)%16,a=Math.PI*2*u/16;
+ // Overlapping low bowed strokes grow and fall without a rhythmic beat.
+ return (threatBow27(u,0,8.9,49.0,.23)+threatBow27(u,2.2,8.5,51.91,.25)
+  +threatBow27(u,5.6,8.3,82.4,.22)+threatBow27(u,8.4,7.6,46.25,.34)
+  +threatBow27(u,11.3,4.7,92.5,.19))*(.83+.12*Math.sin(a*2+.7)+.05*Math.sin(a*5))
+}
+function struck32(x,f,v){
+ if(x<0||x>=.52||v===0)return 0;
+ const a=(1-Math.exp(-x*105))*Math.exp(-x*6.7)*Math.min(1,(.52-x)*9);
+ const phase=Math.PI*2*(f*x+.69*(1-Math.exp(-x*26)));
+ const shell=Math.sin(2*Math.PI*(f*2.08)*x+.4)*.26+Math.sin(2*Math.PI*(f*3.37)*x+1.7)*.14;
+ const attack=Math.exp(-x*24)*(Math.sin(Math.PI*2*241*x+.4)*.12+Math.sin(Math.PI*2*419*x+.9)*.09);
+ return v*a*(.68*Math.sin(phase)+shell+attack)
+}
+function chaseDrive32(t){
+ const u=((t%16)+16)%16,step=Math.floor(u*5),age=u-step*.2;
+ let y=0;
+ for(let k=0;k<3;k++){
+  const n=(step-k+80)%80,b=(n/10)|0,j=n%10,v=CHASE_ACCENT32[b][j];
+  y+=struck32(age+k*.2,CHASE_ROOT32[b]+(j===8?4:0),v*.74)
+ }
+ // Off-beat machinery resonance: short and low, no hi-hat or alarm chirp.
+ const b=(step/10)|0,j=step%10,accent=CHASE_ACCENT32[b][j];
+ const x=age,env=(1-Math.exp(-x*90))*Math.exp(-x*21)*Math.min(1,(.2-x)*30);
+ y+=env*(.13+.08*accent)*(Math.sin(2*Math.PI*151*x+.2)+.48*Math.sin(2*Math.PI*239*x+.8)+.26*Math.sin(2*Math.PI*367*x));
+ return Math.tanh(y*1.13)*.90
+}
+function chaseBow32(t){
+ const u=((t%16)+16)%16,step=Math.floor(u*5),age=u-step*.2;
+ let y=0;
+ // A frantic but weighty broken pedal, alternate low strings rather than a
+ // repeating tune. Each stroke is independently articulated.
+ for(let k=0;k<2;k++){
+  const n=(step-k+80)%80,b=(n/10)|0,j=n%10,sem=CHASE_PEDAL32[b][j],f=CHASE_ROOT32[b]*1.49*Math.pow(2,sem/12),x=age+k*.2;
+  if(x>=.265)continue;
+  const env=Math.min(1,x/.029)*Math.exp(-x*2.4)*Math.min(1,(.265-x)/.052);
+  const ph=2*Math.PI*f*x+.26*Math.sin(x*35+n*.83)+.055*Math.sin(x*113);
+  const texture=Math.sin(ph)*.51+Math.sin(ph*2+.77*Math.sin(x*23))*.30+Math.sin(ph*3+.23)*.17+Math.sin(ph*5+.5*Math.sin(x*46))*.09;
+  const v=.31+.16*CHASE_ACCENT32[b][j];
+  y+=env*v*texture
+ }
+ y+=threatBow27(u,0,4.7,104.0,.20)+threatBow27(u,3.5,5.2,98.0,.23)
+   +threatBow27(u,7.2,4.8,110.0,.23)+threatBow27(u,10.9,5.1,103.8,.23);
+ // Secondary dissonant scrape that rises with the bar, but never becomes a
+ // bright lead; large spectral changes are kept away from creature cues.
+ y+=threatBow27(u,2,5.4,147,.12)+threatBow27(u,9.2,6.8,138.6,.14);
+ return Math.tanh(y*1.04)*.88
+}
 function dreadSample3(t,layer){
  const u=t/DREAD_PERIOD3,a=2*Math.PI*u,sw=(n,p=0)=>Math.sin(a*n+p);
  const voice=(f,p,v=.12)=>{const ph=2*Math.PI*f*t+p+v*sw(5,p);return Math.sin(ph)+.19*Math.sin(ph*2+.4)+.046*Math.sin(ph*3-.2)};
@@ -3952,11 +4053,9 @@ function dreadSample3(t,layer){
  if(layer===3)return (
   threatBow27(t,0,7.6,73.4,.34)+threatBow27(t,2.65,5.9,116.55,.29)+threatBow27(t,7.2,7.7,69.3,.36)+threatBow27(t,9.2,6.6,110,.27)+threatBow27(t,12.5,3.3,98,.20)
  )*(.80+.12*sw(3,.4)+.07*sw(7));
- if(layer===4)return (
-  threatPulse27(t,.20,1.48,58.25,.49)+threatPulse27(t,1.82,1.30,58.25,.35)+threatPulse27(t,3.1,1.45,65.4,.46)+
-  threatPulse27(t,4.8,1.50,55,.48)+threatPulse27(t,6.35,1.34,55,.31)+threatPulse27(t,7.62,1.5,58.25,.49)+
-  threatPulse27(t,9.05,1.5,61.75,.45)+threatPulse27(t,10.85,1.5,58.25,.46)+threatPulse27(t,12.4,1.47,55,.49)+threatPulse27(t,14.1,1.60,52,.51)
- )+threatBow27(t,1.6,6.5,146.8,.22)+threatBow27(t,8.85,6.9,138.6,.23);
+ if(layer===4)return chaseDrive32(t);
+ if(layer===5)return pressure32(t);
+ if(layer===6)return chaseBow32(t);
  if(layer===1)return (
   voice(105,1.8,.23)*.092+voice(111.25,3.4,.22)*.10+voice(157.5,2.9,.25)*.064+voice(166.875,.6,.23)*.08+voice(210,4.8)*.04
   +dreadBow25(t,0,196,3.7)*.18+dreadBow25(t,3.1,185,4.6)*.18+dreadBow25(t,7.1,146.875,5.2)*.20+dreadBow25(t,11.2,155.5,4.7)*.15
@@ -3972,44 +4071,74 @@ function dreadTarget3(v){
  const live=!['off','hang','vanish'].includes(v.enemy);
  const near=live?Math.max(0,Math.min(1,(24-v.distance)/20)):0;
  const heat=Math.max(base+(v.dark?.05:0),v.enemy==='chase'?1:v.enemy==='search'?.84:base+near*.32);
- const quiet=v.hidden?(.22+.25*(1-near)):v.reading?.55:v.enemy==='search'&&v.distance<10?.56:1;
+ const quiet=v.hidden?(.22+.25*(1-near)):v.reading?.55:v.enemy==='search'&&v.distance<10?.74:1;
  const presence=!live?0:v.enemy==='chase'?1:v.enemy==='search'?Math.max(.68,near):Math.max(0,Math.min(1,(21-v.distance)/12));
  return {heat:Math.min(1,heat),quiet,base,presence,chase:v.enemy==='chase'?1:0}
 }
 function dreadMix3(heat,quiet,enabled,vol,presence=0,chase=0){
- const q=Math.max(0,Math.min(1,quiet)),h=Math.max(0,Math.min(1,heat));
+ const q=Math.max(0,Math.min(1,quiet)),h=Math.max(0,Math.min(1,heat)),c=Math.max(0,Math.min(1,chase));
  const gain=enabled?Math.max(0,Math.min(1,vol)):0;
- // The upper partials carry the weight even on a small phone speaker.
- return [(.12+.21*h)*(1-.27*presence)*q*gain,(.080+.245*h*h)*(1-.32*presence)*q*gain,Math.max(0,h-.48)*.27*q*gain,.46*presence*q*gain,.41*chase*q*gain]
+ // Separate states. Presence preserves the previously approved motif plus
+ // pressure; pursuit ducks that bed as two synchronized chase stems enter.
+ const old=1-.59*c,near=1-.89*c;
+ return [(.12+.21*h)*(1-.27*presence)*old*q*gain,
+ (.080+.245*h*h)*(1-.32*presence)*old*q*gain,
+ Math.max(0,h-.48)*.27*(1-.52*c)*q*gain,
+ .46*presence*near*q*gain,
+ .58*c*q*gain,
+ (.17+.16*h)*presence*near*q*gain,
+ .53*c*q*gain]
 }
 const DREAD3={heat:0,quiet:1,presence:0,chase:0,enabled:false,score:null,next:0,wakeAt:0,wakeDone:false,readAt:0,windHint:false};
+function dreadSource32(ac,m,l,offset=0,at=ac.currentTime+.012){
+ const s=ac.createBufferSource();s.buffer=m.buffers[l];s.loop=true;s.connect(m.filters[l]);
+ s.start(at,offset%DREAD_PERIOD3);m.sources[l]=s;
+}
 function dreadInit3(ac,destination){
  const sr=16000,master=ac.createGain();master.gain.value=0;master.connect(destination);
- const layers=[];
- for(let l=0;l<5;l++){
+ const m={master,layers:[],filters:[],buffers:[],sources:[],params:Array(DREAD_COUNT32).fill(-1),chasePlaying:false,masterValue:-1};
+ for(let l=0;l<DREAD_COUNT32;l++){
   const b=ac.createBuffer(1,sr*DREAD_PERIOD3,sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=dreadSample3(i/sr,l);
-  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=[390,620,460,720,640][l];f.Q.value=.55;g.gain.value=0;
-  s.buffer=b;s.loop=true;s.connect(f);f.connect(g);g.connect(master);layers.push(g);s.start(ac.currentTime,l*3.3)
+  const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=DREAD_FILTERS32[l];f.Q.value=.55;g.gain.value=0;
+  f.connect(g);g.connect(master);m.layers.push(g);m.filters.push(f);m.buffers.push(b);
+  if(l!==4&&l!==6)dreadSource32(ac,m,l,DREAD_OFFSETS32[l])
  }
- DREAD3.score={master,layers,params:[-1,-1,-1,-1,-1],masterValue:-1};master.gain.setTargetAtTime(1,ac.currentTime,1.1)
+ DREAD3.score=m;master.gain.setTargetAtTime(1,ac.currentTime,1.1)
+}
+function dreadChaseEntry32(ac,m,amount){
+ if(!m.sources[4]||amount<.07){
+  const at=ac.currentTime+.012;
+  for(const l of [4,6]){
+   if(m.sources[l])try{m.sources[l].stop();m.sources[l].disconnect()}catch(e){}
+   const p=m.layers[l].gain;p.cancelScheduledValues?.(ac.currentTime);
+   if(p.setValueAtTime)p.setValueAtTime(0,ac.currentTime);else p.value=0;
+   m.params[l]=-1;dreadSource32(ac,m,l,0,at)
+  }
+ }
+ m.chasePlaying=true;
 }
 function dreadMute3(seconds=.10){
  const m=DREAD3.score;if(!AC||!m)return;
  for(let i=0;i<m.layers.length;i++){if(m.params[i]===0)continue;const g=m.layers[i];g.gain.cancelScheduledValues?.(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,seconds)}
- m.params=[0,0,0,0,0]
+ m.params.fill(0)
 }
 function dreadTick3(t,dt){
  const v={active:state==='play'&&!auto&&!caught&&!ended&&!RG.load&&!document.hidden&&!turnBlocked,
   zone:RG.cur,enemy:EN.st,distance:eDist(),dark:!torchOn,hidden:!!hidden,reading:!!reading};
- const k=dreadTarget3(v),d=DREAD3;
- const attack=k.heat>d.heat?(EN.st==='chase'?1.3:.48):.087;
+ const k=dreadTarget3(v),d=DREAD3,m=d.score;
+ if(AC&&m){
+  if(k.chase&&!m.chasePlaying){dreadChaseEntry32(AC,m,d.chase);d.chase=Math.max(d.chase,.24);d.next=0}
+  else if(!k.chase&&m.chasePlaying)m.chasePlaying=false
+ }
+ const attack=k.heat>d.heat?(EN.st==='chase'?2.8:.48):.087;
  d.heat+=(k.heat-d.heat)*(1-Math.exp(-dt*attack));
- d.quiet+=(k.quiet-d.quiet)*(1-Math.exp(-dt*(k.quiet<d.quiet?2.7:.45)));
- d.presence+=(k.presence-d.presence)*(1-Math.exp(-dt*(k.presence>d.presence?.85:.17)));d.chase+=(k.chase-d.chase)*(1-Math.exp(-dt*(k.chase>d.chase?2.1:.29)));
+ d.quiet+=(k.quiet-d.quiet)*(1-Math.exp(-dt*(k.quiet<d.quiet?2.7:k.chase?4.8:.63)));
+ d.presence+=(k.presence-d.presence)*(1-Math.exp(-dt*(k.presence>d.presence?1.15:.17)));
+ d.chase+=(k.chase-d.chase)*(1-Math.exp(-dt*(k.chase>d.chase?5.2:.85)));
  if(!v.active||v.zone==='top'){d.heat=Math.max(0,d.heat-dt*.38)}
- if(!AC||!d.score||t<d.next)return;d.next=t+.12;
+ if(!AC||!m||t<d.next)return;d.next=t+.08;
  const out=dreadMix3(d.heat,d.quiet,v.active&&v.zone!=='top',(ux16.score??85)/100,d.presence,d.chase);
- for(let i=0;i<out.length;i++){const a=Math.round(out[i]*1000)/1000;if(a===d.score.params[i])continue;d.score.params[i]=a;d.score.layers[i].gain.setTargetAtTime(a,AC.currentTime,v.active?.35:.12)}
+ for(let i=0;i<out.length;i++){const a=Math.round(out[i]*1000)/1000;if(a===m.params[i])continue;m.params[i]=a;m.layers[i].gain.setTargetAtTime(a,AC.currentTime,v.active?(k.chase?.17:.39):.10)}
 }
 function dreadSprint3(v,dt){
  let stamina=Math.max(0,Math.min(6,v.stamina)),winded=!!v.winded;
@@ -4105,11 +4234,11 @@ function actorPick27(kind,n){
  const fresh=keys.length>1?keys.filter(k=>k!==REC27.last[kind]):keys;
  const key=fresh[(Math.random()*fresh.length)|0];REC27.last[kind]=key;return REC27.buffers[key]
 }
-function actorPlay27(kind,n,dest,gain,rate=1){
+function actorPlay27(kind,n,dest,gain,rate=1,cleanup=null){
  if(!AC||!dest||ended||caught||document.hidden)return false;
  const b=actorPick27(kind,n);if(!b)return false;
  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=rate;
- g.gain.value=gain;s.connect(g);g.connect(dest);REC27.live.add(s);if(kind==='idle'||kind==='hear')REC27.voiceSource=s;s.onended=()=>{REC27.live.delete(s);if(REC27.voiceSource===s)REC27.voiceSource=null;try{g.disconnect()}catch(e){}};
+ g.gain.value=gain;s.connect(g);g.connect(dest);REC27.live.add(s);if(kind==='idle'||kind==='hear')REC27.voiceSource=s;s.onended=()=>{REC27.live.delete(s);if(REC27.voiceSource===s)REC27.voiceSource=null;try{g.disconnect();if(cleanup)cleanup()}catch(e){}};
  s.start(AC.currentTime+.012);return true
 }
 function actorStop27(){
@@ -4121,7 +4250,13 @@ function actorHear31(){
  if(t-CUE25.spawnAt<5.4||t-CUE25.seeAt<2.6||t-(REC27.hearAt??-999)<5.5)return true;
  if(!REC27.buffers.hear0)return false;
  if(REC27.voiceSource){try{REC27.voiceSource.stop()}catch(e){}REC27.live.delete(REC27.voiceSource);REC27.voiceSource=null}
- if(actorPlay27('hear',2,eBreathP,.73,.98)){REC27.voiceAt=REC27.hearAt=t;return true}
+ // A forceful warning carries substantially farther than idle breathing,
+ // but remains a real point source and gets muffled by intervening walls.
+ const p=panner(EN.x,1.45,EN.z,5.7,.82,FOLEY),f=AC.createBiquadFilter();
+ f.type='lowpass';f.Q.value=.62;f.frequency.value=typeof los==='function'&&!los(EN.x,EN.z,P.x,P.z)?1250:4100;f.connect(p);
+ const done=()=>{f.disconnect();p.disconnect()};
+ if(actorPlay27('hear',2,f,1.08,.94,done)){REC27.voiceAt=REC27.hearAt=t;return true}
+ done();
  return false
 }
 function actorVoice27(mode){

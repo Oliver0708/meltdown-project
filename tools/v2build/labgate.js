@@ -4,7 +4,7 @@
 // 이스터에그 본체는 lab/index.html (별도 페이지, 들어갈 때만 불러옴). 나올 땐 postMessage({md:'lab-exit'})
 (function(){
  let open_=null;
- const pauseMain=()=>{const s=[];try{if(typeof AC!=='undefined'&&AC&&AC.state==='running'){AC.suspend();s.push(AC)}}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state==='running'){IDLE.ac.suspend();s.push(IDLE.ac)}}catch(e){}return s};
+ const pauseMain=()=>{if(window.__mdAR?.enterOverlay)return {token:window.__mdAR.enterOverlay()};const s=[];try{if(typeof AC!=='undefined'&&AC&&AC.state==='running'){AC.suspend();s.push(AC)}}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state==='running'){IDLE.ac.suspend();s.push(IDLE.ac)}}catch(e){}return s};
  function openLab(from,stay){if(open_)return;const susp=pauseMain();
   const mobile=!window.mdDesktop&&(matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
   if(mobile)window.C3D?.suspendForLab?.();
@@ -30,7 +30,7 @@
   open_=null;w.classList.remove('ready');w.classList.add('out');
   setTimeout(()=>{w.remove();if(!open_){document.body.classList.remove('lab-on');if(mobile)window.C3D?.resumeAfterLab?.();}
    try{if(typeof AM!=='undefined'&&AM&&typeof AC!=='undefined'&&AC){const t=AC.currentTime,v=AM.gain.value>0.001?AM.gain.value:.55*Math.min(1.5,VOL.intro);AM.gain.cancelScheduledValues(t);AM.gain.setValueAtTime(.0001,t);AM.gain.linearRampToValueAtTime(v,t+2.5)}}catch(e){}
-   susp.forEach(c=>{try{c.resume()}catch(e){}});
+   if(susp?.token!=null)window.__mdAR?.leaveOverlay?.(susp.token);else if(!open_)susp.forEach(c=>{try{c.resume()}catch(e){}});
    if(nw&&window.mdFoundToast)setTimeout(()=>mdFoundToast(nw),900);if(from==='melt'){window.__mdLabClosing=1;try{window.mdMelt&&window.mdMelt.reset()}catch(e){}window.__mdLabClosing=0}
    else if(from==='sensor'&&!stay){try{window.mdJumpTitle&&window.mdJumpTitle()}catch(e){}}},700)}
  addEventListener('message',e=>{const d=e.data;if(open_&&e.source===open_.f.contentWindow&&d?.md==='lab-receipt'&&Number.isInteger(d.k))

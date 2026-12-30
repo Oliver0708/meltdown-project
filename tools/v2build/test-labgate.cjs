@@ -7,21 +7,21 @@ for(const name of ['core3d.js','labgate.js'])assert(root.includes(read(name)),na
 for(const mobile of [true,false]){
  const timers=[],events={},children=[],calls=[],classList={add:noop,remove:noop}
  const node=tag=>({tag,classList,style:{},contentWindow:{},appendChild(n){children.push(n)},append:noop,remove:noop,setAttribute:noop,addEventListener(k,f){this[k]=f},focus(){calls.push('focus')}})
- const window={C3D:{suspendForLab(){calls.push('suspend')},resumeAfterLab(){calls.push('resume')}}}
+ const window={__mdAR:{enterOverlay(){calls.push('audio-lock');return 17},leaveOverlay(t){assert.equal(t,17);calls.push('audio-release')}},C3D:{suspendForLab(){calls.push('suspend')},resumeAfterLab(){calls.push('resume')}}}
  const box={window,document:{body:node('body'),createElement:node,addEventListener:noop},
   navigator:{userAgent:mobile?'iPhone':'Desktop',maxTouchPoints:mobile?5:0},matchMedia:()=>({matches:mobile}),
   setTimeout:(fn,ms)=>timers.push({fn,ms}),setInterval:noop,requestAnimationFrame:fn=>fn(),
   addEventListener:(k,f)=>events[k]=f}
  vm.runInNewContext(read('labgate.js'),box)
  window.mdLabOpen('resume',true);window.mdLabOpen('resume',true)
- assert.deepEqual(calls,mobile?['suspend']:[])
+ assert.deepEqual(calls,mobile?['audio-lock','suspend']:['audio-lock'])
  const attach=timers.find(t=>t.ms===1550);attach.fn();const frame=children.find(n=>n.tag==='iframe')
  assert(frame&&children.filter(n=>n.tag==='iframe').length===1)
  frame.load();assert.equal(calls.includes('focus'),!mobile)
  // Unrelated messages/rotation must not close the iframe.
  events.message({data:{md:'lab-exit'},source:{}});assert(!timers.some(t=>t.ms===700))
  events.message({data:{md:'lab-exit'},source:frame.contentWindow});timers.find(t=>t.ms===700).fn()
- assert.equal(calls.includes('resume'),mobile)
+ assert.equal(calls.includes('resume'),mobile);assert(calls.includes('audio-release'));assert.equal(calls.filter(c=>c==='audio-release').length,1)
 }
 // The core GPU is released without changing the preference; retries while paused are ignored.
 {

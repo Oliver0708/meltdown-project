@@ -72,19 +72,29 @@
 //  2) 없으면: 잠깐 멈췄다 다시 켬(suspend → resume) → 크로미움은 이때 현재 기본 장치로 다시 엶
 //  3) 사파리 'interrupted'(이어폰 뽑힘 · 전화 등)는 다음 터치 · 키 입력이나 화면 복귀 때 다시 켬
 (()=>{const W=window,Base=W.AudioContext||W.webkitAudioContext;if(!Base||W.__mdAR)return;
- const L=new Set();W.__mdAR={list:L,heals:0,last:null};
- function Wrap(...a){const c=new Base(...a);try{L.add(c);if(W.__mdAR.hid){c.__bg=true;c.__healing=true;Promise.resolve().then(()=>c.suspend()).catch(()=>{}).finally(()=>{c.__healing=false})}c.__want=c.state==='running';c.addEventListener('statechange',()=>{if(c.state==='running')c.__want=true;else if(c.state==='closed')L.delete(c)})}catch(e){}return c}
+ const L=new Set(),locks=new Set();let serial=0;W.__mdAR={list:L,heals:0,last:null,overlay:false};
+ // An embedded game owns its own document and audio contexts. Silence the
+ // parent document only, including city rain, controller ambience and busy
+ // asynchronous decodes. Hold the lock across any overlapping transitions.
+ function overlayPause(c,fresh=false){
+  if(c.state==='closed'||c.__overlay)return;
+  c.__overlay=true;c.__overlayFresh=fresh;
+  c.__overlayResume=c.state==='running'||c.__bg||(!c.__userPause&&c.__want&&c.state==='interrupted');
+  c.__healing=true;try{Promise.resolve(c.suspend()).catch(()=>{}).finally(()=>{c.__healing=false})}catch(e){c.__healing=false}
+ }
+ function Wrap(...a){const c=new Base(...a);try{L.add(c);c.__want=c.state==='running';if(W.__mdAR.overlay)overlayPause(c,true);else if(W.__mdAR.hid){c.__bg=true;c.__healing=true;Promise.resolve().then(()=>c.suspend()).catch(()=>{}).finally(()=>{c.__healing=false})}
+  c.addEventListener('statechange',()=>{if(c.state==='running'){c.__want=true;if(W.__mdAR.overlay){if(!c.__overlay)overlayPause(c);else{c.__healing=true;Promise.resolve(c.suspend()).catch(()=>{}).finally(()=>{c.__healing=false})}}}else if(c.state==='closed')L.delete(c)})}catch(e){}return c}
  Wrap.prototype=Base.prototype;try{Object.setPrototypeOf(Wrap,Base)}catch(e){}
  try{W.AudioContext=Wrap;if(W.webkitAudioContext)W.webkitAudioContext=Wrap}catch(e){}
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- async function heal1(c){if(c.state==='closed')return;const was=c.state==='running'||c.__want&&!c.__userPause&&c.state==='interrupted';if(!was)return;c.__healing=true;
+ async function heal1(c){if(c.state==='closed'||W.__mdAR.overlay)return;const was=c.state==='running'||c.__want&&!c.__userPause&&c.state==='interrupted';if(!was)return;c.__healing=true;
   try{if(typeof c.setSinkId==='function'){try{await c.setSinkId({type:'none'})}catch(e){}await sleep(60);await c.setSinkId('');if(c.state!=='running')await c.resume();c.__healing=false;return}}catch(e){}
   try{if(c.state==='running'){await c.suspend();await sleep(120)}await c.resume()}catch(e){}finally{c.__healing=false}}
  let t=0;function heal(why){clearTimeout(t);t=setTimeout(()=>{W.__mdAR.heals++;W.__mdAR.last=why;L.forEach(c=>{heal1(c)})},350)}
  W.__mdAR.heal=heal;
  try{const md=navigator.mediaDevices;if(md&&md.addEventListener)md.addEventListener('devicechange',()=>heal('devicechange'))}catch(e){}
  // 멈춰 버린(interrupted · 원치 않은 suspended) 소리는 다음 입력 · 화면 복귀 때 되살림
- const wake=()=>{if(document.hidden)return;L.forEach(c=>{if(c.__want&&!c.__bg&&(c.state==='interrupted'||c.state==='suspended')&&!c.__userPause){try{c.resume()}catch(e){}}})};
+ const wake=()=>{if(document.hidden||W.__mdAR.overlay)return;L.forEach(c=>{if(c.__want&&!c.__bg&&(c.state==='interrupted'||c.state==='suspended')&&!c.__userPause){try{c.resume()}catch(e){}}})};
  ['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{capture:true,passive:true}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(wake,200)});
  // ── 화면을 떠나면 소리도 멈춤 ──
@@ -92,12 +102,27 @@
  //  · PC: 다른 탭으로 가도 연주 중인 곡은 계속(음악 듣기용). 그 밖의 소리(빗소리 · 거리 소리 · 부팅음 등)는 멈춤
  //  · 탭을 닫거나 다른 페이지로 넘어가면(pagehide): 전부 멈추고, 완전히 떠나는 경우엔 닫아 버림
  const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const MED=new Set();try{const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){MED.add(this);return pl.apply(this,arguments)}}catch(e){}
+ const MED=new Set();try{const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){MED.add(this);if(W.__mdAR.overlay){if(!this.paused){this.__overlayResume=true;this.pause()}return Promise.resolve()}return pl.apply(this,arguments)}}catch(e){}
+ function enterOverlay(){
+  const token=++serial;locks.add(token);if(locks.size>1)return token;
+  W.__mdAR.overlay=true;L.forEach(c=>overlayPause(c));try{document.querySelectorAll('audio,video').forEach(m=>MED.add(m))}catch(e){}
+  MED.forEach(m=>{try{m.__overlayResume=!m.paused||!!m.__bg;if(!m.paused)m.pause()}catch(e){}});
+  return token
+ }
+ function leaveOverlay(token){
+  if(!locks.delete(token)||locks.size)return;
+  W.__mdAR.overlay=false;
+  L.forEach(c=>{const resume=c.__overlayResume;delete c.__overlay;delete c.__overlayFresh;delete c.__overlayResume;
+   if(resume&&c.state!=='closed'){if(document.hidden||W.__mdAR.hid)c.__bg=true;else{c.__bg=false;try{c.resume().catch(()=>{})}catch(e){}}}});
+  MED.forEach(m=>{const resume=m.__overlayResume;delete m.__overlayResume;if(resume){if(document.hidden||W.__mdAR.hid)m.__bg=true;else{m.__bg=false;try{const p=m.play();p&&p.catch&&p.catch(()=>{})}catch(e){}}}})
+ }
+ W.__mdAR.enterOverlay=enterOverlay;W.__mdAR.leaveOverlay=leaveOverlay;
+ document.addEventListener('play',e=>{if(W.__mdAR.overlay&&e.target instanceof HTMLMediaElement){MED.add(e.target);try{e.target.pause()}catch(_){}}},true);
  W.__mdAR.mob=MOB;W.__mdAR.bg=0;
  function bgPause(all){W.__mdAR.bg++;W.__mdAR.hid=true;const keep=all?[]:((W.__mdBgKeep&&W.__mdBgKeep())||[]);
   L.forEach(c=>{if(c.state==='running'&&!keep.includes(c)){c.__bg=true;c.__healing=true;c.suspend().catch(()=>{}).finally(()=>{c.__healing=false})}});
   MED.forEach(m=>{try{if(!m.paused&&(all||!m.controls)){m.__bg=true;m.pause()}}catch(e){}})}
- function bgResume(){W.__mdAR.hid=false;L.forEach(c=>{if(c.__bg&&c.state!=='closed'){c.__bg=false;c.resume().catch(()=>{})}});MED.forEach(m=>{if(m.__bg){m.__bg=false;try{const p=m.play();p&&p.catch&&p.catch(()=>{})}catch(e){}}})}
+ function bgResume(){W.__mdAR.hid=false;if(W.__mdAR.overlay)return;L.forEach(c=>{if(c.__bg&&c.state!=='closed'){c.__bg=false;c.resume().catch(()=>{})}});MED.forEach(m=>{if(m.__bg){m.__bg=false;try{const p=m.play();p&&p.catch&&p.catch(()=>{})}catch(e){}}})}
  W.__mdAR.bgPause=bgPause;W.__mdAR.bgResume=bgResume;
  document.addEventListener('visibilitychange',()=>{if(document.hidden)bgPause(MOB);else bgResume()});
  addEventListener('pagehide',e=>{bgPause(true);if(!e.persisted){L.forEach(c=>{try{c.close()}catch(_){}});MED.forEach(m=>{try{m.pause();m.removeAttribute('src');m.load()}catch(_){}})}});
@@ -105,7 +130,7 @@
  addEventListener('freeze',()=>bgPause(true));addEventListener('resume',()=>{if(!document.hidden)bgResume()});
  // 게임이 일부러 멈출 때는 되살리지 않도록 표시
  const sp=Base.prototype.suspend;if(sp)Base.prototype.suspend=function(){if(!this.__healing)this.__userPause=true;return sp.apply(this,arguments)};
- const rs=Base.prototype.resume;if(rs)Base.prototype.resume=function(){this.__userPause=false;return rs.apply(this,arguments)};
+ const rs=Base.prototype.resume;if(rs)Base.prototype.resume=function(){if(W.__mdAR.overlay){L.add(this);if(!this.__overlay)overlayPause(this,true);if(this.__overlayFresh)this.__overlayResume=true;return Promise.resolve()}this.__userPause=false;return rs.apply(this,arguments)};
 })();
 </script><script>// 설치 앱과 브라우저 모두 최상위 창에서만 업데이트를 관리한다.
 (function(){
@@ -4578,7 +4603,7 @@ function idleMenuProfile(){const c=IDLE.ac;if(!c)return;const t=c.currentTime;ID
  IDLE.padG.gain.cancelScheduledValues(t);IDLE.padG.gain.setTargetAtTime(.038,t,.8);
  IDLE.pf.frequency.cancelScheduledValues(t);IDLE.pf.frequency.setTargetAtTime(435,t,.7);
  IDLE.lg.gain.setTargetAtTime(160,t,.6);IDLE.humG.gain.setTargetAtTime(.036,t,.7)}
-function idleSched(){const c=IDLE.ac;if(!c||!IDLE.live)return;
+function idleSched(){const c=IDLE.ac;if(!c||!IDLE.live||window.__mdAR?.overlay)return;
  if(IDLE.mode==='menu'&&IDLE.next<c.currentTime-.25){const n=Math.floor((c.currentTime+.08-IDLE.next)/ISTEP);IDLE.next+=n*ISTEP;IDLE.step+=n}
  while(IDLE.next<c.currentTime+.25){if(IDLE.mode==='cine'){cineStep(IDLE.next,IDLE.step);if(IDLE.mode==='cine'){IDLE.step++;IDLE.next+=ISTEP;continue}}const t=IDLE.next,s=IDLE.step,bar=Math.floor(s/16),pos=s%16,ch=ICH[((Math.floor((bar+8-IDLE.off)/4))%4+4)%4],st=IDLE.stage,gap=s>=IDLE.gapA&&s<IDLE.gapB;
   if(pos===0&&((bar+8-IDLE.off)%4+4)%4===0)IDLE.voices.forEach((os,k)=>os.forEach(o=>o.frequency.setTargetAtTime(mf(ch[k]),t,.6)));
@@ -4628,14 +4653,14 @@ function idleTitle(){
  idleUnlock()
 }
 function idleUpdate(){
- const inLab=document.body.classList.contains('lab-on')||document.body.classList.contains('md-shift-on'),notice=!!document.getElementById?.('mdWarn');
+ const inLab=window.__mdAR?.overlay||document.body.classList.contains('lab-on')||document.body.classList.contains('md-shift-on'),notice=!!document.getElementById?.('mdWarn');
  const want=IDLE.on&&IDLE.unlocked&&(introDone||titleWaiting||IDLE.mode==='intro'||IDLE.mode==='cine'||menuWaiting&&!notice)&&!(ctx&&timer)&&!document.hidden&&!inLab;
  if(want&&!IDLE.ac&&!idleInit())return;idleSet(want)
 }
 function idleUnlock(){
  if(!introDone&&!titleWaiting&&!menuWaiting)return;
  IDLE.unlocked=true;
- if(IDLE.on&&!document.hidden&&!(ctx&&timer)&&!document.body.classList.contains('lab-on')){
+ if(IDLE.on&&!document.hidden&&!window.__mdAR?.overlay&&!(ctx&&timer)&&!document.body.classList.contains('lab-on')){
   if(!IDLE.ac)idleInit();
   if(IDLE.ac&&['suspended','interrupted'].includes(IDLE.ac.state))IDLE.ac.resume().catch(()=>{})
  }
@@ -6067,7 +6092,7 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
 (function(){
  if(typeof WP!=='undefined'&&WP.on)return;
  let c=null,out=null,built=false,relT=8;
- const want=()=>LS.get('amb')!=='0'&&introDone&&!document.hidden&&!window.__mdSig&&!window.__mdTitle&&LS.get('snd')!=='0'&&VOL.idle>0;
+ const want=()=>!window.__mdAR?.overlay&&LS.get('amb')!=='0'&&introDone&&!document.hidden&&!window.__mdSig&&!window.__mdTitle&&LS.get('snd')!=='0'&&VOL.idle>0;
  function build(){c=ua();if(!c||c.state!=='running')return false;built=true;
   out=c.createGain();out.gain.value=0;out.connect(c.destination);
   const NB=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=NB.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=.997*b0+w*.03;b1=.985*b1+w*.06;b2=.9*b2+w*.2;d[i]=(b0+b1+b2)*.6}
@@ -6083,7 +6108,7 @@ window.MDO=(()=>{const g=k=>{try{return localStorage.getItem('mdv2-'+k)}catch(e)
   s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1500+Math.random()*1200;f.Q.value=2;const g=c.createGain();g.gain.value=.25;const p=c.createStereoPanner?c.createStereoPanner():c.createGain();if(p.pan)p.pan.value=Math.random()*1.6-.8;
   s.connect(f);f.connect(g);g.connect(p);p.connect(out);s.start(t);if(Math.random()<.5){const s2=c.createBufferSource();s2.buffer=b;s2.connect(f);s2.start(t+.05+Math.random()*.08)}}
  let lt=performance.now();
- setInterval(()=>{const now=performance.now(),dt=(now-lt)/1000;lt=now;const w=want();if(!built){if(w)build();return}
+ setInterval(()=>{const now=performance.now(),dt=(now-lt)/1000;lt=now;if(window.__mdAR?.overlay)return;const w=want();if(!built){if(w)build();return}
   const play=typeof isPlaying==='function'&&isPlaying(),tg=w?.16*Math.min(1.5,VOL.idle)*(play?.25:1):0;out.gain.setTargetAtTime(tg,c.currentTime,play?.4:1.2);
   if(w&&!play){relT-=dt;if(relT<0){relT=6+Math.random()*12;relay()}}},250);
 })();
@@ -6364,7 +6389,7 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
 // 이스터에그 본체는 lab/index.html (별도 페이지, 들어갈 때만 불러옴). 나올 땐 postMessage({md:'lab-exit'})
 (function(){
  let open_=null;
- const pauseMain=()=>{const s=[];try{if(typeof AC!=='undefined'&&AC&&AC.state==='running'){AC.suspend();s.push(AC)}}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state==='running'){IDLE.ac.suspend();s.push(IDLE.ac)}}catch(e){}return s};
+ const pauseMain=()=>{if(window.__mdAR?.enterOverlay)return {token:window.__mdAR.enterOverlay()};const s=[];try{if(typeof AC!=='undefined'&&AC&&AC.state==='running'){AC.suspend();s.push(AC)}}catch(e){}try{if(typeof IDLE!=='undefined'&&IDLE.ac&&IDLE.ac.state==='running'){IDLE.ac.suspend();s.push(IDLE.ac)}}catch(e){}return s};
  function openLab(from,stay){if(open_)return;const susp=pauseMain();
   const mobile=!window.mdDesktop&&(matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
   if(mobile)window.C3D?.suspendForLab?.();
@@ -6390,7 +6415,7 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
   open_=null;w.classList.remove('ready');w.classList.add('out');
   setTimeout(()=>{w.remove();if(!open_){document.body.classList.remove('lab-on');if(mobile)window.C3D?.resumeAfterLab?.();}
    try{if(typeof AM!=='undefined'&&AM&&typeof AC!=='undefined'&&AC){const t=AC.currentTime,v=AM.gain.value>0.001?AM.gain.value:.55*Math.min(1.5,VOL.intro);AM.gain.cancelScheduledValues(t);AM.gain.setValueAtTime(.0001,t);AM.gain.linearRampToValueAtTime(v,t+2.5)}}catch(e){}
-   susp.forEach(c=>{try{c.resume()}catch(e){}});
+   if(susp?.token!=null)window.__mdAR?.leaveOverlay?.(susp.token);else if(!open_)susp.forEach(c=>{try{c.resume()}catch(e){}});
    if(nw&&window.mdFoundToast)setTimeout(()=>mdFoundToast(nw),900);if(from==='melt'){window.__mdLabClosing=1;try{window.mdMelt&&window.mdMelt.reset()}catch(e){}window.__mdLabClosing=0}
    else if(from==='sensor'&&!stay){try{window.mdJumpTitle&&window.mdJumpTitle()}catch(e){}}},700)}
  addEventListener('message',e=>{const d=e.data;if(open_&&e.source===open_.f.contentWindow&&d?.md==='lab-receipt'&&Number.isInteger(d.k))
@@ -6441,13 +6466,14 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
 
 // Optional fictional field shift. It never mutates the synthesizer or basement saves.
 (function(){
- let dlg=null,frame=null,returnFocus=null;
+ let dlg=null,frame=null,returnFocus=null,audioLock=null;
  const ko=()=>window.MD_LANG==='ko',tr=(a,b)=>ko()?a:b;
  function close(investigate=false){
   if(!dlg)return;
-  const d=dlg,focus=returnFocus;dlg=null;frame=null;returnFocus=null;
+  const d=dlg,focus=returnFocus,lock=audioLock;dlg=null;frame=null;returnFocus=null;audioLock=null;
   d.close();d.remove();document.body.classList.remove('md-shift-on');
   if(investigate){window.mdLabOpen?.('shift',true)}else{try{focus?.focus({preventScroll:true})}catch(_){}}
+  if(lock!=null)window.__mdAR?.leaveOverlay?.(lock);
   try{idleUpdate()}catch(_){}
  }
  function open(){
@@ -6456,7 +6482,7 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
   if(typeof ctx!=='undefined'&&ctx||typeof REC!=='undefined'&&REC.on||typeof VREC!=='undefined'&&VREC.on){
    toast(tr('재생·녹음을 멈춘 뒤 현장 근무를 시작하세요.','Stop playback or recording before starting a shift.'));return false
   }
-  returnFocus=document.activeElement;
+  returnFocus=document.activeElement;audioLock=window.__mdAR?.enterOverlay?.()??null;
   dlg=document.createElement('dialog');dlg.id='mdShift';dlg.setAttribute('aria-label',tr('현장 근무: B-04 비상 신호','Field shift: B-04 emergency signal'));
   dlg.style.cssText='position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#08110d;color:#c8e8cf;overflow:hidden';
   frame=document.createElement('iframe');frame.title=tr('현장 근무','Field shift');frame.allow='autoplay';frame.style.cssText='width:100%;height:100%;display:block;border:0';
@@ -8430,10 +8456,10 @@ window.mdCitySfx=function(o){
  function carDrop(n){const t=now();try{n.g.gain.setTargetAtTime(0,t,.2);n.eg.gain.setTargetAtTime(0,t,.2);n.s.stop(t+1);n.e.stop(t+1)}catch(e){}}
  return{
   // 첫 클릭/키 입력 뒤에 켜짐(브라우저 규칙)
-  start(){want=true;if(!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.7*vol(),.6)},
+  start(){want=true;if(window.__mdAR?.overlay||!init())return;on=true;if(ac.state!=='running')ac.resume().catch(()=>{});set(out.gain,.7*vol(),.6)},
   stop(){want=false;on=false;if(!ac)return;set(out.gain,0,.7);setTimeout(()=>{if(!on&&ac&&ac.state==='running')ac.suspend().catch(()=>{})},3500)},
   unlock(){if(want&&(!ac||ac.state!=='running'))this.start()},
-  update(dt,s){if(!ready||!on)return;set(out.gain,.7*vol(),.3);const {P,D,rainK}=s,lit=Math.max(0,P);
+  update(dt,s){if(window.__mdAR?.overlay||!ready||!on)return;set(out.gain,.7*vol(),.3);const {P,D,rainK}=s,lit=Math.max(0,P);
    set(L.g1.gain,.42*rainK+.03,.8);
    set(L.hg.gain,(.012+.03*lit)*(1-D),.5);set(L.hg2.gain,(.006+.016*lit)*(1-D),.5);set(L.hum.frequency,55*(1-.35*D),.6);
    set(L.tg.gain,(.03+.05*lit)*(1-D*.9),.6);set(L.ng.gain,.009*s.neon,.15);set(L.cg.gain,.05*lit*Math.min(1,s.people/6)*(1-D),.8);
@@ -8451,7 +8477,7 @@ window.mdCitySfx=function(o){
    // 횡단보도: 보행 신호 '띵동' + 시각장애인용 뚜뚜(깜빡일 땐 빨라짐)
    const sg=s.sig;if(sg){if(sg.ph!==sigPh){if(sg.ph===3&&sg.on){const pl=place(6.6,3);tone({f:1046.5,r:.35,v:.05,p:pl.p});tone({f:784,r:.5,v:.05,p:pl.p,at:.22})}sigPh=sg.ph;sigBeep=0}
     if(sg.on&&(sg.ph===3||sg.ph===4)){sigBeep-=dt;if(sigBeep<0){sigBeep=sg.ph===3?.85:.32;const pl=place(6.6,3);tone({f:sg.ph===3?1568:1760,type:'square',a:.002,r:.05,v:.012,p:pl.p})}}}},
-  ev(k,a,b,c){if(!ready||!on)return;
+  ev(k,a,b,c){if(window.__mdAR?.overlay||!ready||!on)return;
    if(k==='step'){stepT=stepT||0;if(performance.now()-stepT<70)return;stepT=performance.now();const pl=place(a,b);if(pl.g<.35)return;shot({f:1400+Math.random()*900,q:1.1,r:.05,v:.06*pl.g*(c||1),p:pl.p,lp:3500});shot({type:'lowpass',f:300,r:.04,v:.05*pl.g,p:pl.p})}
    if(k==='umb'){const pl=place(a,b);if(pl.g<.25)return;shot({f:520,f2:200,q:.9,a:.01,r:.18,v:.16*pl.g,p:pl.p});tone({f:2400,type:'square',a:.001,r:.012,v:.02*pl.g,p:pl.p,at:.02})}
    if(k==='burst'){// 전력 복구: 쿵 + 변압기 웅 올라감 + 가운데서 바깥으로 계전기 딸깍딸깍

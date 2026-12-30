@@ -1,12 +1,13 @@
 // Optional fictional field shift. It never mutates the synthesizer or basement saves.
 (function(){
- let dlg=null,frame=null,returnFocus=null;
+ let dlg=null,frame=null,returnFocus=null,audioLock=null;
  const ko=()=>window.MD_LANG==='ko',tr=(a,b)=>ko()?a:b;
  function close(investigate=false){
   if(!dlg)return;
-  const d=dlg,focus=returnFocus;dlg=null;frame=null;returnFocus=null;
+  const d=dlg,focus=returnFocus,lock=audioLock;dlg=null;frame=null;returnFocus=null;audioLock=null;
   d.close();d.remove();document.body.classList.remove('md-shift-on');
   if(investigate){window.mdLabOpen?.('shift',true)}else{try{focus?.focus({preventScroll:true})}catch(_){}}
+  if(lock!=null)window.__mdAR?.leaveOverlay?.(lock);
   try{idleUpdate()}catch(_){}
  }
  function open(){
@@ -15,7 +16,7 @@
   if(typeof ctx!=='undefined'&&ctx||typeof REC!=='undefined'&&REC.on||typeof VREC!=='undefined'&&VREC.on){
    toast(tr('재생·녹음을 멈춘 뒤 현장 근무를 시작하세요.','Stop playback or recording before starting a shift.'));return false
   }
-  returnFocus=document.activeElement;
+  returnFocus=document.activeElement;audioLock=window.__mdAR?.enterOverlay?.()??null;
   dlg=document.createElement('dialog');dlg.id='mdShift';dlg.setAttribute('aria-label',tr('현장 근무: B-04 비상 신호','Field shift: B-04 emergency signal'));
   dlg.style.cssText='position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#08110d;color:#c8e8cf;overflow:hidden';
   frame=document.createElement('iframe');frame.title=tr('현장 근무','Field shift');frame.allow='autoplay';frame.style.cssText='width:100%;height:100%;display:block;border:0';

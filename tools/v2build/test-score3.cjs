@@ -24,7 +24,7 @@ const crypto=require('node:crypto');
 function timeline(mode){
  let seed=42,events=[],math=Object.create(Math);
  math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32);
- const test={Math:math,IDLE:{mode,ac:{currentTime:0},live:true,step:0,next:0,off:0,stage:6,gapA:-1,gapB:-1,
+ const test={Math:math,window:{},IDLE:{mode,ac:{currentTime:0},live:true,step:0,next:0,off:0,stage:6,gapA:-1,gapB:-1,
   voices:Array.from({length:5},(_,i)=>[{frequency:{setTargetAtTime:(...p)=>events.push(['pad',i,...p])}}])},
   idleThump:(...a)=>events.push(['thump',...a]),idleTick:(...a)=>events.push(['tick',...a]),idleNote:(...a)=>events.push(['note',...a])};
  vm.createContext(test);

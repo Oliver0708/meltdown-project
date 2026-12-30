@@ -400,6 +400,53 @@ for(let i=0;i<LOW43.length;i++)for(const dir of [1,-1]){
  $('retry').onclick();assert(!caught&&!BAIT46.pull&&!BAIT46.warn&&!BAIT46.mercyUsed&&BAIT46.counts.size===0);
  console.log('PASS repeated entry, deliberate retreat, one throw/rage escape, second capture and reset',delta.toFixed(2))
 }
+// Regression for the player's screenshots: 13 at the awkward side of a
+// low entrance, no exact boundary crossing. It must align with a real
+// standing anchor, wait, then leave to search rather than remain jammed.
+for(let j=0;j<LOW43.length;j++)for(const dir of [1,-1]){
+ const q=LOW43[j],edge=dir>0?q.n:q.s,mid=(q.a+q.b)/2;
+ let a=null;
+ for(const d of [.48,.65,.85,1.1])for(const side of [-.69,.69,0])if(free(mid+side,edge-dir*d)&&!a)a={x:mid+side,z:edge-dir*d};
+ assert(a);
+ P.x=mid;P.z=edge+dir*1.12;crouch=true;eyeH=EYE-.62;torchOn=false;torchLv=0;cam.position.set(P.x,eyeH,P.z);RG.load=0;regSet(j?'b2':'e5',true);
+ Object.assign(EN,a,{ry:dir>0?0:Math.PI,st:'chase',lv:2,lvMin:2,cool:0,keyGrace:0,path:[],lost:0,ep:0,stum:0,voiceT:99999,stumNext:99999,repath:0,alarmT:0});
+ ent.position.set(a.x,0,a.z);ent.visible=true;operatorRig.feet31=null;operatorRig.grab=0;operatorRig.follow=0;
+ crawlClear43(true);baitReset46(true);mouthReset48(true);CRAWL43.after=now()+90;
+ let held=false,departed=false,peakReach=0;
+ for(let k=0;k<240;k++){
+  msAdvance(1000/60);updateEntity(now(),1/60);assert(!caught&&!lowAt(EN.x,EN.z)&&free(EN.x,EN.z));
+  if(MOUTH48.active?.holding){held=true;assert(Math.hypot(EN.x-MOUTH48.active.x,EN.z-MOUTH48.active.z)<.12);peakReach=Math.max(peakReach,operatorRig.grab)}
+  if(MOUTH48.after>now()&&!MOUTH48.active){departed=true;break}
+ }
+ assert(held&&departed&&peakReach<.25&&!BAIT46.pull,'legitimate deep retreat: no phantom grab, no corner camping');
+ console.log('PASS mouth alignment and deep retreat reroute',j,dir)
+}
+// Stationary teasing from the edge still counts, without pixel-perfect E/W
+// alignment or an exact repeated crossing. Real actor aligns and pulls.
+{
+ const q=LOW43[1],edge=q.n,mid=(q.a+q.b)/2,side=-.72;
+ P.x=mid+side;P.z=edge+.36;crouch=true;eyeH=EYE-.62;cam.position.set(P.x,eyeH,P.z);RG.load=0;regSet('b2',true);
+ const a=[mid+.63,edge-.56];assert(free(...a));
+ Object.assign(EN,{x:a[0],z:a[1],ry:0,st:'chase',lv:2,lvMin:2,cool:0,keyGrace:0,path:[],lost:0,ep:0,stum:0,voiceT:99999,stumNext:99999,repath:0,alarmT:0});
+ ent.position.set(a[0],0,a[1]);ent.visible=true;operatorRig.feet31=null;operatorRig.grab=0;operatorRig.follow=0;
+ crawlClear43(true);baitReset46(true);BAIT46.mercyUsed=false;mouthReset48(true);CRAWL43.after=now()+90;
+ const before=now();let pulled=false;
+ for(let k=0;k<360;k++){msAdvance(1000/60);updateEntity(now(),1/60);assert(!caught&&!lowAt(EN.x,EN.z));
+  if(BAIT46.pull){pulled=true;assert(now()-before>2.3);break}
+ }
+ assert(pulled,'no pixel-perfect repeated crossings required for sustained deliberate baiting');
+ assert(BAIT46.pull&&Math.hypot(BAIT46.pull.x-EN.x,BAIT46.pull.z-EN.z)<1.23);
+ for(let i=0;i<20&&!BAIT46.fall;i++){msAdvance(50);baitPlayerTick46(now(),.05)}
+ assert(BAIT46.fall&&!caught);baitReset46(true);mouthReset48(true);
+ console.log('PASS lateral corner alignment, deliberate visible dwell, physically reachable pull')
+}
+{
+ const r=runCase,dx=Math.sin(r.ry),dz=Math.cos(r.ry);P.x=r.x+dx*1.07;P.z=r.z+dz*1.07;crouch=false;eyeH=EYE;torchOn=true;torchLv=1;RG.load=0;regSet(REGOF(P.x,P.z),true);cam.position.set(P.x,EYE,P.z);yaw=r.ry+Math.PI;
+ Object.assign(EN,{x:r.x,z:r.z,ry:r.ry,st:'chase',lv:2,lvMin:2,cool:0,keyGrace:0,path:[],ep:0,lost:0,alarmT:0});ent.position.set(r.x,0,r.z);
+ assert(reachClear48(EN.x,EN.z,P.x,P.z));crawlClear43(true);mouthReset48(true);baitReset46(true);updateEntity(now(),1/60);
+ assert(caught,'actual open-floor 1.07m attack range must capture instead of passing through camera');$('retry').onclick();assert(!caught);
+ console.log('PASS ordinary visible contact captures at true physical reach')
+}
 crawlClear43(true);EN.st='off';crouch=false;crouchK=0;P.x=82.5;P.z=71;RG.load=0;
 const exitButton=$('labx'),messages=[];
 exitButton.blur=()=>{};window.parent={postMessage:m=>messages.push(m.md)};

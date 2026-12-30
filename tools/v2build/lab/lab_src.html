@@ -451,6 +451,7 @@ function labStart(){
 labBoot: {
 const $=id=>document.getElementById(id);
 const G=window.MDGL,T=G&&G.THREE,cv=$('v');
+if(G?.labLightOpt57)G.labLightOpt57(!/(?:^|[?&])lightopt=0(?:&|$)/.test(location.search));
 let R;
 try{
  R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})
@@ -8193,7 +8194,7 @@ function cineRender56(t){
   if(CINE56.cards)CINE56.cards.visible=v.region==='e7';if(CINE56.feet)CINE56.feet.visible=CINE56.shot.name==='exit';
   if(CINE56.sparks&&v.region==='top')CINE56.sparks.o.visible=false;
   $('cineFade56').style.opacity=String(ux16.shake===0?0:v.fade*.72);
-  cam.updateMatrixWorld(true);if(useComp)comp.render();else R.render(scene,cam);
+  cam.updateMatrixWorld(true);drawScene57();
  }finally{
   cam.position.copy(cp);cam.rotation.copy(cr);cam.updateMatrixWorld(true);hand.visible=hv;bookVM.visible=bv;torch.intensity=ti;torchFill.intensity=fi;
   torch.shadow.autoUpdate=sa;torch.shadow.needsUpdate=sn;ent.visible=eviz;ceiling14.intensity=ambient;ceiling14.color.copy(sky);ceiling14.groundColor.copy(ground);scene.fog.color.copy(fog);scene.fog.density=density;
@@ -8529,11 +8530,11 @@ async function answer(resume=false){if(state!=='intro')return;
  shift13=shiftState13(previous11?.data,resume);
  state='opening';$('resume11').hidden=true;$('archive11').hidden=true;audio();guard15.start();blip(160);const v=$('ans').value.trim()||'…';$('ask').style.display='none';const tl=$('tl');
  for(const l of resume?['> 저장 기록 확인.','> 현장 복귀 중…']:[`> "${v}"`,'> 응답 확인.',layoutLabel3(),'> B동 출입문 봉인 해제.']){for(const ch of l.startsWith('> "')?l:tr16(l)){tl.textContent+=ch;await wait(24)}tl.textContent+='\n';await wait(450)}
- await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';if(resume){
+ await wait(600);const t=$('term');t.style.opacity=0;setTimeout(()=>{t.style.display='none';const cold57=resume&&!staged.has(previous11?.data?.zone);if(resume){
   try{restore11(previous11.data)}
   catch(err){disk.record('restore',err);window.alert('복구 중 오류가 발생했어요. 기존 기록은 유지됩니다.');location.reload();return}
  }
- state='play';active11=true;persist11();if(!touch)addEventListener('beforeunload',guardLabExit);$('gfxBtn').hidden=false;if(touch){$('gfxBtn').textContent='설정';for(const o of $('gfxFPS').options||[])if(+o.value>60||+o.value===0)o.disabled=true}ev.playAt=now();setTimeout(()=>$('help').style.opacity=0,9000)},1400)}
+ if(cold57)coldBoot57();state='play';active11=true;persist11();if(!touch)addEventListener('beforeunload',guardLabExit);$('gfxBtn').hidden=false;if(touch){$('gfxBtn').textContent='설정';for(const o of $('gfxFPS').options||[])if(+o.value>60||+o.value===0)o.disabled=true}ev.playAt=now();setTimeout(()=>$('help').style.opacity=0,9000)},1400)}
 $('go').onclick=()=>answer(false);$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();answer()}});
 
 function now0(){return performance.now()/1000}
@@ -8582,9 +8583,23 @@ function zoneInit(){FAKES.forEach(f=>{if(f.lying)return;try{mergeDeep(f.g,f.head
  scene.children.slice().forEach(o=>{if(skip(o)||o.isLight)return;let mesh=false;o.traverse(m=>{if(m.isMesh||m.isSprite||m.isLine||m.isPoints)mesh=true});if(!mesh)return;
   const B=zBox(o);if(!B)return;const e=.05,a=REGOF(B.mn[0]+e,B.mn[2]+e),b=REGOF(B.mx[0]-e,B.mx[2]-e),c=REGOF(B.mn[0]+e,B.mx[2]-e),d=REGOF(B.mx[0]-e,B.mn[2]+e);
   if(a&&a===b&&a===c&&a===d)ZN.g[a].attach(o)});
- Object.values(ZN.g).forEach(g=>scene.add(g));ZN.on=true;optInit();regSet(REGOF(P.x,P.z)||'top',true)}
+ Object.values(ZN.g).forEach(g=>scene.add(g));ZN.on=true;optInit();installRenderPrune57();regSet(REGOF(P.x,P.z)||'top',true)}
 // 전환 전에 다음 구역의 텍스처를 한 프레임에 한 장씩 준비한다.
 // 각 구역의 첫 렌더를 검은 전환 화면 안에서 나눈다. 게임 상태와 충돌은 건드리지 않는다.
+let rendering57=false;
+function installRenderPrune57(){
+ // The renderer traverses invisible groups for matrices even though it never draws them.
+ // Re-entry/explicit matrix queries still use the full original Three.js implementation.
+ for(const root of new Set([...Object.values(ZN.g),...exterior])){
+  if(root.userData.prune57)continue;const update=root.updateMatrixWorld;
+  root.updateMatrixWorld=function(force){if(!rendering57||this.visible)update.call(this,force)};
+  root.userData.prune57=true
+ }
+}
+function drawScene57(){
+ const old=rendering57;rendering57=true;
+ try{if(useComp)comp.render();else R.render(scene,cam)}finally{rendering57=old}
+}
 const staged=new Set(),textureQueue=new Map(),uploaded=new WeakSet();
 // 이미 수행하는 거리 검사 초기화 때 재질을 색인한다. 문 앞에서 다시 순회하지 않는다.
 const indexed=new Map(),actorBatches=[],actorPrograms=new Map();
@@ -8614,28 +8629,76 @@ function indexActor(){
   }
  })
 }
-function warmTextures(k){
- const list=textureQueue.get(k);
- if(!R.initTexture||!list)return;
- for(let i=0;i<6&&list.length;i++){
+function warmTextures(k,budget=1){
+ const list=textureQueue.get(k);if(!R.initTexture||!list)return;
+ const t=performance.now();let used=0;
+ for(let i=0;i<16&&list.length&&used<budget;i++){
   const tex=list.pop();if(uploaded.has(tex))continue;
-  try{R.initTexture(tex);uploaded.add(tex)}catch{}break
+  // Rendering may already have uploaded it; do not ask the driver a second time.
+  const glTex=R.properties?.get?.(tex);
+  if(glTex?.__webglTexture&&glTex.__version===tex.version){uploaded.add(tex);continue}
+  try{R.initTexture(tex);uploaded.add(tex)}catch{}
+  used++;if(performance.now()-t>3)break
  }
 }
 let compilingActor=false;
+const zonePrograms57=new Map(),zoneBatches57=new Map(),warmDone57=new Map();
+let lastWarm57=-Infinity,warmTurn57=0;
+function zoneCompileKey57(k){return k+':'+LP.n+':'+Number(!!gfx.shadow)}
+function zoneBatchesFor57(k){
+ if(zoneBatches57.has(k))return zoneBatches57.get(k);
+ const batches=[],seen=new Set();
+ const g=ZN.g[k];if(!g)return batches;
+ g.traverse(o=>{
+  if(!o.material||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return;
+  const key=[o.type,!!o.isInstancedMesh,!!o.isSkinnedMesh,!!o.receiveShadow,!!o.geometry?.attributes?.color,!!o.geometry?.attributes?.uv1,!!o.geometry?.attributes?.tangent,!!o.geometry?.morphAttributes?.position].join(':');
+  let newVariant=false;
+  for(const m of [].concat(o.material)){if(!m)continue;const sig=m.uuid+':'+key;if(!seen.has(sig)){seen.add(sig);newVariant=true}}
+  if(!newVariant)return;
+  if(!batches.length||batches.at(-1).children.length>=5)batches.push(new T.Group());
+  // compileAsync traverses this list only; never reparent or render originals.
+  batches.at(-1).children.push(o)
+ });
+ zoneBatches57.set(k,batches);return batches
+}
+function warmCompile57(k){
+ if(!R.compileAsync||compilingActor||!ZN.g[k])return false;
+ const key=zoneCompileKey57(k),list=zoneBatchesFor57(k),i=zonePrograms57.get(key)||0;
+ if(i>=list.length)return false;
+ zonePrograms57.set(key,i+1);compilingActor=true;
+ try{Promise.resolve(R.compileAsync(list[i],cam,scene)).then(()=>warmDone57.set(key,i+1),()=>{}).finally(()=>{compilingActor=false})}
+ catch{compilingActor=false}
+ return true
+}
+function coldReady57(t){
+ // Never hold a dark screen indefinitely for a browser/driver compile.
+ if(!FCAP||!R.compileAsync||RG.fast51||t-RG.t0>(touch?2.6:2.1))return true;
+ const k=RG.cur,key=zoneCompileKey57(k),list=zoneBatchesFor57(k);
+ return (warmDone57.get(key)||0)>=list.length
+}
+function coldBoot57(){
+ const k=RG.cur;if(!k||!ZN.g[k])return;
+ staged.delete(k);RG.want=k;RG.load=2;RG.t0=now();RG.fast51=false;RG.progress51=0;
+ stageKey='';stageEnd=0;
+ $('lname').textContent=RG.nm[k]||'';const el=$('load');el.style.display='flex';el.style.opacity=1
+}
 function warmNext(){
  if(RG.load){
   // compileAsync도 첫 순회는 동기 실행이므로 검은 화면에서 소량씩만 요청한다.
   const key=LP.n+':'+Number(!!gfx.shadow),idx=actorPrograms.get(key)||0;
+  if(RG.load===2&&now()-RG.t0>.12&&++warmTurn57%2===0&&warmCompile57(RG.cur))return;
   if(RG.load===2&&R.compileAsync&&!compilingActor&&idx<actorBatches.length&&now()-RG.t0>.12){
    actorPrograms.set(key,idx+1);compilingActor=true;
    try{R.compileAsync(actorBatches[idx],cam,scene).catch(()=>{}).finally(()=>{compilingActor=false})}
    catch{compilingActor=false}
    return
   }
-  warmTextures(RG.want);return
+  warmTextures(RG.want,FCAP&&RG.load===2?3:1);return
  }
  if(EN.st==='chase')return;
+ // Uploads are driver work too. Defer speculative uploads to genuinely idle frames.
+ if(FCAP&&(moving||runNow||reading||auto||caught||now()-lastWarm57<.10))return;
+ lastWarm57=now();
  for(const k in RNB[RG.cur])if(ZN.g[k]?.visible&&textureQueue.get(k)?.length){warmTextures(k);return}
  if(R.initTexture&&textureQueue.get('actor')?.length){warmTextures('actor');return}
  const next={top:'maze',maze:'lab',lab:'e5',e5:'e6',e6:BX.done?'e7':'b2',b2:'b3',b3:'e7'}[RG.cur];
@@ -8647,7 +8710,7 @@ const stageScratch=[];
 let stageKey='',stageEnd=0;
 function renderZone(t){
  if(cineRender56(t))return;const group=ZN.g[RG.cur],part=RG.load===2&&!staged.has(RG.cur)&&group;
- if(!part){if(useComp)comp.render();else R.render(scene,cam);return}
+ if(!part){drawScene57();return}
  const hiddenRoots=stageScratch;hiddenRoots.length=0;
  {
   const roots=group.children;
@@ -8658,7 +8721,7 @@ function renderZone(t){
   for(let i=end;i<roots.length;i++){const o=roots[i];if(o.visible&&!o.isLight){hiddenRoots.push(o);o.visible=false}}
   if(end===roots.length)staged.add(RG.cur)
  }
- try{if(useComp)comp.render();else R.render(scene,cam)}
+ try{drawScene57()}
  finally{for(const o of hiddenRoots)o.visible=true;hiddenRoots.length=0}
 }
 function regSet(k,quiet){RG.cur=k;ZN.rev++;ZN.portalAt=-Infinity;for(const q in ZN.L)ZN.L[q].forEach(l=>l.visible=q===k);
@@ -8683,7 +8746,7 @@ const RNB={lab:{maze:()=>LOCK.open>.02&&zSee(51.3,16.3,18.7),e5:()=>EAST.gate>.0
 // 로딩 화면: 검게 덮고, 그 뒤에서 맵을 바꾸고, 다시 걷힌다. 숫자 없이 맵 이름과 가는 선 하나
 function loadTick(t){const el=$('load');
  if(RG.load===1&&t-RG.t0>.22){RG.load=2;RG.fast51=staged.has(RG.want);RG.progress51=RG.fast51?1:0;if(RG.warp){const w=RG.warp;RG.warp=null;P.x=w[0];P.z=w[1];camFY=floorAt(P.x,P.z);yaw=w[2];pitch=0;cam.position.set(P.x,camFY+eyeH,P.z);RG.lp[0]=P.x;RG.lp[1]=P.z;if(crouch&&!lowAt(P.x,P.z))setCrouch(false);ev.cp=[P.x,P.z,yaw];if(w[3])w[3]();bEnt()}regSet(RG.want);RG.t0=t}
- else if(RG.load===2&&t-RG.t0>(RG.fast51?.38:.75)&&staged.has(RG.cur)){RG.load=3;RG.t0=t;el.style.opacity=0}
+ else if(RG.load===2&&t-RG.t0>(RG.fast51?.38:.75)&&staged.has(RG.cur)&&coldReady57(t)){RG.load=3;RG.t0=t;el.style.opacity=0}
  else if(RG.load===3&&t-RG.t0>(RG.fast51?.30:.4)){RG.load=0;el.style.display='none';persist11()}
  if(RG.load)$('lbar').style.transform=`scaleX(${RG.load===1?.12:RG.load===2?clamp(.12+.88*(RG.progress51||0),.12,1):1})`}
 function zoneTick(dt,deferPortal=false){if(!ZN.on){if(NAV)zoneInit();return}const t=now();loadTick(t);
@@ -9250,27 +9313,66 @@ function pixelRatio(v){
 }
 // 선택형 성능 표시. 후처리와 그림자까지 합한 프레임별 WebGL 통계.
 const perfQuery55=/(?:^|[?&])perf=1(?:&|$)/.test(location.search);
-let perfHUD=null,perfSeconds=0,perfCount=0,perfCalls=0,perfTris=0,perfCPU=0,perfPeak=0;
+let perfHUD=null,perfSeconds=0,perfCount=0,perfCalls=0,perfTris=0,perfCPU=0,perfPeak=0,perfSubmit57=0,perfDur57=[],perfGpu57=[],perfDriver57='',perfGpuState57=null;
+let raf57=0,rafAverage57=0;
+function perfRaf57(stamp){if(Number.isFinite(stamp)){const d=stamp-raf57;if(raf57&&d>1&&d<50)rafAverage57=rafAverage57?lerp(rafAverage57,d,.08):d;raf57=stamp}}
+function gpuPerfStart57(){
+ if(!perfHUD||!perfGpuState57)return;
+ const q=perfGpuState57,{gl,ext}=q;if(q.active)return;
+ try{
+  if(gl.getParameter(ext.GPU_DISJOINT_EXT)){for(const p of q.pending)gl.deleteQuery(p);q.pending.length=0;perfGpu57.length=0;return}
+  while(q.pending.length&&gl.getQueryParameter(q.pending[0],gl.QUERY_RESULT_AVAILABLE)){
+   const p=q.pending.shift();const ns=gl.getQueryParameter(p,gl.QUERY_RESULT);gl.deleteQuery(p);
+   if(Number.isFinite(ns)&&ns>=0&&ns<1e9)perfGpu57.push(ns/1e6)
+  }
+  if(q.pending.length>=4||q.active)return;
+  q.active=gl.createQuery();if(q.active)gl.beginQuery(ext.TIME_ELAPSED_EXT,q.active)
+ }catch{gpuPerfStop57();perfGpuState57=null}
+}
+function gpuPerfStop57(){
+ const q=perfGpuState57;if(!q?.active)return;
+ try{q.gl.endQuery(q.ext.TIME_ELAPSED_EXT);q.pending.push(q.active)}catch{try{q.gl.deleteQuery(q.active)}catch{}}
+ q.active=null
+}
+function gpuPerfClose57(){
+ gpuPerfStop57();if(perfGpuState57)for(const p of perfGpuState57.pending)try{perfGpuState57.gl.deleteQuery(p)}catch{}
+ perfGpuState57=null
+}
+function gpuPerfInit57(){
+ gpuPerfClose57();perfDriver57='';
+ try{
+  const gl=R.getContext?.();if(!gl)return;
+  const debug=gl.getExtension('WEBGL_debug_renderer_info');
+  perfDriver57=String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL||gl.RENDERER)||'').slice(0,76);
+  const ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  if(ext&&gl.createQuery)perfGpuState57={gl,ext,pending:[],active:null}
+ }catch{}
+}
+function resetPerf57(){perfCount=perfSeconds=perfCalls=perfTris=perfCPU=perfPeak=perfSubmit57=0;perfDur57.length=perfGpu57.length=0}
+
 function setPerf55(on){
  if(!R.info||!!perfHUD===!!on)return;
- perfCount=perfSeconds=perfCalls=perfTris=perfCPU=perfPeak=0;
+ resetPerf57();
  if(on){
   perfHUD=document.createElement('pre');perfHUD.style.cssText='position:fixed;top:48px;left:8px;z-index:50;background:#000c;color:#baffcd;font:11px/1.4 monospace;padding:6px;pointer-events:none';
-  perfHUD.textContent='PERF…';document.body.appendChild(perfHUD);R.info.autoReset=false
- }else{perfHUD.style.display='none';perfHUD.remove?.();perfHUD=null;R.info.autoReset=true}
+  perfHUD.textContent='PERF…';document.body.appendChild(perfHUD);R.info.autoReset=false;gpuPerfInit57()
+ }else{gpuPerfClose57();perfHUD.style.display='none';perfHUD.remove?.();perfHUD=null;R.info.autoReset=true}
 }
 setPerf55(perfQuery55||gfx.perf);
-function samplePerf(dt,start){
+function samplePerf(dt,start,submit=0){
  if(dt<=0||dt>.5)return;
- perfPeak=Math.max(perfPeak,dt);perfCount++;perfSeconds+=dt;perfCalls+=R.info.render.calls;perfTris+=R.info.render.triangles;perfCPU+=performance.now()-start;
+ perfPeak=Math.max(perfPeak,dt);perfCount++;perfSeconds+=dt;perfCalls+=R.info.render.calls;perfTris+=R.info.render.triangles;perfCPU+=performance.now()-start;perfSubmit57+=submit;perfDur57.push(dt*1000);
  if(perfSeconds<.75)return;
  let lights=0;scene.traverseVisible(o=>{if(o.isLight&&o.layers.test(cam.layers)&&o.intensity>0)lights++});
- const avg=x=>Math.round(x/perfCount);
+ const avg=x=>Math.round(x/perfCount),p95=perfDur57.sort((a,b)=>a-b)[Math.ceil(perfDur57.length*.95)-1];
+ const gpu=perfGpu57.length?(perfGpu57.reduce((a,b)=>a+b,0)/perfGpu57.length).toFixed(1)+' ms':'n/a';
  perfHUD.textContent=`${RG.cur}   ${(perfCount/perfSeconds).toFixed(1)} FPS   ${(1000*perfSeconds/perfCount).toFixed(1)} ms
 peak ${(1000*perfPeak).toFixed(1)} ms   CPU ${(perfCPU/perfCount).toFixed(1)} ms   DPR ${PR.toFixed(2)}
 calls ${avg(perfCalls)}   tris ${avg(perfTris)}
-lights ${lights}   textures ${R.info.memory.textures}   geo ${R.info.memory.geometries}   shaders ${R.info.programs?.length||0}`;
- perfCount=perfSeconds=perfCalls=perfTris=perfCPU=perfPeak=0
+lights ${lights}   textures ${R.info.memory.textures}   geo ${R.info.memory.geometries}   shaders ${R.info.programs?.length||0}
+p95 ${p95.toFixed(1)} ms   submit ${(perfSubmit57/perfCount).toFixed(1)} ms   GPU ${gpu}
+${Math.round(innerWidth*PR)}×${Math.round(innerHeight*PR)}   rAF ~${rafAverage57?Math.round(1000/rafAverage57):'—'} Hz${perfDriver57?'\n'+perfDriver57:''}`;
+ resetPerf57()
 }
 function frameBudget(elapsed){
  if(document.hidden||state!=='play'||RG.load||reading||elapsed>.5){
@@ -9313,7 +9415,7 @@ function updateStatic55(){
  for(let i=0;i<d.length;i+=4){const v=Math.random()*amp;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
  staticG.putImageData(staticPixels,0,0);staticTex.needsUpdate=true
 }
-function tick(stamp){requestAnimationFrame(tick);const t=now();
+function tick(stamp){requestAnimationFrame(tick);if(perfHUD)perfRaf57(stamp);const t=now();
  if(turnBlocked||document.hidden){scareFinish3();scareWatchClear3();lastT=t;nextDraw=lastPeriod=0;return}
  guard15.update();pad16();
  if(gfxStart!==null){scareFinish3();scareWatchClear3();dreadMute3(.22);return}
@@ -9421,14 +9523,16 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
  [...items,consoleItem].forEach(it=>{if(it.console&&ended){it.glow.visible=false;return}if(!it.read){const p=.5+.5*Math.sin(t*3.2+it.pos.x);it.glow.material.opacity=.55+.45*p;it.glow.children[0].material.opacity=.07+.1*p}});
  {const tg=(state==='play'&&!reading&&!auto&&!caught&&target&&!target.hide)?target:null;if(tg&&tg!==olOn){if(olOn)olOn.ol.visible=false;olOn=tg;olOn.ol.visible=true;olA=0}olA=lerp(olA,tg?1:0,Math.min(1,dt*12));if(!tg&&olOn&&olA<.02){olOn.ol.visible=false;olOn=null}outline.uniforms.uA.value=olOn?olA*(.86+.14*Math.sin(t*4)):0;
   outline.enabled=!!olOn&&outline.uniforms.uA.value>=.005;
-  if(outline.enabled&&useComp&&maskRT){cam.updateMatrixWorld();R.setRenderTarget(maskRT);R.setClearColor(0,0);R.clear();R.render(maskScene,cam);R.setRenderTarget(null);R.setClearColor(0x010302,1)}}
+  if(outline.enabled&&useComp&&maskRT){if(perfHUD)gpuPerfStart57();cam.updateMatrixWorld();R.setRenderTarget(maskRT);R.setClearColor(0,0);R.clear();R.render(maskScene,cam);R.setRenderTarget(null);R.setClearColor(0x010302,1)}}
  grain.uniforms.uT.value=t%100;
  portalTick(t);optTick(dt);shadowFrame(t,activeShadow||RG.load===2);
- renderZone(t);
+ const submitStart57=perfHUD?performance.now():0;if(perfHUD)gpuPerfStart57();
+ try{renderZone(t)}finally{if(perfHUD)gpuPerfStop57()}
+ const submit57=perfHUD?performance.now()-submitStart57:0;
  if(reading?.lock)prepareKeypad();
  else if(RG.load||elapsed<Math.max(.012,framePeriod()+.006)&&performance.now()-workStart<Math.max(3,framePeriod()*700))warmNext();
  // 느리면 자동으로 가볍게
- frames=(frames+1)%120;frameBudget(elapsed);if(perfHUD)samplePerf(elapsed,perfStart);
+ frames=(frames+1)%120;frameBudget(elapsed);if(perfHUD)samplePerf(elapsed,perfStart,submit57);
 }
 // 폰에서는 큰 그림(가로세로 합쳐 512×512 이상)을 절반 크기로 줄여 올린다: 그래픽 메모리를 3/4 가까이 덜 쓴다. 나중에 다시 그려지는 그림(키패드, 화면)은 원본에 그린 뒤 자동으로 줄인 판에 옮긴다
 function texSlim(){if(HQ)return;const SL=new Map();let saved=0;

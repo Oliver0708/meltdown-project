@@ -4473,4 +4473,16 @@ void main() {
 			#include <tonemapping_fragment>
 			#include <colorspace_fragment>
 
-		}`};window.MDGL={THREE:{ACESFilmicToneMapping:Si,AdditiveBlending:Mi,BoxGeometry:nn,BufferAttribute:Gt,BufferGeometry:ut,CanvasTexture:Js,CatmullRomCurve3:is,CircleGeometry:Qs,Color:Te,ConeGeometry:js,CylinderGeometry:ns,DirectionalLight:dr,DoubleSide:rn,Group:In,HemisphereLight:cr,LatheGeometry:nr,Mesh:tt,MeshPhysicalMaterial:ar,MeshStandardMaterial:Un,NearestFilter:gt,PCFSoftShadowMap:ja,PMREMGenerator:us,PerspectiveCamera:Ct,PlaneGeometry:gi,Points:Ys,PointsMaterial:ts,RepeatWrapping:qi,SRGBColorSpace:Ft,Scene:di,SphereGeometry:ir,SpotLight:ur,Sprite:Hs,SpriteMaterial:Ki,TorusGeometry:sr,TubeGeometry:rr,Vector2:ce,Vector3:R,WebGLRenderer:Zo,HalfFloatType:dt,ShaderMaterial:ct,MeshBasicMaterial:Zn,PointLight:xi,BackSide:vt,PCFShadowMap:yi,LineSegments:qs,LineBasicMaterial:es,InstancedMesh:mi,Matrix4:Ne,Object3D:it,Float32BufferAttribute:He,InstancedBufferAttribute:pi,NormalBlending:ei,CustomBlending:eo,OneFactor:no,ZeroFactor:to,AddEquation:On,SrcAlphaFactor:pr,Vector4:Ye,FogExp2:zs,Bone:Qi,Skeleton:Xs,SkinnedMesh:Ws},EffectComposer:Qo,RenderPass:jo,ShaderPass:ps,OutputPass:el,RoomEnvironment:tl,RoundedBoxGeometry:nl,UnrealBloomPass:gs,Reflector:Fr};})();
+		}`};function labLightOpt57(on=true){
+ if(!on){Ge.lights_pars_begin=Lf;Ge.lights_fragment_begin=Gf;return false}
+ const needle='vec3 lVector = pointLight.position - geometryPosition;';
+ const marker='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+ // A disabled/out-of-range point light had exactly zero attenuation before.
+ // Skip normalisation, attenuation and the BRDF only for those zero lights.
+ const fast=needle+'\n        if ( pointLight.color == vec3( 0.0 ) || ( pointLight.distance > 0.0 && dot( lVector, lVector ) >= pointLight.distance * pointLight.distance ) ) { light.direction = vec3( 0.0, 0.0, 1.0 ); light.color = vec3( 0.0 ); light.visible = false; return; }';
+ let n=0;
+ const direct=Gf.replaceAll(marker,x=>(n++<2?'if ( directLight.visible ) { '+x+' }':x));
+ if(!Lf.includes(needle)||n!==4)return false;
+ Ge.lights_pars_begin=Lf.replace(needle,fast);Ge.lights_fragment_begin=direct;return true
+}
+window.MDGL={labLightOpt57,THREE:{ACESFilmicToneMapping:Si,AdditiveBlending:Mi,BoxGeometry:nn,BufferAttribute:Gt,BufferGeometry:ut,CanvasTexture:Js,CatmullRomCurve3:is,CircleGeometry:Qs,Color:Te,ConeGeometry:js,CylinderGeometry:ns,DirectionalLight:dr,DoubleSide:rn,Group:In,HemisphereLight:cr,LatheGeometry:nr,Mesh:tt,MeshPhysicalMaterial:ar,MeshStandardMaterial:Un,NearestFilter:gt,PCFSoftShadowMap:ja,PMREMGenerator:us,PerspectiveCamera:Ct,PlaneGeometry:gi,Points:Ys,PointsMaterial:ts,RepeatWrapping:qi,SRGBColorSpace:Ft,Scene:di,SphereGeometry:ir,SpotLight:ur,Sprite:Hs,SpriteMaterial:Ki,TorusGeometry:sr,TubeGeometry:rr,Vector2:ce,Vector3:R,WebGLRenderer:Zo,HalfFloatType:dt,ShaderMaterial:ct,MeshBasicMaterial:Zn,PointLight:xi,BackSide:vt,PCFShadowMap:yi,LineSegments:qs,LineBasicMaterial:es,InstancedMesh:mi,Matrix4:Ne,Object3D:it,Float32BufferAttribute:He,InstancedBufferAttribute:pi,NormalBlending:ei,CustomBlending:eo,OneFactor:no,ZeroFactor:to,AddEquation:On,SrcAlphaFactor:pr,Vector4:Ye,FogExp2:zs,Bone:Qi,Skeleton:Xs,SkinnedMesh:Ws},EffectComposer:Qo,RenderPass:jo,ShaderPass:ps,OutputPass:el,RoomEnvironment:tl,RoundedBoxGeometry:nl,UnrealBloomPass:gs,Reflector:Fr};})();

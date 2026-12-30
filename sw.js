@@ -1,5 +1,5 @@
 // 패치를 내려받은 뒤 사용자가 적용을 누르거나 모든 창을 닫을 때 교체한다.
-const V='md-lab-cb4f4b5dfe4c3ed2',CORE=['./','./index.html','./lab/index.html','./lab/operator27.js','./lab/threat33.js','./lab/locker37.js','./lab/photos53/group.jpg','./lab/photos53/id.jpg','./lab/photos53/city.jpg','./lab/photos53/cctv.jpg','./lab/photos53/key.jpg','./lab/photos53/seize.jpg','./shift/index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./mdgl.js'];
+const V='md-lab-958089ad8cd272d1',CORE=['./','./index.html','./lab/index.html','./lab/operator27.js','./lab/threat33.js','./lab/locker37.js','./lab/photos53/group.jpg','./lab/photos53/id.jpg','./lab/photos53/city.jpg','./lab/photos53/cctv.jpg','./lab/photos53/key.jpg','./lab/photos53/seize.jpg','./shift/index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./mdgl.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data?.md==='apply-patch')e.waitUntil(self.skipWaiting())});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

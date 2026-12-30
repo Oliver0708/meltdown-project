@@ -303,6 +303,24 @@ assert(FAKES.every(f=>{let ok=true;f.g.traverse(o=>{if(o.material?.userData?.op3
  console.log('PASS independent seated garment, original chair fit, real head-turn trigger',mCount,models.size);
 }
 console.log('PASS 13-specific maps, face UV, body shadow response and original fakes',opKinds.size,opMat.size,maskUV,receives);
+// New physical detail is a single shared box/material packed by world chunk.
+{
+ const ceiling=new Map(),types=new Set();
+ scene.traverse(o=>{if(o.material?.userData?.ceil45)ceiling.set(o.material.userData.ceil45,o.material)});
+ assert(ceiling.size>=6);
+ for(const [k,m] of ceiling){assert(m.map.isTexture&&m.bumpMap===m.roughnessMap&&m.map.image.width===m.bumpMap.image.width);assert(m.map.repeat.equals(m.bumpMap.repeat));assert(m.roughness===1&&m.metalness===0)}
+ assert.notEqual(ceiling.get('clinical').map.image,ceiling.get('stores').map.image);
+ let parts=0;for(const q of DETAIL45.packs){assert(q.mesh.isInstancedMesh&&q.mesh.userData.noCol&&q.mesh.receiveShadow&&!q.mesh.castShadow);
+  assert.equal(q.parts.length,q.mesh.count);types.add(q.key.split(':')[0]);parts+=q.parts.length;
+  for(const a of q.parts){assert.equal(MAP[a.r][a.c],'.');assert.equal(MAP[a.r+a.dz][a.c+a.dx],'#');
+   assert(!solidP(a.px,a.pz),'decorative detail must stay on the corridor side');
+   const face=S/2-Math.abs(a.dx?(a.px-a.c*S):(a.pz-a.r*S));assert(face>.006,'not coplanar with wall');
+  }
+ }
+ assert(types.size===6&&DETAIL45.packs.length<80&&parts>100);
+ for(const kind of ['skirt','tray','vent','drain'])assert(DETAIL45.counts[kind]>0);
+ console.log('PASS distinct ceiling materials and batched corridor details',ceiling.size,DETAIL45.packs.length,DETAIL45.counts);
+}
 // Actual catch entry point and retry on both device layouts with no AudioContext.
 ev.cp=[17.5,45,0];P.x=17.5;P.z=45;regSet('lab',true);const nClue=clueN(),initialDeaths=shift13.deaths;
 for(let i=0;i<3;i++){

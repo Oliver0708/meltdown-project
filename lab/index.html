@@ -962,7 +962,7 @@ const SURFACE=(()=>{
   service:[1,.95,.83,.98],flood:[.8,1.03,1.04,.92],burn:[.96,.85,.76,1]
  };
  const family=k=>style[k.split('_')[0]]||'lab';
- const cache=new Map(),floors=new Map(),floorColors=new Map();
+ const cache=new Map(),floors=new Map(),floorColors=new Map(),ceilings=new Map(),ceilMaps=new Map();
  const blank=(n,draw)=>ctex(n,n,draw,true);
  function channels(n,fn){
   const tex=blank(n,(g,w,h)=>{const im=g.createImageData(w,h),d=im.data;
@@ -999,7 +999,8 @@ const SURFACE=(()=>{
     const oil=name==='service'?f.pool*.36:name==='burn'?f.pool*.55:name==='flood'?f.pool*.18:f.pool*.09;
     for(let c=0;c<3;c++){
      const tint=name==='flood'?[.88,1.03,1.08][c]:name==='burn'?[1.02,.86,.73][c]:name==='entry'?[1.06,1.035,.96][c]:[1,1,1][c];
-     d[i+c]=(d[i+c]*tint+f.bevel*16+f.wear*12+salt-f.chip*18-f.scuff*13)*(1-oil);
+     const tileTone=(noise(Math.floor(x/w*8),Math.floor(y/h*8))-.5)*11*(1-f.joint);
+     d[i+c]=(d[i+c]*tint+tileTone+f.bevel*16+f.wear*12+salt-f.chip*18-f.scuff*13)*(1-oil);
     }
    }
    g.putImageData(im,0,0)
@@ -1073,6 +1074,30 @@ const SURFACE=(()=>{
   };
   cache.set(name,m);return m
  }
+ // Ceiling concrete: a sealed panel joint, chipped edges and mineral
+ // seepage with real aligned relief. These are textures, not extra planes.
+ function ceil(k,base){
+  const region=k.split('_')[0],name=region==='b2'?'clinical':region==='b3'?'stores':family(k),id=name+':'+base.map.repeat.x+':'+base.map.repeat.y;
+  if(ceilings.has(id))return ceilings.get(id);
+  if(!ceilMaps.has(name)){
+   const n=HQ?256:128,diff=blank(n,(g,w,h)=>g.drawImage(ceilTex.image,0,0,w,h)),g=diff.image.getContext('2d'),im=g.getImageData(0,0,n,n),c=im.data;
+   const maps=channels(n,(d,i,u,v,x,y)=>{
+    const a=u*2%1,b=v*2%1,ed=Math.min(a,b,1-a,1-b),joint=1-sst(.006,.024,ed);
+    const broad=vn(u*5,v*5,5,5),grain=noise(x,y),fine=vn(u*37,v*37,37,37);
+    const stain=sst(.45,.76,broad*.73+fine*.27),rim=sst(.37,.55,broad)*(1-sst(.55,.68,broad));
+    const chip=sst(.64,.85,fine)*(1-sst(.014,.07,ed)),crack=(1-sst(.007,.025,Math.abs(vn(u*13,v*17,13,17)-.47)))*sst(.52,.72,broad);
+    const wet=(name==='flood'||name==='stores'?.85:name==='burn'?.27:.36)*stain;
+    const soot=name==='burn'?stain*.65:0,salt=(name==='flood'||name==='stores'?1:.28)*rim*17;
+    const lift=name==='clinical'?12:name==='entry'?8:name==='lab'?4:name==='stores'?-3:0;
+    for(let j=0;j<3;j++)c[i+j]=(c[i+j]+lift+(grain-.5)*7+salt+chip*13-crack*12)*(1-.32*wet-.31*soot)+(name==='clinical'?(j===0?-1:j===2?4:2):0);
+    d[i]=155-48*joint+16*chip-23*crack+11*rim+(fine-.5)*10;
+    d[i+1]=clamp(241-57*wet+11*soot+8*joint,158,255);d[i+2]=0
+   });g.putImageData(im,0,0);ceilMaps.set(name,{diff,maps})
+  }
+  const bundle=ceilMaps.get(name),m=base.clone(),diff=bundle.diff.clone(),physical=bundle.maps.clone();
+  diff.repeat.copy(base.map.repeat);physical.repeat.copy(base.map.repeat);diff.needsUpdate=physical.needsUpdate=true;
+  m.map=diff;m.bumpMap=m.roughnessMap=physical;m.bumpScale=.24;m.roughness=1;m.metalness=0;m.userData.ceil45=name;ceilings.set(id,m);return m
+ }
  const pipe=M.pipe.clone();
  const steel=channels(192,(d,i,u,v,x,y)=>{
   const pit=noise(x,y),n=fbm(6*u,9*v,3,6,9),rim=Math.min(v,1-v);
@@ -1088,7 +1113,7 @@ const SURFACE=(()=>{
  });
  pipe.color.setHex(0xffffff);pipe.roughness=pipe.metalness=1;
  pipe.roughnessMap=pipe.bumpMap=pipe.metalnessMap=steel;pipe.bumpScale=.19;
- return {wall,floor,pipe,family}
+ return {wall,floor,ceil,pipe,family}
 })();
 M.pipe=SURFACE.pipe;
 
@@ -1100,8 +1125,8 @@ M.pipe=SURFACE.pipe;
  const age=.5+.5*Math.sin(p[0]*13.71+p[1]*7.32+p[2]*3.9);
  im.setColorAt(i,new T.Color().setRGB(.84+.16*age,.92-.12*age,1-.26*age))
  });im.computeBoundingSphere();scene.add(im)}
- const W=15*S,D=20*S;plane(W,D,W/2-S/2,0,D/2-S/2,SURFACE.floor("lab",M.floor),0,-Math.PI/2).receiveShadow=true;plane(W,D,W/2-S/2,H,D/2-S/2,M.ceil,0,Math.PI/2);
- {const ww=12*S,wd=11*S,fT=floorTex.clone(),cT=ceilTex.clone();fT.repeat.set(12/2,11/2);cT.repeat.set(12/2,11/2);fT.needsUpdate=cT.needsUpdate=true;const fm=M.floor.clone(),cm=M.ceil.clone();fm.map=fm.bumpMap=fT;cm.map=cm.bumpMap=cT;plane(ww,wd,15*S-S/2+ww/2,0,9*S-S/2+wd/2,SURFACE.floor("lab",fm),0,-Math.PI/2).receiveShadow=true;plane(ww,wd,15*S-S/2+ww/2,H,9*S-S/2+wd/2,cm,0,Math.PI/2)}
+ const W=15*S,D=20*S;plane(W,D,W/2-S/2,0,D/2-S/2,SURFACE.floor("lab",M.floor),0,-Math.PI/2).receiveShadow=true;plane(W,D,W/2-S/2,H,D/2-S/2,SURFACE.ceil('lab',M.ceil),0,Math.PI/2);
+ {const ww=12*S,wd=11*S,fT=floorTex.clone(),cT=ceilTex.clone();fT.repeat.set(12/2,11/2);cT.repeat.set(12/2,11/2);fT.needsUpdate=cT.needsUpdate=true;const fm=M.floor.clone(),cm=M.ceil.clone();fm.map=fm.bumpMap=fT;cm.map=cm.bumpMap=cT;plane(ww,wd,15*S-S/2+ww/2,0,9*S-S/2+wd/2,SURFACE.floor("lab",fm),0,-Math.PI/2).receiveShadow=true;plane(ww,wd,15*S-S/2+ww/2,H,9*S-S/2+wd/2,SURFACE.ceil('lab',cm),0,Math.PI/2)}
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ch=MAP[r][c],x=c*S,z=r*S;
   if(ch==='W'){let nx=0,nz=0,f=null;[[0,1],[0,-1],[1,0],[-1,0]].forEach(([dc,dr])=>{const q=cellFC(r+dr,c+dc);if(q&&!f){f=q;nx=dc;nz=dr}});if(f){const fy=f[0],top=f[1],ry=nx?Math.PI/2:0;box(S,1,S,x,fy+.5,z,M.wall);box(S,top-fy-2.6,S,x,(fy+2.6+top)/2,z,M.wall);plane(S,1.6,x,fy+1.8,z,M.glass,ry);box(.08,1.6,.08,x,fy+1.8,z,M.metal);WIN.push([x,z,nx,nz,fy])}}
   if(ch==='G'){box(S,.6,S,x,.3,z,M.wall);box(S,.25,S,x,H-.125,z,M.wall);plane(S,H-.85,x,.6+(H-.85)/2,z,M.glass);box(.1,H-.85,.1,x+S/2,.6+(H-.85)/2,z,M.metal);}
@@ -1112,7 +1137,7 @@ M.pipe=SURFACE.pipe;
   const f0={},f1={};for(let r=9;r<ROWS;r++)for(let c=0;c<COLS;c++){if(r<20&&c<27)continue;const ch=MAP[r][c],k=REGOF(c*S,r*S)+'_'+(c>>3)+'_'+(r>>3);if(ch==='.')(f0[k]=f0[k]||[]).push([c*S,r*S]);else if(ch===',')(f1[k]=f1[k]||[]).push([c*S,r*S])}
   const fT=floorTex.clone(),cT=ceilTex.clone();fT.repeat.set(1,1);cT.repeat.set(1,1);fT.needsUpdate=cT.needsUpdate=true;
   const fm=M.floor.clone(),cm=M.ceil.clone();fm.map=fm.bumpMap=fT;cm.map=cm.bumpMap=cT;const lm=fm.clone();lm.color.setHex(0xa39d90);lm.roughness=.55;
-  for(const k in f0){quads(f0[k],0,1,SURFACE.floor(k,fm));quads(f0[k],H,0,cm)}for(const k in f1){quads(f1[k],LV,1,SURFACE.floor(k,lm));quads(f1[k],LV+LH,0,cm)}}}
+  for(const k in f0){quads(f0[k],0,1,SURFACE.floor(k,fm));quads(f0[k],H,0,SURFACE.ceil(k,cm))}for(const k in f1){quads(f1[k],LV,1,SURFACE.floor(k,lm));quads(f1[k],LV+LH,0,SURFACE.ceil(k,cm))}}}
 
 // ───────── 조명 (형광등 + 비상등 + 노심)
 // Working fluorescent banks should illuminate the body, not just their own white glass.
@@ -4571,6 +4596,57 @@ function renderCue26(kind,sr=16000){
  const gain=Math.min(4,(kind==='solve'?.68:.82)/Math.max(.01,peak));for(let i=0;i<n;i++)out[i]*=gain;return out
 }
 const REC27={buffers:Object.create(null),last:Object.create(null),live:new Set(),breathAt:0,voiceAt:-999,init:false};
+// Roar-only room reflections. The approved dry recording is unchanged.
+ // Stereo impulse responses are deterministic, damped and explicitly
+ // normalized; no pitch shifting, looped growl, or new music.
+const ROAR45={rooms:new Map()};
+function roarIR45(sr,wide){
+ const length=wide?2.65:1.82,decay=wide?.68:.43,n=Math.ceil(sr*length),out=[new Float32Array(n),new Float32Array(n)];
+ const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1};
+ for(let c=0;c<2;c++){
+  const common=rng(wide?7129:4913),local=rng(93817+c*741+(wide?327:0)),a=out[c];let lp=0;
+  const lead=wide?.037:.022;
+  for(let i=0;i<n;i++){
+   const t=i/sr,white=.72*common()+.48*local(),k=.08+.24*Math.exp(-t*1.9);
+   lp+=(white-lp)*k;
+   const start=1-Math.exp(-Math.max(0,t-lead)*27),end=Math.max(0,Math.min(1,(length-t)/.21));
+   a[i]=lp*start*Math.exp(-Math.max(0,t-lead)/decay)*end*end;
+  }
+  // Several short directional reflections, not a dry chorus or hard echo.
+  const taps=wide?[.052,.113,.192,.281,.405,.563,.711]:[.032,.065,.104,.167,.253,.346];
+  taps.forEach((t,j)=>{const q=Math.floor((t+c*(j%2?.009:-.004))*sr),amp=(.25-j*.026)*(j%3===1?-.72:1);for(let k=0;k<Math.ceil(sr*.0055)&&q+k<n;k++)a[q+k]+=amp*Math.exp(-k/(sr*.0014))*(.68+.32*local())});
+  let e=0;for(const v of a)e+=v*v;const norm=.92/Math.sqrt(e||1);for(let j=0;j<n;j++)a[j]*=norm
+ }
+ return out
+}
+function roarRoomKind45(x,z,atCell){
+ if(!atCell)return 'corridor';
+ const reach=(dx,dz)=>{for(let d=.25;d<=7;d+=.25)if(!['.',',','S'].includes(atCell(x+dx*d,z+dz*d)))return d;return 7};
+ const a=reach(1,0)+reach(-1,0),b=reach(0,1)+reach(0,-1);
+ return Math.min(a,b)>=4.6?'room':'corridor'
+}
+function roarRooms45(){
+ if(!AC||!FOLEY||!AC.createConvolver||!AC.createBuffer||!Number.isFinite(AC.sampleRate))return;
+ for(const k of ['corridor','room'])if(!ROAR45.rooms.has(k)){
+  try{
+   const data=roarIR45(AC.sampleRate,k==='room'),ir=AC.createBuffer(2,data[0].length,AC.sampleRate);
+   ir.getChannelData(0).set(data[0]);ir.getChannelData(1).set(data[1]);
+   const cv=AC.createConvolver(),lp=AC.createBiquadFilter(),vol=AC.createGain();
+   cv.normalize=false;cv.buffer=ir;lp.type='lowpass';lp.frequency.value=k==='room'?2600:2050;lp.Q.value=.4;vol.gain.value=.85;
+   cv.connect(lp);lp.connect(vol);vol.connect(FOLEY);ROAR45.rooms.set(k,{cv,vol})
+  }catch(e){}
+ }
+}
+function roarWet45(input,x,z,clear,amount){
+ roarRooms45();const kind=roarRoomKind45(x,z,typeof cellAt==='function'?cellAt:null),r=ROAR45.rooms.get(kind);
+ if(!r)return ()=>{};
+ // The direct sound is spatially panned; the reflected energy spreads in
+ // both stereo channels even when the dry source is hard left or right.
+ const a=AC.createGain(),d=Math.hypot(P.x-x,P.z-z);
+ a.gain.value=amount*Math.min(1,6.5/(3.4+d))*(clear?1:.67)*(kind==='room'?1:.91);
+ input.connect(a);a.connect(r.cv);
+ return ()=>{try{input.disconnect(a);a.disconnect()}catch(e){}}
+}
 function actorInit27(ac){
  if(REC27.init||!window.MD_OPERATOR27||!ac.decodeAudioData)return;REC27.init=true;
  for(const [name,data] of Object.entries({...window.MD_OPERATOR27,...(window.MD_LOCKER37||{})})){
@@ -4608,7 +4684,7 @@ function actorHear31(){
  f.type='lowpass';f.Q.value=.62;const clear=typeof los!=='function'||los(EN.x,EN.z,P.x,P.z);
  const barrier=!clear&&typeof acousticBarrier39==='function'?acousticBarrier39(EN.x,EN.z,P.x,P.z,false):1;
  f.frequency.value=clear?4100:Math.max(920,1860-270*barrier);f.connect(p);
- const done=()=>{f.disconnect();p.disconnect()};
+ const tail=roarWet45(f,EN.x,EN.z,clear,.75);const done=()=>{tail();f.disconnect();p.disconnect()};
  if(actorPlay27('hear',2,f,1.08,.94,done)){REC27.voiceAt=REC27.hearAt=t;return true}
  done();
  return false
@@ -4642,7 +4718,9 @@ function playCue25(kind,x,z){
  if(kind==='spawn'||kind==='see'){
   // Audible pressure in the room, and a louder directional source near the real actor.
   const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=kind==='spawn'?315:250;const low=AC.createGain();low.gain.value=kind==='spawn'?.47:.23;g.connect(f);f.connect(low);low.connect(FOLEY);
-  const p=panner(x,1.35,z,5.5,.85,FOLEY),oc=AC.createBiquadFilter();oc.type='lowpass';oc.frequency.value=typeof los==='function'&&!los(x,z,P.x,P.z)?1100:4300;oc.Q.value=.65;g.connect(oc);oc.connect(p);src.onended=()=>{p.disconnect();low.disconnect();oc.disconnect()}
+  const p=panner(x,1.35,z,5.5,.85,FOLEY),oc=AC.createBiquadFilter(),clear=typeof los!=='function'||los(x,z,P.x,P.z);oc.type='lowpass';oc.frequency.value=clear?4300:1100;oc.Q.value=.65;g.connect(oc);oc.connect(p);
+  const tail=roarWet45(oc,x,z,clear,kind==='spawn'?.81:.73);
+  src.onended=()=>{tail();p.disconnect();low.disconnect();oc.disconnect()}
  }else g.connect(FOLEY);
  src.start(t+.015);return true
 }
@@ -4661,7 +4739,7 @@ function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudi
  const nb=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),d=nb.getChannelData(0);let last=0;for(let i=0;i<d.length;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.2}
  const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const nl=AC.createBiquadFilter();nl.type='lowpass';nl.frequency.value=420;const ng=AC.createGain();ng.gain.value=.048;ns.connect(nl);nl.connect(ng);ng.connect(AMB);ns.start();
  humG=AC.createGain();humG.gain.value=.012;humG.connect(AMB);[100,200].forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f;const g=AC.createGain();g.gain.value=i?.35:1;o.connect(g);g.connect(humG);o.start()});
- window.__nb=nb;spatialBed();actorInit27(AC);dreadInit3(AC,cp);sbInit()}
+ window.__nb=nb;spatialBed();actorInit27(AC);roarRooms45();dreadInit3(AC,cp);sbInit()}
 // ───────── 소리 조각 미리 굽기: 흰 잡음과 짧은 공명을 샘플 단위로 섞어 둔다 (가죽 수첩, 종이, 주머니 천, 손전등 스위치, 군화 발소리, 물 튀김)
 // 갈색 잡음을 높은 대역으로 거르면 폰 스피커에서는 거의 들리지 않아서, 높은 소리는 모두 여기서 흰 잡음으로 만든다
 function sbGen(R,only,single){
@@ -6785,6 +6863,59 @@ function fitRefuges(){
  }
 }
 fitRefuges();
+const DETAIL45={packs:[],counts:{skirt:0,tray:0,vent:0,drain:0}};
+function mapDetails45(){
+ const hash=(r,c,i)=>{let h=Math.imul(r+31,374761393)^Math.imul(c+73,668265263)^Math.imul(i+19,1274126177);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295};
+ const packs=new Map(),geo=new T.BoxGeometry(1,1,1),mat=M.steel.clone();mat.color.setHex(0xc3c7bc);mat.userData.mapDetail45=true;
+ const tone=(v,a)=>new T.Color().setRGB(v*a,v,v*.94);
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  if(MAP[r][c]!=='.')continue;
+  const x=c*S,z=r*S,k=REGOF(x,z);if(k==='top'||k==='e7')continue;
+  const clinical=k==='lab'||k==='b2',wet=k==='e5'||k==='b3',key=k+':'+(r>>3)+':'+(c>>3);
+  for(const [i,dx,dz] of [[0,1,0],[1,-1,0],[2,0,1],[3,0,-1]]){
+   if(MAP[r+dz]?.[c+dx]!=='#')continue;
+   const h=hash(r,c,i),tx=dz?1:0,tz=dx?1:0,ry=dx?Math.PI/2:0;
+   const put=(w,yh,d,y,inside,along,tint,kind)=>{
+    const px=x+dx*(S/2-inside)+tx*along,pz=z+dz*(S/2-inside)+tz*along;
+    const a={px,pz,y,w,yh,d,ry,tint,kind,dx,dz,r,c};
+    if(!packs.has(key))packs.set(key,[]);
+    packs.get(key).push(a);DETAIL45.counts[kind]++
+   };
+   // Scuffed kick trim set slightly inside the wall, with original wall
+   // paint still exposed. Broken sections in wetter/older rooms.
+   if((clinical&&h<.78)||(wet&&h<.23)||(k==='maze'&&h<.12))
+    put(S-.10,.087,.024,.108,.022,0,tone(clinical?.54:.40,.93),'skirt');
+   // Ceiling cable tray section with distinct mounting clips. Keep all
+   // dimensions high enough to avoid the play space and existing clues.
+   if(h>(clinical?.81:wet?.70:.76)){
+    const v=.53+hash(c,r,i)*.14;
+    put(S-.12,.075,.065,H-.32,.048,0,tone(v,.95),'tray');
+    for(const q of [-.83,.83])put(.058,.132,.09,H-.32,.059,q,tone(.70,.94),'tray');
+   }
+   if(h>.42&&h<.465&&!wet){
+    put(.51,.265,.035,H-.77,.031,0,tone(.63,1),'vent');
+    for(let j=0;j<4;j++)put(.42,.024,.014,H-.69-j*.053,.057,0,tone(.22,1),'vent');
+   }
+   // Actual low-profile drain at wet wall edges; the recessed dark slots
+   // sit at a distinct height, not a coplanar overlay. No new collision.
+   if(wet&&h>.50&&h<.535){
+    const cx=x+dx*(S/2-.39),cz=z+dz*(S/2-.39);
+    if(!lowAt(cx,cz)){
+     const fy=floorAt(cx,cz);
+     put(.36,.026,.42,fy+.019,.39,0,tone(.47,.96),'drain');
+     for(let j=0;j<5;j++)put(.276,.008,.027,fy+.036,.39+(j-2)*.069,0,tone(.19,1),'drain')
+    }
+   }
+  }
+ }
+ for(const [key,parts] of packs){
+  const o=new T.Object3D(),mesh=new T.InstancedMesh(geo,mat,parts.length);
+  parts.forEach((a,i)=>{o.position.set(a.px,a.y,a.pz);o.rotation.y=a.ry;o.scale.set(a.w,a.yh,a.d);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,a.tint)});
+  mesh.userData.noCol=1;mesh.userData.ns=1;mesh.userData.mapDetail45=key;mesh.castShadow=false;mesh.receiveShadow=true;mesh.computeBoundingBox();mesh.computeBoundingSphere();scene.add(mesh);
+  DETAIL45.packs.push({mesh,parts,key})
+ }
+}
+mapDetails45();
 function bTray(tr){if(BX.dev)return;if(torchOn){BX.step=0;BX.sheet.position.copy(BX.sheetHome);blip(110);bToast('빛이 들어갔다. 인화지가 하얗게 타 버렸다');eastMsg('손전등을 끄고 현상하기');puzzleAlarm();return}
  const SEQ=[1,2,0];if(tr.k!==SEQ[BX.step]){BX.step=0;BX.sheet.position.copy(BX.sheetHome);blip(110);bToast('순서가 틀렸다. 인화지가 검게 번졌다');puzzleAlarm();return}
  BX.step++;BX.sheet.position.set(tr.pos.x,.991,69.2);rustle(false);

@@ -2298,7 +2298,7 @@ function codeUpd(){const s=liningDigits();$('code').textContent=LOCK.unlocked?'�
 // 연구동 출입문: 철제 셔터. 연구동 안쪽에서 다가올 때만 자동 개방
 const LOCK={open:0,entT:0,ent:0,unlocked:false};
 const doorG=grp(7*S,0,19.5*S,0);
-{add(doorG,new T.BoxGeometry(2.48,3.2,.12),M.steel,0,1.6,0);for(let k=0;k<9;k++)add(doorG,new T.BoxGeometry(2.48,.035,.16),M.metal,0,.18+k*.35,0);add(doorG,new T.BoxGeometry(2.48,.12,.18),M.dark,0,.06,0);
+{add(doorG,new T.BoxGeometry(2.48,3.18,.12),M.steel,0,1.59,0);for(let k=0;k<9;k++)add(doorG,new T.BoxGeometry(2.46,.035,.16),M.metal,0,.18+k*.35,0);add(doorG,new T.BoxGeometry(2.46,.12,.18),M.dark,0,.06,0);
  const sm=new T.MeshStandardMaterial({map:signTex('연구동 · 출입 통제','#b9b39c','rgba(10,10,9,.6)',54),transparent:true,roughness:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});add(doorG,new T.PlaneGeometry(1.5,.38),sm,0,2.2,.07)}
 doorG.traverse(o=>o.userData.noCol=1);
 box(2.7,.16,.34,7*S,H-.08,19.5*S,M.metal).userData.noCol=1;
@@ -2938,7 +2938,7 @@ const _nPre=scene.children.length;const WING={water:null,drips:[],tex:[]};
  // 세면대 셋과 김 서린 거울: 누군가 손바닥으로 한 번 닦은 자국 위로 다시 김이 내려앉았다
  const mirM=new T.MeshStandardMaterial({color:0x1b211e,roughness:.12,metalness:.6});
  for(let i=0;i<3;i++){const x=47.3+i*1.3,g=grp(x,0,Z0+.3,0);add(g,RB(.62,.18,.46,.04),M.wall,0,.84,0);add(g,new T.BoxGeometry(.5,.06,.36),M.dark,0,.9,.02);add(g,new T.CylinderGeometry(.015,.015,.18,8),chromeM,0,1,-.14);add(g,new T.CylinderGeometry(.012,.012,.12,8),chromeM,0,1.08,-.08,Math.PI/2,0,0);add(g,new T.CylinderGeometry(.03,.03,.66,8),M.pipe,0,.42,-.1)}
- const mir=box(3.8,1.05,.02,48.6,1.62,Z0+.02,mirM);box(3.9,.04,.04,48.6,2.16,Z0+.03,M.metal);box(3.9,.04,.04,48.6,1.08,Z0+.03,M.metal);
+ const mir=box(3.8,1.038,.02,48.6,1.62,Z0+.02,mirM);box(3.9,.04,.04,48.6,2.16,Z0+.03,M.metal);box(3.9,.04,.04,48.6,1.08,Z0+.03,M.metal);
  const fogTex=ftex(ctex(1024,288,(g,w,h)=>{const sx=rq()*40;pix(g,w,h,(u,v,c)=>{const n=fbm(u*6+sx,v*2,4);c[0]=150;c[1]=160;c[2]=154;c[3]=(.18+n*.28)*255});
    for(let k=0;k<53;k++)rnd();let ls=7177;const lr=()=>{ls=(ls*16807)%2147483647;return ls/2147483647};g.globalCompositeOperation='destination-out';
    for(let k=0;k<26;k++){const t=k/25,x=w*(.36+t*.28),y=h*(.44+Math.sin(t*3)*.07);const r=g.createRadialGradient(x,y,4,x,y,50);r.addColorStop(0,'rgba(0,0,0,.2)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.beginPath();g.arc(x,y,50,0,7);g.fill()}
@@ -6063,8 +6063,8 @@ function lowAt(x,z){return (x>81.25&&x<83.75&&z>59.4&&z<68.1)||(x>111.25&&x<113.
   const c=new T.CatmullRomCurve3([[88.2,2.6,68.8],[88.6,.9,69.6],[88.9,.03,71],[88.5,.03,74],[89.1,.03,77],[88.7,.03,80.9]].map(p=>new T.Vector3(...p)));nc(add(scene,new T.TubeGeometry(c,40,.04,6),M.dark,0,0,0));
   EAST.spark=nc(new T.Mesh(new T.SphereGeometry(.05,8,6),new T.MeshBasicMaterial({color:0xd8f0ff,transparent:true,opacity:0})));EAST.spark.position.set(88.9,.06,71);scene.add(EAST.spark)}
  // 차단기 판 (동쪽 벽)
- {const g=grp(98.62,0,75,0);g.userData.noCol=1;const pm=M.steel.clone();pm.color.setHex(0x56635b);const fr=M.steel.clone();fr.color.setHex(0x3c433e);const capM=new T.MeshStandardMaterial({color:0x8c2116,roughness:.45});add(g,new T.BoxGeometry(.1,1.1,2.4),pm,0,1.45,0);add(g,new T.BoxGeometry(.13,.05,2.48),fr,0,2.02,0);add(g,new T.BoxGeometry(.13,.05,2.48),fr,0,.88,0);[-1.22,1.22].forEach(z=>add(g,new T.BoxGeometry(.13,1.19,.05),fr,0,1.45,z));[-.8,0,.8].forEach(z=>{add(g,new T.BoxGeometry(.04,.5,.2),fr,-.07,1.55,z);add(g,new T.BoxGeometry(.012,.42,.03),M.dark,-.092,1.55,z)});[-.95,-.35,.4,1.0].forEach(z=>add(g,new T.CylinderGeometry(.028,.028,1.16,10),M.pipe,.02,2.62,z));{const hz=ftex(ctex(256,32,(q,W,Hh)=>{for(let x=-Hh;x<W;x+=24){q.fillStyle='#a98d2a';q.beginPath();q.moveTo(x,Hh);q.lineTo(x+12,Hh);q.lineTo(x+12+Hh,0);q.lineTo(x+Hh,0);q.fill();q.fillStyle='#141412';q.beginPath();q.moveTo(x+12,Hh);q.lineTo(x+24,Hh);q.lineTo(x+24+Hh,0);q.lineTo(x+12+Hh,0);q.fill()}q.fillStyle='rgba(28,24,18,.5)';for(let i=0;i<260;i++)q.fillRect(Math.random()*W,Math.random()*Hh,2,2)}));add(g,new T.PlaneGeometry(2.3,.09),new T.MeshStandardMaterial({map:hz,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),-.052,1.0,0,0,-Math.PI/2,0)}
-  [7,5,3].forEach((n,i)=>{const z=[-.8,0,.8][i];const lv=new T.Group();lv.position.set(-.08,1.45,z);g.add(lv);add(lv,new T.BoxGeometry(.06,.36,.06),M.dark,-.02,.16,0);add(lv,new T.BoxGeometry(.1,.08,.14),capM,-.04,.34,0);EAST.L.push(item({lever:n,id:'L'+n,name:n+'구역 차단기',at:[98.4,1.5,75+z]},[lv],0));EAST.L[EAST.L.length-1].arm=lv;
+ {const g=grp(98.62,0,75,0);g.userData.noCol=1;const pm=M.steel.clone();pm.color.setHex(0x56635b);const fr=M.steel.clone();fr.color.setHex(0x3c433e);const capM=new T.MeshStandardMaterial({color:0x8c2116,roughness:.45});add(g,new T.BoxGeometry(.1,1.1,2.4),pm,0,1.45,0);add(g,new T.BoxGeometry(.13,.05,2.48),fr,0,2.02,0);add(g,new T.BoxGeometry(.13,.05,2.48),fr,0,.88,0);[-1.22,1.22].forEach(z=>add(g,new T.BoxGeometry(.13,1.09,.05),fr,0,1.45,z));[-.8,0,.8].forEach(z=>{add(g,new T.BoxGeometry(.04,.5,.2),fr,-.07,1.55,z);add(g,new T.BoxGeometry(.012,.42,.03),M.dark,-.092,1.55,z)});[-.95,-.35,.4,1.0].forEach(z=>add(g,new T.CylinderGeometry(.028,.028,1.16,10),M.pipe,.02,2.62,z));{const hz=ftex(ctex(256,32,(q,W,Hh)=>{for(let x=-Hh;x<W;x+=24){q.fillStyle='#a98d2a';q.beginPath();q.moveTo(x,Hh);q.lineTo(x+12,Hh);q.lineTo(x+12+Hh,0);q.lineTo(x+Hh,0);q.fill();q.fillStyle='#141412';q.beginPath();q.moveTo(x+12,Hh);q.lineTo(x+24,Hh);q.lineTo(x+24+Hh,0);q.lineTo(x+12+Hh,0);q.fill()}q.fillStyle='rgba(28,24,18,.5)';for(let i=0;i<260;i++)q.fillRect(Math.random()*W,Math.random()*Hh,2,2)}));add(g,new T.PlaneGeometry(2.3,.09),new T.MeshStandardMaterial({map:hz,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),-.052,1.0,0,0,-Math.PI/2,0)}
+  [7,5,3].forEach((n,i)=>{const z=[-.8,0,.8][i];const lv=new T.Group();lv.position.set(-.08,1.45,z);g.add(lv);add(lv,new T.BoxGeometry(.06,.36,.06),M.dark,-.02,.16,0);add(lv,new T.BoxGeometry(.112,.08,.14),capM,-.04,.34,0);EAST.L.push(item({lever:n,id:'L'+n,name:n+'구역 차단기',at:[98.4,1.5,75+z]},[lv],0));EAST.L[EAST.L.length-1].arm=lv;
    const t=ftex(ctex(128,64,(q,W,Hh)=>{q.fillStyle='#d8d2bc';q.font=`700 34px ${GOTH}`;q.fillText('0'+n,36,44)}));nc(litSign(t,.24,.12,98.55,2.12,75+z,-Math.PI/2))})}
  note('차단기 판 표찰',[98.5,.95,75],`(차단기 판 아래 붙은 금속 표찰)
 
@@ -6142,7 +6142,7 @@ function lowAt(x,z){return (x>81.25&&x<83.75&&z>59.4&&z<68.1)||(x>111.25&&x<113.
   const pm=M.steel,PH=.9;nc(box(15,PH,7.5,83.75,PH/2,110,pm));
   const rp=new T.Mesh(new T.BoxGeometry(Math.hypot(5,PH),.12,5),pm);rp.position.set(73.75,PH/2-.05,108.75);rp.rotation.z=Math.atan2(PH,5);scene.add(nc(rp));
   for(let i=0;i<7;i++)nc(box(.06,.03,5,71.25+i*.75,(i*.75)/5*PH+.03,108.75,M.dark));
-  for(let x=76.6;x<91.3;x+=1.5)nc(box(.05,1,.05,x,PH+.5,106.35,M.metal));nc(box(14.7,.05,.05,83.9,PH+1,106.35,M.metal));nc(box(.05,.05,7.5,91.2,PH+1,110,M.metal));for(let z=107;z<113.6;z+=1.5)nc(box(.05,1,.05,91.2,PH+.5,z,M.metal));
+  for(let x=76.6;x<91.3;x+=1.5)nc(box(.05,1,.05,x,PH+.5,106.35,M.metal));nc(box(14.7,.05,.05,83.9,PH+1,106.35,M.metal));nc(box(.05,.05,7.375,91.2,PH+1,110.0625,M.metal));for(let z=107;z<113.6;z+=1.5)nc(box(.05,1,.05,91.2,PH+.5,z,M.metal));
   OB.push([72.6,106.05,91.25,106.45],[91.0,106.25,91.4,113.75],[76.05,111.25,76.45,113.75],[72.6,111.05,76.25,111.45]);
   // 콘솔
   const g=grp(83.75,PH,112.6,Math.PI);g.userData.noCol=1;add(g,new T.BoxGeometry(2.2,.9,.7),M.steel,0,.45,0);const sc=new T.MeshBasicMaterial({color:0x7dff9a,transparent:true,opacity:.55});add(g,new T.PlaneGeometry(1.4,.5),sc,0,1.215,.061,-.35,0,0);add(g,new T.BoxGeometry(1.6,.6,.08),M.dark,0,1.20,.02,-.35,0,0);
@@ -6293,9 +6293,9 @@ let bLock=null;
  const bAct=(o,objs,dy)=>{const it=Object.assign({use:true,read:true},o);it.pos=new T.Vector3(...o.at);it.glow=mkLed(it.pos,dy===undefined?0:dy);it.ol=mkOutline(objs);objs.forEach(m=>{if(m&&m.userData)m.userData.noCol=1});BX.acts.push(it);return it};
  const pDecal=(tex,w,x,y,z,ry,rx,rz)=>{const im=tex.image,hh=w*im.height/im.width;return nc(decal(new T.MeshStandardMaterial({map:tex,roughness:.85,polygonOffset:true,polygonOffsetFactor:-3}),w,hh,x,y,z,ry,rx,rz))};
  const doorM=M.steel.clone();doorM.color.setHex(0x6f7570);
- const stairDoor=(x,z,ry,label)=>{const g=grp(x,0,z,ry);nc(g);add(g,new T.BoxGeometry(1.3,2.3,.08),doorM,0,1.15,0);add(g,new T.BoxGeometry(1.5,.1,.12),M.metal,0,2.35,0);[-.7,.7].forEach(s=>add(g,new T.BoxGeometry(.1,2.4,.12),M.metal,s,1.2,0));
+ const stairDoor=(x,z,ry,label)=>{const g=grp(x,0,z,ry);nc(g);add(g,new T.BoxGeometry(1.3,2.3,.08),doorM,0,1.15,0);add(g,new T.BoxGeometry(1.5,.1,.12),M.metal,0,2.35,0);[-.7,.7].forEach(s=>add(g,new T.BoxGeometry(.1,2.3,.12),M.metal,s,1.15,0));
   add(g,new T.BoxGeometry(.04,.3,.06),M.dark,.45,1.1,.06);const s=litSign(signT(label,{w:256,fs:22}),.7,.18,0,0,0,0);g.attach(s);s.position.set(0,2.62,.06);s.rotation.set(0,0,0);return g};
- const bed=(x,z,ry,strap)=>{const g=grp(x,0,z,ry);add(g,new T.BoxGeometry(1.9,.05,.78),M.steel,0,.5,0);[[-.9,-.35],[-.9,.35],[.9,-.35],[.9,.35]].forEach(p=>add(g,new T.BoxGeometry(.04,.5,.04),M.dark,p[0],.25,p[1]));add(g,new T.BoxGeometry(.05,.4,.78),M.steel,-.95,.7,0);
+ const bed=(x,z,ry,strap)=>{const g=grp(x,0,z,ry);add(g,new T.BoxGeometry(1.9,.05,.78),M.steel,0,.5,0);[[-.9,-.35],[-.9,.35],[.9,-.35],[.9,.35]].forEach(p=>add(g,new T.BoxGeometry(.04,.5,.04),M.dark,p[0],.25,p[1]));add(g,new T.BoxGeometry(.05,.375,.78),M.steel,-.95,.7125,0);
   add(g,RB(1.8,.12,.7,.03),M.cloth,0,.58,0);if(strap)[-.3,.4].forEach(sx=>add(g,new T.BoxGeometry(.09,.13,.8),M.rubber,sx,.6,0));return g};
  const ceilPipe=(x0,x1,z,y)=>nc(add(scene,new T.CylinderGeometry(.08,.08,Math.abs(x1-x0),10),M.pipe,(x0+x1)/2,y||2.85,z,0,0,Math.PI/2));
  const ceilPipeZ=(z0,z1,x,y)=>nc(add(scene,new T.CylinderGeometry(.08,.08,Math.abs(z1-z0),10),M.pipe,x,y||2.85,(z0+z1)/2,Math.PI/2,0,0));
@@ -6409,7 +6409,7 @@ let bLock=null;
    const gr=g.createRadialGradient(W/2,Hh/2,20,W/2,Hh/2,W*.7);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(10,8,6,.55)');g.fillStyle=gr;g.fillRect(0,0,W,Hh)}));
   const wf=new T.MeshStandardMaterial({map:woodTex,color:0x8a7a68,roughness:.8}),pin=new T.MeshStandardMaterial({color:0x7a1c14,roughness:.45});
   nc(box(.04,1.3,2.4,141.22,1.6,55,new T.MeshStandardMaterial({map:ck,bumpMap:ck,bumpScale:.6,roughness:1})));
-  [2.28,.92].forEach(y=>nc(box(.06,.06,2.52,141.21,y,55,wf)));[53.77,56.23].forEach(z=>nc(box(.06,1.42,.06,141.21,1.6,z,wf)));
+  [2.28,.92].forEach(y=>nc(box(.06,.06,2.52,141.21,y,55,wf)));[53.77,56.23].forEach(z=>nc(box(.06,1.30,.06,141.21,1.6,z,wf)));
   for(let k=0;k<9;k++){const z=54+rq()*2.2,y=1.2+rq()*.8;if(z>54.1&&z<54.8&&y>1.45)continue;if(z>55.4&&z<56.15&&y<1.7)continue;
    nc(plane(.16,.12,141.18,y,z,new T.MeshStandardMaterial({map:PP[k%3],roughness:.85,polygonOffset:true,polygonOffsetFactor:-2}),-Math.PI/2));nc(add(scene,new T.SphereGeometry(.009,6,5),pin,141.165,y+.045,z))}}
  bNote({title:'신원 사진 · 운영자 후보',at:[141.0,1.72,54.35],photo:PH.id,text:`(얼굴 부분이 날카로운 것으로 긁혀 하얗게 벗겨졌다. 이름 칸은 칼로 오려 냈다. 아래 타자 글씨)
@@ -6423,7 +6423,7 @@ let bLock=null;
  // D 대기실: 침상 열둘, 열세 번째 침상은 접혀 벽에 서 있다
  for(let i=0;i<6;i++){bed(110.25,62+i*1.5,0,i!==2);stain(110.4,62+i*1.5,.8)}
  for(let i=0;i<6;i++)bed(119.25,62+i*1.25,Math.PI,i%2===0);
- {const g=grp(116.6,0,61.62,0);nc(g);add(g,new T.BoxGeometry(.78,1.9,.05),M.steel,0,1.0,0);[-.37,.37].forEach(s=>add(g,new T.BoxGeometry(.04,1.95,.06),M.dark,s,.98,.02));OB.push([116.15,61.25,117.05,61.75])}
+ {const g=grp(116.6,0,61.62,0);nc(g);/* Surface42: inset panel, distinct outer rail faces. */add(g,new T.BoxGeometry(.704,1.9,.05),M.steel,0,1.0,0);[-.37,.37].forEach(s=>add(g,new T.BoxGeometry(.04,1.95,.06),M.dark,s,.98,.02));OB.push([116.15,61.25,117.05,61.75])}
  bNote({title:'침상 배치표',at:[116.6,1.25,61.72],text:`(접혀 벽에 세워 둔 열세 번째 침상 틀에 끼워져 있다)
 
 1 ── 12  배정
@@ -6434,7 +6434,7 @@ let bLock=null;
  // S 계단실: 계단문(번호 키패드), 문 너머로 내려가는 계단
  {const st=ftex(ctex(256,320,(g,W,Hh)=>{g.fillStyle='#030403';g.fillRect(0,0,W,Hh);for(let i=0;i<9;i++){const y=Hh*.45+i*i*3.2,c=60-i*6;if(c<4)break;g.fillStyle=`rgb(${c},${c+3},${c})`;g.fillRect(W*.12+i*4,y,W*.76-i*8,5+i*.6)}g.strokeStyle='rgba(90,96,90,.6)';g.lineWidth=4;g.beginPath();g.moveTo(W*.12,Hh*.3);g.lineTo(W*.36,Hh);g.stroke()}));
   nc(plane(1.3,2.3,108.78,1.15,76.25,new T.MeshBasicMaterial({map:st}),Math.PI/2))}
- BX.sDoor=nc(box(.08,2.3,1.3,108.84,1.15,76.25,doorM));const stairFrame=[[108.84,2.36,76.25,1.5,.1],[108.84,1.2,75.55,.1,2.4],[108.84,1.2,76.95,.1,2.4]].map(([x,y,z,d,hh])=>nc(box(.12,hh,d,x,y,z,M.metal)));
+ BX.sDoor=nc(box(.08,2.3,1.3,108.84,1.15,76.25,doorM));const stairFrame=[[108.84,2.36,76.25,1.5,.1],[108.84,1.155,75.55,.1,2.31],[108.84,1.155,76.95,.1,2.31]].map(([x,y,z,d,hh])=>nc(box(.12,hh,d,x,y,z,M.metal)));
  nc(litSign(signT('↓ B3 · 격리 보관동',{w:320,fs:22}),.8,.17,108.82,2.68,76.25,Math.PI/2));
  {const g=grp(108.81,1.35,74.55,Math.PI/2);add(g,new T.BoxGeometry(.2,.28,.05),M.dark,0,0,.02);const lp=new T.MeshBasicMaterial({color:0x8a1510});add(g,new T.BoxGeometry(.03,.03,.012),lp,.075,.115,.05);
   const kt=ftex(ctex(64,96,(x,w,h)=>{x.fillStyle='#1b1d1a';x.fillRect(0,0,w,h);x.fillStyle='#071006';x.fillRect(7,6,40,13);for(let r=0;r<4;r++)for(let c=0;c<3;c++){x.fillStyle='#3a3d38';x.fillRect(8+c*17,25+r*17,14,14)}x.strokeStyle='rgba(200,196,180,.55)';x.lineWidth=1;x.beginPath();x.moveTo(6,90);x.lineTo(58,88);x.stroke()}));
@@ -6553,10 +6553,10 @@ let bLock=null;
   [[133.0,111.5],[134.2,113.5],[133.6,112.5]].forEach(([x,z],i)=>{const f=new T.Mesh(new T.ConeGeometry(.45,2.6,10,1,true),fm);f.position.set(x,1.3,z);f.visible=false;f.userData.noCol=1;f.frustumCulled=false;scene.add(f);BX.fl.push(f)});
   BX.flV=vlx(133.6,1.2,112.5,0xff6a20,0,9,false);BX.flV.dead=true;BX.flV.on=0;stain(133.6,112.5,2.6);ceilPipe(110,140,111.6,2.9);
   nc(litSign(signT('배기 구간 · 주기 점화',{w:320,fs:20,bg:'rgba(70,40,10,.9)',col:'#e8c88a'}),.8,.16,131.6,2.4,111.27,0))}
- {const fr=M.steel.clone();fr.color.setHex(0x5a5f5b);nc(box(.12,2.6,.2,141.18,1.3,111.35,fr));nc(box(.12,2.6,.2,141.18,1.3,113.65,fr));nc(box(.12,.25,2.5,141.18,2.6,112.5,fr));
+ {const fr=M.steel.clone();fr.color.setHex(0x5a5f5b);nc(box(.12,2.475,.2,141.18,1.2375,111.35,fr));nc(box(.12,2.475,.2,141.18,1.2375,113.65,fr));nc(box(.12,.25,2.5,141.18,2.6,112.5,fr));
   const ct=ftex(ctex(256,320,(g,W,Hh)=>{g.fillStyle='#050605';g.fillRect(0,0,W,Hh);g.fillStyle='#141714';g.beginPath();g.moveTo(0,0);g.lineTo(W*.22,Hh*.16);g.lineTo(W*.22,Hh*.84);g.lineTo(0,Hh);g.fill();g.beginPath();g.moveTo(W,0);g.lineTo(W*.78,Hh*.16);g.lineTo(W*.78,Hh*.84);g.lineTo(W,Hh);g.fill();g.fillStyle='#0c0e0c';g.fillRect(W*.22,Hh*.16,W*.56,Hh*.68);g.fillStyle='#1d201c';g.beginPath();g.moveTo(0,Hh);g.lineTo(W*.22,Hh*.84);g.lineTo(W*.78,Hh*.84);g.lineTo(W,Hh);g.fill();g.fillStyle='rgba(200,180,120,.18)';g.fillRect(W*.4,Hh*.18,W*.2,4)}));
   nc(plane(2.1,2.45,141.23,1.22,112.5,new T.MeshBasicMaterial({map:ct}),-Math.PI/2));
-  const dm=M.steel.clone();dm.color.setHex(0x8a908b);BX.eL=nc(box(.06,2.45,1.05,141.15,1.22,111.98,dm));BX.eR=nc(box(.06,2.45,1.05,141.15,1.22,113.02,dm));
+  const dm=M.steel.clone();dm.color.setHex(0x8a908b);BX.eL=nc(box(.06,2.45,1.034,141.15,1.22,111.98,dm));BX.eR=nc(box(.06,2.45,1.034,141.15,1.22,113.02,dm));
   BX.eLed=new T.MeshBasicMaterial({color:0x8a1510});nc(box(.04,.1,.3,141.17,2.85,112.5,BX.eLed));
   const pg=grp(140.6,1.3,113.72,Math.PI);nc(pg);add(pg,new T.BoxGeometry(.18,.34,.04),M.dark,0,0,0);add(pg,new T.CylinderGeometry(.03,.03,.02,12),M.steel,0,.06,.025,Math.PI/2,0,0);add(pg,new T.BoxGeometry(.012,.04,.006),M.black,0,.06,.037);
   BX.elAct=bAct({id:'E1',verb:()=>BX.eo>=1?'화물 승강기 타기':BX.elev?'승강기 문이 열리는 중':BX.key&&!BX.elT?'열쇠 꽂고 돌리기':'승강기 호출 패널',ab:'사용',at:[140.6,1.3,113.45],fn:bElev},[pg],0)}

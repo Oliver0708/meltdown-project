@@ -26,7 +26,7 @@ AC.currentTime+=.5;api.lockerAcoustics37(false);api.lockerSnd(false);const exit=
 assert(exit.buffer===records.lockerOut&&events.some(e=>e[0]==='stop'&&e[1]===entry));entry.onended();assert.equal(locker.active,exit);
 api.lockerSnd('open');assert.equal(locker.active.buffer,records.lockerOpen);locker.active.onended();assert.equal(locker.active,null);
 assert.deepEqual(events.filter(e=>e[0]==='filter').map(e=>e[1]),[2300,18000]);
-assert(src.includes('window.MD_LOCKER37||{}')&&src.includes('lockerAcoustics37(!h.desk);if(!h.desk)lockerSnd(true)')&&src.includes("lockerSnd('open')"));
+assert(src.includes('window.MD_LOCKER37||{}')&&src.includes('hideDoor41(h,0);lockerSnd(true)')&&src.includes('lockerAcoustics37(sealed)')&&src.includes("lockerSnd('open')"));
 assert(src.includes('FOLEY.connect(LOCKER37.filter);LOCKER37.filter.connect(cp)'));
 assert(src.includes('<script src="locker37.js"></script>')&&fs.readFileSync(path.join(root,'sw.js'),'utf8').includes('./lab/locker37.js'));
 console.log('PASS physical entry/exit, distinct open, interrupted action cleanup, enclosure filter and offline asset');

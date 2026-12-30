@@ -205,17 +205,35 @@ for(const h of WING.hides){
  cam.position.set(P.x,floorAt(P.x,P.z)+1.6,P.z);
  yaw=Math.atan2(dx,dz);pitch=Math.atan2(h.pos.y-cam.position.y,1.4-(h.refuge ? .49 : .35));
  target=findTarget();assert(target===h,'target '+[h.x,h.z,target?.name]);
- const start=[P.x,P.z];interact();assert(hidden===h&&!hideSeen);
+ const start=[P.x,P.z];const wasCrouch=crouch;eyeH=EYE-(crouch?.62:0);interact();assert(hidden===h&&!hideSeen&&HIDE41);
+ assert.deepEqual([P.x,P.z],start);assert(findTarget()===null);
+ msAdvance(40);tick();assert(HIDE41&&HIDE41.t>0&&HIDE41.t<.2);assert(findTarget()===null);
+ const initial=HIDE41.dur;let minEye=eyeH,maxDoor=0;
+ for(let i=0;i<Math.ceil(initial*60)+2;i++){
+  if(!HIDE41)break;const prior=HIDE41.t;
+  hideTick41(1/60);
+  if(HIDE41){minEye=Math.min(minEye,HIDE41.eye);maxDoor=Math.max(maxDoor,HIDE41.open);
+   assert(HIDE41.t>prior&&findTarget()===null);
+   const d=(P.x-h.x)*dx+(P.z-h.z)*dz;
+   if(h.desk&&d<.44)assert(HIDE41.eye<.72,'duck before crossing apron');
+   target=h;interact();assert(hidden===h&&HIDE41&&!HIDE41.out,'repeat input ignored')
+  }
+ }
+ assert(!HIDE41&&hidden===h);assert.deepEqual([P.x,P.z],[h.x,h.z]);
  msAdvance(20);tick();assert(findTarget()===h);assert.equal(grain.uniforms.uGain.value,0);
- if(h.desk)assert(eyeH<.7);
- if(h.door)assert(!h.door.visible);
- target=findTarget();interact();assert(!hidden);assert.deepEqual([P.x,P.z],start);
- if(h.door)assert(h.door.visible)
+ if(h.desk)assert(eyeH<.7&&minEye<.62);
+ if(h.door)assert(!h.door.visible&&maxDoor>.95&&LOCKER37.inside);
+ target=findTarget();interact();assert(HIDE41?.out&&hidden===h);
+ msAdvance(40);tick();assert(HIDE41?.out&&HIDE41.t>0);
+ let exitDoor=0;for(let i=0;i<100&&HIDE41;i++){hideTick41(1/60);if(HIDE41)exitDoor=Math.max(exitDoor,HIDE41.open)}
+ assert(!HIDE41&&!hidden);assert.deepEqual([P.x,P.z],start);assert.equal(crouch,wasCrouch);
+ if(h.door)assert(h.door.visible&&exitDoor>.95&&!LOCKER37.inside&&Math.abs(h.door.rotation.y-(h.dr??0))<1e-6)
+
 }
 assert.equal(areas.size,7);
 const spot=WING.hides.find(h=>h.desk);
 P.x=spot.x;P.z=spot.z+1.4;EN.x=P.x;EN.z=P.z+1;EN.st='chase';
-enterHide(spot);assert(hidden===spot&&hideSeen);leaveHide(true);EN.st='off';
+enterHide(spot);assert(hidden===spot&&hideSeen);hideTick41(.3);leaveHide(true);assert(!HIDE41&&!hidden&&!LOCKER37.inside);EN.st='off';
 const exitButton=$('labx'),messages=[];
 exitButton.blur=()=>{};window.parent={postMessage:m=>messages.push(m.md)};
 window.confirm=msg=>{assert(msg.includes('체크포인트'));msAdvance(6000);return false};

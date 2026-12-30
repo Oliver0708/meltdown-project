@@ -103,6 +103,33 @@ for(const fps of [15,30,60,120]){
  assert(r.grab<.01&&r.follow<.01,'reach crossed wall');
  for(let i=0;i<fps/2;i++){t+=dt;pose(t,dt,dt,false,1.15,0,1.15,true);ent.updateMatrixWorld(true)}
  assert(r.grab>.85&&r.follow>.3,'close attack');
+ // Measure actual world-space planting during translation and a swept
+ // corner, rather than just posing a stationary rig.
+ r.feet31=null;r.footX=r.footZ=null;e.x=e.z=0;e.ry=0;e.ph=0;e.st='patrol';
+ let previous=null,plantMax=0,plantN=0,corrections=0,rootMin=Infinity,rootMaxJump=0,prevY=null;
+ for(let j=0;j<fps*7;j++){
+  const elapsed=j/fps,v=elapsed<2.5?1.1:3.05;
+  if(elapsed>=2.5)e.st='chase';
+  e.ry=elapsed<4.5?0:Math.min(1.57,(elapsed-4.5)*1.57);
+  e.x+=Math.sin(e.ry)*v*dt;e.z+=Math.cos(e.ry)*v*dt;t+=dt;
+  pose(t,dt,v*dt,false,8,8*Math.sin(e.ry),8*Math.cos(e.ry),true);ent.updateMatrixWorld(true);
+  corrections+=r.footSlides;rootMin=Math.min(rootMin,ent.position.y);if(prevY!==null)rootMaxJump=Math.max(rootMaxJump,Math.abs(ent.position.y-prevY));prevY=ent.position.y;
+  const points=r.boots.map((b,i)=>({p:new T.Vector3(0,-.138,0).applyMatrix4(b.matrixWorld),air:r.feet31[i].air,pivot:r.feet31[i].pivot,correction:r.footSlides}));
+  assert(points.every(q=>q.p.y>=-.003),'floor during real movement');
+  assert(points.some(q=>q.p.y<.016),'planted contact during real movement');
+  if(previous)for(let i=0;i<2;i++){const a=points[i],b=previous[i];if(!a.air&&!b.air&&!a.pivot&&!b.pivot&&!a.correction&&!b.correction){plantN++;plantMax=Math.max(plantMax,Math.hypot(a.p.x-b.p.x,a.p.z-b.p.z))}}
+  previous=points;
+ }
+ assert(plantN>fps*3&&plantMax<.012,'world anchored stance '+[fps,plantN,plantMax]);
+ assert(rootMin>-.47&&rootMaxJump<.28,'bounded body weight '+[fps,rootMin,rootMaxJump]);
+ assert(corrections<fps*2,'excess corrective steps '+[fps,corrections]);
+ console.log('PASS world-space foot contact through turns',fps,'samples',plantN,'stance drift',plantMax.toFixed(5),'pelvis min',rootMin.toFixed(3),'corrections',corrections);
+ e.st='search';e.ry=0;e.heardAt31=t;e.hearHold31=t+.46;e.heardX31=e.x+4;e.heardZ31=e.z+3;
+ assert(operatorRoar28('hear',t));assert(!operatorRoar28('hear',t+.1));
+ let mouth=0;for(let i=0;i<fps*.4;i++){t+=dt;pose(t,dt,0,true,5,4,3,false);mouth=Math.max(mouth,r.cry.mouth)}
+ assert(r.listen>.8&&r.stride<.02&&mouth>.5,'hearing posture');
+ e.st='chase';assert(operatorRoar28('see',t));for(let i=0;i<fps;i++){t+=dt;pose(t,dt,3*dt,false,5,4,3,true)}
+ assert(r.listen<.02,'visual detection interrupts listen');
  console.log('PASS asymmetric model pivots, planted feet, roar expansion and recovery',fps,'fps','claw clearance',minClaw.toFixed(3))
 
 }

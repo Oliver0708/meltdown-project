@@ -26,7 +26,10 @@ scareTick3(t+.12,.12);assert(Math.abs(f.head.rotation.y-from[1])>0);scareTick3(t
 const avail=()=>{const sectors=[];for(let r=1;r<ROWS-1;r++)for(let c=1;c<COLS-1;c++)if(MAP[r][c]==='.'&&REGOF(c*S,r*S)==='maze'&&free(c*S,r*S))sectors.push([c*S,r*S]);for(const [x,z] of sectors)for(let i=0;i<8;i++){const q=scarePath3(x,z,i*Math.PI/4,(u,w)=>free(u,w)&&!solidP(u,w),(u,w)=>los(x,z,u,w));if(q)return {x,z,q}}};const spot=avail();assert(spot)
 P.x=spot.x;P.z=spot.z;EN.x=P.x+20;EN.z=P.z;
 const before=[EN.x,EN.z,EN.st,EN.path];SC3.active={kind:'shadow',start:t,duration:.58,...spot.q};scareTick3(t+.29,.1);assert(scareShadow3.g.visible);assert(scareShadow3.m.opacity>0);assert(scareShadow3.g.userData.noCol);
-reading={};scareTick3(t+.31,.02);assert(!scareShadow3.g.visible&&!SC3.active);reading=null;
+assert(scareShadow3.legs.length===2&&scareShadow3.arms.length===2&&scareShadow3.head);
+let shapeN=0;scareShadow3.g.traverse(o=>{if(o.isMesh&&o.visible){assert(o.geometry.type!=='BoxGeometry');shapeN++}});assert(shapeN>5);
+const swing=scareShadow3.legs[0][0].quaternion.clone();scareTick3(t+.42,.13);assert(scareShadow3.g.visible);assert(Math.abs(swing.dot(scareShadow3.legs[0][0].quaternion))<.99999);
+reading={};scareTick3(t+.44,.02);assert(!scareShadow3.g.visible&&!SC3.active);reading=null;
 assert.deepEqual([EN.x,EN.z,EN.st,EN.path],before);assert(!OB.some(o=>o===scareShadow3.g));
 // A real suit is observed for a short while, looked away from, then looked at again.
 let watchSpot=null;

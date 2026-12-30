@@ -14,3 +14,5 @@ These **non-musical, CC0** sound recordings were made available on Freesound. Ea
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Thank you to the original recordists. No attribution required by CC0; recorded here for transparency.
 
 Original adaptive score: procedural composition inside lab_src.html, no imported game soundtrack.
+
+- 3.0 DEV 청각 경고음 hear0/hear1: 위의 허가된 인간 포효에서 제작한 기존 idle0/idle1의 짧은 재편집. 새 외부 음원 없음. 재생성: tools/v2build/lab/build-hear31.py.

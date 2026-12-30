@@ -1,0 +1,16 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const source=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8');
+const start=source.indexOf('function readWheel53('),end=source.indexOf("addEventListener('wheel',readWheel53",start);
+assert(start>0&&end>start);
+const left={scrollTop:0,clientHeight:300},right={scrollTop:0,clientHeight:400},note={scrollTop:0,clientHeight:250};
+const BOOK={},DOC={},$=id=>({querySelector:sel=>id==='book'?(sel==='.bl'?left:right):note});
+const api=new Function('$','BOOK','DOC',source.slice(start,end)+';let reading=null,gfxStart=null;return {set:(r,g=null)=>{reading=r;gfxStart=g},readWheel53}')($,BOOK,DOC);
+const evt=(target,dy,mode=0)=>({target:{closest:()=>target},deltaY:dy,deltaMode:mode,cancelable:true,preventDefault(){this.cancelled=true}});
+api.set(BOOK);let e=evt(left,80);assert(api.readWheel53(e)&&e.cancelled);assert.equal(left.scrollTop,80);assert.equal(note.scrollTop,0);
+e=evt(null,55);assert(api.readWheel53(e));assert.equal(right.scrollTop,55);
+e=evt(null,3,1);assert(api.readWheel53(e));assert.equal(right.scrollTop,109);
+e=evt(left,-1,2);assert(api.readWheel53(e));assert.equal(left.scrollTop,-220);
+api.set(DOC);e=evt(null,30);assert(api.readWheel53(e));assert.equal(note.scrollTop,30);
+api.set(BOOK,1);e=evt(left,20);assert(!api.readWheel53(e)&&!e.cancelled);
+api.set(null);assert(!api.readWheel53(evt(null,20)));
+console.log('PASS J notebook wheel left index and right page, normal note, line/page deltas, settings remain native');

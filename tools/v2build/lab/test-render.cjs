@@ -339,6 +339,24 @@ console.log('PASS 13-specific maps, face UV, body shadow response and original f
  for(const kind of ['skirt','tray','vent','drain'])assert(DETAIL45.counts[kind]>0);
  console.log('PASS distinct ceiling materials and batched corridor details',ceiling.size,DETAIL45.packs.length,DETAIL45.counts);
 }
+// Independent close-up material maps and real hinged notebook geometry.
+{
+ const materials=new Set();for(const [kind,m] of Object.entries(VM53)){
+  assert(m.userData.vm53===kind&&m.map.isTexture&&m.bumpMap.isTexture&&m.roughnessMap.isTexture);
+  assert(m.map!==m.bumpMap&&m.bumpMap!==m.roughnessMap&&m.bumpMap.colorSpace==='');
+  for(const map of [m.map,m.bumpMap,m.roughnessMap]){const pixels=map.image.getContext('2d').getImageData(0,0,map.image.width,map.image.height).data;let min=255,max=0;for(let i=0;i<pixels.length;i+=4){min=Math.min(min,pixels[i]);max=Math.max(max,pixels[i])}assert(max-min>8,[kind,min,max])}
+  materials.add(m)
+ }
+ assert.equal(materials.size,5);assert(hand.getObjectByName('machined-flashlight')&&hand.getObjectByName('right-work-glove')&&hand.getObjectByName('right-work-sleeve'));
+ assert(bookCover53.parent===bookVM&&bookBody53.parent===bookVM&&bookHand53.parent===bookVM);
+ const prev={k:BKV.k,tgt:BKV.tgt,torchOn,visible:bookVM.visible,pos:hand.position.clone()};
+ BKV.k=0;BKV.tgt=1;vmTick(.10);assert(bookVM.visible&&bookCover53.rotation.y===0);
+ vmTick(.17);assert(bookCover53.rotation.y<-.4&&bookCover53.rotation.y>-2.95);vmTick(.20);assert(bookCover53.rotation.y<-2.9);
+ BKV.tgt=0;vmTick(.45);assert(!bookVM.visible&&Math.abs(bookCover53.rotation.y)<.01);
+ Object.assign(BKV,{k:prev.k,tgt:prev.tgt});torchOn=prev.torchOn;hand.position.copy(prev.pos);bookVM.visible=prev.visible;
+ let meshes=0;hand.traverse(o=>{if(o.isMesh)meshes++});bookVM.traverse(o=>{if(o.isMesh)meshes++});assert(meshes<38,[meshes]);
+ console.log('PASS five close-up materials, glove and lens rig, real cover hinge and bounded mesh budget',meshes)
+}
 // Actual catch entry point and retry on both device layouts with no AudioContext.
 ev.cp=[17.5,45,0];P.x=17.5;P.z=45;regSet('lab',true);const nClue=clueN(),initialDeaths=shift13.deaths;
 for(let i=0;i<3;i++){

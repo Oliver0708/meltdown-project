@@ -81,7 +81,7 @@ for(const fps of [15,30,60,120]){
  e.rush=0;for(let i=0;i<fps;i++){t+=dt;pose(t,dt,0,false,8,0,8,true)}
  assert(r.burst<.01);assert(Number.isFinite(r.tag.rotation.x)&&Number.isFinite(r.regulator.rotation.x));
  const e0=roarPose28('spawn',.8),e1=roarPose28('see',.45);assert(e0.mouth>.7&&e1.mouth>.8);assert.equal(roarPose28('spawn',5.3).mouth,0);assert.equal(roarPose28('see',2.55).lean,0);
- assert(r.chest&&r.aperture&&r.shrouds.length===6);
+ assert(r.chest&&r.aperture&&r.shrouds.length===6&&r.shrouds.every(q=>q.o.parent));assert.equal(r.strands.length,12);
  let jaw=0,expansion=0,minClaw=Infinity,lowFeet=Infinity;
  e.st='patrol';assert(operatorRoar28('spawn',t));assert(!operatorRoar28('spawn',t+.1));
  for(let i=0;i<fps*6;i++){t+=dt;pose(t,dt,dt,false,8,0,8,true);ent.updateMatrixWorld(true);jaw=Math.min(jaw,r.jaw.rotation.x);expansion=Math.max(expansion,r.chest.scale.z);for(const q of r.claws){const p=new T.Vector3(0,q.j===2?-.115:-.105,0).applyMatrix4(q.o.matrixWorld);minClaw=Math.min(minClaw,p.y)}lowFeet=Math.min(lowFeet,...r.boots.map(b=>new T.Vector3(0,-.138,0).applyMatrix4(b.matrixWorld).y))}
@@ -89,6 +89,20 @@ for(const fps of [15,30,60,120]){
  assert(operatorRoar28('see',t));e.st='chase';
  for(let i=0;i<fps*3;i++){t+=dt;pose(t,dt,3*dt,false,8,0,8,true);ent.updateMatrixWorld(true);for(const q of r.claws){const p=new T.Vector3(0,q.j===2?-.115:-.105,0).applyMatrix4(q.o.matrixWorld);minClaw=Math.min(minClaw,p.y)}}
  assert(r.cry.mouth===0&&r.cry.lean===0);assert(minClaw>-.025,'claw penetration '+minClaw);
+ // Attack must have anticipation, a unilateral reach, a follow-through
+ // and a release; cannot remain in the reaching posture through a wall.
+ let prime=0,second=0,coil=0,firstGrab=0,firstFollow=0;
+ e.st='chase';e.x=e.z=0;e.ry=0;r.attackAt=null;r.grab=r.follow=0;
+ for(let i=0;i<fps;i++){t+=dt;pose(t,dt,3*dt,false,2.2,.5,2.1,true);ent.updateMatrixWorld(true);
+  prime=Math.max(prime,r.grab);second=Math.max(second,r.follow);coil=Math.max(coil,r.coil);
+  if(!firstGrab&&r.grab>.45)firstGrab=t;if(!firstFollow&&r.follow>.45)firstFollow=t;
+  assert(r.strands.every(q=>Number.isFinite(q.root.rotation.x)&&Number.isFinite(q.tip.rotation.z)));
+ }
+ assert(prime>.8&&second>.7&&coil>.45&&firstGrab<firstFollow,'staged attack '+[fps,prime,second,coil,firstGrab,firstFollow]);
+ for(let i=0;i<fps/2;i++){t+=dt;pose(t,dt,dt,false,2.2,.5,2.1,false)}
+ assert(r.grab<.01&&r.follow<.01,'reach crossed wall');
+ for(let i=0;i<fps/2;i++){t+=dt;pose(t,dt,dt,false,1.15,0,1.15,true);ent.updateMatrixWorld(true)}
+ assert(r.grab>.85&&r.follow>.3,'close attack');
  console.log('PASS asymmetric model pivots, planted feet, roar expansion and recovery',fps,'fps','claw clearance',minClaw.toFixed(3))
 
 }

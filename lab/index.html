@@ -2895,49 +2895,6 @@ function operatorRoar28(kind,t){
  if(kind==='idle'&&t-prev<2.3)return false;
  EN.roarAt=t;EN.roarKind=kind;return true
 }
-function operatorHelmet(parent,steel,rust,seal){
- const jaw=new T.Group();parent.add(jaw);operatorRig.jaw=jaw;
- // 철모의 앞면을 눌러 깊은 검은 유리창과 겹치지 않게 한다.
- const shell=lathe([[.001,-.15],[.079,-.147],[.11,-.081],[.132,.042],[.124,.096],[.098,.139],[.059,.161],[.001,.172]],24);
- const p=shell.attributes.position;
- for(let i=0;i<p.count;i++){
-  const h=p.getY(i),x=p.getX(i),z=p.getZ(i);
-  p.setZ(i,Math.min(.127+h*.22,z*1.28)-.016);
-  p.setY(i,h+(z>0?.009*Math.cos(x*25):0))
- }
- shell.computeVertexNormals();add(parent,crumple(shell,.006,3),steel,0,0,0);
- const seam=(pts,r,m)=>hose(pts,r,m,parent);
- seam([[0,.101,-.14],[0,.161,-.07],[0,.176,0],[0,.149,.086],[0,.088,.153]],.004,rust);
- for(const side of [-1,1]){
-  const x=side*.062;
-  seam([[x*.82,-.133,.153],[x,-.027,.161],[x*1.08,.078,.168],[x*1.44,.089,.135],[x*1.94,.06,.043]],.008,steel);
-  seam([[x*.94,-.118,.14],[x*1.85,-.063,.068],[x*2.08,.025,-.025],[x*1.74,.093,-.10]],.004,rust);
-  for(let k=0;k<5;k++)add(parent,new T.CylinderGeometry(.005,.006,.006,6),rust,side*(.113+.017*Math.sin(k*.72)),k*.04-.082,.023,0,0,Math.PI/2);
-  add(parent,RB(.04,.212,.055,.013),steel,side*.077,-.021,.122,0,side*.5,-side*.065);
- }
- add(parent,RB(.154,.027,.056,.012),steel,0,.091,.146,.18,0,.035);
- add(parent,RB(.129,.225,.035,.009),seal,0,-.026,.129);
- add(parent,RB(.105,.207,.01,.004),E13.glass,0,-.024,.148);
- // Recessed warped visor, asymmetrical retaining ribs and a cracked top bracket.
- for(const side of [-1,1]){
-  add(parent,RB(.012,.185,.016,.004),rust,side*.061,-.02,.151,0,0,side*.025);
-  add(parent,RB(.006,.154,.008,.002),steel,side*.054,-.021,.157);
-  for(const y of [-.097,.056])add(parent,new T.SphereGeometry(.004,6,5),steel,side*.064,y,.161)
- }
- add(parent,RB(.126,.013,.025,.005),steel,0,.087,.157,-.15,0,.038);
- add(parent,RB(.087,.01,.012,.003),rust,.016,-.112,.158,0,0,-.05);
- // Only the lower edge is vented. Keep the original five green points visible.
- for(let i=0;i<4;i++)add(jaw,RB(.018,.008,.009,.003),seal,-.031+i*.021,-.016,.022);
- jaw.position.set(0,-.13,.131);
- const aperture=new T.Group();aperture.position.set(0,-.089,.149);parent.add(aperture);operatorRig.aperture=aperture;
- add(aperture,RB(.121,.073,.023,.007),seal,0,-.008,0);
- for(let k=0;k<4;k++)add(aperture,RB(.014,.041,.017,.004),rust,-.045+k*.029,-.004,.014,.11,0,(k-1.7)*.08);
- add(jaw,RB(.142,.037,.040,.009),steel,0,-.006,0);
- add(jaw,RB(.09,.026,.023,.006),rust,.018,-.025,.012,0,0,-.12);
- hose([[-.067,-.02,-.008],[-.052,-.043,.017],[-.01,-.051,.025]],.009,seal,jaw);
- for(let i=-3;i<=3;i++)add(jaw,new T.BoxGeometry(.006,.012,.004),seal,i*.013,-.005,.019);
- mergeKids(jaw)
-}
 function operatorBoot(knee){
  // 솔과 앞코를 정강이에서 분리해 발목을 축으로 회전시킨다.
  const ankle=new T.Group();ankle.position.y=-.35;ankle.name='boot';
@@ -2962,11 +2919,31 @@ function operatorCables(){
   p.needsUpdate=true
  }
 }
-function operatorMotion(t,dt,moved,still,chase){
+// One threatening action instead of an always-extended zombie pose:
+ // shoulder leads, elbow fires through, fingers close a beat later. It is
+ // driven by real distance and sight, never reaches through walls.
+function attackPose29(r,t,dt,chase,d,angle,lo){
+ const wanted=(chase||caught)&&lo&&d<2.85&&Math.abs(angle)<.87;
+ const close=(chase||caught)&&lo&&d<1.34;
+ const ease=(a,b,u)=>{const k=clamp((u-a)/(b-a),0,1);return k*k*(3-2*k)};
+ if(wanted&&(r.attackAt==null||t-r.attackAt>.96)){r.attackAt=t;r.attackSide=1}
+ const u=t-(r.attackAt??-99);
+ const prime=wanted?ease(.13,.28,u)*(1-ease(.49,.89,u)):0;
+ const second=wanted?ease(.28,.47,u)*(1-ease(.57,.92,u)):0;
+ const coil=wanted?ease(0,.11,u)*(1-ease(.13,.25,u)):0;
+ const k=1-Math.exp(-dt*(wanted?23:13));
+ r.grab=(r.grab||0)+((close?Math.max(.89,prime):prime)-(r.grab||0))*k;
+ r.follow=(r.follow||0)+((close?Math.max(.38,second):second)-(r.follow||0))*k;
+ r.coil=(r.coil||0)+(coil-(r.coil||0))*k;
+ r.aim=(r.aim||0)+((wanted?clamp(angle,-.72,.72):0)-(r.aim||0))*k;
+ r.clench=(r.clench||0)+((wanted?ease(.29,.43,u)*(1-ease(.58,.87,u)):0)-(r.clench||0))*k;
+}
+function operatorMotion(t,dt,moved,still,chase,d,toP,lo){
  const r=operatorRig;
  if(EN.st!==r.mode){
   if(chase||EN.st==='search')r.alert=chase?1:.55;
   r.mode=EN.st
+  if(!chase){r.attackAt=null;r.grab=r.follow=r.coil=r.clench=r.aim=0}
  }
  r.alert=Math.max(0,r.alert-dt*1.85);
  const walk=moved>0&&!still&&!caught;
@@ -2984,6 +2961,20 @@ function operatorMotion(t,dt,moved,still,chase){
  const turn=clamp(Math.atan2(Math.sin(delta),Math.cos(delta))/Math.max(.008,dt),-3,3);
  r.bank=(r.bank||0)+(turn*.052*r.stride-(r.bank||0))*(1-Math.exp(-dt*7));
  r.breath=Math.sin(t*Math.PI*2*EN.bfq);
+ attackPose29(r,t,dt,chase,d,toP,lo);
+ // Each strand has different inertia and a lengthwise delayed response.
+ // During sprint the whole bundle trails the body, not animated sine waves
+ // rigidly spinning in phase.
+ for(const q of r.strands){
+  const phase=EN.ph-q.k*.57,lag=1-Math.exp(-dt*(4.8+q.k*.31));
+  const bend=(.07+.11*r.run)*Math.sin(phase)*r.stride;
+  q.root.rotation.x+=(q.rx-.30*r.run+.16*(r.cry?.flare||0)-bend-q.root.rotation.x)*lag;
+  q.root.rotation.z+=(q.rz+q.s*(.10*r.load+.09*r.coil)+.09*r.bank+bend*.5-q.root.rotation.z)*lag;
+  q.mid.rotation.x+=(-.29*r.run+.19*Math.sin(phase-.7)*r.stride+.045*r.breath-q.mid.rotation.x)*lag;
+  q.mid.rotation.z+=(-q.s*.18*r.run+.15*Math.cos(phase-.9)*r.stride-q.mid.rotation.z)*lag;
+  q.tip.rotation.x+=(.26*r.run+.22*Math.sin(phase-1.45)*r.stride-q.tip.rotation.x)*lag;
+  q.tip.rotation.z+=(.19*Math.cos(phase-1.6)*r.stride-q.tip.rotation.z)*lag;
+ }
  const cry=r.cry=roarPose28(EN.roarKind,Math.max(0,t-(EN.roarAt??-999)));
  if(r.chest){r.chest.scale.set(1+.075*cry.chest,1+.026*cry.chest,1+.19*cry.chest+.021*r.breath);r.chest.position.z=.014+.023*cry.chest}
  for(const q of r.shrouds){q.o.rotation.x=q.rx+.12*r.stride*Math.sin(EN.ph-.4)+.16*cry.flare;q.o.rotation.z=q.rz+.075*r.stride*Math.cos(EN.ph-.5)+.04*r.breath}
@@ -2996,7 +2987,7 @@ function operatorMotion(t,dt,moved,still,chase){
  if(r.regulator){r.regulator.rotation.x+=(.09*r.breath+.17*r.wind-.12*r.burst-r.regulator.rotation.x)*lag}
  for(const q of r.claws){
   const curl=.11+.09*Math.sin(t*2.2+q.i*.7)+.35*r.snap+.18*r.run+
-    EN.reachK*(.24+.13*Math.sin(t*6-q.i*.5))+.21*r.wind+.12*r.burst-.24*cry.flare;
+    r.grab*(-.20+.70*r.clench)+.21*r.wind+.12*r.burst-.24*cry.flare;
   q.o.rotation.x=q.base+(q.i===4?-1:1)*curl*(.54+q.j*.21)
  }
 }
@@ -3032,10 +3023,14 @@ function operatorFeet(){
  const floor=floorAt(EN.x,EN.z);
  for(let i=0;i<2;i++){
   const hip=eLegs[i][0],knee=eLegs[i][1],ankle=r.boots[i];
-  const phase=EN.ph+i*Math.PI,swing=Math.max(0,-Math.sin(phase));
-  const lift=r.stride*swing*swing*((i?.047:.103)+r.run*.085)*(1+(i?.18:-.13)*Math.cos(phase));
-  const stride=r.stride*(.31+.064*r.run);
-  const step=stride*Math.cos(phase)+(i?.023:-.023)*(1-r.stride);
+  const phase=((EN.ph+i*Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const u=(phase%Math.PI)/Math.PI,air=phase>=Math.PI;
+  const swing=air?Math.sin(u*Math.PI):0;
+  const lift=r.stride*swing*swing*((i?.052:.113)+r.run*(i?.061:.108));
+  const stride=r.stride*Math.PI/(2*(4.1-.65*r.run))*.91;
+  // planted foot travels backward with actual world displacement, swing
+  // foot accelerates and decelerates before the next contact.
+  const step=stride*(air?-1+2*u*u*(3-2*u):1-2*u)+(i?.023:-.023)*(1-r.stride);
   const side=hip.position.x;
   // 기울기와 비균일 스케일을 반영해 실제 발바닥 위치에서 다시 높이를 잰다.
   const normal=Math.hypot(nx,len),offset=.138*normal;
@@ -3071,171 +3066,177 @@ function operatorFeet(){
  }
 }
 
-// 진짜: 제13 운전자. 걸린 방호복, 그림자, 샤워 칸 시체는 이미 복제해 두었으니 진짜만 바꾼다
-// 2.3m 마른 몸이 앞으로 굽었다. 네모난 철 얼굴판 안에 녹색 점, 머리 뒤로 늘어진 케이블 다발, 가슴에 희미하게 빛나는 13번 철판,
-// 한 손은 사람 손, 한 손은 기계 갈퀴 손, 한 다리는 금속 보조대, 무거운 군화, 겹겹이 해진 천
-{const _s13=seed;seed=13131313;const R1=()=>rnd();
- const cSuit=eSuit.clone();cSuit.color.set(0x4d4e45);cSuit.roughness=.94;
- const cLeather=eRub.clone();cLeather.color.set(0x4a443c);cLeather.roughness=.42;
- const cMetal=eTank.clone();cMetal.color.set(0x827b6c);cMetal.roughness=.63;cMetal.metalness=.47;cMetal.bumpScale=.39;
- const cRust=eTank.clone();cRust.color.set(0x70503c);cRust.roughness=.82;cRust.metalness=.34;cRust.bumpScale=.48;
- const cSkin=new T.MeshStandardMaterial({color:0x6a6156,roughness:.5,metalness:0,bumpMap:suitBump,bumpScale:.5});
- const cCable=new T.MeshStandardMaterial({color:0x21201d,roughness:.35,metalness:.35});
- const cGlass=new T.MeshStandardMaterial({color:0x030403,roughness:.13,metalness:.7});E13.glass=cGlass;
- const cDot=new T.MeshBasicMaterial({color:0x87a847,transparent:true,opacity:.68});const cDot2=cDot.clone();
- const swap=new Map([[eSuit,cSuit],[eRub,cLeather],[eTank,cMetal],[eTape,cRust],[eWet,cLeather]]);
- ent.traverse(m=>{if(m.isMesh&&swap.has(m.material))m.material=swap.get(m.material)});
- // 방독면, 후드, 공기통, 호스는 걷어낸다
- eHead.children.forEach(c=>c.visible=false);
- ent.children.forEach(c=>{if(c.isGroup&&Math.abs(c.position.y-1.27)<.01&&Math.abs(c.position.z+.2)<.01)c.visible=false;if(c.isMesh&&c.geometry&&c.geometry.type==='TubeGeometry')c.visible=false});
- // 머리: 찌그러진 철 투구, 네모난 검은 얼굴판, 그 안에 비뚤게 박힌 녹색 점
- const hm=new T.Group();hm.position.set(0,.1,-.01);hm.scale.set(1.08,1.13,1.17);eHead.add(hm);operatorHelmet(hm,cMetal,cRust,cCable);
- // A deformed, off-centre head cage. Large shapes read in a dark corridor,
- // rather than adding tiny decorative bolts to a human silhouette.
- const hoodGuard=new T.Group();hm.add(hoodGuard);
- add(hoodGuard,crumple(RB(.083,.26,.17,.026),.014,2),cRust,-.123,.025,-.006,0,-.23,-.21);
- add(hoodGuard,crumple(RB(.065,.18,.16,.023),.012,3),cMetal,.112,-.046,-.023,0,.19,.19);
- hose([[-.13,.13,-.03],[-.092,.185,-.011],[-.043,.19,.007],[.02,.14,.034]],.019,cRust,hoodGuard);
- hose([[.12,-.09,-.05],[.139,-.16,.026],[.066,-.174,.071],[-.031,-.138,.091]],.018,cCable,hoodGuard);
- add(hoodGuard,RB(.073,.035,.032,.008),cRust,-.047,.104,.176,0,0,-.15);
- mergeKids(hoodGuard);
- E13.dots=[];[[-.013,.048],[.008,.005],[-.016,-.033],[.013,-.065],[.002,-.097]].forEach(([x,y],i)=>{
-  const o=add(hm,new T.SphereGeometry(i===2?.0048:.003,6,5),i%2?cDot:cDot2,x,y,.155);
-  o.userData.noCol=1;E13.dots.push(o)
- });
- add(eHead,new T.CylinderGeometry(.093,.101,.05,18,1,true),cRust,0,-.122,-.02).material=(()=>{const m=cRust.clone();m.side=T.DoubleSide;return m})();add(eHead,new T.TorusGeometry(.098,.006,5,18),cMetal,0,-.098,-.02,Math.PI/2,0,0);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;add(eHead,new T.SphereGeometry(.0065,5,4),cMetal,Math.cos(a)*.102,-.122,-.02+Math.sin(a)*.102)}
- mergeKids(hm);
- window.__eBel=1;eTw.material=new T.MeshStandardMaterial({color:0x23211e,roughness:.5,metalness:.05,bumpMap:suitBump,bumpScale:.25});eTwUpd();
- // 고정된 등판과 그 아래 자유롭게 흔들리는 케이블 끝을 분리한다.
- const pack=new T.Group(),tails=new T.Group();ent.add(pack,tails);
- tails.position.set(0,1.15,-.257);operatorRig.tails=tails;
- add(pack,RB(.282,.41,.083,.02),cMetal,0,1.339,-.166);
- for(const s of [-1,1]){
-  add(pack,RB(.046,.45,.05,.01),cLeather,s*.128,1.345,-.214);
-  for(let i=0;i<5;i++)add(pack,new T.CylinderGeometry(.011,.011,.009,6),cRust,s*.127,1.17+i*.084,-.243,Math.PI/2);
-  hose([[s*.12,1.28,-.194],[s*.17,1.54,-.14],[s*.153,1.58,.073],[s*.127,1.41,.16],[s*.134,.974,.125]],.024,cLeather,pack);
-  add(pack,RB(.057,.064,.026,.007),cRust,s*.137,1.18,.148);
-  for(const y of [1.53,1.485])hose([[s*.154,y,-.109],[s*.192,y+.022,.063],[s*.14,y-.065,.19],[s*.04,y-.071,.196]],.016,cCable,pack);
+// 13: a ruptured pressure suit, not a humanoid robot. Rebuild visible
+// anatomy from scratch; only the original locomotion pivots and ID survive.
+{const _s13=seed;seed=13131313;
+ const cloth=eSuit.clone();cloth.color.set(0x585749);cloth.roughness=.97;
+ const soot=eRub.clone();soot.color.set(0x26221c);soot.roughness=.83;
+ const rust=eTank.clone();rust.color.set(0x60443a);rust.roughness=.81;rust.metalness=.34;
+ const iron=eTank.clone();iron.color.set(0x77746a);iron.roughness=.72;iron.metalness=.38;
+ const nerve=new T.MeshStandardMaterial({color:0x312622,roughness:.63,metalness:.12});
+ const bone=new T.MeshStandardMaterial({color:0x837461,roughness:.82,bumpMap:suitBump,bumpScale:.35});
+ const hole=new T.MeshBasicMaterial({color:0x030302});
+ const dot=new T.MeshBasicMaterial({color:0x87a847,transparent:true,opacity:.68}),dot2=dot.clone();
+ E13.glass=new T.MeshStandardMaterial({color:0x030403,roughness:.22,metalness:.35});
+ const rig=operatorRig,keep=new Set([eHead,eNeck,eTw,...eArms.map(a=>a[0]),...eLegs.map(a=>a[0])]);
+ for(const c of ent.children.slice())if(!keep.has(c))ent.remove(c);
+ eNeck.visible=eTw.visible=false;eHead.clear();eFing.length=0;
+ // tapered crooked cables and sinews; unlike uniformly thick hoses,
+ // each cross-section tapers and buckles with the underlying line.
+ function cord(g,pts,r0,r1,m,seg=14,sides=7){
+  const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));
+  const geo=new T.TubeGeometry(curve,seg,r0,sides,false),p=geo.attributes.position;
+  const v=new T.Vector3();
+  for(let i=0;i<=seg;i++){const u=i/seg,c=curve.getPointAt(u),k=(1-u)+u*r1/r0;
+   for(let j=0;j<=sides;j++){const n=i*(sides+1)+j;v.fromBufferAttribute(p,n).sub(c).multiplyScalar(k*(1+.10*Math.sin(u*23+j*1.7))).add(c);p.setXYZ(n,v.x,v.y,v.z)}}
+  geo.computeVertexNormals();return add(g,geo,m,0,0,0)
  }
- operatorRig.links=[];
+ function lump(g,x,y,z,rx,ry,rz,m,tw=0){const o=add(g,crumple(new T.SphereGeometry(1,16,10),.12,1.7),m,x,y,z);o.scale.set(rx,ry,rz);o.rotation.z=tw;return o}
+ function tear(g,x,y,z,w,len,ry,rz){const o=rag(g,x,y,z,w,len,ry,rz);o.material=cloth;return o}
+ // bent spine and asymmetric, partially empty rib cage. Gaps remain actual
+ // geometry rather than painted black on a body-sized solid shell.
+ const trunk=new T.Group();trunk.position.set(0,1.287,.014);ent.add(trunk);rig.chest=trunk;
+ cord(trunk,[[.035,-.43,-.018],[-.03,-.26,-.08],[-.13,-.02,-.075],[.038,.20,-.08],[.13,.37,-.07]],.082,.065,soot);
+ lump(trunk,-.075,-.16,-.04,.10,.23,.087,cloth,-.24);
+ for(let n=0;n<7;n++){
+  const y=-.22+n*.069,wide=.10+.14*Math.sin((n+1)/8*Math.PI);
+  for(const s of [-1,1]){
+   if((s<0&&n===3)||(s>0&&n===5))continue;
+   cord(trunk,[[.035,y,-.10],[s*wide*.65,y+.025,-.12],[s*wide,y-.012,-.012],[s*wide*.72,y-.071,.11],[s*(.045+n*.004+(n%3)*.021),y-.09-(n%3)*.013,.14]],.023+n*.001,.010,s>0&&n%3!==2?iron:soot,12);
+   if(n%2===0)cord(trunk,[[s*wide*.88,y-.015,-.06],[s*wide*.91,y-.065,.02],[s*wide*.55,y-.16,.12]],.012,.005,nerve,10)
+  }
+ }
+ // Wrong shoulder root: collapsed left, right torn upwards by a buckled
+ // support frame, with cloth fragments hanging off the remaining shell.
+ lump(trunk,.13,.237,-.095,.21,.22,.145,cloth,-.46);
+ lump(trunk,-.14,.14,.02,.065,.17,.085,soot,.41);
+ cord(trunk,[[.04,.17,-.11],[.17,.34,-.16],[.31,.33,-.11],[.33,.19,-.02]],.033,.014,rust);
+ cord(trunk,[[-.12,.17,.025],[-.21,.28,.015],[-.26,.14,.075]],.025,.008,iron);
+ const shroudRoot=new T.Group();trunk.add(shroudRoot);
+ for(const [x,y,z,w,len,ry,rz] of [[-.15,.22,.035,.11,.38,-.6,.22],[.19,.27,-.025,.15,.44,1.15,-.21],[.08,.12,.116,.09,.42,.1,.11],[-.10,-.27,.08,.11,.42,-.4,.18],[.13,-.32,.05,.125,.48,.95,-.17],[.03,-.30,-.115,.13,.48,3.1,.14]]){
+  const o=tear(shroudRoot,x,y,z,w,len,ry,rz);rig.shrouds.push({o,rx:o.rotation.x,rz:o.rotation.z})
+ }
+ lump(ent,0,.84,0,.139,.122,.103,cloth,.11);band(.143,.89,0,soot,ent,1,.71);
+ const pack=new T.Group();ent.add(pack);
+ for(let k=0;k<3;k++)cord(pack,[[.10,1.65,-.15],[.18+k*.031,1.46,-.28],[.02,1.20,-.19],[-.09,1.05,-.10]],.019,.013,k%2?iron:soot);
+ rig.links=[];
  for(let k=0;k<9;k++){
-  const x=(k-4)*.023,depth=.018*Math.cos(k*2.1),radius=.012+(k%3)*.003;
-  const collar=hose([[x*.66,.098,-.13],[x,.08,-.215],[x*1.2,-.035,-.269],[x,-.044,-.278]],radius,cCable,eHead);
-  collar.frustumCulled=false;
-  const p=collar.geometry.attributes.position;
-  operatorRig.links.push({x,p,rest:p.array.slice()});
-  hose([[x,1.68,-.088],[x*1.24,1.59,-.207],[x*1.39,1.38,-.283+depth],[x,1.15,-.257]],radius,cCable,pack);
-  const end=-.55-(k%4)*.118;
-  hose([[x,0,0],[x*1.35,-.22,-.071+depth],[x*1.63,-.41,-.092],[x*1.48+.03,end,-.01],[x*.9+.03,end+.034,.078]],radius*.86,cCable,tails);
-  for(const y of [-.206,-.404])add(tails,new T.CylinderGeometry(radius*1.22,radius*1.22,.024,8),cMetal,x*(y<-.3?1.63:1.35),y,y<-.3?-.092:-.071+depth)
+  const x=(k-4)*.023,r=.009+(k%3)*.003;
+  const o=hose([[x*.5,.048,-.06],[x*.77,.035,-.16],[x*1.2,-.035,-.269],[x,-.044,-.278]],r,soot,eHead);
+  o.frustumCulled=false;const p=o.geometry.attributes.position;rig.links.push({x,p,rest:p.array.slice()});
+  cord(pack,[[x,1.68,-.088],[x+.045,1.57,-.22],[x*.85,1.28,-.28]],r,r*.8,soot)
  }
- for(const y of [1.16,1.34])add(pack,RB(.264,.034,.042,.005),cRust,0,y,-.306);
- // Uneven back plate, older reinforcement rails and a breathing regulator on its own pivot.
- for(const side of [-1,1]){
-  add(pack,RB(.028,.29,.031,.006),cRust,side*.108,1.36,-.28);
-  add(pack,RB(.018,.22,.018,.004),cMetal,side*.139,1.33,-.26);
-  for(let i=0;i<4;i++)add(pack,RB(.057,.012,.021,.003),cMetal,side*.065,1.25+i*.052,-.294)
+ rig.regulator=new T.Group();rig.regulator.position.set(.08,1.35,-.235);pack.add(rig.regulator);
+ lump(rig.regulator,0,0,0,.074,.108,.056,rust,.23);
+ add(rig.regulator,new T.CylinderGeometry(.045,.039,.024,10),iron,0,.02,-.05,Math.PI/2);
+ // Strands are broken pressure lines rooted in the carcass. Jointed chains
+ // lag behind acceleration; no giant octopus appendages or copied monster.
+ rig.tails=new T.Group();rig.tails.position.set(0,1.35,-.19);ent.add(rig.tails);rig.strands=[];
+ for(let k=0;k<9;k++){
+  const s=k%2?1:-1,dx=s*(.13+.032*(k%3)),y=.22-k*.042,z=-.026+(k%3)*.047;
+  const root=new T.Group();root.position.set(dx,y,z);rig.tails.add(root);root.rotation.z=s*(.36+.12*(k%3));root.rotation.x=.17+(k%4)*.10;
+  const L=.17+(k%3)*.055,r=.020+(k%4)*.005;
+  cord(root,[[0,0,0],[s*.10,-.045,-.045],[s*.12,-L*.65,-.055],[s*.075,-L,-.02]],r,r*.76,k%3===0?nerve:soot);
+  const mid=new T.Group();mid.position.set(s*.075,-L,-.02);root.add(mid);
+  cord(mid,[[0,0,0],[s*.05,-L*.24,.025],[s*.04,-L*.64,.005],[0,-L,-.02]],r*.76,r*.56,soot);
+  const tip=new T.Group();tip.position.set(0,-L,-.02);mid.add(tip);
+  cord(tip,[[0,0,0],[-s*.07,-L*.27,.035],[-s*.08,-L*.74,.067],[s*.015,-L*1.04,.025]],r*.56,.0025,k%3===0?rust:soot);
+  if(k%2===0)cord(mid,[[0,0,0],[-s*.065,-L*.34,.015],[-s*.10,-L*.71,-.04],[-s*.15,-L*.94,-.06]],r*.31,.0018,nerve);
+  rig.strands.push({root,mid,tip,s,k,rx:root.rotation.x,rz:root.rotation.z})
  }
- const reg3=new T.Group();reg3.position.set(.018,1.31,-.325);ent.add(reg3);operatorRig.regulator=reg3;
- add(reg3,RB(.096,.12,.045,.012),cRust,0,0,0);
- add(reg3,new T.CylinderGeometry(.037,.037,.025,12),cMetal,0,.005,-.032,Math.PI/2);
- add(reg3,RB(.052,.014,.012,.003),cCable,0,.005,-.047);
- mergeKids(reg3);
- mergeKids(pack);mergeKids(tails);
- // Human remains under the suit: one collapsed flank and a large, torn
- // upper-back pressure chamber. No uniform plate armour / clean robot torso.
- const chest28=new T.Group(),hump28=new T.Group(),shroud28=new T.Group();
- chest28.position.set(-.025,1.287,.014);ent.add(chest28,hump28,shroud28);operatorRig.chest=chest28;
- const web=crumple(lathe([[.001,-.32],[.135,-.29],[.18,-.14],[.218,.04],[.208,.13],[.165,.24],[.07,.29],[.001,.3]],22),.043,1.9,1);
- {const p=web.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k);p.setX(k,x+.045*Math.sin((y+.3)*5)+Math.max(0,x)*.12);p.setZ(k,z*(x>0?.76:.86)-.012)}web.computeVertexNormals()}
- add(chest28,web,cSuit,0,0,0);
- const bulge=add(hump28,crumple(new T.SphereGeometry(.23,18,12),.042,2.1),cSuit,.10,1.50,-.055);bulge.scale.set(.86,1.1,.82);bulge.rotation.z=-.27;
- add(hump28,crumple(RB(.18,.27,.13,.024),.024,2),cRust,.174,1.52,-.12,.2,-.24,.24);
- hose([[.08,1.68,-.12],[.215,1.58,-.04],[.19,1.32,.12],[.105,1.18,.14]],.025,cCable,hump28);
- // Torn seam, folded cover and a growth of canvas rather than a bright metal breastplate.
- for(const [x,y,z,w,len,ry,rz] of [[-.19,1.48,.04,.10,.41,-.9,.23],[-.12,1.49,.16,.09,.36,-.2,-.14],[.14,1.32,-.09,.11,.43,1.5,.2],[-.15,1.03,.11,.15,.47,-.4,.12],[.14,.99,.04,.13,.56,.95,-.13],[.03,.93,-.18,.15,.58,3.1,.14]]){
-  const r=rag(shroud28,x,y,z,w,len,ry,rz);r.material=cSuit;operatorRig.shrouds.push({o:r,rx:r.rotation.x,rz:r.rotation.z})
+ // Two torn high-pressure lines break the silhouette above the
+ // shoulders. Their distal sections drag behind like ruined industrial
+ // tendons, not rigid decorative spikes.
+ for(const [k,s,x,y,L] of [[9,1,.17,.24,.32],[10,-1,-.13,.05,.29],[11,1,.11,-.13,.30]]){
+  const root=new T.Group();root.position.set(x,y,-.055);rig.tails.add(root);root.rotation.set(.24,0,s*.30);
+  cord(root,[[0,0,0],[s*.10,.095,-.04],[s*.20,.065,-.08],[s*.23,-.065,-.055]],.037,.022,soot);
+  const mid=new T.Group();mid.position.set(s*.23,-.065,-.055);root.add(mid);
+  cord(mid,[[0,0,0],[s*.10,-.08,-.03],[s*.075,-L*.64,.03],[-s*.01,-L,.07]],.022,.012,nerve);
+  const tip=new T.Group();tip.position.set(-s*.01,-L,.07);mid.add(tip);
+  cord(tip,[[0,0,0],[-s*.06,-L*.25,0],[-s*.14,-L*.56,.02],[-s*.10,-L*.88,.085]],.012,.0018,soot);
+  cord(mid,[[0,0,0],[s*.14,-.11,.05],[s*.14,-.26,.08],[s*.07,-L*.83,.133]],.008,.0015,rust);
+  rig.strands.push({root,mid,tip,s,k,rx:root.rotation.x,rz:root.rotation.z})
  }
- mergeKids(hump28);
- // 가슴 13번 철판: 바랜 판 뒤에서 희미하게 빛난다
- const pT=ftex(ctex(128,88,(g,w,h)=>{g.fillStyle='#292820';g.fillRect(0,0,w,h);pix(g,w,h,(u,v,c)=>{const n=fbm(u*8,v*6,3);const k=.55+n*.5;c[0]*=k;c[1]*=k;c[2]*=k*.95;const dirt=sst(.5,.8,fbm(u*3+4,v*3,3));c[0]=lerp(c[0],40,dirt);c[1]=lerp(c[1],38,dirt);c[2]=lerp(c[2],30,dirt)});g.font=`700 58px ${GOTH}`;g.textAlign='center';g.fillStyle='#f0e8b7';g.fillText('13',w/2,h*.76);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4)},false));
- const pM=new T.MeshStandardMaterial({map:pT,emissive:0xffe8a8,emissiveMap:pT,emissiveIntensity:.32,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2});E13.plate=pM;
- const pl=new T.Group();pl.position.set(.095,1.37,.265);pl.scale.set(1.32,1.16,1);pl.rotation.set(-.12,.08,.02);ent.add(pl);add(pl,RB(.135,.1,.016,.006),cMetal,0,0,0);add(pl,new T.PlaneGeometry(.112,.077),pM,0,0,.0085).userData.noCol=1;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(q=>add(pl,new T.SphereGeometry(.006,5,4),cRust,q[0]*.057,q[1]*.039,.009));
- hose([[.06,1.33,.17],[.1,1.25,.16],[.09,1.12,.155]],.006,cCable,ent);
- // A worn hanging metal tag remains separate from the iconic lit "13" plate.
- const tag3=new T.Group();tag3.position.set(-.1,1.411,.247);ent.add(tag3);operatorRig.tag=tag3;
- hose([[0,0,0],[-.026,-.07,.014],[.004,-.116,.012]],.004,cCable,tag3);
- add(tag3,new T.TorusGeometry(.014,.003,5,12),cRust,.004,-.116,.012);
- add(tag3,RB(.055,.078,.008,.006),cMetal,.004,-.161,.013);
- add(tag3,RB(.044,.061,.004,.003),cRust,.004,-.161,.018);
- for(let j=0;j<4;j++)add(tag3,RB(.027,.003,.002,.001),cMetal,.004,-.15-j*.009,.021,0,0,.12+j*.06)
- mergeKids(tag3);
- // 허리띠와 주머니, 겹겹이 해진 천
- band(.165,.95,0,cLeather,ent,1,.72);[[-.13,.92,.06],[.12,.91,.08],[.16,.93,-.06]].forEach(q=>add(ent,RB(.06,.07,.035,.008),cLeather,q[0],q[1],q[2],0,Math.atan2(q[0],q[2]),0));
- const nR=[];[[-.14,.9,.08,.09,.42,-.4,.05],[.16,.9,.03,.08,.36,.9,-.05],[.0,.88,-.17,.1,.46,3.1,0],[-.17,.92,-.08,.07,.34,-2,.1],[.09,.86,.13,.06,.3,.3,-.1],[-.06,1.5,.15,.07,.24,-.2,.2],[.2,1.5,.02,.06,.3,1.4,.2],[-.21,1.48,-.02,.07,.32,-1.5,-.2]].forEach(q=>rag(ent,...q));
- ent.traverse(m=>{if(m.isMesh&&m.material===eSuit)m.material=cSuit});
- // 팔다리: 오른손은 길고 마른 사람 손, 왼팔은 팔꿈치 아래가 기계, 왼다리는 무릎 아래 금속 보조대
- eArms.forEach(([sh,el])=>{const sd=sh.position.x>0?1:-1;sh.position.x=sd*(sd>0?.285:.258);sh.position.z+=sd>0?.06:.025;
-  const cuff=new T.Group();sh.add(cuff);
-  const cover=limb(.365,.093,.068,.21,sd);
-  const edge=cover.attributes.position;
-  for(let i=0;i<edge.count;i++){
-   const y=edge.getY(i),a=Math.atan2(edge.getZ(i),edge.getX(i));
-   if(y<-.29)edge.setY(i,y-.046*Math.sin(5*a+sd)-.021*Math.sin(11*a))
+ // Remains of the old mask on a deeply recessed, skewed face. The
+ // fractured edges around a large asymmetrical dark opening form a jaw.
+ const hm=new T.Group();hm.position.set(-.035,.085,.025);hm.rotation.set(.10,.08,-.18);eHead.add(hm);
+ lump(hm,-.042,.008,-.047,.109,.171,.115,soot,.22);
+ lump(hm,.071,.075,-.073,.061,.122,.075,cloth,-.30);
+ const face=new T.Group();hm.add(face);
+ lump(face,0,-.032,.070,.081,.132,.055,hole,.12);
+ const edge=[[-.091,.11,.11],[-.128,.015,.113],[-.058,-.105,.148],[.005,-.09,.155],[.055,-.02,.152],[.07,.126,.124]];
+ cord(face,edge,.024,.012,rust,19);
+ cord(face,[[-.097,.105,.10],[-.08,.168,.041],[.013,.194,.018],[.107,.106,-.025],[.106,.018,.03]],.026,.014,iron,16);
+ // Fractured wedge plates with deliberately missing right cheek.
+ const shard=(pts,m)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts.flat(),3));g.computeVertexNormals();const mat=m.clone();mat.side=T.DoubleSide;return add(face,g,mat,0,0,0)};
+ shard([[-.10,.115,.133],[-.115,.025,.15],[-.024,.05,.16],[-.10,.115,.133],[-.024,.05,.16],[.025,.13,.135]],iron);
+ shard([[-.095,-.085,.136],[-.043,-.14,.16],[-.026,-.04,.16]],rust);
+ for(let i=0;i<6;i++)cord(hm,[[.063,.11-i*.023,-.015],[.123,.085-i*.024,.012],[.12,.008-i*.029,.08],[.075,-.04-i*.025,.09]],.013,.004,i%2?rust:soot,9);
+ E13.dots=[];[[-.025,.061],[-.005,.016],[-.024,-.021],[.013,-.046],[-.014,-.068]].forEach(([x,y],i)=>E13.dots.push(add(face,new T.SphereGeometry(i===2?.0055:.0036,6,5),i%2?dot:dot2,x,y,.139)));
+ rig.aperture=new T.Group();rig.aperture.position.set(.018,-.097,.137);hm.add(rig.aperture);
+ lump(rig.aperture,0,-.009,-.004,.064,.062,.028,hole,.18);
+ rig.jaw=new T.Group();rig.jaw.position.set(.006,-.13,.10);hm.add(rig.jaw);
+ cord(rig.jaw,[[-.057,.028,-.015],[-.07,-.018,.034],[-.029,-.067,.065],[.031,-.053,.062],[.058,.012,.018]],.019,.013,rust,13);
+ for(let i=0;i<5;i++)cord(rig.jaw,[[-.046+i*.019,-.041,.05],[-.041+i*.019,-.008,.058],[-.037+i*.019,.011+(i%3)*.005,.048]],.007,.0018,iron,5);
+ for(let k=0;k<3;k++)cord(hm,[[.055,-.05,-.02],[.08,-.09,.03],[.065,-.18,.075],[.02,-.21,.09]],.011+k*.002,.004,soot);
+ // preserve the serial number, but the plate hangs on one strap across a
+ // torn chest rather than serving as a bright robot breastplate.
+ const pT=ftex(ctex(112,76,(g,w,h)=>{g.fillStyle='#302d22';g.fillRect(0,0,w,h);g.font='700 58px monospace';g.textAlign='center';g.fillStyle='#b5ae8a';g.fillText('13',w/2,h*.78);g.strokeStyle='#191713';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6)},false));
+ const pM=new T.MeshStandardMaterial({map:pT,emissive:0xccb981,emissiveMap:pT,emissiveIntensity:.16,roughness:.86});E13.plate=pM;
+ rig.tag=new T.Group();rig.tag.position.set(-.09,1.39,.17);ent.add(rig.tag);
+ cord(rig.tag,[[0,0,0],[.019,-.071,.04],[.021,-.102,.041]],.009,.005,soot);
+ add(rig.tag,RB(.16,.12,.021,.004),rust,.02,-.14,.04,0,.14,.20);add(rig.tag,new T.PlaneGeometry(.13,.091),pM,.02,-.14,.054,0,.14,.20);
+ // Long angular limbs built from intertwined cables, suit remnants and
+ // exposed load-bearing braces. The original pivots remain for foot IK.
+ for(let i=0;i<2;i++){
+  const [sh,el]=eArms[i],s=i?1:-1;for(const o of sh.children.slice())if(o!==el)sh.remove(o);el.clear();
+  sh.position.set(s*(i?.31:.24),i?1.66:1.48,i?.052:.095);sh.userData.bs=i?1.30:1.17;
+  const arm=i?iron:bone;
+  lump(sh,s*.015,-.015,-.012,i?.125:.078,.12,.078,i?cloth:soot,s*.28);
+  for(let q=0;q<5;q++){
+   const a=q*Math.PI*2/5,R=i?.062:.047;
+   cord(sh,[[Math.cos(a)*R,0,Math.sin(a)*R],[s*.035+Math.cos(a)*R*.88,-.19,Math.sin(a)*R],[-s*.015+Math.cos(a)*R*.61,-.40,Math.sin(a)*R*.75],[Math.cos(a)*R*.50,-.56,Math.sin(a)*R*.6]],.018-(q%3)*.003,.012,q===0?arm:q%2?soot:nerve);
   }
-  cover.computeVertexNormals();add(cuff,cover,cSuit,0,.018,0);
-  add(cuff,crumple(new T.SphereGeometry(.103,10,6),.022,2),cSuit,0,0,0).scale.set(1,.63,1.07);
-  band(.087,-.055,0,cLeather,cuff,1,1.09);
-  if(sd>0){
-   // One damaged, overbuilt shoulder rises above the other. The bent shield
-   // follows the shoulder pivot and is deliberately not a symmetrical robot.
-   add(cuff,crumple(RB(.24,.218,.23,.041),.022,3),cRust,.021,.07,-.025,0,.14,.31);
-   add(cuff,crumple(RB(.132,.204,.126,.025),.016,2),cMetal,.088,-.022,.031,-.10,.27,.15);
-   hose([[.095,.078,-.064],[.158,.012,-.04],[.115,-.136,.014],[.042,-.182,.049]],.02,cCable,cuff);
-   // Exposed mechanical shoulder support, mismatched salvaged plate and three recessed fasteners.
-   add(cuff,RB(.135,.093,.145,.016),cMetal,sd*.014,.022,.006,0,0,sd*.09);
-   add(cuff,RB(.033,.082,.132,.009),cRust,sd*.082,-.004,0,0,0,-sd*.08);
-   for(let k=0;k<3;k++)add(cuff,new T.SphereGeometry(.007,6,5),cRust,sd*.04,.06,-.045+k*.045);
-  }else{
-   for(let k=0;k<3;k++)add(cuff,RB(.052,.011,.01,.002),cLeather,-.045,-.14-k*.022,.061,.09,0,-.11)
+  tear(sh,s*.05,-.04,-.01,.1,.27,s*1.3,s*.24);
+  lump(el,0,0,0,.055,.08,.065,rust,s*.2);
+  for(let q=0;q<4;q++){
+   const a=q*Math.PI/2,R=i?.044:.034;
+   cord(el,[[Math.cos(a)*R,.02,Math.sin(a)*R],[Math.cos(a)*R+s*.035,-.18,Math.sin(a)*R],[Math.cos(a)*R*.5-s*.025,-.36,Math.sin(a)*R*.5],[Math.cos(a)*R*.5,-.52,Math.sin(a)*R*.6]],.016,.008,q===0?arm:q===1?nerve:soot)
   }
-  for(let j=-1;j<=1;j++)rag(cuff,.061*sd,-.29,.052*j,.055,.12+j*.023,sd*1.3,.08*sd);
-  mergeKids(cuff);
-  sh.userData.bs=sd>0?1.32:1.16;sh.scale.y=sh.userData.bs;const hd=el.children.find(c=>c.isGroup&&Math.abs(c.position.y+.53)<.01);
-  if(sd<0){if(hd){hd.scale.set(1.18,1.5,1.15);hd.traverse(m=>{if(m.isMesh)m.material=cSkin})}}
-  else{if(hd)hd.visible=false;el.children.forEach(c=>{if(c.isMesh&&c.geometry&&(c.geometry.type==='LatheGeometry'||c.geometry.type==='TorusGeometry'||c.geometry.type==='PlaneGeometry'))c.visible=false});
-   [-1,1].forEach(k=>add(el,new T.CylinderGeometry(.011,.011,.47,8),cMetal,k*.022,-.24,0));add(el,new T.CylinderGeometry(.02,.016,.2,10),cRust,0,-.14,-.012);add(el,new T.CylinderGeometry(.008,.008,.24,6),cMetal,0,-.33,-.012);
-   [-.04,-.24,-.44].forEach(y=>{const o=add(el,new T.TorusGeometry(.034,.007,6,14),cRust,0,y,0,Math.PI/2,0,0);o.scale.set(1,.65,1)});hose([[.02,-.02,.03],[.04,-.2,.035],[.02,-.42,.03]],.005,cCable,el);
-   const ph=new T.Group();ph.position.set(0,-.5,0);ph.rotation.set(.2,0,-.08);ph.scale.set(1.50,1.18,1.35);el.add(ph);add(ph,RB(.05,.05,.035,.008),cMetal,0,.0,0);
-   [[-.022,.0],[-.008,.02],[.008,.02],[.022,0],[.03,-.1]].forEach((q,i)=>{let g=new T.Group();g.position.set(q[0],-.025,i===4?.012:0);g.rotation.set(.12+i*.05,0,(i-1.5)*.09+(i===4?.6:0));ph.add(g);
-    [.11,.095,.08].forEach((L,j)=>{operatorRig.claws.push({o:g,i,j,base:g.rotation.x});add(g,new T.SphereGeometry(.0085,6,5),cRust,0,0,0);add(g,new T.CylinderGeometry(.0055,.007,L,7),cMetal,0,-L/2,0);const n=new T.Group();n.position.set(0,-L,0);n.rotation.x=.18+j*.12;g.add(n);g=n});
-    add(g,new T.ConeGeometry(.004,.035,6),cMetal,0,-.017,0,Math.PI,0,0)})}});
- eLegs.forEach(([hip,knee])=>{const sd=hip.position.x>0?1:-1;
-  hip.position.x=sd*.125;
-  const padding=limb(.377,.1,.093,.16,sd);
-  add(hip,crumple(padding,.016,3),cSuit,0,-.028,0);
-  if(sd<0)add(knee,crumple(limb(.297,.086,.073,.13,1),.016,4),cSuit,0,.038,0);
-  else{
-   const bootGuard=new T.Group();knee.add(bootGuard);
-   for(const h of [-.085,-.225]){
-    add(bootGuard,new T.CylinderGeometry(.068,.06,.053,12),cRust,0,h,0);
-    add(bootGuard,new T.CylinderGeometry(.016,.016,.014,8),cMetal,0,h,.065,Math.PI/2)
+  tear(el,-s*.035,-.13,.025,.055,.27,s*.6,s*.14);
+  const hand=new T.Group();hand.position.set(0,-.50,0);hand.scale.set(i?1.45:1.13,i?1.25:1.05,1.19);el.add(hand);
+  lump(hand,0,-.022,0,.046,.059,.025,i?rust:soot,s*.15);
+  for(let f=0;f<5;f++){
+   let g=new T.Group();g.position.set((f-2)*.025,-.058+(f===4?.022:0),f===4?.014:0);g.rotation.set(.20+f*.04,0,(f-2)*.16+(f===4?.42:0));hand.add(g);
+   const long=f===4?.071:f===0?.093:.115;
+   if(i){
+    [long,long*.82,long*.69].forEach((L,j)=>{rig.claws.push({o:g,i:f,j,base:g.rotation.x});cord(g,[[0,0,0],[.004,-L*.40,.005],[-.005,-L*.76,.015],[0,-L,0]],.010-j*.002,.005-j*.001,j===2?iron:rust,6);const n=new T.Group();n.position.y=-L;n.rotation.x=.14+j*.12;g.add(n);g=n});
+   }else{
+    cord(g,[[0,0,0],[.007,-long*.4,0],[0,-long,0]],.010,.007,bone,6);
+    const n=new T.Group();n.position.y=-long;n.rotation.x=.36;g.add(n);cord(n,[[0,0,0],[.003,-long*.38,.003],[-.003,-long*.77,.015]],.008,.0025,soot,7);eFing.push([g,g.rotation.x,n,n.rotation.x])
    }
-   mergeKids(bootGuard)
   }
-  knee.children.forEach(c=>{if(c.isMesh&&c.geometry&&c.geometry.type==='LatheGeometry'&&Math.abs(c.position.y+.33)<.01){c.scale.set(1.35,1.3,1.4);c.position.y=-.31}if(c.isMesh&&c.geometry&&c.geometry.type!=='LatheGeometry'&&Math.abs(c.position.y+.45)<.01)c.scale.set(1.3,1.5,1.18)});
-  for(let k=0;k<4;k++){const o=add(knee,new T.TorusGeometry(.068,.006,5,14),cRust,0,-.24-k*.035,.02,Math.PI/2,0,0);o.scale.set(1.1,1.2,1);o.userData.noCol=1}
-  if(sd>0){knee.children.forEach(c=>{if(c.isMesh&&c.geometry&&c.geometry.type==='LatheGeometry'&&c.position.y>-.2)c.visible=false;if(c.isMesh&&c.geometry&&c.geometry.type==='TorusGeometry'&&c.position.y>-.2)c.visible=false});
-   add(knee,new T.CylinderGeometry(.045,.045,.03,14),cMetal,.055,0,0,0,0,Math.PI/2);add(knee,new T.CylinderGeometry(.045,.045,.03,14),cMetal,-.055,0,0,0,0,Math.PI/2);
-   [-1,1].forEach(k=>add(knee,new T.CylinderGeometry(.012,.012,.3,8),cMetal,k*.05,-.15,0));add(knee,new T.CylinderGeometry(.028,.022,.26,10),cRust,0,-.14,-.01);add(knee,new T.CylinderGeometry(.01,.01,.22,6),cMetal,0,-.17,.03);
-   [-.06,-.22].forEach(y=>add(knee,RB(.12,.025,.06,.008),cMetal,0,y,0));hose([[.03,.02,.04],[.05,-.12,.045],[.03,-.24,.04]],.005,cCable,knee);
-   add(hip,RB(.13,.025,.12,.008),cRust,0,-.38,0);[-1,1].forEach(k=>add(hip,new T.CylinderGeometry(.009,.009,.22,6),cMetal,k*.055,-.36,.0))}});
- eLegs.forEach(([,k])=>operatorBoot(k));
+ }
+ for(let i=0;i<2;i++){
+  const [hip,knee]=eLegs[i],s=i?1:-1;for(const o of hip.children.slice())if(o!==knee)hip.remove(o);knee.clear();hip.position.x=s*.125;
+  for(let j=0;j<4;j++){
+   const a=j*Math.PI/2,R=i?.055:.066;
+   cord(hip,[[Math.cos(a)*R,.005,Math.sin(a)*R],[Math.cos(a)*R-.025,-.22,Math.sin(a)*R],[Math.cos(a)*R*.6,-.48,Math.sin(a)*R*.6]],.024,.014,j===0?cloth:j===1?iron:soot);
+   cord(knee,[[Math.cos(a)*R*.6,0,Math.sin(a)*R*.6],[Math.cos(a)*R*.80+.015,-.17,Math.sin(a)*R*.75],[Math.cos(a)*R*.58,-.35,Math.sin(a)*R*.6]],.018,.012,j===0?iron:j===1?nerve:soot);
+  }
+  lump(hip,s*.01,-.22,0,.066,.19,.067,cloth,s*.10);lump(knee,0,-.012,0,.061,.074,.064,rust,s*.12);
+  tear(hip,s*.047,-.06,.028,.075,.34,s*1.2,s*.13);
+  const boot=add(knee,lathe([[0,-.13],[.075,-.125],[.085,-.06],[.075,0],[0,.01]],14),soot,0,-.31,.02);
+  add(knee,RB(.15,.05,.27,.02),soot,0,-.45,.05);add(knee,RB(.13,.012,.25,.005),iron,0,-.475,.05);operatorBoot(knee);
+ }
  ent.scale.set(1.04,1.22,1.01);
+ // Merge only fixed meshes within individual pivots. The live articulated
+ // strands and collar geometry remain independent.
+ for(const g of [trunk,pack,rig.regulator,rig.tag,hm,face,rig.jaw,rig.aperture,...rig.strands.flatMap(q=>[q.root,q.mid,q.tip]),...eArms.flat(),...eLegs.flat()])mergeKids(g);
  if(HQ)ent.traverse(o=>{if(o.isMesh&&o.visible)o.castShadow=true});
  seed=_s13}
 function updateFakes(){if(state!=='play')return;FAKES.forEach(f=>{if(f.turned||f.scare3Watch)return;const x=f.g.position.x,z=f.g.position.z;if(Math.hypot(x-P.x,z-P.z)<3.2&&lookAtAt(x,z)<.2&&Math.random()<.02){f.turned=true;if(f.sit){f.head.rotation.set(.12,(Math.random()<.5?-1:1)*.3,.18);return}f.head.rotation.y=(Math.random()<.5?-1:1)*(.45+Math.random()*.3);f.head.rotation.x=.35}})}
-function hangReal(){EN.roarKind=null;operatorRig.mode='hang';operatorRig.stride=operatorRig.run=operatorRig.alert=operatorRig.wind=operatorRig.burst=0;operatorRig.boots.forEach(b=>b.rotation.set(0,0,0));const h=HANG[EN.hangI];EN.x=h[0];EN.z=h[1];EN.ry=h[2];EN.st='hang';EN.relT=0;ent.visible=true}
+function hangReal(){EN.roarKind=null;operatorRig.attackAt=null;operatorRig.grab=operatorRig.follow=operatorRig.coil=operatorRig.clench=0;for(const q of operatorRig.strands){q.root.rotation.set(q.rx,0,q.rz);q.mid.rotation.set(0,0,0);q.tip.rotation.set(0,0,0)}operatorRig.mode='hang';operatorRig.stride=operatorRig.run=operatorRig.alert=operatorRig.wind=operatorRig.burst=0;operatorRig.boots.forEach(b=>b.rotation.set(0,0,0));const h=HANG[EN.hangI];EN.x=h[0];EN.z=h[1];EN.ry=h[2];EN.st='hang';EN.relT=0;ent.visible=true}
 function releaseHang(t){EN.st='patrol';EN.lvMin=Math.max(2,EN.lvMin);EN.glim=Math.max(3,EN.glim);EN.relT=t;EN.wantRel=0;EN.hangNear=0;ent.position.y=0;if(AC&&eStepP){setP(eStepP,EN.x,.2,EN.z);thud(.45,eStepP)}eTimers();EN.cool=2;EN.peekT=t+18;EN.behT=t+40;const fx=Math.sin(EN.ry),fz=Math.cos(EN.ry);EN.x+=fx*.35;EN.z+=fz*.35;snapFree();patrolNext();spawnSignal25()}
 function eTimers(){const n=now();EN.epNext=n+7+Math.random()*6;EN.voiceT=n+2.5;EN.stumNext=n+4;EN.ep=0;EN.stum=0}
 function spawnEntity(x,z){EN.lvMin=Math.max(2,EN.lvMin);EN.glim=Math.max(3,EN.glim);EN.listenAfter=0;EN.watch=EN.sweep=EN.trace=null;EN.rush=EN.wind=EN.checkUntil=EN.hearNext=0;ev.behindT=now()+22+Math.random()*12;EN.x=x;EN.z=z;EN.cool=4;ent.visible=true;eTimers();snapFree();EN.relT=now();patrolNext();spawnSignal25()}
@@ -3537,7 +3538,7 @@ function updateEntity(t,dt){
   }
  }
  EN.jT-=dt;if(EN.jT<=0){const r=Math.random();EN.jT=.45+Math.random()*1.1;if(r<(EN.st==='chase'?.1:.35)){EN.jF=EN.st==='chase'?.06+Math.random()*.1:.16+Math.random()*.32;if(eDist()<9&&Math.random()<.22)eCrack()}else if(r<.62)EN.jB=.22+Math.random()*.22}
- if(EN.jF>0){EN.jF-=dt;spd*=EN.st==='chase'?.42:0}else if(EN.jB>0){EN.jB-=dt;spd*=EN.st==='chase'?1.18:1.32}
+ if(EN.jF>0){EN.jF-=dt;spd*=EN.st==='chase'?.91:.78}else if(EN.jB>0){EN.jB-=dt;spd*=EN.st==='chase'?1.06:1.14}
  if(EN.rush>0){spd=EN.rush>.98?0:d>3?4.65:Math.min(spd,3.05);EN.rush=Math.max(0,EN.rush-dt)}
  if(EN.st==='chase'||EN.st==='behind')EN.ep=0;if(EN.ep>0){EN.ep-=dt;spd=0}
  else if(!EN.watch&&!EN.sweep&&(EN.st==='patrol'||EN.st==='search')&&!caught&&t>EN.epNext){EN.ep=3+Math.random()*2.5;EN.epNext=t+14+Math.random()*14;EN.epK=Math.random();EN.voiceT=t+EN.ep+1;eSob()}
@@ -3572,11 +3573,11 @@ function updateEntity(t,dt){
  EN.neckK=lerp(EN.neckK,(EN.st==='stare'||EN.st==='behind')?1:0,Math.min(1,dt*(EN.st==='stare'?2.2:3)));
  EN.leanK=lerp(EN.leanK,EN.st==='peek'&&EN.pk?1:0,Math.min(1,dt*(EN.pk?.55:7)));
  // 가까이 있으면 끊긴 필름처럼 몇 프레임씩 건너뛰며 움직인다
- EN.stB=Math.max(0,(EN.stB||0)-dt);if(EN.stB<=0&&(d<7||EN.st==='chase')&&Math.random()<dt*.3)EN.stB=.25+Math.random()*.45;const stut=EN.st==='behind'||(EN.stB>0&&moved===0);EN.pAcc+=dt;let apply=true;if(stut){if(EN.pAcc<EN.pNext)apply=false;else{EN.pAcc=0;EN.pNext=1/(7+Math.random()*6)}}else EN.pAcc=0;
+ EN.stB=Math.max(0,(EN.stB||0)-dt);if(EN.stB<=0&&(d<7||EN.st==='chase')&&Math.random()<dt*.3)EN.stB=.25+Math.random()*.45;const stut=EN.st==='behind';EN.pAcc+=dt;let apply=true;if(stut){if(EN.pAcc<EN.pNext)apply=false;else{EN.pAcc=0;EN.pNext=1/(7+Math.random()*6)}}else EN.pAcc=0;
  const toP=Math.atan2(Math.sin(Math.atan2(dx,dz)-EN.ry),Math.cos(Math.atan2(dx,dz)-EN.ry));
  let stK=0;if(EN.st==='stare'&&EN.stOff){EN.stT=(EN.stT||0)+dt;stK=EN.stT<.18?1:Math.max(0,1-(EN.stT-.18)/.7);stK=Math.ceil(stK*5)/5;if(!EN.stCr&&EN.stT>.18){EN.stCr=1;if(eDist()<16)eCrack()}if(stK<=0&&EN.stCr===1){EN.stCr=2;if(eDist()<12)eThroat()}}
  EN.reachK=lerp(EN.reachK||0,(caught||(EN.st==='chase'&&d<3.4&&lo))?1:0,Math.min(1,dt*5));const bf=EN.st==='chase'?.75:EN.st==='search'?.45:EN.st==='behind'?.55:.3,heave=(still||ep)?Math.sin(t*Math.PI*2*bf)*.011:0;EN.bfq=bf;
- operatorMotion(t,dt,moved,still,chG);
+ operatorMotion(t,dt,moved,still,chG,d,toP,lo);
  const gait=operatorRig,sw=-Math.cos(EN.ph)*gait.stride,impact=gait.snap;
  EN.fixation=lerp(EN.fixation||0,EN.watch&&EN.st==='patrol'?1:0,1-Math.exp(-dt*6));
  const watchAngle=EN.watch?Math.atan2(EN.watch.x-EN.x,EN.watch.z-EN.z)-EN.ry:0;
@@ -3588,34 +3589,41 @@ function updateEntity(t,dt){
  if(apply)EN.bones.forEach((b,i)=>{EN.bPrev[i*3]=b.rotation.x;EN.bPrev[i*3+1]=b.rotation.y;EN.bPrev[i*3+2]=b.rotation.z});
  if(apply){
 
-  eArms.forEach(([s,e],i)=>{const sd=i?1:-1,dr=Math.sin(t*1.1+i*1.7)*.05;
-   if(ep||still){s.rotation.x=.08+dr+sob*.05;s.rotation.z=sd*.13;e.rotation.x=-.08}
-   else if(EN.st==='chase'){s.rotation.x=(i?sw:-sw)*(i?.16:.34)+.28+dr;s.rotation.z=sd*(i?.20:.11);e.rotation.x=-(i?.14:.31)-Math.max(0,(i?-sw:sw))*.20}
-   else{s.rotation.x=(i?sw:-sw)*(i?.055:.14)+.12+dr-stumP*.5;s.rotation.z=sd*(i?.19:.12);e.rotation.x=i?-.025:-.13}
-   if(EN.reachK>.01){s.rotation.x=lerp(s.rotation.x,-1.15-(i?.12:0)+dr,EN.reachK);s.rotation.z=lerp(s.rotation.z,sd*.06,EN.reachK);e.rotation.x=lerp(e.rotation.x,-.3,EN.reachK)}s.position.y=1.54+heave*(i?1:.8)+sd*.023*sw+(i?.075:-.055)+gait.cry.chest*(i?.032:.017);
-   const lag=Math.sin(EN.ph-(i?.52:.28))*gait.stride*(1-EN.reachK);
-   e.rotation.x-=Math.max(0,lag*sd)*(.13+.11*gait.run);
-   e.rotation.z=sd*(.035*gait.stride+.08*gait.load);
-   s.position.y-=gait.load*(i?.038:.009);
- s.rotation.y=sd*(.066*sw-.14*impact)+gait.bank*.7;if(i)s.rotation.x-=.22*impact;
-   // Plant and compress the arms before a rush; existing reach and speed are unchanged.
-   s.rotation.x-=gait.wind*(i?.24:.12)+gait.burst*(i?.12:.035);
-   e.rotation.x-=gait.wind*(i?.26:.11);s.rotation.z+=sd*.11*gait.wind*(1-EN.reachK);
-   // Lift and wrench the shoulders out while the lungs open, then throw
-   // the damaged arm forward as the first angry step is taken.
-   s.rotation.z+=sd*(i?.27:.19)*gait.cry.flare*(1-EN.reachK);
-   s.rotation.x+=gait.cry.recoil*(i?.24:.16)-gait.cry.lean*(i?.37:.20);
-   e.rotation.x-=gait.cry.flare*(i?.15:.25);
-   s.scale.y=(s.userData.bs||1);if(EN.strI===i)s.rotation.z+=sd*.38*EN.strK;if(EN.bendI===i&&EN.bendK>0)e.rotation.x=lerp(e.rotation.x,.85,EN.bendK)});
+  eArms.forEach(([s,e],i)=>{const sd=i?1:-1,dr=Math.sin(t*.83+i*1.7)*.032;
+   const strike=i?gait.grab:gait.follow;
+   const lag=Math.sin(EN.ph-(i?.48:.22))*gait.stride;
+   // Limbs do not swing like matched human arms: the heavy right arm trails
+   // low, the bent left arm protects the broken chest.
+   if(ep||still){s.rotation.x=(i?.16:-.19)+dr+sob*.05;s.rotation.z=sd*(i?.25:.24);e.rotation.x=i?-.16:-.82}
+   else if(chG){s.rotation.x=(i?sw:-sw)*(i?.18:.38)+(i?.38:-.23)+dr;s.rotation.z=sd*(i?.30:.21);e.rotation.x=(i?-.31:-.84)-Math.max(0,lag*sd)*.26}
+   else{s.rotation.x=(i?sw:-sw)*(i?.085:.24)+(i?.19:-.16)+dr-stumP*.30;s.rotation.z=sd*(i?.26:.16);e.rotation.x=i?-.16:-.68}
+   s.position.y=(i?1.66:1.47)+heave+sd*.024*sw-gait.load*(i?.038:.019)+gait.cry.chest*(i?.038:.021);
+   s.rotation.y=sd*(.06*sw-.10*impact)+gait.bank*.71;
+   e.rotation.z=sd*(.09+.055*gait.stride+.07*gait.load);
+   s.rotation.x+=gait.coil*(i?.56:.12)-gait.wind*(i?.16:.10)-gait.burst*(i?.20:.05);
+   e.rotation.x-=gait.coil*(i?.65:.2)+gait.wind*(i?.21:.09);
+   s.rotation.z+=sd*(i?.31:.24)*gait.cry.flare;
+   s.rotation.x+=gait.cry.recoil*(i?.24:.14)-gait.cry.lean*(i?.32:.17);
+   e.rotation.x-=gait.cry.flare*(i?.14:.24);
+   if(strike>.001){
+    // A curved swipe instead of both arms straight ahead. Aim the primary
+    // hand into the runner's path, offhand only follows when very close.
+    s.rotation.x=lerp(s.rotation.x,i?-1.36:-.92,strike);
+    s.rotation.y=lerp(s.rotation.y,gait.aim*.86+(i?-.29:.17),strike);
+    s.rotation.z=lerp(s.rotation.z,sd*(i?.075:.19),strike);
+    e.rotation.x=lerp(e.rotation.x,i?-.21:-.58,strike);e.rotation.z=lerp(e.rotation.z,-sd*.13,strike)
+   }
+   s.scale.y=s.userData.bs||1
+  });
   EN.fcT=(EN.fcT||0)-dt;if(EN.fcT<=0){EN.fcT=1+Math.random()*3;EN.fcI=(Math.random()*eFing.length)|0;EN.fcK=1}EN.fcK=Math.max(0,(EN.fcK||0)-dt*3);
-  eFing.forEach(([f,b,tp,tb],k)=>{const n=Math.max(0,Math.sin(t*(6+k*1.7)+k*2.3)*Math.sin(t*1.3+k*.7)),tw=(still||ep)?n*.35:n*.1,sp=(k===EN.fcI?EN.fcK:0)*.9,gr=EN.reachK*Math.max(0,Math.sin(t*8+k*.9));f.rotation.x=b*(1-EN.reachK*.75)+tw+sp+gr*.45;tp.rotation.x=tb*(1-EN.reachK*.6)+tw*.8+sp*.8+gr*.6});
+  eFing.forEach(([f,b,tp,tb],k)=>{const n=Math.max(0,Math.sin(t*(6+k*1.7)+k*2.3)*Math.sin(t*1.3+k*.7)),tw=(still||ep)?n*.35:n*.1,sp=(k===EN.fcI?EN.fcK:0)*.9,gr=gait.follow*gait.clench;f.rotation.x=b*(1-gait.follow*.75)+tw*.4+sp*.3+gr*.60;tp.rotation.x=tb*(1-gait.follow*.6)+tw*.4+sp*.3+gr*.8});
   let pkS=0;if(EN.leanK>.01&&EN.pkDoor){pkS=Math.sign((EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry))||1}
-  eHead.position.set(-.027,1.61+.025*EN.neckK-EN.duckK*.05+.067*gait.cry.chest,.213+EN.duckK*.05-.035*gait.cry.recoil);eHead.rotation.y=EN.head*.83-gait.bank;eHead.rotation.z=gait.load*.067+gait.bank*.45+(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-EN.fixation*.29-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=(EN.st==='chase'?.07:lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21-EN.fixation*.32-.16*gait.wind+.09*gait.burst-.70*gait.cry.recoil-.34*gait.cry.mouth+.21*gait.cry.lean;
+  eHead.position.set(-.085-.038*gait.grab,1.60+.025*EN.neckK-EN.duckK*.05+.067*gait.cry.chest,.235+.09*gait.grab+EN.duckK*.05-.035*gait.cry.recoil);eHead.rotation.y=EN.head*.83-gait.bank+gait.aim*.22;eHead.rotation.z=gait.load*.067+gait.bank*.45+(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-EN.fixation*.29-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=(EN.st==='chase'?.07:lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21-EN.fixation*.32-.16*gait.wind+.09*gait.burst-.70*gait.cry.recoil-.34*gait.cry.mouth+.21*gait.cry.lean;
   const px=Math.cos(EN.ry),pz=-Math.sin(EN.ry),wob=-Math.sin(EN.ph)*gait.stride*(.043-.021*gait.run);
   ent.position.set(EN.x+px*wob,operatorBaseY(EN.x,EN.z)+(.022-.091*Math.cos(EN.ph)**2)*gait.stride-stumP*.06-eK*.04+sob*.012,EN.z+pz*wob);
   let roll=0;if(EN.leanK>.01&&EN.pkDoor){const lx=(EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry);roll=-Math.sign(lx)*.5*EN.leanK}
-  ent.rotation.y=EN.ry+EN.head*.13+.068*sw;ent.rotation.z=(.038+.042*Math.sin(EN.ph)*gait.stride+.035*gait.cry.flare)*(1-EN.leanK)+roll;
-  {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.04:.16)+gait.run*.13+impact*.09+gait.wind*.035+gait.burst*.048+stumP*.2+eK*(.38+sob*.03)+ .07+EN.duckK*.26-.13*gait.cry.recoil+.105*gait.cry.lean;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
+  ent.rotation.y=EN.ry+EN.head*.09+.072*sw-.09*gait.grab;ent.rotation.z=(.085+.052*Math.sin(EN.ph)*gait.stride+.035*gait.cry.flare-.075*gait.grab)*(1-EN.leanK)+roll;
+  {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.04:.16)+gait.run*.13+impact*.09+gait.wind*.035+gait.burst*.048+stumP*.2+eK*(.38+sob*.03)+ .07+EN.duckK*.26-.13*gait.cry.recoil+.105*gait.cry.lean+.11*gait.grab;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
   if(!stut&&!caught){const bk=1-Math.exp(-adt*(chG?16:11));EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev;r.x=o[i*3]+(r.x-o[i*3])*bk;r.y=o[i*3+1]+(r.y-o[i*3+1])*bk;r.z=o[i*3+2]+(r.z-o[i*3+2])*bk})}
   operatorFeet();operatorClawClear28();operatorCables()}
  if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);eStepSound(EN.stepPh);

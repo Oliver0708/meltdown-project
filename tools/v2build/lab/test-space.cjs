@@ -234,6 +234,44 @@ assert.equal(areas.size,7);
 const spot=WING.hides.find(h=>h.desk);
 P.x=spot.x;P.z=spot.z+1.4;EN.x=P.x;EN.z=P.z+1;EN.st='chase';
 enterHide(spot);assert(hidden===spot&&hideSeen);hideTick41(.3);leaveHide(true);assert(!HIDE41&&!hidden&&!LOCKER37.inside);EN.st='off';
+// Both real crawl passages, both entry directions. Test the proper updateEntity
+// path (not a separate cinematic demo), root safety, one hit, dust, search.
+for(let j=0;j<LOW43.length;j++)for(const dir of [1,-1]){
+ const q=LOW43[j],x=(q.a+q.b)/2,edge=dir>0?q.n:q.s;
+ const player={x,z:edge+dir*.68,crouch:true,hidden:null};
+ let en=null,plan=null;
+ for(const dist of [3.3,2.8,2.3,1.8,1.4])for(const side of [0,.4,-.4]){
+  const a={x:x+side,z:edge-dir*dist,ry:dir>0?0:Math.PI,st:'chase',lv:2,lvMin:2,cool:0,keyGrace:0};
+  const b=crawlPlan43(player,a,los(a.x,a.z,player.x,player.z),free,clearSeg,crossesLocker);
+  if(b&&!en){en=a;plan=b}
+ }
+ assert(plan,'real entry accessible '+j+':'+dir);
+ assert.equal(crawlPlan43({...player,crouch:false},en,true,free,clearSeg,crossesLocker),null);
+ assert.equal(crawlPlan43(player,en,false,free,clearSeg,crossesLocker),null);
+ assert.equal(crawlPlan43(player,{...en,st:'patrol'},true,free,clearSeg,crossesLocker),null);
+ P.x=player.x;P.z=player.z;crouch=true;crouchK=1;eyeH=EYE-.62;cam.position.set(P.x,eyeH,P.z);yaw=dir>0?0:Math.PI;pitch=0;
+ regSet(j===0?'e5':'b2',true);RG.load=0;operatorRig.feet31=null;
+ Object.assign(EN,en,{path:[],lost:0,ep:0,stum:0,voiceT:99999,stumNext:99999,repath:0,alarmT:0});ent.visible=true;ent.position.set(EN.x,0,EN.z);
+ CRAWL43.after=-Infinity;CRAWL43.used=null;crawlClear43(true);const base=CRAWL43.serial;let didHit=false;let maxDust=0,leanMax=-Infinity,leanMin=Infinity;
+ for(let frame=0;frame<150;frame++){
+  msAdvance(1000/60);const a=[EN.x,EN.z];updateEntity(now(),1/60);crawlDustTick43(1/60);
+  assert(!caught&&!lowAt(EN.x,EN.z),'root must remain outside low passage');
+  if(CRAWL43.event?.phase==='hit'){
+   didHit=true;assert(Math.hypot(EN.x-plan.x,EN.z-plan.z)<.09);assert.equal(CRAWL43.serial,base+1);
+   maxDust=Math.max(maxDust,CRAWL43.dust.filter(p=>p.o.visible).length);
+   leanMax=Math.max(leanMax,ent.rotation.x);leanMin=Math.min(leanMin,ent.rotation.x);
+   ent.updateMatrixWorld(true);const head=eHead.getWorldPosition(new T.Vector3());assert(dir*(head.z-plan.bar)<.19,'head should not penetrate the beam deeply')
+  }
+  assert(Math.hypot(EN.x-a[0],EN.z-a[1])<.11,'no teleport or clipping');
+  if(didHit&&!CRAWL43.event)break
+ }
+ assert(didHit&&maxDust>3&&!CRAWL43.event&&EN.st==='search');assert(leanMax-leanMin>.19,'impact and recoil use the real actor rig');
+ assert.equal(CRAWL43.serial,base+1);assert(CRAWL43.dust.length<16);
+ // Repeated entry to same passage cannot repeatedly trigger a slam.
+ EN.st='chase';crawlTry43(now(),true);assert(!CRAWL43.event);
+ console.log('PASS real low entrance charge, impact, dust and recovery',j,dir,maxDust)
+}
+crawlClear43(true);EN.st='off';crouch=false;crouchK=0;P.x=82.5;P.z=71;RG.load=0;
 const exitButton=$('labx'),messages=[];
 exitButton.blur=()=>{};window.parent={postMessage:m=>messages.push(m.md)};
 window.confirm=msg=>{assert(msg.includes('체크포인트'));msAdvance(6000);return false};

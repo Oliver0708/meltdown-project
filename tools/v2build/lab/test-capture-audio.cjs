@@ -53,7 +53,7 @@ for(let i=0;i<3;i++){
 assert.equal(events.filter(e=>e[0]==='start').length,3);
 assert.equal(events.filter(e=>e[0]==='stop').length,3);
 assert.equal(events.filter(e=>e[0]==='brFade').length,3);
-assert(src.includes('CAPTURE.connect(cp)')&&src.includes('if(caught)return;\n CT.take='));
+assert(src.includes('CAPTURE.connect(cp)')&&src.includes('if(caught)return;\n crawlClear43(true);CT.take='));
 assert(!cut('function ctStart()','function ctReset()').includes('beat('));
 assert(src.includes("if(!caught&&!ended&&RG.cur!=='top'&&(near>0"));assert(src.includes('dreadMute3(.07);ctStart()'));
 assert(src.includes('},2900)')&&src.includes('CT.pose=null;operatorRig.feet31=null;'))

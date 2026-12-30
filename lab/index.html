@@ -3906,17 +3906,144 @@ function acousticPoint39(x,z,clear){
  const xx=Math.round(x/S)*S,zz=Math.round(z/S)*S;
  return free(xx,zz)?[xx,zz]:[x,z]
 }
+// The operator can physically crash into either end of a low pipe corridor
+// or the collapsed duct. The root never crosses the established nav boundary.
+const CRAWL43={event:null,after:-Infinity,used:null,dust:[],impact:null,serial:0};
+function crawlPlan43(p,e,clear,atFree,seg,blocked){
+ if(!p.crouch||p.hidden||e.st!=='chase'||e.lv<2||e.cool>0||e.keyGrace>0||!clear)return null;
+ const d=Math.hypot(p.x-e.x,p.z-e.z);
+ if(d<1.1||d>6.3)return null;
+ for(let i=0;i<LOW43.length;i++){
+  const q=LOW43[i];
+  if(!(p.x>q.a&&p.x<q.b&&p.z>q.n&&p.z<q.s))continue;
+  const dir=e.z<q.n?1:e.z>q.s?-1:0;if(!dir)continue;
+  const edge=dir>0?q.n:q.s,bar=dir>0?q.barN:q.barS;
+  if(Math.abs(p.z-edge)>1.65)continue;
+  // The real first obstruction, not a random point beside the player.
+  const stop=dir>0?Math.min(edge-.43,bar-.72):Math.max(edge+.43,bar+.72);
+  const x=clamp(p.x,q.a+.56,q.b-.56);
+  if(!atFree(e.x,e.z)||!atFree(x,stop)||!seg(e.x,e.z,x,stop)||blocked(e.x,e.z,x,stop))continue;
+  if(dir*(stop-e.z)<-.18)continue;
+  return {key:i+':'+dir,dir,edge,x,z:stop,bar,y:q.y,phase:'charge',age:0,at:0,near:Math.hypot(e.x-x,e.z-stop)}
+ }
+ return null
+}
+function crawlClear43(clearDust=false){
+ CRAWL43.event=null;
+ if(clearDust){CRAWL43.impact=null;for(const p of CRAWL43.dust){p.age=99;p.o.visible=false}}
+}
+function crawlTry43(t,lo){
+ if(!lowAt(P.x,P.z))CRAWL43.used=null;
+ if(CRAWL43.event||t<CRAWL43.after||RG.load||auto||caught||ended)return;
+ const q=crawlPlan43({x:P.x,z:P.z,crouch,hidden},EN,lo,free,clearSeg,crossesLocker);
+ if(!q||q.key===CRAWL43.used)return;
+ CRAWL43.used=q.key;CRAWL43.after=t+12;CRAWL43.event=q;q.at=t;EN.path=[];EN.rush=EN.wind=0;EN.ep=0;EN.lost=0;EN.noWay=0
+}
+function crawlDustSpawn43(q){
+ const n=touch?9:15;
+ // A reusable bounded pool; all particles live at the actual struck structure.
+ for(let i=0;i<n;i++){
+  let p=CRAWL43.dust[i];if(!p){
+   const o=new T.Sprite(new T.SpriteMaterial({map:ePuffTex,color:0x9b9787,transparent:true,opacity:0,depthWrite:false}));
+   o.userData.noCol=o.userData.ns=1;o.visible=false;scene.add(o);p={o,vel:new T.Vector3(),age:99};CRAWL43.dust.push(p)
+  }
+  const beam=i%3!==0,side=(Math.random()-.5),x=q.x+side*(beam?1.05:1.6);
+  p.o.position.set(x,beam?q.y+.08+Math.random()*.22:Math.min(H-.15,q.y+.8+Math.random()*.48),q.bar+(Math.random()-.5)*.21);
+  p.age=0;p.life=.72+Math.random()*.85;p.size=.07+Math.random()*.15;p.vel.set(side*.3,-.28-Math.random()*.6,(Math.random()-.5)*.34);
+  p.o.scale.set(p.size,p.size,1);p.o.material.opacity=0;p.o.visible=true
+ }
+}
+function crawlDustTick43(dt){
+ for(const p of CRAWL43.dust){if(p.age>=p.life){p.o.visible=false;continue}
+  p.age+=dt;p.vel.y-=dt*.34;p.o.position.addScaledVector(p.vel,dt);
+  const k=clamp(p.age/p.life,0,1),size=p.size*(1+1.65*k);
+  p.o.scale.set(size,size,1);
+  const away=cam.position.distanceTo(p.o.position)>.32;
+  p.o.visible=away&&k<1&&p.o.position.y>floorAt(p.o.position.x,p.o.position.z)+.12;
+  p.o.material.opacity=.30*Math.min(1,k*11)*(1-k)**1.5*(.48+.52*torchLv)
+ }
+}
+function crawlImpactSound43(q){
+ if(!AC||!FOLEY)return;
+ const p=panner(q.x,q.y,q.bar,3.8,.85,FOLEY),t=AC.currentTime;
+ // Reuse the approved actual metal-and-boot recordings. The latter part
+ // of the recorded locker exit contains a separate metal closing impact.
+ const hit=REC27.buffers.lockerOut;
+ if(hit&&hit.duration>1.38){
+  const src=AC.createBufferSource(),g=AC.createGain();src.buffer=hit;src.playbackRate.value=.83;
+  g.gain.value=.86;src.connect(g);g.connect(p);src.start(t+.006,1.08,Math.min(.55,hit.duration-1.08));src.onended=()=>{g.disconnect();src.disconnect()}
+ }
+ actorPlay27('brace',6,p,.78,.76);
+ thud(.39,p);sealNoise(t+.13,.32,290,.76,.12,p,.014);
+ // A faint short metal resonance carries after the initial physical strike.
+ const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=q.y>1.5?475:345;b.Q.value=3.2;const a=noiseSrc(t+.026,.38);a.connect(b);env(b,t+.026,.012,.095,.32,p);
+ setTimeout(()=>{try{p.disconnect()}catch(e){}},2400)
+}
+function crawlHit43(q,t){
+ if(q.phase!=='charge')return;
+ q.phase='hit';q.age=0;CRAWL43.serial++;CRAWL43.impact={t,x:q.x,z:q.bar};
+ crawlDustSpawn43(q);crawlImpactSound43(q);
+ caption16('금속 구조물이 크게 울린다',q.x,q.bar,4);haptic([65,25,85]);
+}
+function crawlDrive43(t,dt){
+ const q=CRAWL43.event;if(!q)return 0;
+ if(RG.load||auto||caught||ended||EN.st!=='chase'){crawlClear43(true);return 0}
+ // If the player turns back into the open approach, resume ordinary pursuit.
+ const d=eDist();if(q.dir*(P.z-q.edge)<-.05&&!lowAt(P.x,P.z)){
+  crawlClear43();EN.repath=0;if(d<.95&&los(EN.x,EN.z,P.x,P.z))catchPlayer(t);return 0
+ }
+ EN.path=[];EN.last=[q.x,q.z];EN.ry=hideAngle41(EN.ry,q.dir>0?0:Math.PI,1-Math.exp(-dt*13));
+ if(q.phase==='hit'){
+  q.age+=dt;
+  if(q.age>=1.05){crawlClear43();EN.lost=0;operatorSearch(t,q.x,q.z);EN.sweep.feint=false;EN.sweep.listen=.8;EN.repath=0}
+  return 0
+ }
+ const dX=q.x-EN.x,dZ=q.z-EN.z,L=Math.hypot(dX,dZ);
+ q.near=L;
+ if(L<.065){crawlHit43(q,t);return 0}
+ if(t-q.at>1.75){crawlClear43();EN.repath=0;return 0}
+ const v=Math.min(L,dt*4.65),x=EN.x+dX/L*v,z=EN.z+dZ/L*v;
+ if(!free(x,z)||lowAt(x,z)||!clearSeg(EN.x,EN.z,x,z)||crossesLocker(EN.x,EN.z,x,z)){
+  crawlClear43();EN.repath=0;return 0
+ }
+ EN.x=x;EN.z=z;q.near=L-v;if(q.near<.065)crawlHit43(q,t);
+ return v
+}
+function crawlPose43(){
+ const q=CRAWL43.event;if(!q)return;
+ const hit=q.phase==='hit',a=hit?q.age:0,k=hit?1-hideEase41(.35,1.05,a):hideEase41(.95,.12,q.near);
+ const strike=hit?1-hideEase41(.015,.16,a):0,reb=hit?hideEase41(.035,.15,a)*(1-hideEase41(.25,.60,a)):0;
+ ent.rotation.y=hideAngle41(ent.rotation.y,q.dir>0?0:Math.PI,k*.95);
+ // Torso carries the momentum, then jolts backwards. Keep the planted
+ // feet at the stop point, and fold the forearms instead of reaching through.
+ const stopLean=clamp((Math.abs(q.bar-q.z)-.14-.20)/1.57,.19,.34);
+ ent.rotation.x=lerp(ent.rotation.x,.18+(stopLean-.18)*strike-.29*reb,k);ent.rotation.z=lerp(ent.rotation.z,-.045+.12*reb,k);
+ eHead.rotation.x=lerp(eHead.rotation.x,.14+.13*strike-.24*reb,k);
+ for(let i=0;i<eArms.length;i++){
+  const [s,e]=eArms[i],side=i?1:-1;
+  s.rotation.x=lerp(s.rotation.x,(i?-.83:-.52)-.21*strike+.33*reb,k);
+  s.rotation.y=lerp(s.rotation.y,side*.15,k);s.rotation.z=lerp(s.rotation.z,side*(.32+.10*reb),k);
+  e.rotation.x=lerp(e.rotation.x,(i?-.95:-.73)-.15*reb,k);e.rotation.z=lerp(e.rotation.z,side*.10,k)
+ }
+ operatorRig.jaw.rotation.x=lerp(operatorRig.jaw.rotation.x,-.19-.36*reb,k);
+}
+function crawlCamera43(t){
+ const q=CRAWL43.impact;if(!q)return;
+ const a=t-q.t;if(a>.58){CRAWL43.impact=null;return}
+ const k=Math.exp(-a*7)*clamp(1-Math.hypot(P.x-q.x,P.z-q.z)/8,0,1)*ux16.shake/100;
+ cam.position.y+=Math.sin(a*51)*.024*k;cam.rotation.z+=Math.sin(a*43)*.011*k;cam.rotation.x+=Math.sin(a*39)*.009*k
+}
 function updateEntity(t,dt){
  if(EN.st!=='search')EN.sweep=null;
  if(EN.st!=='patrol'||RG.load||auto||caught||EN.cool>0)EN.watch=null;
  updateFakes();
- if(EN.st==='off'||auto){operatorAudioSilent();window.__eLens.emissiveIntensity=0;if(!EN.fxOff){EN.fxOff=1;eFxHide()}return}EN.fxOff=0;
- if(RG.load){operatorAudioSilent();eFxHide();return}
+ if(EN.st==='off'||auto){crawlClear43(true);operatorAudioSilent();window.__eLens.emissiveIntensity=0;if(!EN.fxOff){EN.fxOff=1;eFxHide()}return}EN.fxOff=0;
+ if(RG.load){crawlClear43(true);operatorAudioSilent();eFxHide();return}
  if(!NAV)buildNav();
  const dx=P.x-EN.x,dz=P.z-EN.z,d=Math.hypot(dx,dz),lk=lookAtE(),lo=d<17&&los(EN.x,EN.z,P.x,P.z)&&!crossesLocker(EN.x,EN.z,P.x,P.z);
  const nR=items.filter(i=>i.read).length,lvC=(nR>=3||(EN.relT&&t-EN.relT>150))?2:(EN.glim>=1||(EN.relT&&t-EN.relT>50))?1:0;if(EN.alarmT>0)EN.alarmT=EN.st==='chase'?Math.max(0,EN.alarmT-dt):0;
  if(EN.keyGrace>0)EN.keyGrace=EN.st==='chase'?Math.max(0,EN.keyGrace-dt):0;
- EN.lv=Math.max(EN.lvMin,lvC,EN.alarmT>0?2:0);
+ EN.lv=Math.max(EN.lvMin,lvC,EN.alarmT>0?2:0);crawlTry43(t,lo);
  // 걸려 있는 동안: 꼼짝 않고, 아주 가까이 가야 숨소리가 들린다
  if(EN.st==='hang'){hangPose(ent);ent.position.set(EN.x,.12,EN.z);ent.rotation.set(-.04,EN.ry,.03);eHead.position.y=1.64;operatorCables();window.__eLens.emissiveIntensity=0;
   if(eBreathG){setP(eBreathP,EN.x,1.8,EN.z);if(operatorAudio3.spatial)operatorParam3(operatorAudio3.spatial.frequency,4200);if(operatorAudio3.spatialGain)operatorParam3(operatorAudio3.spatialGain.gain,1);operatorParam3(eBreathG.gain,d<2.6?.05:0);operatorParam3(window.__eBL.frequency,.22)}
@@ -3950,7 +4077,7 @@ function updateEntity(t,dt){
   else if(t>EN.behT)EN.behT=t+45+Math.random()*30}
  if(EN.behDelay>0){EN.behDelay-=dt;if(EN.behDelay<=0){EN.behDelay=0;const bx=P.x+Math.sin(yaw)*2.3,bz=P.z+Math.cos(yaw)*2.3;if(EN.st==='patrol'&&!hidden&&free(bx,bz)&&los(bx,bz,P.x,P.z)&&lookAtAt(bx,bz)<.3){EN.home=[EN.x,EN.z];EN.x=bx;EN.z=bz;EN.ry=Math.atan2(P.x-bx,P.z-bz);EN.st='behind';EN.bT=3.5;EN.bSeen=0;EN.bOut=0;EN.path=[]}}}
  // 보기와 듣기
- if(!caught&&EN.cool<=0&&(EN.st==='patrol'||EN.st==='search'||EN.st==='chase')){const hf=EN.ry+EN.head,face=(Math.sin(hf)*dx+Math.cos(hf)*dz)/(d||1);
+ if(!caught&&EN.cool<=0&&(EN.st==='patrol'||EN.st==='search'||EN.st==='chase')&&!CRAWL43.event){const hf=EN.ry+EN.head,face=(Math.sin(hf)*dx+Math.cos(hf)*dz)/(d||1);
   let see=false;const hid=crouch&&d>2&&!(torchLv>.5&&lk>.7)&&lowCover(EN.x,EN.z,P.x,P.z);if(lo&&!hid){if(torchLv>.5&&d<14&&(face>.15||lk>.9))see=true;else if(d<(crouch?2.4:4.5)&&face>.2&&moving)see=true;else if(d<2)see=true}
   if(hidden){if(hideExposed41()&&see)hideSeen=true;if(!hideSeen&&torchOn&&torchLv>.5&&d<7&&face>.35&&lo)hideSeen=true;see=hideSeen&&lo}
   const lit=see&&torchLv>.48&&lk>.93&&Math.abs(pitch)<.48;
@@ -4012,7 +4139,7 @@ function updateEntity(t,dt){
  }
  if(EN.st==='search'&&t<(EN.hearHold31||0)&&!EN.alarmT)spd=0;
  if(caught||still)spd=0;
- let moved=0;if(EN.path.length&&spd>0)moved=operatorStep31(EN,t,dt,spd); else if(!EN.path.length){if(EN.st==='search'){operatorInspect(t,dt)}else if(EN.st==='patrol'&&!EN.watch){EN.wait-=dt;if(EN.wait<=0){EN.wait=.6;patrolNext()}}}
+ let moved=0;if(CRAWL43.event){moved=crawlDrive43(t,dt);if(caught)return}else if(EN.path.length&&spd>0)moved=operatorStep31(EN,t,dt,spd); else if(!EN.path.length){if(EN.st==='search'){operatorInspect(t,dt)}else if(EN.st==='patrol'&&!EN.watch){EN.wait-=dt;if(EN.wait<=0){EN.wait=.6;patrolNext()}}}
  if(still&&EN.st!=='peek'&&!(EN.st==='stare'&&EN.stOff&&EN.stCr<2)){let a=Math.atan2(dx,dz)-EN.ry;a=Math.atan2(Math.sin(a),Math.cos(a));EN.ry+=a*Math.min(1,dt*(EN.st==='behind'?9:Math.abs(a)>.9?3.5:1.2))}
  if(EN.st==='peek'&&EN.pk){let a=Math.atan2(dx,dz)-EN.ry;a=Math.atan2(Math.sin(a),Math.cos(a));EN.ry+=a*Math.min(1,dt*2)}
  if(moved>0&&EN.stum<=0&&t>EN.stumNext){EN.stum=.9;EN.stumNext=t+7+Math.random()*10;thud(.18,eStepP);if(eDist()<14&&Math.random()<.7)eCrack()}
@@ -4035,7 +4162,7 @@ function updateEntity(t,dt){
  const toP=Math.atan2(Math.sin(Math.atan2(dx,dz)-EN.ry),Math.cos(Math.atan2(dx,dz)-EN.ry));
  let stK=0;if(EN.st==='stare'&&EN.stOff){EN.stT=(EN.stT||0)+dt;stK=EN.stT<.18?1:Math.max(0,1-(EN.stT-.18)/.7);stK=Math.ceil(stK*5)/5;if(!EN.stCr&&EN.stT>.18){EN.stCr=1;if(eDist()<16)eCrack()}if(stK<=0&&EN.stCr===1){EN.stCr=2;if(eDist()<12)eThroat()}}
  EN.reachK=lerp(EN.reachK||0,(caught||(EN.st==='chase'&&d<3.4&&lo))?1:0,Math.min(1,dt*5));const bf=EN.st==='chase'?.75:EN.st==='search'?.45:EN.st==='behind'?.55:.3,heave=(still||ep)?Math.sin(t*Math.PI*2*bf)*.011:0;EN.bfq=bf;
- operatorMotion(t,dt,moved,still,chG,d,toP,lo);
+ operatorMotion(t,dt,moved,still,chG,d,toP,lo&&!CRAWL43.event);
  const gait=operatorRig,sw=-Math.cos(EN.ph)*gait.stride,impact=gait.snap;
  EN.fixation=lerp(EN.fixation||0,EN.watch&&EN.st==='patrol'?1:0,1-Math.exp(-dt*6));
  const watchAngle=EN.watch?Math.atan2(EN.watch.x-EN.x,EN.watch.z-EN.z)-EN.ry:0;
@@ -4083,7 +4210,7 @@ function updateEntity(t,dt){
   ent.rotation.y=EN.ry+EN.head*.09+.072*sw-.09*gait.grab;ent.rotation.z=(.085+.052*Math.sin(EN.ph)*gait.stride+.035*gait.cry.flare-.075*gait.grab)*(1-EN.leanK)+roll;
   {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.04:.16)+gait.drive*.115+gait.accel*.006+impact*.09+gait.wind*.035+gait.burst*.048+stumP*.2+eK*(.38+sob*.03)+ .07+EN.duckK*.26-.13*gait.cry.recoil+.105*gait.cry.lean+.11*gait.grab;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
   if(!stut&&!caught){EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev,k=1-Math.exp(-adt*(i===0?(chG?18:12):i%2?(chG?15:10):(chG?11:7)));r.x=o[i*3]+(r.x-o[i*3])*k;r.y=o[i*3+1]+(r.y-o[i*3+1])*k;r.z=o[i*3+2]+(r.z-o[i*3+2])*k})}
-  operatorFeet(t,dt,moved);operatorClawClear28();operatorCables()}
+  crawlPose43();operatorFeet(t,dt,moved);operatorClawClear28();operatorCables()}
  if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);eStepSound(EN.stepPh);
   if(hidden&&d<7){
    const side=(EN.x-P.x)*Math.cos(yaw)-(EN.z-P.z)*Math.sin(yaw);
@@ -4105,11 +4232,11 @@ function updateEntity(t,dt){
 function haptic(p){if(!touch||!navigator.vibrate)return;try{navigator.vibrate(p)}catch(e){}}
 function catchPlayer(t){
  if(caught)return;
- CT.take=hidden?2:(shift13.channel+shift13.deaths)%2;shift13.deaths++;
+ crawlClear43(true);CT.take=hidden?2:(shift13.channel+shift13.deaths)%2;shift13.deaths++;
  $('trace13').style.opacity=0;leaveHide(true);setCrouch(false);caught=true;caughtT=t;if(reading)closeRead();operatorAudioSilent();haptic([90,40,240]);shock=CT.take===0?1.2:.65;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
  dreadMute3(.07);ctStart();
  const seq=CT.seq;setTimeout(()=>{if(!caught||CT.seq!==seq)return;$('fp').textContent=`${['운영자 신호가 끊겼습니다.','카메라에는 당신이 쓰러지기 전에 출입증부터 떨어졌다.','문을 열어 본 기록은 없다. 안쪽 손잡이에만 지문이 남았다.'][CT.take]} 찾은 단서 ${clueN()}/${clueAll().length}개는 그대로 남아 있어요.`;$('fail').style.display='flex';if(!touch)$('retry').focus()},2900)}
-$('retry').onclick=()=>{$('fail').style.display='none';ctReset();RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;if(!EAST.E6.solved){EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
+$('retry').onclick=()=>{$('fail').style.display='none';ctReset();crawlClear43(true);CRAWL43.after=-Infinity;CRAWL43.used=null;RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;if(!EAST.E6.solved){EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
  relKeys();target=null;cam.position.set(P.x,camFY+EYE,P.z);
  if(ev.cp){const zone=REGOF(P.x,P.z);if(zone&&zone!==RG.cur)regSet(zone,true)}
  stamina=6;winded=false;DREAD3.windHint=false;DREAD3.heat=.46;spd=2.1;torchOn=true;const b=document.getElementById('fb');if(b)b.classList.add('on');
@@ -5670,7 +5797,7 @@ words16['물 밟는 발소리']=['Footsteps in water','水を踏む足音'];
 words16['중압감 음악']=['Dread score','緊張感のある音楽'];words16['숨이 차오른다']=['Out of breath','息が上がった'];words16['숨을 고르는 중']=['Catching breath','息を整えている'];words16['발걸음이 가까워진다']=['Footsteps are approaching','足音が近づく'];
 words16['방독면의 거친 숨소리']=['Ragged respirator breathing','防毒マスクの荒い息'];
 words16['위험이 가까워 단서를 내려놓았다.']=['Danger is close; the record was lowered.','危険が迫り、記録を置いた。'];
-words16['바닥의 울림']=['Floor vibrations','床の振動'];words16['철판의 떨림']=['Metal panel vibrating','鉄板の震え'];
+words16['금속 구조물이 크게 울린다']=['Metal structure crashes','金属構造物が激しく響く'];words16['바닥의 울림']=['Floor vibrations','床の振動'];words16['철판의 떨림']=['Metal panel vibrating','鉄板の震え'];
 words16['쇠문이 울리고 숨이 막힌다']=['Metal door rings; breath catches','鉄扉が響き、息が詰まる'];
 words16['방독면의 포효와 충격음']=['Respirator roar and impact','防毒マスクの咆哮と衝撃音'];
 words16['바닥에 떨어지는 손전등']=['Flashlight clatters to the floor','懐中電灯が床に落ちる'];
@@ -5956,7 +6083,8 @@ function floodAt(x,z){
  return null
 }
 function wadeAt(x,z){const o=floodAt(x,z);return !!o&&o.position.y-sillY(x,z)>=.12}
-function lowAt(x,z){return (x>81.25&&x<83.75&&z>59.4&&z<68.1)||(x>111.25&&x<113.75&&z>59.2&&z<60.8)}
+const LOW43=[{a:81.25,b:83.75,n:59.4,s:68.1,barN:59.8,barS:68.35,y:1.34},{a:111.25,b:113.75,n:59.2,s:60.8,barN:59.45,barS:60.65,y:1.78}];
+function lowAt(x,z){return LOW43.some(q=>x>q.a&&x<q.b&&z>q.n&&z<q.s)}
 {const sv=[seed,seed2,ms];
  // 철문 앞을 막던 상자 둘은 복도 남쪽 벽으로 옮긴다
  scene.children.forEach(o=>{if(!o.isGroup)return;const p=o.position;if(Math.abs(p.x-61.8)<.05&&Math.abs(p.z-24.8)<.05)p.set(62.9,0,28.05);else if(Math.abs(p.x-62.6)<.05&&Math.abs(p.z-25.6)<.05)p.set(61.95,0,28.1)});
@@ -6237,7 +6365,7 @@ const rgrp=k=>k==='b2'||k==='b3'?k:'m';
 function wayG(){const g=rgrp(REGOF(P.x,P.z)),L=WAY.filter(w=>rgrp(REGOF(w[1]*S,w[0]*S))===g);return L.length?L:WAY}
 function bFar(){const L=wayG();let best=L[0],bd=-1;L.forEach(w=>{const d=Math.hypot(w[1]*S-P.x,w[0]*S-P.z);if(d>bd){bd=d;best=w}});return [best[1]*S,best[0]*S]}
 // 그것을 플레이어가 있는 층의 가장 먼 자리로 옮긴다 (층이 다르면 길을 찾을 수 없으니까)
-function bEnt(){if(EN.st==='off'||EN.st==='hang')return;const w=bFar();EN.x=w[0];EN.z=w[1];snapFree();EN.path=[];EN.home=[EN.x,EN.z];EN.bOut=0;EN.behDelay=0;EN.cool=Math.max(EN.cool||0,6);EN.calm=Math.max(EN.calm||0,8);patrolNext()}
+function bEnt(){crawlClear43(true);if(EN.st==='off'||EN.st==='hang')return;const w=bFar();EN.x=w[0];EN.z=w[1];snapFree();EN.path=[];EN.home=[EN.x,EN.z];EN.bOut=0;EN.behDelay=0;EN.cool=Math.max(EN.cool||0,6);EN.calm=Math.max(EN.calm||0,8);patrolNext()}
 function bSum(ch){const w=bFar();summon(w[0],w[1],ch);if(rgrp(REGOF(EN.x,EN.z))!==rgrp(REGOF(P.x,P.z))){EN.x=w[0];EN.z=w[1];snapFree();goTo(P.x,P.z)}}
 function bWarp(x,z,yw,k,fn){if(RG.load||caught||ended)return;closeRead();RG.load=1;RG.want=k;RG.t0=now();RG.warp=[x,z,yw,fn];$('lname').textContent=RG.nm[k]||'';const el=$('load');el.style.display='flex';el.style.opacity=1;thud(.35);doorCreak(P.x,P.z,1.4)}
 // 기록 창과 수첩에 사진을 띄운다 (캔버스를 그림으로)
@@ -8124,7 +8252,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
  crouchK=lerp(crouchK,crouch?1:0,Math.min(1,dt*7));eyeH=HIDE41?HIDE41.eye:hidden?.desk ? .56 : EYE-crouchK*.62;{const fyT=floorAt(P.x,P.z);camFY=Math.abs(fyT-camFY)>1.2?fyT:camFY+(fyT-camFY)*Math.min(1,dt*14)}
  const motion16=ux16.shake/100,bobA=motion16*lerp(.029,.043,clamp((spd-2.1)/1.8,0,1))*(1-crouchK*.45),idle=motion16*Math.sin(t*1.6)*.006*(1+exert*2);let shk=0;if(EN.st!=='off'){const ed=Math.hypot(P.x-EN.x,P.z-EN.z);shk=EN.st==='chase'?clamp(1-ed/12,0,1)*.012:0}
  if(caught){capturePose36(t,dt);shk=0}
- shk*=motion16;cam.position.set(P.x+Math.cos(bob*.5)*bobA*.45+(Math.random()-.5)*shk,camFY+eyeH+Math.sin(bob)*bobA+idle+(Math.random()-.5)*shk,P.z);const hh=motion16*(.0016+exert*.003)*(state==='play'?1:.4),hx=(Math.sin(t*1.13)+Math.sin(t*2.71+1.3)*.55+Math.sin(t*5.3+.4)*.18)*hh,hy=(Math.sin(t*.91+2)+Math.sin(t*2.23)*.5+Math.sin(t*4.7+1)*.2)*hh;cam.rotation.set(pitch+Math.sin(bob)*bobA*.05+hx,yaw+hy,roll*motion16+Math.cos(bob*.5)*bobA*.1+hx*.4);if(HIDE41){cam.rotation.z+=(HIDE41.h.desk?.035:.024)*HIDE41.lean*motion16*(HIDE41.out?-1:1)}if(caught)ctCam(t,dt);
+ shk*=motion16;cam.position.set(P.x+Math.cos(bob*.5)*bobA*.45+(Math.random()-.5)*shk,camFY+eyeH+Math.sin(bob)*bobA+idle+(Math.random()-.5)*shk,P.z);const hh=motion16*(.0016+exert*.003)*(state==='play'?1:.4),hx=(Math.sin(t*1.13)+Math.sin(t*2.71+1.3)*.55+Math.sin(t*5.3+.4)*.18)*hh,hy=(Math.sin(t*.91+2)+Math.sin(t*2.23)*.5+Math.sin(t*4.7+1)*.2)*hh;cam.rotation.set(pitch+Math.sin(bob)*bobA*.05+hx,yaw+hy,roll*motion16+Math.cos(bob*.5)*bobA*.1+hx*.4);if(HIDE41){cam.rotation.z+=(HIDE41.h.desk?.035:.024)*HIDE41.lean*motion16*(HIDE41.out?-1:1)}if(caught)ctCam(t,dt);else crawlCamera43(t);crawlDustTick43(dt);
  if(AC){const L=AC.listener,fx2=-Math.sin(yaw),fz2=-Math.cos(yaw);if(L.positionX){L.positionX.value=P.x;L.positionY.value=camFY+eyeH;L.positionZ.value=P.z;L.forwardX.value=fx2;L.forwardY.value=0;L.forwardZ.value=fz2;L.upX.value=0;L.upY.value=1;L.upZ.value=0}else{L.setPosition(P.x,camFY+EYE,P.z);L.setOrientation(fx2,0,fz2,0,1,0)}}
  readThreatTick40(t);
  if(state==='play'&&!caught&&(!reading||enemyRunsWhileReading40()))updateEntity(t,dt);else operatorAudioSilent();dreadTick3(t,dt);if(ent.visible)eTwUpd();
@@ -8150,7 +8278,7 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
  air14.update(t,dt);
  torch.intensity=43*torchLv*nearK;torchFill.intensity=(RG.cur==='top'?1.95:1.10)*torchLv*(.25+.75*nearK);
  // 정지 중에도 움직이는 적과 문은 실시간 그림자를 유지한다.
- const activeShadow=!!HIDE41||moving||caught||auto||Math.abs(yaw-pyaw)+Math.abs(pitch-ppit)>.0002||
+ const activeShadow=!!HIDE41||!!CRAWL43.event||!!CRAWL43.impact||moving||caught||auto||Math.abs(yaw-pyaw)+Math.abs(pitch-ppit)>.0002||
   (ent.visible&&EN.st!=='off'&&eDist()<torch.distance)||LOCK.open>0&&LOCK.open<1;
  const follow=1-Math.exp(-dt*7);const dy=Math.atan2(Math.sin(yaw-pyaw),Math.cos(yaw-pyaw));pyaw=yaw;swX=lerp(swX,clamp(dy/Math.max(dt,.001)*.035,-.18,.18),follow);swY=lerp(swY,clamp((pitch-ppit)/Math.max(dt,.001)*.03,-.12,.12),follow);ppit=pitch;
  const sway=runNow?.22:.085;

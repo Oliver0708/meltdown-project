@@ -213,6 +213,29 @@ assert(BX.done);
 eastTick(now(),.02);assert(OB.includes(EAST.d7OB));
 for(let i=0;i<55;i++)eastTick(now(),.02);
 assert(!OB.includes(EAST.d7OB));
+// Finale uses the live new rig and actual raised core platform, independent
+// of the attack/hanging/slumping frame present before the console.
+{
+ const oldEnd=ended,oldAuto=auto;ended=true;auto=true;regSet('e7',true);
+ let maxGap=0,minKnee=Infinity,minClaw=Infinity,initial=null,final=null;
+ for(const heading of [0,Math.PI*.55,Math.PI,-Math.PI*.62]){
+  eLegs[0][0].rotation.set(-1.2,.4,.7);eLegs[1][1].rotation.set(1.4,0,.4);
+  ent.rotation.set(-.6,heading,.4);eArms[1][0].rotation.set(-1.4,.5,.5);eHead.rotation.set(-1,1,.8);
+  const t=now()+1;endPoseStart50(78.2,109.6,heading,t);
+  assert(ent.visible&&EN.st==='off'&&Math.abs(ent.rotation.x-.055)<.01);
+  const check=()=>{ent.updateMatrixWorld(true);for(let i=0;i<2;i++){
+   const b=operatorRig.boots[i],pt=b.localToWorld(new T.Vector3(0,-.131,.05)),f=ev.endPose50.feet[i],g=floorAt(pt.x,pt.z);
+   maxGap=Math.max(maxGap,Math.abs(pt.y-g));assert(Math.abs(pt.y-g)<.13,[heading,i,pt.y,g]);
+   const knee=eLegs[i][1].getWorldPosition(new T.Vector3());minKnee=Math.min(minKnee,knee.y-g);assert(knee.y>g+.04);
+   assert(Math.hypot(pt.x-f.x,pt.z-f.z)<.16)
+  }for(const c of operatorRig.claws){const point=c.o.localToWorld(new T.Vector3(0,c.j===2?-.115:-.105,0));minClaw=Math.min(minClaw,point.y-floorAt(point.x,point.z));assert(point.y-floorAt(point.x,point.z)>-.02)}};
+  check();initial=ent.position.y;ev.slumpT=t+.3;
+  for(let i=1;i<=24;i++){endPoseTick50(t+.3+i*.08);check()}
+  final=ent.position.y;assert(initial-final>.35&&ent.rotation.x>.34&&eHead.rotation.x>.55);
+ }
+ console.log('PASS four ending headings, planted boots and controlled forward collapse',maxGap.toFixed(3),minKnee.toFixed(3),minClaw.toFixed(3));
+ delete ev.endPose50;ev.slumpT=0;ended=oldEnd;auto=oldAuto;ent.visible=false;EN.st='off'
+}
 // 실제 문 앞에서만 들어가고 나오며 같은 좌표와 자세로 돌아간다.
 const areas=new Set();
 EN.st='off';torchOn=false;RG.load=0;

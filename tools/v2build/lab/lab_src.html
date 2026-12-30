@@ -7381,7 +7381,7 @@ function eastTick(t,dt){const E5=EAST.E5,E6=EAST.E6;
  if(near)EAST.rings.forEach((r,i)=>{const u=Math.max(0,age-i*.54);r.rotation.z=(i===1?-1:1)*(u-(1-Math.exp(-u*2))*.5)*(.15+i*.07)})}
  if(P.z>86.5&&P.x>68.75&&P.x<101.25&&!ev.e7){ev.e7=1;ev.cp=[82.5,88.5];eastMsg('노심실 콘솔로')}
  if(platY(P.x,P.z)>.12&&!ev.m7&&!ended){ev.m7=1;setTimeout(()=>{if(!ended&&!caught)summon(71.5,89,true)},700);thud(.7)}
- if(ev.slumpT){const k=clamp((t-ev.slumpT)/1.8,0,1),e=k*k*(3-2*k);ent.rotation.x=-e*.5;ent.position.y=platY(ent.position.x,ent.position.z)-e*.55}}
+ if(ended&&ev.endPose50)endPoseTick50(t)}
 
 // ───────── 상호작용
 // ---------- 3.0 exploration: optional field observations ----------
@@ -7537,9 +7537,51 @@ function relock(){if(touch||state!=='play'||caught||ended||document.pointerLockE
 let auto=false,blackT=-1,redT=-1;
 async function type(el,txt,cls,sp){txt=tr16(txt);const d=document.createElement('div');if(cls)d.className=cls;el.appendChild(d);for(const ch of txt){d.textContent+=ch;if(ch!==' '&&Math.random()<.4)blip(cls?90:150);await wait(sp||28)}el.scrollTop=el.scrollHeight}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// The finale is its own rig state: none of the last chase, stumble,
+ // hanging or capture pose may survive into the theatrical tableau.
+function endPoseStart50(x,z,ry,t){
+ const fx=Math.sin(ry),fz=Math.cos(ry),sx=Math.cos(ry),sz=-Math.sin(ry);
+ ev.slumpT=0;ev.endPose50={x,z,ry,t,feet:[-.16,.16].map((v,i)=>{
+  const a=i?-.12:.14;return {x:x+sx*v+fx*a,z:z+sz*v+fz*a,yaw:ry+(i?.10:-.09),lift:0}
+ })};
+ EN.x=x;EN.z=z;EN.ry=ry;EN.path=[];EN.st='off';EN.reachK=0;EN.roarKind=null;
+ crawlClear43(true);baitReset46(true);mouthReset48(true);operatorAudioSilent();eFxHide();
+ Object.assign(operatorRig,{feet31:null,attackAt:null,stride:0,run:0,alert:0,wind:0,burst:0,grab:0,follow:0,coil:0,clench:0,bank:0,load:0,mode:'ending',pelvisDrop:0});
+ ent.visible=true;endPoseTick50(t)
+}
+function endPoseTick50(t){
+ const v=ev.endPose50;if(!v)return;
+ const k=ev.slumpT?hideEase41(0,1.8,t-ev.slumpT):0;
+ const a=t-v.t,breath=Math.sin(a*1.35)*.008*(1-k);
+ // Standing and looking at the console. In the two branches that already
+ // call for a loss of strength, the shoulders bow forward and the knees
+ // buckle, with both boots continuously supported by the actual platform.
+ ent.position.set(v.x+Math.sin(v.ry)*.07*k,floorAt(v.x,v.z)+.085-.40*k,v.z+Math.cos(v.ry)*.07*k);
+ ent.rotation.set(.055+.34*k,v.ry,.022-.11*k);
+ eHead.position.set(-.085,1.60,.235);eHead.rotation.set(.035+.58*k+breath,-.06*(1-k),.11+.14*k);
+ const r=operatorRig;
+ r.chest.position.set(0,1.287,.014);r.chest.scale.set(1,1,1+.007*(1-k)*Math.sin(a*1.35));r.chest.rotation.set(.04*k,0,-.02*k);
+ r.tails.rotation.set(.04+.10*k,0,-.022+.06*k);
+ for(const q of r.strands){q.root.rotation.set(q.rx+.12*k,0,q.rz);q.mid.rotation.set(.10*k,0,0);q.tip.rotation.set(.09*k,0,0)}
+ for(const q of r.shrouds){q.o.rotation.x=q.rx;q.o.rotation.z=q.rz}
+ r.tag.rotation.set(.08*k,0,.04*k);r.regulator.rotation.set(0,0,0);r.aperture.scale.y=1;r.jaw.rotation.set(-.08-.20*k,0,0);r.jaw.position.y=-.13;
+ for(let i=0;i<2;i++){
+  const [sh,el]=eArms[i],side=i?1:-1;
+  sh.position.set(side*(i?.31:.24),i?1.66:1.48,i?.052:.095);sh.scale.y=sh.userData.bs||1;
+  sh.rotation.set((i?.12:-.16)-(.27+.15*i)*k,side*.045,side*(.10+.025*k));
+  el.rotation.set((i?-.76:-.64)-.43*k,0,-side*.035)
+ }
+ for(const q of r.claws)q.o.rotation.x=q.base+.19*(q.i===4?-1:1);
+ for(const [f,b,tip,tb] of eFing){f.rotation.x=b;tip.rotation.x=tb}
+ // Solve the real legs in the cinematic, rather than moving the entire
+ // actor down by half a meter while inherited legs stay frozen.
+ ent.updateMatrix();footInv31.copy(ent.matrix).invert();footUp31.set(0,1,0).transformDirection(footInv31);
+ for(let i=0;i<2;i++){const [hip,knee]=eLegs[i];footPose31(hip,knee,r.boots[i],v.feet[i])}
+ operatorClawClear28();operatorCables();ent.updateMatrixWorld(true)
+}
 async function runEnding(){$('trace13').style.opacity=0;ended=true;auto=true;EN.st='off';$('prompt').style.display='none';$('ab').style.display='none';if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
  // 경사로 꼭대기에 그것이 서 있다. 더는 다가오지 않는다
- const ex=78.2,ez=109.6;ent.position.set(ex,platY(ex,ez),ez);ent.rotation.y=Math.atan2(P.x-ex,P.z-ez);ent.visible=true;ev.lookYaw=Math.atan2(-(ex-P.x),-(ez-P.z));
+ endPoseStart50(78.2,109.6,Math.atan2(P.x-78.2,P.z-109.6),now());ev.lookYaw=Math.atan2(-(78.2-P.x),-(109.6-P.z));
  const n=items.filter(i=>i.read).length,c=$('con');c.style.display='block';c.textContent='';
  await type(c,'CORE-13 현장 콘솔');await wait(500);
  await type(c,'> 출입증 확인… 등록 문양 일치.');await wait(700);

@@ -97,3 +97,4 @@ pcLoadKeys()`)
 lab=replace(lab,'let pausedMs=0,backgroundAt=null;',`let pausedMs=0,backgroundAt=null;
 queueMicrotask(()=>top.pcLabReady?.())`)
 fs.writeFileSync('web/lab/index.html',lab)
+fs.copyFileSync('../lab/operator27.js','web/lab/operator27.js')

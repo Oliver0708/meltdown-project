@@ -1,16 +1,16 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const src=fs.readFileSync(__dirname+'/../../../lab/index.html','utf8');
 const code=src.slice(src.indexOf('function cueLength26('),src.indexOf('// ───────── 소리 (어둡고 낮게, 밝은 멜로디 없음)'));
-const events=[],node=()=>({gain:{value:0},frequency:{value:0},connect(o){events.push(['connect',o])},disconnect(){},start(t){events.push(['start',t])}});
+const events=[],node=()=>({gain:{value:0},frequency:{value:0},Q:{value:0},connect(o){events.push(['connect',o])},disconnect(){},start(t){events.push(['start',t])}});
 const AC={currentTime:1,createBuffer:(ch,n,sr)=>({data:new Float32Array(n),getChannelData(){return this.data}}),createGain:node,createBiquadFilter:node,createBufferSource:node};
-const FOLEY={},document={hidden:false},EN={x:13,z:25},P={x:1,z:2};
-const run=new Function('AC','FOLEY','document','EN','P','events',`
+const FOLEY={},window={},document={hidden:false},EN={x:13,z:25},P={x:1,z:2};
+const run=new Function('AC','FOLEY','document','EN','P','events','window',`
 let caught=false,ended=false;
 const panner=(x,y,z,ref,roll,dest)=>{events.push(['pan',x,y,z,ref,roll,dest]);return {disconnect(){}}};
 const caption16=(...a)=>events.push(['caption',...a]);
 ${code}
 return {renderCue26,cueLength26,playCue25,CUE25,spawnSignal25,solvedSignal25,stop:()=>caught=true};
-`)(AC,FOLEY,document,EN,P,events);
+`)(AC,FOLEY,document,EN,P,events,window);
 const {renderCue26,cueLength26,playCue25,CUE25}=run;
 for(const [kind,end] of [['spawn',3.6],['see',1.9],['solve',2.15]]){
  let peak=0,rms=0,n=Math.ceil(end*16000);const d=renderCue26(kind);assert.equal(d.length,n);assert.equal(cueLength26(kind),end);assert.deepEqual(d,renderCue26(kind));

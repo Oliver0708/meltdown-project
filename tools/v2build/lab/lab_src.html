@@ -399,6 +399,7 @@ body.calm16 #pressure{transition:none!important}
  window.__mdLabInitialGate=fn=>{if(!mobile){started=true;fn();return}if(started)return;launch=fn;schedule()};
 })();
 </script>
+<script src="operator27.js"></script>
 <script src="mdgl.js"></script>
 <script>
 function labStart(){
@@ -3087,15 +3088,15 @@ function pressureRelease(t,out,k){
  valvePair(t+.33+Math.random()*.1,out,k*.66)
 }
 function eSob(){
- if(!AC||!eBreathP)return;
+ if(!AC||!eBreathP||actorVoice27(EN.st))return;
  let t=AC.currentTime;
  for(let j=0;j<2;j++){
   breathAt(t,.21,670,860,.17,0);pressureRelease(t+.25,eBreathP,.68);t+=.96+Math.random()*.31
  }
 }
-function eMoan(){if(AC&&eBreathP)pressureRelease(AC.currentTime,eBreathP,.72)}
+function eMoan(){if(AC&&eBreathP&&!actorVoice27(EN.st))pressureRelease(AC.currentTime,eBreathP,.72)}
 function eGasp(){
- if(!AC||!eBreathP)return;
+ if(!AC||!eBreathP||actorVoice27(EN.st))return;
  const t=AC.currentTime;
  valvePair(t,eBreathP,.8);breathAt(t+.08,.23,540,970,.24,0);
  pressureRelease(t+.34,eBreathP,.93);sealNoise(t+.22,.19,320,1.55,.1,eBreathP,.025)
@@ -3109,7 +3110,7 @@ let eStepP=null,eBreathP=null,eBreathG=null;
 function entityAudio(){
  const filter=AC.createBiquadFilter(),vol=AC.createGain();filter.type='lowpass';filter.frequency.value=4200;filter.Q.value=.55;vol.gain.value=1;filter.connect(vol);vol.connect(FOLEY||MG);
  operatorAudio3.spatial=filter;operatorAudio3.spatialGain=vol;
- eStepP=panner(0,.2,0,2.25,1.0,filter);eBreathP=panner(0,1.7,0,1.85,1.1,filter);const s=AC.createBufferSource();s.buffer=window.__nb;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=410;f.Q.value=.85;operatorAudio3.filter=f;operatorAudio3.params=new WeakMap();eBreathG=AC.createGain();eBreathG.gain.value=0;const am=AC.createGain();am.gain.value=0;s.connect(f);f.connect(am);am.connect(eBreathG);eBreathG.connect(eBreathP);s.start(0,1.5);
+ eStepP=panner(0,.2,0,3.25,.95,filter);eBreathP=panner(0,1.7,0,2.65,.95,filter);const s=AC.createBufferSource();s.buffer=window.__nb;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=410;f.Q.value=.85;operatorAudio3.filter=f;operatorAudio3.params=new WeakMap();eBreathG=AC.createGain();eBreathG.gain.value=0;const am=AC.createGain();am.gain.value=0;s.connect(f);f.connect(am);am.connect(eBreathG);eBreathG.connect(eBreathP);s.start(0,1.5);
  const l=AC.createOscillator();l.frequency.value=.32;const sh=AC.createWaveShaper();const cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/127.5-1;cv[i]=x>0?Math.pow(x,.7):Math.pow(-x,2)*.5}sh.curve=cv;l.connect(sh);sh.connect(am.gain);l.start();window.__eBL=l}
 function behindYou(){if(!AC)return;const bx=P.x+Math.sin(yaw)*2.4,bz=P.z+Math.cos(yaw)*2.4;oneShotAt(bx,bz,p=>{const t=AC.currentTime,s=noiseSrc(t,1.3),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(820,t);f.frequency.linearRampToValueAtTime(560,t+1.1);f.Q.value=1.5;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;s.connect(f);f.connect(lp);env(lp,t,.45,.2,.75,p);const s2=noiseSrc(t+1.2,.16),f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=260;s2.connect(f2);env(f2,t+1.2,.006,.4,.14,p)})}
 // 들었을 때: 쇠 보조대가 한 박자 늦게 끌리는 소리. 봤을 때: 철 얼굴판 안에서 나는 낮은 지직 소리
@@ -3120,6 +3121,9 @@ function eStepSound(step=EN.stepPh){
  caption16(wet?'물 밟는 발소리':mechanical?'금속 발소리':run?'무거운 발소리':'발소리',EN.x,EN.z,2);
  if(!AC||!eStepP)return;setP(eStepP,EN.x,.2,EN.z);
  const t=AC.currentTime;
+ if(actorPlay27(mechanical?'brace':'step',6,eStepP,mechanical?(run?.94:.85):(run?.83:.72),(run?1.06:.94)*(.96+Math.random()*.08))){
+  if(wet)sbPlay('splashrun',t+.018,.25,eStepP,null,.48);return
+ }
  if(run&&sbPlay(mechanical?'ebrace3':'eheel3',t,mechanical?.86:.75,eStepP,mechanical?.97+Math.random()*.06:.95+Math.random()*.1,.55)){
   if(wet)sbPlay('splashrun',t+.018,.30,eStepP,null,.48);if(mechanical){const o=AC.createOscillator();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(45,t+.17);env(o,t,.012,.27,.23,eStepP);o.start(t);o.stop(t+.27)}return
  }
@@ -3139,13 +3143,14 @@ function operatorParam3(param,value,decay=.08){
  if(param.setTargetAtTime)param.setTargetAtTime(value,AC.currentTime,decay);else param.value=value
 }
 function operatorAudioSilent(){
+ actorStop27();
  if(eBreathG)operatorParam3(eBreathG.gain,0,.035);
  operatorAudio3.phase='none';operatorAudio3.mode='off';operatorAudio3.raspAt=operatorAudio3.raspUntil=0;operatorAudio3.cornerAt=0;operatorAudio3.clear=true
 }
 function operatorAudioTick(t,d,clear=true,quiet=false){
  if(!AC||!eBreathP||!eBreathG)return;if(caught||ended){operatorAudioSilent();return}
  const r=operatorAudio3,mode=EN.st,phase=mode==='chase'?(EN.rush>.98?'brace':EN.rush>0?'rush':'pursuit'):'none';
- const x=EN.x+Math.sin(EN.ry)*.2,z=EN.z+Math.cos(EN.ry)*.2;setP(eBreathP,x,1.75,z);
+ const x=EN.x+Math.sin(EN.ry)*.2,z=EN.z+Math.cos(EN.ry)*.2;setP(eBreathP,x,1.75,z);const recorded=actorBreath27(t,d,clear,quiet);
  // Only actual state transitions cue a pressure hiss or snap. No periodic extra scream.
  if(!caught&&!hidden&&d<16&&phase!==r.phase){
   if(phase==='brace'){sealNoise(AC.currentTime,.32,450,1.3,.12,eBreathP,.06);valvePair(AC.currentTime+.13,eBreathP,.42)}
@@ -3153,7 +3158,7 @@ function operatorAudioTick(t,d,clear=true,quiet=false){
  }
  // Audible, irregular pressure exhalations from the real operator, never a fake pursuit sound.
  if(mode!=='chase')r.raspAt=r.raspUntil=0;
- else if(!hidden&&!quiet&&phase!=='brace'&&d<15&&t>=r.raspAt){
+ else if(!recorded&&!hidden&&!quiet&&phase!=='brace'&&d<15&&t>=r.raspAt){
   const k=Math.max(0,Math.min(1,1-d/15));
   if(sbPlay('erasp3',AC.currentTime,.27+.19*k,eBreathP,.96+Math.random()*.08,.19)){r.raspUntil=t+.92;caption16('방독면의 거친 숨소리',EN.x,EN.z,2)}
   r.raspAt=t+1.27+.55*(1-k)+Math.random()*.38
@@ -3169,7 +3174,7 @@ function operatorAudioTick(t,d,clear=true,quiet=false){
  const idle=mode==='behind'?.32:mode==='stare'?.095:mode==='vanish'?0:EN.ep>0?.39:mode==='search'?.36:.29;
  const gain=mode==='chase'?(quiet?.09:phase==='brace'?.18:phase==='rush'?.31:.27):idle*.78;
  const occl=hidden?(hidden.desk?.68:.42):1,rate=mode==='chase'?(phase==='rush'?.88:.72):mode==='search'?.46:.30;
- operatorParam3(eBreathG.gain,gain*occl*(t<r.raspUntil?.30:1),.075);
+ operatorParam3(eBreathG.gain,gain*occl*(recorded?.06:t<r.raspUntil?.30:1),.075);
  if(r.filter)operatorParam3(r.filter.frequency,hidden?280:phase==='rush'?510:mode==='chase'?455:370,.14);
  operatorParam3(window.__eBL.frequency,rate,.12)
 }
@@ -3478,12 +3483,32 @@ function dreadBow25(t,start,f,len){
  const a=Math.sin(Math.PI*x/len)**1.65,ph=2*Math.PI*f*x+.57*Math.sin(x*2.4);
  return a*(Math.sin(ph)*.72+Math.sin(ph*2+.62*Math.sin(x*3.1))*.22+Math.sin(ph*3+.3)*.06)
 }
+function threatBow27(t,start,len,f,v){
+ const x=((t-start)%DREAD_PERIOD3+DREAD_PERIOD3)%DREAD_PERIOD3;
+ if(x>=len)return 0;const a=Math.sin(Math.PI*x/len)**1.15;
+ const ph=2*Math.PI*f*x+.54*Math.sin(x*3.4)+.15*Math.sin(x*9.4);
+ return v*a*(Math.sin(ph)*.62+.36*Math.sin(ph*2+.65*Math.sin(x*3.9))+.19*Math.sin(ph*3+.4)+.075*Math.sin(ph*4))
+}
+function threatPulse27(t,start,len,f,v){
+ const x=((t-start)%DREAD_PERIOD3+DREAD_PERIOD3)%DREAD_PERIOD3;
+ if(x>=len)return 0;const a=Math.min(1,x/.13)*Math.exp(-x*3.5)*Math.min(1,(len-x)/.18);
+ const ph=2*Math.PI*f*x+.23*Math.sin(x*6);
+ return v*a*(Math.sin(ph)*.65+Math.sin(ph*2+.5)*.35+Math.sin(ph*3+.6)*.12)
+}
 function dreadSample3(t,layer){
  const u=t/DREAD_PERIOD3,a=2*Math.PI*u,sw=(n,p=0)=>Math.sin(a*n+p);
  const voice=(f,p,v=.12)=>{const ph=2*Math.PI*f*t+p+v*sw(5,p);return Math.sin(ph)+.19*Math.sin(ph*2+.4)+.046*Math.sin(ph*3-.2)};
  if(layer===0)return (
   voice(42,0)*.18+voice(63,1.1)*.11+voice(84,.7)*.18+voice(86.5,2.6)*.12+voice(126,1.9)*.09
  )*(.74+.14*sw(1,.8)+.09*sw(2,1.9));
+ if(layer===3)return (
+  threatBow27(t,0,7.6,73.4,.34)+threatBow27(t,2.65,5.9,116.55,.29)+threatBow27(t,7.2,7.7,69.3,.36)+threatBow27(t,9.2,6.6,110,.27)+threatBow27(t,12.5,3.3,98,.20)
+ )*(.80+.12*sw(3,.4)+.07*sw(7));
+ if(layer===4)return (
+  threatPulse27(t,.20,1.48,58.25,.49)+threatPulse27(t,1.82,1.30,58.25,.35)+threatPulse27(t,3.1,1.45,65.4,.46)+
+  threatPulse27(t,4.8,1.50,55,.48)+threatPulse27(t,6.35,1.34,55,.31)+threatPulse27(t,7.62,1.5,58.25,.49)+
+  threatPulse27(t,9.05,1.5,61.75,.45)+threatPulse27(t,10.85,1.5,58.25,.46)+threatPulse27(t,12.4,1.47,55,.49)+threatPulse27(t,14.1,1.60,52,.51)
+ )+threatBow27(t,1.6,6.5,146.8,.22)+threatBow27(t,8.85,6.9,138.6,.23);
  if(layer===1)return (
   voice(105,1.8,.23)*.092+voice(111.25,3.4,.22)*.10+voice(157.5,2.9,.25)*.064+voice(166.875,.6,.23)*.08+voice(210,4.8)*.04
   +dreadBow25(t,0,196,3.7)*.18+dreadBow25(t,3.1,185,4.6)*.18+dreadBow25(t,7.1,146.875,5.2)*.20+dreadBow25(t,11.2,155.5,4.7)*.15
@@ -3493,36 +3518,37 @@ function dreadSample3(t,layer){
  )*(.56+.23*sw(2,1.4)+.19*sw(5,.55));
 }
 function dreadTarget3(v){
- if(!v.active||v.zone==='top')return {heat:0,quiet:1,base:0};
+ if(!v.active||v.zone==='top')return {heat:0,quiet:1,base:0,presence:0,chase:0};
  const base=({maze:.46,lab:.40,e5:.49,e6:.47,b2:.54,b3:.59,e7:.44})[v.zone]??.38;
  // Broad distance bands and a long decay, not a precise proximity radar.
  const live=!['off','hang','vanish'].includes(v.enemy);
  const near=live?Math.max(0,Math.min(1,(24-v.distance)/20)):0;
  const heat=Math.max(base+(v.dark?.05:0),v.enemy==='chase'?1:v.enemy==='search'?.84:base+near*.32);
  const quiet=v.hidden?(.22+.25*(1-near)):v.reading?.55:v.enemy==='search'&&v.distance<10?.56:1;
- return {heat:Math.min(1,heat),quiet,base}
+ const presence=!live?0:v.enemy==='chase'?1:v.enemy==='search'?Math.max(.68,near):Math.max(0,Math.min(1,(21-v.distance)/12));
+ return {heat:Math.min(1,heat),quiet,base,presence,chase:v.enemy==='chase'?1:0}
 }
-function dreadMix3(heat,quiet,enabled,vol){
+function dreadMix3(heat,quiet,enabled,vol,presence=0,chase=0){
  const q=Math.max(0,Math.min(1,quiet)),h=Math.max(0,Math.min(1,heat));
  const gain=enabled?Math.max(0,Math.min(1,vol)):0;
  // The upper partials carry the weight even on a small phone speaker.
- return [(.12+.21*h)*q*gain,(.080+.245*h*h)*q*gain,Math.max(0,h-.48)*.25*q*gain]
+ return [(.12+.21*h)*(1-.27*presence)*q*gain,(.080+.245*h*h)*(1-.32*presence)*q*gain,Math.max(0,h-.48)*.27*q*gain,.46*presence*q*gain,.41*chase*q*gain]
 }
-const DREAD3={heat:0,quiet:1,enabled:false,score:null,next:0,wakeAt:0,wakeDone:false,readAt:0,windHint:false};
+const DREAD3={heat:0,quiet:1,presence:0,chase:0,enabled:false,score:null,next:0,wakeAt:0,wakeDone:false,readAt:0,windHint:false};
 function dreadInit3(ac,destination){
  const sr=16000,master=ac.createGain();master.gain.value=0;master.connect(destination);
  const layers=[];
- for(let l=0;l<3;l++){
+ for(let l=0;l<5;l++){
   const b=ac.createBuffer(1,sr*DREAD_PERIOD3,sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=dreadSample3(i/sr,l);
-  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=[390,620,460][l];f.Q.value=.55;g.gain.value=0;
+  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=[390,620,460,720,640][l];f.Q.value=.55;g.gain.value=0;
   s.buffer=b;s.loop=true;s.connect(f);f.connect(g);g.connect(master);layers.push(g);s.start(ac.currentTime,l*3.3)
  }
- DREAD3.score={master,layers,params:[-1,-1,-1],masterValue:-1};master.gain.setTargetAtTime(1,ac.currentTime,1.1)
+ DREAD3.score={master,layers,params:[-1,-1,-1,-1,-1],masterValue:-1};master.gain.setTargetAtTime(1,ac.currentTime,1.1)
 }
 function dreadMute3(seconds=.10){
  const m=DREAD3.score;if(!AC||!m)return;
  for(let i=0;i<m.layers.length;i++){if(m.params[i]===0)continue;const g=m.layers[i];g.gain.cancelScheduledValues?.(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,seconds)}
- m.params=[0,0,0]
+ m.params=[0,0,0,0,0]
 }
 function dreadTick3(t,dt){
  const v={active:state==='play'&&!auto&&!caught&&!ended&&!RG.load&&!document.hidden&&!turnBlocked,
@@ -3531,9 +3557,10 @@ function dreadTick3(t,dt){
  const attack=k.heat>d.heat?(EN.st==='chase'?1.3:.48):.087;
  d.heat+=(k.heat-d.heat)*(1-Math.exp(-dt*attack));
  d.quiet+=(k.quiet-d.quiet)*(1-Math.exp(-dt*(k.quiet<d.quiet?2.7:.45)));
+ d.presence+=(k.presence-d.presence)*(1-Math.exp(-dt*(k.presence>d.presence?.85:.17)));d.chase+=(k.chase-d.chase)*(1-Math.exp(-dt*(k.chase>d.chase?2.1:.29)));
  if(!v.active||v.zone==='top'){d.heat=Math.max(0,d.heat-dt*.38)}
  if(!AC||!d.score||t<d.next)return;d.next=t+.12;
- const out=dreadMix3(d.heat,d.quiet,v.active&&v.zone!=='top',(ux16.score??85)/100);
+ const out=dreadMix3(d.heat,d.quiet,v.active&&v.zone!=='top',(ux16.score??85)/100,d.presence,d.chase);
  for(let i=0;i<out.length;i++){const a=Math.round(out[i]*1000)/1000;if(a===d.score.params[i])continue;d.score.params[i]=a;d.score.layers[i].gain.setTargetAtTime(a,AC.currentTime,v.active?.35:.12)}
 }
 function dreadSprint3(v,dt){
@@ -3614,20 +3641,61 @@ function renderCue26(kind,sr=16000){
  for(let i=0;i<n;i++){let e=0;for(const [j,g] of taps)if(i>=j)e+=raw[i-j]*g;tail+=(e-tail)*.17;const y=Math.tanh((raw[i]+tail)*1.55)*Math.min(1,i/(sr*.014),(n-i-1)/(sr*.22));out[i]=y;peak=Math.max(peak,Math.abs(y))}
  const gain=Math.min(4,(kind==='solve'?.68:.82)/Math.max(.01,peak));for(let i=0;i<n;i++)out[i]*=gain;return out
 }
+const REC27={buffers:Object.create(null),last:Object.create(null),live:new Set(),breathAt:0,voiceAt:-999,init:false};
+function actorInit27(ac){
+ if(REC27.init||!window.MD_OPERATOR27||!ac.decodeAudioData)return;REC27.init=true;
+ for(const [name,data] of Object.entries(window.MD_OPERATOR27)){
+  try{const raw=atob(data),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   // Callback form also works with older Safari; a failure retains the existing fallback.
+   ac.decodeAudioData(bytes.buffer,b=>{REC27.buffers[name]=b},()=>{})
+  }catch(e){}
+ }
+}
+function actorPick27(kind,n){
+ const keys=n?Array.from({length:n},(_,i)=>kind+i).filter(k=>REC27.buffers[k]):[kind].filter(k=>REC27.buffers[k]);
+ if(!keys.length)return null;
+ const fresh=keys.length>1?keys.filter(k=>k!==REC27.last[kind]):keys;
+ const key=fresh[(Math.random()*fresh.length)|0];REC27.last[kind]=key;return REC27.buffers[key]
+}
+function actorPlay27(kind,n,dest,gain,rate=1){
+ if(!AC||!dest||ended||caught||document.hidden)return false;
+ const b=actorPick27(kind,n);if(!b)return false;
+ const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=rate;
+ g.gain.value=gain;s.connect(g);g.connect(dest);REC27.live.add(s);s.onended=()=>{REC27.live.delete(s);try{g.disconnect()}catch(e){}};
+ s.start(AC.currentTime+.012);return true
+}
+function actorStop27(){
+ for(const s of REC27.live){try{s.stop()}catch(e){}}REC27.live.clear()
+}
+function actorVoice27(mode){
+ if(!AC||!eBreathP||!REC27.buffers.idle0)return false;
+ const t=AC.currentTime;
+ if(t-REC27.voiceAt<3.6||t-CUE25.seeAt<2.6||t-CUE25.spawnAt<5.4)return true;
+ if(actorPlay27('idle',2,eBreathP,mode==='chase'?.59:.43,mode==='chase'?1.04:.96)){REC27.voiceAt=t;return true}
+ return false
+}
+function actorBreath27(t,d,clear,quiet){
+ if(!AC||!eBreathP||!REC27.buffers.breath0)return false;
+ if(EN.st==='hang'||EN.st==='off'||EN.st==='vanish'||d>17||quiet||t<REC27.breathAt||
+ AC.currentTime-REC27.voiceAt<2.3||AC.currentTime-CUE25.seeAt<2.6||AC.currentTime-CUE25.spawnAt<5.4)return true;
+ const chase=EN.st==='chase',near=Math.max(0,Math.min(1,(17-d)/16));
+ if(actorPlay27('breath',2,eBreathP,(chase?.64:.43)*(.65+.35*near),chase?1.13:.90))REC27.breathAt=t+(chase?3.15:4.45)+Math.random()*.75;
+ return true
+}
 const CUE25={buffers:{},spawnAt:-999,seeAt:-999};
 function playCue25(kind,x,z){
  if(!AC||!FOLEY||ended||caught||document.hidden)return false;
  const t=AC.currentTime;
  if(kind==='spawn'&&t-CUE25.spawnAt<18||kind==='see'&&t-CUE25.seeAt<3.5)return false;
  if(kind==='spawn')CUE25.spawnAt=t;if(kind==='see')CUE25.seeAt=t;
- let b=CUE25.buffers[kind];
+ let b=REC27.buffers[kind]||CUE25.buffers[kind];
  if(!b){const sr=16000,data=renderCue26(kind,sr);b=AC.createBuffer(1,data.length,sr);b.getChannelData(0).set(data);CUE25.buffers[kind]=b}
- const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=kind==='spawn'?.86:kind==='see'?.72:.53;
+ const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=kind==='spawn'?.94:kind==='see'?.88:.62;
  src.connect(g);
  if(kind==='spawn'||kind==='see'){
   // Audible pressure in the room, and a louder directional source near the real actor.
   const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=kind==='spawn'?315:250;const low=AC.createGain();low.gain.value=kind==='spawn'?.47:.23;g.connect(f);f.connect(low);low.connect(FOLEY);
-  const p=panner(x,1.35,z,5.5,.85,FOLEY);g.connect(p);src.onended=()=>{p.disconnect();low.disconnect()}
+  const p=panner(x,1.35,z,5.5,.85,FOLEY),oc=AC.createBiquadFilter();oc.type='lowpass';oc.frequency.value=typeof los==='function'&&!los(x,z,P.x,P.z)?1100:4300;oc.Q.value=.65;g.connect(oc);oc.connect(p);src.onended=()=>{p.disconnect();low.disconnect();oc.disconnect()}
  }else g.connect(FOLEY);
  src.start(t+.015);return true
 }
@@ -3644,7 +3712,7 @@ function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudi
  const nb=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),d=nb.getChannelData(0);let last=0;for(let i=0;i<d.length;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.2}
  const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const nl=AC.createBiquadFilter();nl.type='lowpass';nl.frequency.value=420;const ng=AC.createGain();ng.gain.value=.048;ns.connect(nl);nl.connect(ng);ng.connect(AMB);ns.start();
  humG=AC.createGain();humG.gain.value=.012;humG.connect(AMB);[100,200].forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f;const g=AC.createGain();g.gain.value=i?.35:1;o.connect(g);g.connect(humG);o.start()});
- window.__nb=nb;spatialBed();dreadInit3(AC,cp);sbInit()}
+ window.__nb=nb;spatialBed();actorInit27(AC);dreadInit3(AC,cp);sbInit()}
 // ───────── 소리 조각 미리 굽기: 흰 잡음과 짧은 공명을 샘플 단위로 섞어 둔다 (가죽 수첩, 종이, 주머니 천, 손전등 스위치, 군화 발소리, 물 튀김)
 // 갈색 잡음을 높은 대역으로 거르면 폰 스피커에서는 거의 들리지 않아서, 높은 소리는 모두 여기서 흰 잡음으로 만든다
 function sbGen(R,only,single){

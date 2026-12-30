@@ -6,7 +6,7 @@ const AC={currentTime:1,createBiquadFilter:()=>({frequency:param(),connect(){}})
 const EN={st:'patrol',x:2,z:4,stepPh:0,ry:0,rush:0},eStepP={},eBreathP={},eBreathG={gain:param()},window={__eBL:{frequency:param()}}
 let hidden=false,caught=false,ended=false,wet=false,baked=false
 const result=new Function('AC','EN','eStepP','eBreathP','eBreathG','window','events','params','get',`
-let hidden=false,caught=false,ended=false;const wadeAt=()=>get().wet,caption16=(...a)=>events.push(['caption',...a]),setP=(...a)=>events.push(['pan',...a]),noiseSrc=()=>({connect(){}}),env=(...a)=>events.push(['env',a[3],a[4]]),sealNoise=(...a)=>events.push(['seal',a[2],a[4]]),valvePair=()=>events.push(['valve']),sbPlay=(n,at,g,d)=>{events.push(['sample',n,g,d]);return get().baked};
+let hidden=false,caught=false,ended=false;const actorPlay27=()=>false,actorStop27=()=>{},actorBreath27=()=>false;const wadeAt=()=>get().wet,caption16=(...a)=>events.push(['caption',...a]),setP=(...a)=>events.push(['pan',...a]),noiseSrc=()=>({connect(){}}),env=(...a)=>events.push(['env',a[3],a[4]]),sealNoise=(...a)=>events.push(['seal',a[2],a[4]]),valvePair=()=>events.push(['valve']),sbPlay=(n,at,g,d)=>{events.push(['sample',n,g,d]);return get().baked};
 ${src.slice(a,b)}
 operatorAudio3.filter={frequency:{setTargetAtTime(v){params.push(v)}}};
 operatorAudio3.spatial={frequency:{setTargetAtTime(v){params.push(v)}}};operatorAudio3.spatialGain={gain:{setTargetAtTime(v){params.push(v)}}};

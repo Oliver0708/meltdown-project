@@ -9,7 +9,7 @@ for(const html of [page,main]){
 assert(main.includes('window.mdDesktop=true'))
 assert(fs.readFileSync(__dirname+'/main.cjs','utf8').includes('Menu.setApplicationMenu(null)'))
 const handlers={},key={}
-const h={BOOK:{},state:'play',ended:false,reading:null,caught:false,hidden:null,crouch:false,gfxStart:null,touch:false,
+const h={BOOK:{},BAIT46:{pull:null,fall:null},state:'play',ended:false,reading:null,caught:false,hidden:null,crouch:false,gfxStart:null,touch:false,
  key,addEventListener:(k,f)=>handlers[k]=f,setCrouch:v=>h.crouch=v,drag:false}
 const start=page.indexOf('let holdCtrl=false')
 const a=page.indexOf("addEventListener('keydown'",start)
@@ -28,6 +28,7 @@ for(const code of ['KeyW','KeyA','KeyS','KeyD']){
 }
 send('KeyC',true,false);send('ControlLeft');send('ControlLeft',false);assert(h.crouch)
 send('KeyC',true,false);assert(!h.crouch)
+h.BAIT46.pull={};send('KeyC',true,false);assert(!h.crouch);send('KeyC',false,false);h.BAIT46.pull=null;
 send('ControlLeft');send('KeyW');h.relKeys();assert(!key.KeyW&&!h.crouch)
 for(const code of ['F5','KeyR'])assert.equal(shortcut({type:'keyDown',code,control:true}),'block')
 for(const code of ['F11','Enter'])assert.equal(shortcut({type:'keyDown',code,alt:code==='Enter'}),'fullscreen')

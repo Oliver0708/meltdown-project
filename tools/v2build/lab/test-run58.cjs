@@ -53,7 +53,7 @@ for(const fps of [15,30,60,120]){
  if(j<fps*.35)continue;n++;
  const feet=operatorRig.boots.map(b=>new T.Vector3(0,-.138,0).applyMatrix4(b.matrixWorld));const h=feet.map(p=>p.y-floorAt(p.x,p.z));buried=Math.min(buried,...h);maxLift=Math.max(maxLift,Math.min(...h));if(Math.min(...h)<.025)supported++;corrections+=operatorRig.footSlides;wide=Math.max(wide,...eArms.map(q=>Math.abs(q[0].rotation.z)));
  }
- assert(buried>-.012,'feet tunnel '+[fps,buried]);assert(maxLift<.13,'flight too high '+[fps,maxLift]);assert(supported/n>.64,'no convincing contacts '+[fps,supported,n]);assert(wide<.25,'arm spread '+wide);assert(corrections<n*2.5,'too much sliding '+[fps,corrections,n]);
+ assert(buried>-.012,'feet tunnel '+[fps,buried]);assert(maxLift<.205,'flight too high '+[fps,maxLift]);assert(supported/n>.48&&supported/n<.89,'run must alternate real contact and flight '+[fps,supported,n]);if(fps>=60)assert(maxLift>.055,'no real sprint flight '+[fps,maxLift]);assert(wide<.25,'arm spread '+wide);assert(corrections<n*2.5,'too much sliding '+[fps,corrections,n]);
  console.log('PASS high speed rig',fps,'ground',buried.toFixed(3),'flight',maxLift.toFixed(3),'contacts',supported+'/'+n,'corrections',corrections,'arm spread',wide.toFixed(3));
 }
 regSet('maze',true);staged.delete('lab');P.x=17.5;P.z=52;cam.position.set(P.x,1.64,P.z);cam.rotation.set(0,0,0);
@@ -65,5 +65,30 @@ msAdvance(400);loadTick(now());assert.equal(RG.load,0);
 const sky=scene.getObjectByName('continuousNight58'),ground=scene.getObjectByName('cityGround58');
 assert(sky&&ground&&sky.material.side===T.BackSide&&sky.userData.noCol&&ground.userData.noCol);assert.equal(WX.sky.length,1);assert(Math.abs(ground.position.y-(LV-4.04))<.001);
 console.log('PASS cold keypad gate warms actual scene before shutter moves; camera, mesh layers, position, visibility restored; continuous sky and grounded city');
+// Outside ground used to extend through the interior at y=2.36. Check
+// every triangle's XZ footprint against every playable cell, plus stair
+// endpoints and both region choices after repeated portal updates.
+const geo=ground.geometry,pp=geo.attributes.position,ii=geo.index;
+function inside59(x,z,a,b,c){
+ const cross=(p,q,r,s)=>(q.x-p.x)*(s-p.z)-(q.z-p.z)*(r-p.x);
+ const d1=cross(a,b,x,z),d2=cross(b,c,x,z),d3=cross(c,a,x,z);
+ return (d1>=-1e-7&&d2>=-1e-7&&d3>=-1e-7)||(d1<=1e-7&&d2<=1e-7&&d3<=1e-7)
+}
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+ const ch=MAP[r][c];if(!['.',',','S'].includes(ch))continue;
+ for(let j=0;j<ii.count;j+=3){
+  const ps=[0,1,2].map(k=>{const i=ii.getX(j+k);return{x:pp.getX(i),z:pp.getZ(i)}});
+  assert(!inside59(c*S,r*S,...ps),'outside ground enters facility '+[r,c])
+ }
+}
+let stairSamples=0;
+for(const region of ['maze','top'])for(let z=STZ0-2.5;z<=STZ1+2.5;z+=.125){
+ P.x=41.25;P.z=z;cam.position.set(P.x,floorAt(P.x,P.z)+EYE,P.z);regSet(region,true);RG.load=0;
+ for(let i=0;i<3;i++){msAdvance(250);portalTick(now());assert(ZN.g.maze.visible&&ZN.g.top.visible,'missing stair sector '+[region,z]);optTick(.016)}
+ stairSamples++
+}
+P.x=41.25;P.z=STZ0-10;regSet('maze',true);msAdvance(700);portalTick(now());assert(!stairBridge59());
+console.log('PASS excluded city ground from all playable cells, both stair regions at',stairSamples,'positions');
+
 `;
 new Function('msAdvance','events','assert',...Object.keys(context),js.replace('yaw=0;pitch=0;tick();intro();',test))(n=>{ms+=n},events,assert,...Object.values(context))

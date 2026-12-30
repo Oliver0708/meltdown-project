@@ -1169,7 +1169,17 @@ const WX={L:0,next:18+Math.random()*20,glass:[],rain:null,steam:[],sky:[],th:[],
    g.strokeStyle='rgba(102,106,92,.18)';g.lineWidth=1;g.setLineDash([5,9]);g.beginPath();g.moveTo(k+12,0);g.lineTo(k+12,h);g.moveTo(0,k+12);g.lineTo(w,k+12);g.stroke()
   }
  },true);asphalt.repeat.set(5,5);
- const outsideFloor=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshBasicMaterial({map:asphalt,color:0x7f8d8c}));outsideFloor.rotation.x=-Math.PI/2;outsideFloor.position.set(41.25,LV-4.04,LZ+4);outsideFloor.userData.noCol=1;outsideFloor.name='cityGround58';scene.add(outsideFloor);
+ const cityGroundGeo59=(()=>{
+  const pos=[],uv=[],idx=[],x0=41.25-250,x1=41.25+250,z0=LZ+4-250,z1=LZ+4+250;
+  // Includes B2/B3 and the extended hall, not just the original shell.
+  const a=-12,b=156,c=-12,d=149;
+  for(const [l,r,n,f] of [[x0,a,z0,z1],[b,x1,z0,z1],[a,b,z0,c],[a,b,d,z1]]){
+   const k=pos.length/3;for(const [x,z] of [[l,n],[l,f],[r,f],[r,n]]){pos.push(x,0,z);uv.push((x-x0)/500,(z-z0)/500)}
+   idx.push(k,k+1,k+2,k,k+2,k+3)
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(idx);g.computeVertexNormals();return g
+ })();
+ const outsideFloor=new T.Mesh(cityGroundGeo59,new T.MeshBasicMaterial({map:asphalt,color:0x7f8d8c}));outsideFloor.position.y=LV-4.04;outsideFloor.userData.noCol=1;outsideFloor.name='cityGround58';scene.add(outsideFloor);
  // 창문 자리: 지도에서 W 칸을 찾아 유리 안쪽에 빗물 막을 붙인다
  // Thin, nearly clear glass with a cool edge reflection, non-uniform
  // millimetre-scale droplets and narrow gravity-driven rivulets. No
@@ -2754,7 +2764,7 @@ function vmTick(dt){if(torchOn&&!TQ.pend&&TQ.tgt===0){TQ.tgt=1;TQ.k=1}
 const E13={dots:[],plate:null};const EN={duckK:0,lv:0,lvMin:0,relT:0,calm:0,men:0,peekT:0,behT:0,behDelay:0,pk:0,pkT:0,pkSeen:0,pkDoor:null,bT:0,bSeen:0,bOut:0,home:[0,0],jT:0,jF:0,jB:0,strI:-1,strK:0,bendI:-1,bendK:0,neckK:0,leanK:0,pAcc:0,pNext:.1,wait:0,hangI:0,wantRel:0,hangNear:0,stare:0,vanish:0,glim:0,glimRoll:1,stumNext:0,ep:0,epNext:0,epK:0,twT:0,twY:0,twZ:0,twX:0,hy:0,hz:0,hx:0,voiceT:0,x:0,z:0,ry:0,st:'off',path:[],tgt:null,last:null,lost:0,look:0,cool:0,ph:0,head:0,stepPh:0,repath:0,seen:false,lunge:0};
 const RUN58={walk:2.1,crouch:1.05,player:5.2,enemy:5.48,blind:4.55,burst:6.50,charge:6.50};
 const runRatio58=v=>clamp((v-RUN58.walk)/(RUN58.player-RUN58.walk),0,1);
-const runStepRate58=v=>lerp(3.45,3.04,clamp((v-3.2)/2.25,0,1));
+const runStepRate58=v=>lerp(3.45,2.71,clamp((v-3.2)/2.25,0,1));
 function pursuitSpeed58(lo,lost,phase){return (lo&&!lost?RUN58.enemy:RUN58.blind)*(.96+.10*Math.max(0,Math.sin(phase)))}
 function playerSpeed58(v,canRun,crouched,input,dt){const goal=canRun?RUN58.player:crouched?RUN58.crouch:RUN58.walk;
  if(!input)v=Math.min(v,RUN58.walk);return lerp(v,goal,1-Math.exp(-dt*(goal>v?6.4:9.2)))}
@@ -3351,7 +3361,7 @@ function operatorMotion(t,dt,moved,still,chase,d,toP,lo){
  for(const q of r.strands){
   const phase=EN.ph-q.k*.57,lag=1-Math.exp(-dt*(4.8+q.k*.31));
   const bend=(.07+.11*r.drive)*Math.sin(phase)*r.stride;
-  q.root.rotation.x+=(q.rx-.24*r.drive-.032*r.accel+.16*(r.cry?.flare||0)-bend-q.root.rotation.x)*lag;
+  q.root.rotation.x+=(q.rx-.24*r.drive-.18*(r.sprint||0)-.032*r.accel+.16*(r.cry?.flare||0)-bend-q.root.rotation.x)*lag;
   q.root.rotation.z+=(q.rz*(1-.48*r.tuck)+q.s*(.10*r.load+.09*r.coil)+r.bank*1.10+bend*.5-q.root.rotation.z)*lag;
   q.mid.rotation.x+=(-.26*r.drive-.025*r.accel+.19*Math.sin(phase-.7)*r.stride+.045*r.breath-q.mid.rotation.x)*lag;
   q.mid.rotation.z+=(-q.s*.16*r.drive+.15*Math.cos(phase-.9)*r.stride-q.mid.rotation.z)*lag;
@@ -3420,7 +3430,7 @@ function footQuat31(down,front,out){
  footAxisZ31.crossVectors(footAxisX31,footAxisY31);
  return out.setFromRotationMatrix(footBasis31.makeBasis(footAxisX31,footAxisY31,footAxisZ31))
 }
-const footForward31=new T.Vector3(0,0,1);
+const footForward31=new T.Vector3(0,0,1),footPitchAxis59=new T.Vector3(1,0,0),footPitchQ59=new QC();
 function footLocal31(q){
  footWorld31.set(q.x,floorAt(q.x,q.z)+q.lift,q.z);
  return footTarget31.copy(footWorld31).applyMatrix4(footInv31).addScaledVector(footUp31,.138)
@@ -3441,12 +3451,12 @@ function footPose31(hip,knee,ankle,q){
  // Nonuniform root scale and pitch are accounted for by the inverse matrix.
  footPole31.set(Math.sin(q.yaw),0,Math.cos(q.yaw)).transformDirection(footInv31);
  footQuat31(footWorld31.copy(footUp31).negate(),footPole31,footQ31);
- ankle.quaternion.copy(footLower31).invert().multiply(footQ31);
+ ankle.quaternion.copy(footLower31).invert().multiply(footQ31);if(q.pitch59)ankle.quaternion.multiply(footPitchQ59.setFromAxisAngle(footPitchAxis59,q.pitch59));
 }
 function operatorFeet(t,dt,moved){
- const r=operatorRig,rx=EN.x,rz=EN.z,rate=EN.st==='chase'?(EN.stepRate58||3.45):4.1,half=Math.PI/rate,lead=half*(.49-.055*(r.sprint||0));
- const flightK=(r.sprint||0)*(1-(r.tuck||0))*(Math.abs(EN.x-72.5)>1.3||Math.min(Math.abs(EN.z-51.25),Math.abs(EN.z-58.75))>1.1?1:0);
- const stanceEnd=Math.PI*(1-.14*flightK);
+ const r=operatorRig,rx=EN.x,rz=EN.z,rate=EN.st==='chase'?(EN.stepRate58||3.45):4.1,half=Math.PI/rate,lead=half*(.49-.16*(r.sprint||0));
+ const flightK=(r.sprint||0)*(1-.45*(r.tuck||0))*(Math.abs(EN.x-72.5)>1.3||Math.min(Math.abs(EN.z-51.25),Math.abs(EN.z-58.75))>1.1?1:0);
+ const stanceEnd=Math.PI*(1-.40*flightK),swingDistance=(Math.PI*2-stanceEnd)/rate;
  const dx=rx-(r.footX??rx),dz=rz-(r.footZ??rz),distance=Math.hypot(dx,dz);
  const jump=distance>1.25||r.footAt!=null&&t-r.footAt>.45;
  const moving=moved>.0001&&r.stride>.015,dir=distance>.0001&&distance<1.25?Math.atan2(dx,dz):EN.ry;
@@ -3458,8 +3468,9 @@ function operatorFeet(t,dt,moved){
  const easing=u=>u*u*(3-2*u),angle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
  if(!r.feet31||jump){
   r.feet31=eLegs.map(([hip],i)=>{const side=(i?1:-1)*.151,
-   phase=((EN.ph+i*Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),u=phase%Math.PI/Math.PI,
-   step=moving?(phase>=Math.PI?-lead+2*lead*easing(u):lead-half*u):0;
+   phase=((EN.ph+i*Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),air=phase>=stanceEnd,
+   u=air?(phase-stanceEnd)/(2*Math.PI-stanceEnd):phase/stanceEnd,
+   step=moving?(air?lead-stanceEnd/rate+(stanceEnd/rate)*easing(u):lead-stanceEnd/rate*u):0;
    return {x:cx+sx*side+fx*step,z:cz+sz*side+fz*step,yaw:EN.ry+(i?.09:-.10),lift:0,air:false,pivot:0}});
  }
  for(let i=0;i<2;i++){
@@ -3467,20 +3478,24 @@ function operatorFeet(t,dt,moved){
   const phase=((EN.ph+i*Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),air=moving&&phase>=stanceEnd,
    u=air?clamp((phase-stanceEnd)/(2*Math.PI-stanceEnd),0,1):clamp(phase/stanceEnd,0,1);
   if(air){
-   const wantX=baseX+fx*(lead+half*(1-u)*travel),wantZ=baseZ+fz*(lead+half*(1-u)*travel);
+   const wantX=baseX+fx*(lead+swingDistance*(1-u)*travel),wantZ=baseZ+fz*(lead+swingDistance*(1-u)*travel);
    if(!q.air){q.startX=q.x;q.startZ=q.z;q.startYaw=q.yaw;q.startU=u;q.goalX=wantX;q.goalZ=wantZ;q.goalYaw=heading;q.pivot=0}
-   const k=1-Math.exp(-dt*10);q.goalX+=(wantX-q.goalX)*k;q.goalZ+=(wantZ-q.goalZ)*k;q.goalYaw+=angle(q.goalYaw,heading)*k;
-   const f=easing(clamp((u-q.startU)/(1-q.startU||1),0,1));
+   const k=1-Math.exp(-dt*(10+7*flightK));q.goalX+=(wantX-q.goalX)*k;q.goalZ+=(wantZ-q.goalZ)*k;q.goalYaw+=angle(q.goalYaw,heading)*k;
+   const progress=clamp((u-q.startU)/(1-q.startU||1),0,1),f=easing(progress);
    q.x=lerp(q.startX,q.goalX,f);q.z=lerp(q.startZ,q.goalZ,f);q.yaw=q.startYaw+angle(q.startYaw,q.goalYaw)*f;
-   const lift=Math.sin(Math.PI*clamp((u-q.startU)/(1-q.startU||1),0,1));
-   q.lift=lift*lift*(i?.075+r.run*.12+.09*flightK:.145+r.run*.13+.075*flightK)*r.stride;
+   const lift=Math.sin(Math.PI*progress);
+   // Fast swing: the knee folds sharply, boot lifts early; extension
+   // reaches forward just before landing, not a fast shuffle.
+   q.lift=lerp(lift*lift,Math.pow(Math.max(0,lift),1.1),flightK)*(i?.075+r.run*.12+.13*flightK:.145+r.run*.13+.11*flightK)*r.stride;
+   q.pitch59=flightK*clamp(q.lift/.15,0,1)*(.33*Math.sin(Math.PI*progress)-.22*Math.sin(Math.PI*progress*2));
   }else if(q.air){
+   q.pitch59=0;
    // Last swing sample is not necessarily u=1 at low framerates.
    // Touch down on the predicted target, and retain that exact contact.
    if(moving){q.x=q.goalX;q.z=q.goalZ;q.yaw=q.goalYaw;q.lift=0}
    else q.lift=Math.max(0,q.lift-dt*.95);
   }else{
-   q.lift=Math.max(0,q.lift-dt*.95);
+   q.pitch59=0;q.lift=Math.max(0,q.lift-dt*.95);
    // When stopped, replant one foot at a time if the actor turns in place
    // beyond a comfortable joint angle. Stationary feet never skate.
    const need=Math.hypot(baseX-q.x,baseZ-q.z)>.28||Math.abs(angle(q.yaw,heading))>.92;
@@ -3500,8 +3515,14 @@ function operatorFeet(t,dt,moved){
  // keeps long steps and stair risers within the actual fixed bone lengths.
  // A large turn may require a corrective footprint before solving; this
  // exceptional adjustment is bounded and not part of the normal gait.
+ // Real airborne interval: both legs leave the floor. The body's ballistic
+ // rise follows the same phase and is zero at launch and the next landing.
+ const localPhase=((EN.ph%Math.PI)+Math.PI)%Math.PI;
+ const fly=moving&&flightK>.1&&r.feet31.every(q=>q.air)?Math.sin(Math.PI*clamp((localPhase-stanceEnd)/(Math.PI-stanceEnd||1),0,1))*flightK:0;
+ r.flight59=fly;
+ if(fly>0){for(const q of r.feet31)q.lift=Math.max(q.lift,.095*fly);ent.position.y+=.100*fly}
  const baseline=ent.position.y,nearStair=Math.abs(EN.x-72.5)<1.25&&Math.min(Math.abs(EN.z-51.25),Math.abs(EN.z-58.75))<1.1;
- const maxDrop=nearStair?.30:.18+.065*flightK;
+ const maxDrop=nearStair?.30:.18+.085*flightK;
  for(let pass=0;pass<4;pass++){
   ent.updateMatrix();footInv31.copy(ent.matrix).invert();footUp31.set(0,1,0).transformDirection(footInv31);
   let excess=0;
@@ -4742,8 +4763,8 @@ function updateEntity(t,dt){
    if(ep||still){s.rotation.x=(i?.16:-.19)+dr+sob*.05;s.rotation.z=sd*(i?.25:.24);e.rotation.x=i?-.16:-.82}
    else if(chG){const sprint=gait.sprint||0;
     // A forward-pumping left arm and lower trailing right arm, not a T-pose.
-    s.rotation.x=(i?lag:-lag)*(i?.17+.19*sprint:.34+.16*sprint)+(i?.32+.045*sprint:-.29-.075*sprint)+dr+.024*gait.accel;
-    s.rotation.z=sd*((i?.095:.065)-.025*sprint+.022*Math.abs(lag));e.rotation.x=(i?-.78+.06*sprint:-1.04-.13*sprint)-Math.max(0,lag*sd)*(.18+.10*sprint)}
+    s.rotation.x=(i?lag:-lag)*(i?.17+.31*sprint:.34+.32*sprint)+(i?.32+.13*sprint:-.29-.12*sprint)+dr+.024*gait.accel;
+    s.rotation.z=sd*((i?.095:.065)-.025*sprint+.022*Math.abs(lag));e.rotation.x=(i?-.78-.10*sprint:-1.04-.25*sprint)-Math.max(0,lag*sd)*(.18+.10*sprint)}
    else{s.rotation.x=(i?lag:-lag)*(i?.13:.29)+(i?.19:-.16)+dr-stumP*.30+.027*gait.accel;s.rotation.z=sd*(i?.26:.16);e.rotation.x=i?-.16:-.68}
    s.position.y=(i?1.66:1.47)+heave+sd*.024*sw-gait.load*(i?.038:.019)+gait.cry.chest*(i?.038:.021);
    s.rotation.y=chG?sd*(.024*sw-.045*impact)+gait.bank*.30:sd*(.06*sw-.10*impact)+gait.bank*.71;
@@ -4766,12 +4787,12 @@ function updateEntity(t,dt){
   EN.fcT=(EN.fcT||0)-dt;if(EN.fcT<=0){EN.fcT=1+Math.random()*3;EN.fcI=(Math.random()*eFing.length)|0;EN.fcK=1}EN.fcK=Math.max(0,(EN.fcK||0)-dt*3);
   eFing.forEach(([f,b,tp,tb],k)=>{const n=Math.max(0,Math.sin(t*(6+k*1.7)+k*2.3)*Math.sin(t*1.3+k*.7)),tw=(still||ep)?n*.35:n*.1,sp=(k===EN.fcI?EN.fcK:0)*.9,gr=gait.follow*gait.clench;f.rotation.x=b*(1-gait.follow*.75)+tw*.4+sp*.3+gr*.60;tp.rotation.x=tb*(1-gait.follow*.6)+tw*.4+sp*.3+gr*.8});
   let pkS=0;if(EN.leanK>.01&&EN.pkDoor){pkS=Math.sign((EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry))||1}
-  eHead.position.set(-.085-.038*gait.grab,1.60+.025*EN.neckK-EN.duckK*.05+.067*gait.cry.chest,.235+.09*gait.grab+EN.duckK*.05-.035*gait.cry.recoil);eHead.rotation.y=EN.head*.83-gait.bank+gait.aim*.22;eHead.rotation.z=gait.load*.067+gait.bank*.45+(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-EN.fixation*.29-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=-.15*gait.listen+(EN.st==='chase'?.07:lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21-EN.fixation*.32-.16*gait.wind+.09*gait.burst-.70*gait.cry.recoil-.34*gait.cry.mouth+.21*gait.cry.lean;
+  eHead.position.set(-.085-.038*gait.grab,1.60+.025*EN.neckK-EN.duckK*.05+.067*gait.cry.chest,.235+.09*gait.grab+EN.duckK*.05-.035*gait.cry.recoil);eHead.rotation.y=EN.head*.83-gait.bank+gait.aim*.22;eHead.rotation.z=gait.load*.067+gait.bank*.45+(.085+Math.sin(t*.45)*.041)*(1-EN.leanK)+EN.hz*.7+EN.neckK*.28-EN.fixation*.29-pkS*.4*EN.leanK;eNeck.visible=false;if(eNeck.visible){_nA.set(0,1.54,.05);_nB.set(eHead.position.x*.92,eHead.position.y-.1,.11);const L=_nA.distanceTo(_nB);eNeck.position.copy(_nA).add(_nB).multiplyScalar(.5);_nB.sub(_nA).normalize();eNeck.quaternion.setFromUnitVectors(_nY,_nB);eNeck.scale.set(1,L,1)}eHead.rotation.x=-.15*gait.listen+(EN.st==='chase'?.07-.18*(gait.sprint||0):lerp(EN.neckK>.3?.055:.41,.55,eK))+EN.hx+Math.sin(t*.37)*.05-sob*.08-impact*.21-EN.fixation*.32-.16*gait.wind+.09*gait.burst-.70*gait.cry.recoil-.34*gait.cry.mouth+.21*gait.cry.lean;
   const px=Math.cos(EN.ry),pz=-Math.sin(EN.ry),wob=-Math.cos(EN.ph-.35)*gait.stride*(.047-.019*gait.drive)+gait.bank*.075;
-  ent.position.set(EN.x+px*wob,operatorBaseY(EN.x,EN.z)+(.018-.075*gait.load-.032*Math.cos(EN.ph)**2+.035*(gait.sprint||0)*Math.max(0,-Math.cos(2*EN.ph)))*gait.stride-stumP*.06-eK*.04+sob*.012,EN.z+pz*wob);
+  ent.position.set(EN.x+px*wob,operatorBaseY(EN.x,EN.z)+(.018-.075*gait.load-.032*Math.cos(EN.ph)**2-.077*(gait.sprint||0)-.045*(gait.sprint||0)*gait.load)*gait.stride-stumP*.06-eK*.04+sob*.012,EN.z+pz*wob);
   let roll=0;if(EN.leanK>.01&&EN.pkDoor){const lx=(EN.pkDoor[0]-EN.x)*Math.cos(EN.ry)-(EN.pkDoor[1]-EN.z)*Math.sin(EN.ry);roll=-Math.sign(lx)*.30*EN.leanK*(1-.55*gait.tuck)}
   ent.rotation.y=EN.ry+EN.head*.09+.072*sw-.09*gait.grab;ent.rotation.z=(.085+.052*Math.sin(EN.ph)*gait.stride+.035*gait.cry.flare-.075*gait.grab)*(1-EN.leanK)+roll;
-  {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.04:.16)+gait.drive*.115+.08*(gait.sprint||0)+gait.accel*.006+impact*.09+gait.wind*.035+gait.burst*.048+stumP*.2+eK*(.38+sob*.03)+ .07+EN.duckK*.26-.13*gait.cry.recoil+.105*gait.cry.lean+.11*gait.grab;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
+  {let dk=0;for(const q of DOORS){if(q[4])continue;const dd=Math.hypot(q[0]-EN.x,q[1]-EN.z);if(dd<1.5){dk=1-dd/1.5;break}}EN.duckK=lerp(EN.duckK,dk,Math.min(1,dt*4))}{const rx=(EN.st==='behind'?.04:.16)+gait.drive*.115+.19*(gait.sprint||0)+gait.accel*.006+impact*.09+gait.wind*.035+gait.burst*.048+stumP*.2+eK*(.38+sob*.03)+ .07+EN.duckK*.26-.13*gait.cry.recoil+.105*gait.cry.lean+.11*gait.grab;EN.rxS=EN.rxS==null?rx:lerp(EN.rxS,rx,Math.min(1,adt*6));ent.rotation.x=EN.rxS}
   if(!stut&&!caught){EN.bones.forEach((b,i)=>{const r=b.rotation,o=EN.bPrev,k=1-Math.exp(-adt*(i===0?(chG?18:12):i%2?(chG?15:10):(chG?11:7)));r.x=o[i*3]+(r.x-o[i*3])*k;r.y=o[i*3+1]+(r.y-o[i*3+1])*k;r.z=o[i*3+2]+(r.z-o[i*3+2])*k})}
   crawlPose43();baitPose46();operatorFeet(t,dt,moved);operatorClawClear28();operatorCables()}
  if(moved>0&&Math.floor(EN.ph/Math.PI)!==EN.stepPh){EN.stepPh=Math.floor(EN.ph/Math.PI);if(!CRAWL43.event)eStepSound(EN.stepPh);
@@ -8816,7 +8837,10 @@ function renderZone(t){
 }
 function regSet(k,quiet){RG.cur=k;ZN.rev++;ZN.portalAt=-Infinity;for(const q in ZN.L)ZN.L[q].forEach(l=>l.visible=q===k);
 
- for(const q in ZN.g){ZN.g[q].visible=q===k;ZN.hold[q]=q===k?now()+.6:0}
+ const bridge=(k==='top'||k==='maze')&&stairBridge59();
+ for(const q in ZN.g){const v=q===k||(bridge&&(q==='top'||q==='maze'));ZN.g[q].visible=v;ZN.hold[q]=v?now()+.6:0;
+  if(v&&q!==k)for(const l of ZN.L[q])if(l.userData.lpSrc)l.visible=true
+ }
  lpReg(k);
  if(quiet)staged.add(k);
  if(typeof eastReg==='function')eastReg(k)}
@@ -8826,9 +8850,10 @@ function zLos(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.08);fo
 function zSee(z,x0,x1){for(let i=0;i<=10;i++){if(zLos(P.x,P.z,x0+(x1-x0)*i/10,z))return true}return false}
 function zSeeX(x,z0,z1){for(let i=0;i<=10;i++){if(zLos(P.x,P.z,x,z0+(z1-z0)*i/10))return true}return false}
 // 이웃 맵과 그 입구 (지금 맵에서 볼 때)
+const stairBridge59=()=>Math.abs(P.x-41.25)<3.4&&P.z>=STZ0-3.1&&P.z<=STZ1+3.1;
 const RNB={lab:{maze:()=>LOCK.open>.02&&zSee(51.3,16.3,18.7),e5:()=>EAST.gate>.05&&zSeeX(66.4,23.9,26.1)},
- maze:{lab:()=>LOCK.open>.02&&zSee(46.2,16.3,18.7),top:()=>zSee(116.3,38.8,43.7)},
- top:{maze:()=>zSee(103.7,38.8,43.7)},
+ maze:{lab:()=>LOCK.open>.02&&zSee(46.2,16.3,18.7),top:()=>stairBridge59()||zSee(116.3,38.8,43.7)},
+ top:{maze:()=>stairBridge59()||zSee(103.7,38.8,43.7)},
  e5:{lab:()=>EAST.gate>.05&&zSeeX(63.6,23.9,26.1),e6:()=>zSee(68.9,81.4,83.6)},
  e6:{e5:()=>zSee(66.6,81.4,83.6),e7:()=>EAST.E6.solved&&zSee(85.3,81.4,83.6)},
  e7:{e6:()=>zSee(81.7,81.4,83.6)},

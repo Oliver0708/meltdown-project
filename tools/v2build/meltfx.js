@@ -94,9 +94,11 @@ window.mdMelt=(()=>{const H=document.documentElement,B=document.body,RM=matchMed
    '  RADIATION ........ ∞ mSv/h','',
    '> SYSTEM HALTED_'];
   let li=0,ci=0;const k=tok;
-  (function ty(){if(k!==tok)return;if(li>=L.length){tap.textContent=tr('화면을 누르면 재가동')+' ▸';tap.classList.add('on');later(()=>{if(state==='after'){rep.innerHTML+='\n\n<span class="mm-b">'+tr('> B동 비상 회선 1개 응답 중…')+'</span>';sfx('tick')}},2200);later(reboot,9000);return}
+  function ty(){if(k!==tok)return;if(li>=L.length){tap.textContent=tr('화면을 누르면 재가동')+' ▸';tap.classList.add('on');later(()=>{if(state==='after'){rep.innerHTML+='\n\n<span class="mm-b">'+tr('> B동 비상 회선 1개 응답 중…')+'</span>';sfx('tick')}},2200);later(reboot,9000);return}
    const line=L[li];ci=Math.min(line.length,ci+3);rep.textContent=L.slice(0,li).join('\n')+(li?'\n':'')+line.slice(0,ci);
-   if(line.length&&(ci%6<3))sfx('tick');if(ci>=line.length){li++;ci=0;T.push(setTimeout(ty,li===1?260:90))}else T.push(setTimeout(ty,14))})();
+   if(line.length&&(ci%6<3))sfx('tick');if(ci>=line.length){li++;ci=0;T.push(setTimeout(ty,li===1?260:90))}else T.push(setTimeout(ty,14))}
+  // Print only after the soft CRT afterglow has faded entirely.
+  later(ty,560);
   af.onpointerdown=()=>{if(state==='after')reboot()}}
 
  // 재가동: 점 → 가로줄 → 화면 (CRT 켜짐)

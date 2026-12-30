@@ -26,4 +26,22 @@ assert(root.includes('data-a="shift"'));assert(root.includes("window.mdLabOpen?.
 assert(read('../../sw.js').includes("'./shift/index.html'"));assert(read('../../desktop-app/main.cjs').includes("'/shift/index.html'"));
 assert(read('../../desktop-app/prepare.cjs').includes("page('shift/index.html')"));
 assert(!html.includes('localStorage'));assert(!html.includes('sessionStorage'));
+// Both the navigation button and content panel use data-pane=gen. The
+// card must never become a child in the tab button.
+const el=tag=>({tag,children:[],style:{},addEventListener(){},append(...v){this.children.push(...v)},prepend(v){this.children.unshift(v)}});
+const panel=el('div'),navigation=el('button'),document={
+ createElement:el,querySelector(q){if(q==='#vSetS .vspane[data-pane="gen"]')return panel;if(q==='#vSetS [data-pane="gen"]')return navigation;return null}
+};
+vm.runInNewContext(read('shift3.js'),{document,window:{MD_LANG:'ko'},addEventListener(){}});
+assert.equal(navigation.children.length,0);assert.equal(panel.children.length,1);
+assert.equal(panel.children[0].id,'vShiftRow');assert.equal(panel.children[0].children[1].id,'vShift');
+const css=read('skin.css'),melt=read('meltfx.js');
+assert(root.includes(melt.trim())&&root.includes(css.trim()));
+assert(css.includes('.mm-after::after{content:"";position:absolute;inset:0;z-index:0'));
+assert(css.includes('.mm-rep{position:absolute;z-index:2'));
+assert(css.includes('.mm-after.green .mm-rep{color:var(--acc);text-shadow:none}'));
+assert(css.includes('@keyframes mmBurn{0%{opacity:.66}100%{opacity:0}}'));
+assert(css.includes('animation:mmBurn 520ms')&&melt.includes('later(ty,560)'));
+assert(melt.includes('B동 비상 회선 1개 응답 중…'));
+console.log('PASS settings card belongs to general panel, separate navigation; report prints after fade with clean text');
 console.log('PASS 200 randomized full shifts, both choices, wrong answers, bounded tuning, restoration, save isolation, offline/desktop integration, scripts parse');

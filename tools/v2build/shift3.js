@@ -30,6 +30,7 @@
  window.mdShift={open,active:()=>!!dlg};
  const b=document.createElement('button');b.id='vShift';b.type='button';b.className='vbtn';b.textContent=tr('현장 근무','FIELD SHIFT');
  b.style.cssText='min-height:36px;font-size:12px;padding:0 10px';b.addEventListener('click',()=>{if(open())vSheet(null)});
- const note=document.createElement('div');note.className='vrow';const desc=document.createElement('div');desc.innerHTML='<b>'+tr('현장 근무 · B-04','Field shift · B-04')+'</b><div class="vnote">'+tr('짧은 임무를 수행하고 비상 신호의 출처를 찾아보세요. 자유 합성 설정은 유지돼요.','A short signal investigation. Your synthesizer settings stay intact.')+'</div>';note.append(desc,b);
- document.querySelector('#vSetS [data-pane="gen"]')?.prepend(note);
+ const note=document.createElement('div');note.className='vrow vshift-row';note.id='vShiftRow';const desc=document.createElement('div');desc.innerHTML='<b>'+tr('현장 근무 · B-04','Field shift · B-04')+'</b><div class="vnote">'+tr('짧은 임무를 수행하고 비상 신호의 출처를 찾아보세요. 자유 합성 설정은 유지돼요.','A short signal investigation. Your synthesizer settings stay intact.')+'</div>';note.append(desc,b);
+ // The navigation button ALSO has data-pane=gen; target the actual content panel.
+ document.querySelector('#vSetS .vspane[data-pane="gen"]')?.prepend(note);
 })();

@@ -203,6 +203,24 @@ for(const key of families){
 }
 assert.equal(colors.size,5);
 assert.strictEqual(SURFACE.floor('b3',M.floor).map.source,SURFACE.floor('e5',M.floor).map.source);
+// Actual prop maps: separate physical features, no high-gloss uniform plastic.
+for(const [m,kind] of [[M.steel,'steel'],[M.pipe,'pipe'],[M.plastic,'plastic'],[M.cloth,'cloth'],[M.bag,'bag'],[M.rubber,'rubber']]){
+ assert.equal(m.userData.env37,kind);assert(m.map?.isTexture&&m.normalMap?.isTexture&&m.roughnessMap===m.metalnessMap);
+ assert.strictEqual(m.normalMap,ENV37.maps(kind).normal);assert.equal(m.bumpMap,null);
+ const im=m.roughnessMap.image,dat=im.getContext('2d').getImageData(0,0,im.width,im.height).data;
+ let lo=255,hi=0,sum=0;for(let j=1;j<dat.length;j+=4){lo=Math.min(lo,dat[j]);hi=Math.max(hi,dat[j]);sum+=dat[j]}
+ assert(hi-lo>7&&sum/(dat.length/4)>180,kind+' matte variation');
+}
+const prop37={crt:0,bag:0,archive:0};
+scene.traverse(o=>{
+ if(o.userData.crt37){prop37.crt++;assert(o.children.length>=4);const screen=o.children.find(m=>m.geometry===crtGlass37);assert(screen&&screen.geometry.attributes.position.count>40)}
+ if(o.userData.stretcher37){prop37.bag++;const bag=o.children.find(m=>m.material===M.bag);assert(bag&&bag.geometry.attributes.position.count>1000);bag.geometry.computeBoundingBox();let sz=bag.geometry.boundingBox.getSize(new T.Vector3());assert(sz.x>1.9&&sz.z>.43&&sz.y>.17)}
+ if(o.isInstancedMesh&&o.material?.userData?.env37==='cardboard'){prop37.archive++;assert(o.count>10)}
+});
+assert(prop37.crt>=4&&prop37.bag===1&&prop37.archive===3);
+assert(M.screen.map===crtPhosphor37);
+assert(SURFACE.floor('e5',M.floor).roughness>.8);
+console.log('PASS distinct physical prop maps, CRT curved glass, single folded bag, instanced worn archive boxes',prop37);
 console.log('PASS 3.0 five material families, color/relief alignment and source sharing');
 // Live 13 meshes actually bind the new maps, including the broken mask
 // plates; environmental fakes and scenery do not receive those materials.

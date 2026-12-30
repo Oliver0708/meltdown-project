@@ -3186,12 +3186,12 @@ function sealNoise(t,d,hz,q,peak,out,attack=.006){
  src.connect(b);env(b,t,attack,peak,d-attack,out)
 }
 function valvePair(t,out,k){
- sealNoise(t,.078,830,1.65,.21*k,out);
- sealNoise(t+.033+Math.random()*.035,.108,290,1.1,.33*k,out)
+ sealNoise(t,.13,330,.76,.17*k,out,.018);
+ sealNoise(t+.07+Math.random()*.045,.19,145,.78,.30*k,out,.023)
 }
 function pressureRelease(t,out,k){
  sealNoise(t,.62,205,.82,.4*k,out,.035);
- sealNoise(t+.019,.31,690,1,.13*k,out,.022);
+ sealNoise(t+.019,.39,400,.72,.13*k,out,.055);
  valvePair(t+.33+Math.random()*.1,out,k*.66)
 }
 function eSob(){
@@ -3208,11 +3208,8 @@ function eGasp(){
  valvePair(t,eBreathP,.8);breathAt(t+.08,.23,540,970,.24,0);
  pressureRelease(t+.34,eBreathP,.93);sealNoise(t+.22,.19,320,1.55,.1,eBreathP,.025)
 }
-function eScream(k=1){caption16('갈라지는 금속음',EN.x,EN.z,3);
- if(!AC||!eBreathP)return;
- const t=AC.currentTime;
- valvePair(t,eBreathP,k);sealNoise(t+.08,.39,124,.8,.53*k,eBreathP,.021);
- pressureRelease(t+.14,eBreathP,k*.91);breathAt(t+.47,.54,480,275,.19*k,13);sealNoise(t+.58,.27,1120,1.6,.10*k,eBreathP,.04)
+function eScream(k=1){caption16('제13 운전자의 낮은 울음',EN.x,EN.z,3);
+ if(!AC||!eBreathP)return;playCue25('see',EN.x,EN.z)
 }
 function eScreamClose(){if(!AC||!eBreathP)return;eScream(1.35);const t=AC.currentTime,s=noiseSrc(t,.5),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1300;f.Q.value=.8;const pre=AC.createGain();pre.gain.value=3;const sh=AC.createWaveShaper();sh.curve=HCURVE;s.connect(f);f.connect(pre);pre.connect(sh);env(sh,t,.004,.16,.42);subDrop()}
 const eShriek=eGasp,eLaugh=eSob;
@@ -3225,7 +3222,7 @@ function entityAudio(){
 function behindYou(){if(!AC)return;const bx=P.x+Math.sin(yaw)*2.4,bz=P.z+Math.cos(yaw)*2.4;oneShotAt(bx,bz,p=>{const t=AC.currentTime,s=noiseSrc(t,1.3),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(820,t);f.frequency.linearRampToValueAtTime(560,t+1.1);f.Q.value=1.5;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;s.connect(f);f.connect(lp);env(lp,t,.45,.2,.75,p);const s2=noiseSrc(t+1.2,.16),f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=260;s2.connect(f2);env(f2,t+1.2,.006,.4,.14,p)})}
 // 들었을 때: 쇠 보조대가 한 박자 늦게 끌리는 소리. 봤을 때: 철 얼굴판 안에서 나는 낮은 지직 소리
 function eHeardCue(){caption16('밸브 마찰음',EN.x,EN.z,3);if(AC&&eStepP)valvePair(AC.currentTime+.19,eStepP,1.12)}
-function eSeenCue(){if(!AC||!eBreathP)return;playCue25('see',EN.x,EN.z);const t=AC.currentTime;sealNoise(t,.72,225,.83,.40,eBreathP,.065);sealNoise(t+.12,.46,530,.92,.23,eBreathP,.095)}
+function eSeenCue(){if(!AC||!eBreathP)return;eScream(1)}
 function eStepSound(step=EN.stepPh){
  const mechanical=(step&1)===1,wet=typeof wadeAt==='function'&&wadeAt(EN.x,EN.z),run=EN.st==='chase';
  caption16(wet?'물 밟는 발소리':mechanical?'금속 발소리':run?'무거운 발소리':'발소리',EN.x,EN.z,2);
@@ -3411,7 +3408,7 @@ function updateEntity(t,dt){
  const seenByP=lo&&lk>.85&&torchLv>.3;EN.men=Math.max(0,EN.men+dt*((d<8?1.4-d/8:0)+(seenByP?1.2:0)-.3));
  if(EN.men>16&&EN.st==='patrol'){EN.men=0;EN.calm=10;const w=farSpot(14);EN.st='patrol';if(w)goTo(w[0],w[1]);else patrolNext()}
  if(EN.st==='stare'){EN.path=[];EN.stare-=dt;if(lo&&lk>.9)EN.stSeen=(EN.stSeen||0)+dt;const away=EN.stSeen>.5&&lk<.35;if(away){EN.st='vanish';EN.vanish=.01;EN.stSeen=0}else if(EN.stSeen>(EN.stMax||1.5)){EN.st='vanish';EN.vanish=.3;blinkT=.8;click();eGasp();shock=Math.max(shock,.6);EN.stSeen=0}
-  else if(lo&&d<2.4&&!caught){if(EN.lv>=2){EN.st='chase';EN.last=[P.x,P.z];EN.lost=0;squelch(eBreathP);eScream(1);EN.voiceT=t+2.4;shock=Math.max(shock,.7)}else{EN.st='vanish';EN.vanish=.3;blinkT=.7;click();eGasp();shock=Math.max(shock,.6)}}else if(EN.stare<=0){EN.st='vanish';EN.vanish=.4;EN.stSeen=0;if(lk>.5){blinkT=.85;click()}}}
+  else if(lo&&d<2.4&&!caught){if(EN.lv>=2){EN.st='chase';EN.last=[P.x,P.z];EN.lost=0;eScream(1);EN.voiceT=t+2.4;shock=Math.max(shock,.7)}else{EN.st='vanish';EN.vanish=.3;blinkT=.7;click();eGasp();shock=Math.max(shock,.6)}}else if(EN.stare<=0){EN.st='vanish';EN.vanish=.4;EN.stSeen=0;if(lk>.5){blinkT=.85;click()}}}
  else if(EN.st==='vanish'){EN.vanish-=dt;EN.path=[];if(EN.vanish<=0){vanishTo();EN.glim++;EN.glimRoll=Math.random();EN.cool=7;patrolNext()}}
  else if(EN.st==='peek'){
   if(!EN.pk&&lo&&(d<6||(d<12&&lk>.6&&torchLv>.2))){EN.st='patrol';EN.cool=0;EN.path=[]}
@@ -3439,7 +3436,7 @@ function updateEntity(t,dt){
   if(!watching){
   if(see&&EN.st!=='chase'){
    if(EN.lv<2){if(d>2.3){EN.st='stare';EN.stare=1.6+Math.random()*.9;EN.stT=0;EN.stOff=1.2+Math.random()*.5;EN.stCr=0;EN.stSeen=0;EN.stMax=1.2+Math.random()*.7;EN.path=[];EN.ep=0;shock=Math.max(shock,.35);subDrop()}else{EN.st='vanish';EN.vanish=.3;blinkT=.7;click();eGasp();shock=Math.max(shock,.6)}}
-   else{squelch(eBreathP);if(EN.st!=='chase')eSeenCue();if(EN.st!=='search')stinger();eScream(1);EN.voiceT=t+2.4;EN.ep=0;shock=Math.max(shock,.5);if(EN.st!=="chase")haptic([28,70,28]);EN.st='chase';EN.last=[P.x,P.z];EN.lost=0}}
+   else{if(EN.st!=='chase')eSeenCue();EN.voiceT=t+2.4;EN.ep=0;shock=Math.max(shock,.5);if(EN.st!=="chase")haptic([28,70,28]);EN.st='chase';EN.last=[P.x,P.z];EN.lost=0}}
   else if(see){EN.last=[P.x,P.z];if(!EN.noWay&&!(lowAt(P.x,P.z)&&d>1.6))EN.lost=0}
   else if(!hidden&&EN.lv>=1&&t>=(EN.hearNext||0)){
    const radius=runNow?13:moving?(wadeAt(P.x,P.z)?(crouch?5:9):(crouch?1.4:3.2)):0;
@@ -3670,33 +3667,60 @@ function dreadWake3(t){
   if(!path.length||len<15||len>45)continue;
   DREAD3.wakeDone=true;ev.hung=1;EN.hangNear=0;EN.wantRel=0;spawnEntity(x,z);
   EN.lvMin=Math.max(2,EN.lvMin);EN.cool=3.2;EN.calm=3;EN.glim=Math.max(3,EN.glim);EN.behDelay=0;
-  if(AC&&eStepP){setP(eStepP,x,.2,z);valvePair(AC.currentTime+.1,eStepP,.8);eStepSound(1)}
+  if(AC&&eStepP){setP(eStepP,x,.2,z);eStepSound(1)}
   return true
  }
  DREAD3.wakeAt=t+5;return false
 }
 
-// V25 signature cues. Distinct long metallic groan on actual activation,
- // quiet mechanical latch and unresolved resonance on completed mechanisms.
-function dreadCue25(t,kind){
- const end=kind==='spawn'?3.25:kind==='see'?1.3:1.85;
- if(t<0||t>=end)return 0;
- const tau=2*Math.PI,env=(x,a,b)=>x<0?0:Math.min(1,x/a)*Math.exp(-x/b);
- const strike=(x,f,d)=>x<0?0:env(x,.013,d)*(Math.sin(tau*f*x)+.29*Math.sin(tau*f*2.13*x));
- let y=0;
- if(kind==='spawn'){
-  const u=Math.max(0,t-.12),g=env(u,.32,.76)*(1-.35*Math.sin(11*u)**2);
-  const p=tau*(246*u-33*u*u)+.92*Math.sin(8*u);
-  y=.34*g*(Math.sin(p)+.21*Math.sin(p*1.94)+.12*Math.sin(p*2.78))+
-    .28*strike(t-.54,66,.43)+.16*strike(t-.54,127,.5)+.12*strike(t-1.17,85,.52)+.10*strike(t-1.25,173,.65);
- }else if(kind==='see'){
-  const p=tau*(179*t-40*t*t)+.38*Math.sin(7*t);
-  y=.24*env(t,.11,.42)*(Math.sin(p)+.31*Math.sin(p*2.09))+.26*strike(t-.16,77,.24);
- }else{
-  y=.31*strike(t,93,.13)+.16*strike(t-.055,342,.09)+.10*strike(t-.12,518,.13);
-  const u=t-.23;if(u>=0)y+=.16*env(u,.10,.49)*(Math.sin(tau*146.875*u)+.57*Math.sin(tau*196*u)+.28*Math.sin(tau*220*u))+.10*strike(t-.45,110,.32);
+// V26: acoustic source/filter cues. No gliding oscillator, tonal alert,
+ // chord, or beep. Noise drives broad resonances; irregular glottal impulses
+ // supply body/fry, while friction and delayed diffuse taps suggest masonry.
+function cueLength26(kind){return kind==='spawn'?3.6:kind==='see'?1.9:2.15}
+function renderCue26(kind,sr=16000){
+ const end=cueLength26(kind),n=Math.ceil(sr*end),raw=new Float32Array(n),out=new Float32Array(n);
+ let seed=kind==='spawn'?131326:kind==='see'?131327:131328;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const band=(f,q)=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*q),a0=1+al,c1=-2*Math.cos(w)/a0,c2=(1-al)/a0,b0=al/a0;let x1=0,x2=0,y1=0,y2=0;
+  return x=>{const y=b0*(x-x2)-c1*y1-c2*y2;x2=x1;x1=x;y2=y1;y1=y;return y}};
+ const chest=band(92,.63),grit=band(163,.88),mouth=band(292,1.05),nasal=band(487,.76),air=band(690,.65),iron=band(236,.73),drag=band(400,.7),bass=band(71,.55),bodyNoise=band(112,.68),breathNoise=band(487,.76);
+ const sw=(x)=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const envelope=(x,a,h,r)=>x<0||x>a+h+r?0:x<a?sw(x/a):x<a+h?1:1-sw((x-a-h)/r);
+ const hit=(x)=>envelope(x,.015,.027,.34);
+ let nextPulse=0,pulse=0,damp=0,friction=0,amp=0;
+ for(let i=0;i<n;i++){
+  const t=i/sr,w=rand()*2-1,v=rand()*2-1;
+  if(t>=nextPulse){
+   // Irregular glottal closures, not a periodic pitched oscillator.
+   const gap=.012+rand()*.015+(rand()<.16?.011:0);
+   nextPulse=t+gap;pulse=(.27+rand()*.72)*(rand()<.12?.28:1)
+  }
+  pulse*=Math.exp(-1/(sr*.0019));damp+=(w-damp)*.075;
+  friction+=(v-friction)*.022;amp+=(rand()-amp)*.0015;
+  const throat=pulse*.98+damp*.55,voice=chest(throat)*1.45+grit(throat)*1.13+mouth(throat)*.83+nasal(throat)*.37+air(w)*.21;
+  const grind=iron(w)*.73+drag(v)*.46;
+  const impact=bass(w+v*.28)*1.35+bodyNoise(damp)*.3;
+  let x=0;
+  if(kind==='spawn'){
+   const pull=envelope(t-.09,.38,.31,.44),cry=envelope(t-.28,.22,.69,.84),breath=envelope(t-1.57,.13,.17,.52);
+   x=cry*voice*(.84+.23*amp)+pull*grind*(.30+.32*Math.abs(friction))+
+     impact*(.62*hit(t-.21)+.47*hit(t-1.23))+.19*breath*(breathNoise(w)+grind*.43);
+  }else if(kind==='see'){
+   const gasp=envelope(t-.045,.095,.38,.65),body=hit(t-.08)+.39*hit(t-.49);
+   x=voice*gasp*1.04+impact*body*.65+grind*envelope(t-.09,.08,.18,.35)*.38;
+  }else{
+   // Actual contact and a delayed bolt sliding home, not a musical reward.
+   x=impact*(.85*hit(t-.015)+.67*hit(t-.39))+
+     grind*(envelope(t-.016,.018,.033,.16)*.76+envelope(t-.12,.09,.18,.26)*.41+envelope(t-.39,.012,.068,.23)*.49);
+  }
+  raw[i]=x;
  }
- return y*Math.min(1,(end-t)/.21)
+ // A compact concrete tail: irregular early reflections with a low-pass
+ // memory and no periodic tapping. Stereo position remains the game panner.
+ const taps=[[.083,.21],[.173,-.16],[.289,.13],[.421,-.09],[.607,.065],[.812,-.044]].map(([t,g])=>[Math.round(t*sr),g]);
+ let tail=0,peak=0;
+ for(let i=0;i<n;i++){let e=0;for(const [j,g] of taps)if(i>=j)e+=raw[i-j]*g;tail+=(e-tail)*.17;const y=Math.tanh((raw[i]+tail)*1.55)*Math.min(1,i/(sr*.014),(n-i-1)/(sr*.22));out[i]=y;peak=Math.max(peak,Math.abs(y))}
+ const gain=Math.min(4,(kind==='solve'?.68:.82)/Math.max(.01,peak));for(let i=0;i<n;i++)out[i]*=gain;return out
 }
 const CUE25={buffers:{},spawnAt:-999,seeAt:-999};
 function playCue25(kind,x,z){
@@ -3704,19 +3728,18 @@ function playCue25(kind,x,z){
  const t=AC.currentTime;
  if(kind==='spawn'&&t-CUE25.spawnAt<18||kind==='see'&&t-CUE25.seeAt<3.5)return false;
  if(kind==='spawn')CUE25.spawnAt=t;if(kind==='see')CUE25.seeAt=t;
- const end=kind==='spawn'?3.25:kind==='see'?1.3:1.85;
  let b=CUE25.buffers[kind];
- if(!b){const sr=16000;b=AC.createBuffer(1,Math.ceil(sr*end),sr);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=dreadCue25(i/sr,kind);CUE25.buffers[kind]=b}
- const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=kind==='spawn'?.63:kind==='see'?.43:.45;
+ if(!b){const sr=16000,data=renderCue26(kind,sr);b=AC.createBuffer(1,data.length,sr);b.getChannelData(0).set(data);CUE25.buffers[kind]=b}
+ const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=kind==='spawn'?.86:kind==='see'?.72:.53;
  src.connect(g);
  if(kind==='spawn'||kind==='see'){
   // Audible pressure in the room, and a louder directional source near the real actor.
-  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=kind==='spawn'?260:200;const low=AC.createGain();low.gain.value=kind==='spawn'?.38:.18;g.connect(f);f.connect(low);low.connect(FOLEY);
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=kind==='spawn'?315:250;const low=AC.createGain();low.gain.value=kind==='spawn'?.47:.23;g.connect(f);f.connect(low);low.connect(FOLEY);
   const p=panner(x,1.35,z,5.5,.85,FOLEY);g.connect(p);src.onended=()=>{p.disconnect();low.disconnect()}
  }else g.connect(FOLEY);
  src.start(t+.015);return true
 }
-function spawnSignal25(){if(playCue25('spawn',EN.x,EN.z))caption16('먼 곳에서 쇠가 뒤틀리는 울림',EN.x,EN.z,4)}
+function spawnSignal25(){if(playCue25('spawn',EN.x,EN.z))caption16('먼 곳에서 낮고 거친 울음',EN.x,EN.z,4)}
 function solvedSignal25(){if(playCue25('solve',P.x,P.z))caption16('잠금 장치가 풀리는 울림',P.x,P.z,2)}
 // ───────── 소리 (어둡고 낮게, 밝은 멜로디 없음)
 let AMB=null,silK=0,AC=null,MG=null,FOLEY=null,CAPTURE=null,humG=null,sirenG=null,muff=null,DK=null,HB=null,HCURVE=null;
@@ -4432,7 +4455,7 @@ function enAlarm(x0,z0,o){o=o||{};if(ended||caught||(typeof RG!=='undefined'&&RG
  if(o.cd)EN.alCD=t+o.cd;enReset(seen);EN.lvMin=Math.max(EN.lvMin,2);EN.cool=0;EN.calm=0;EN.men=0;EN.path=[];EN.noWay=0;EN.repath=0;ent.visible=true;
  if(o.search){EN.st='search';goTo(P.x,P.z);EN.look=0;EN.trackT=Math.max(EN.trackT||0,3)}
  else{EN.st='chase';EN.last=[P.x,P.z];EN.lost=0;EN.trackT=o.track||9;goTo(P.x,P.z);EN.voiceT=t+2}
- const cue=()=>{if(ended||caught||!AC)return;if(EN.st==='chase'){squelch(eBreathP);eScream(1);haptic([28,70,28])}else{squelch(eBreathP)}};setTimeout(cue,o.delay||650);
+ const cue=()=>{if(ended||caught||!AC)return;if(EN.st==='chase'){eScream(1);haptic([28,70,28])}else{squelch(eBreathP)}};setTimeout(cue,o.delay||650);
  return true}
 function step0(){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=window.__nb;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=260;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.12);s.connect(f);f.connect(g);g.connect(MG);s.start(t,Math.random()*2,.15);
  const o=AC.createOscillator();o.frequency.setValueAtTime(80,t);o.frequency.exponentialRampToValueAtTime(40,t+.1);const og=AC.createGain();og.gain.setValueAtTime(.12,t);og.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(og);og.connect(MG);o.start(t);o.stop(t+.14)}
@@ -4534,7 +4557,7 @@ function heartHit(t,f,dur,peak){ // 가슴 안쪽에서 울리는 둔탁한 한 
 function beat(k){if(!AC||!HB)return;k=k===undefined?.5:clamp(k,0,1);const t=AC.currentTime+Math.random()*.012,gap=.3-.1*k,v=(.35+.75*k)*(.92+Math.random()*.16);
  heartHit(t,46+6*k,.22,.5*v);heartHit(t+gap,58+6*k,.15,.28*v);
  if(k>.45){const dd=.15+.35*(k-.45);DK.gain.cancelScheduledValues(t);DK.gain.setValueAtTime(1,t);DK.gain.linearRampToValueAtTime(1-dd,t+.03);DK.gain.linearRampToValueAtTime(1,t+.34)}}
-function squelch(d){if(AC)sealNoise(AC.currentTime,.19,1210,1.3,.32,d,.01)}
+function squelch(d){if(AC)sealNoise(AC.currentTime,.31,340,.71,.15,d,.055)}
 function stinger(){
  if(!AC)return;
  const t=AC.currentTime;
@@ -6487,7 +6510,7 @@ function shcTick(t,dt){const S=ev.shC;if(!S||S.k>=4)return;
   if(EN.st==='hang')releaseHang(t);if(EN.st==='off'){spawnEntity(sx,sz);ev.hung=1}
   EN.x=sx;EN.z=sz;snapFree();EN.ry=Math.atan2(P.x-EN.x,P.z-EN.z);ent.visible=true;EN.vanish=0;EN.pk=0;EN.bOut=0;EN.behDelay=0;
   EN.lvMin=Math.max(EN.lvMin,2);EN.cool=0;EN.calm=0;EN.men=0;EN.lost=0;EN.st='chase';EN.last=[P.x,P.z];EN.repath=0;goTo(P.x,P.z);
-  if(AC&&eBreathP){setP(eBreathP,EN.x,1.6,EN.z);squelch(eBreathP);eScream(1.15);EN.voiceT=t+2.4}stinger();shock=Math.max(shock,.55);haptic([28,70,28])}
+  if(AC&&eBreathP){setP(eBreathP,EN.x,1.6,EN.z);eScream(1.15);EN.voiceT=t+2.4}shock=Math.max(shock,.55);haptic([28,70,28])}
  else if(S.k===3){if(t-S.ct<10&&EN.st==='chase')EN.trackT=Math.max(EN.trackT||0,10-(t-S.ct));if(caught||(EN.st!=='chase'&&EN.st!=='search')||t-S.ct>45){S.k=4;EN.lvMin=Math.max(S.lv0,ev.e5?1:0)}}}
 // 오래된 철문이 끼이익 하고 올라가는 소리: 마찰음(톱니파를 좁은 대역으로 걸러 비명처럼)과 쇠사슬 딸깍임, 끝에 쿵
 function doorCreak0(x,z,dur){if(!AC)return;const p=panner(x,1.8,z,4,.9),t=AC.currentTime+.02;
@@ -6768,10 +6791,9 @@ function ePrint(k){if(EN.st==='off'||EN.st==='hang'||EN.st==='vanish'||!ent.visi
 function ePrTick(t){const n=now();for(const e of EPR.a){if(!e.m.visible)continue;const age=n-e.t;if(age>40){e.m.visible=false;continue}const dd=Math.hypot(e.m.position.x-cam.position.x,e.m.position.z-cam.position.z);e.m.material.opacity=dd>28?0:.62*(1-age/40)*(age<.15?age/.15:1)}}
 // 물방울 하나가 바닥에 닿는 소리
 function eDrip(x,z){if(!AC||!eStepP)return;const t=AC.currentTime+.005;oneShotAt(x,z,pn=>{const o=AC.createOscillator();o.type='sine';const f=900+Math.random()*700;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.45,t+.06);o.start(t);o.stop(t+.12);env(o,t,.002,.05,.07,pn);const s=noiseSrc(t,.02),h=AC.createBiquadFilter();h.type='highpass';h.frequency.value=3000;s.connect(h);env(h,t,.0008,.03,.01,pn)})}
-function eCrack(){if(!AC||!eStepP)return;let t=AC.currentTime+.02;const n=1+((Math.random()*3)|0);for(let i=0;i<n;i++){const s=noiseSrc(t,.012),h=AC.createBiquadFilter();h.type='highpass';h.frequency.value=1600;s.connect(h);env(h,t,.0008,.55,.012,eBreathP);
-  const r=noiseSrc(t,.06),b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=1900+Math.random()*1600;b.Q.value=14;r.connect(b);env(b,t,.001,.5,.05,eBreathP);t+=.035+Math.random()*.07}}
-// 목 안쪽에서 나는 딸깍딸깍: 쳐다보고 서 있을 때
-function eThroat(){if(!AC||!eBreathP||EN.st==='off'||EN.st==='hang')return;let t=AC.currentTime+.05;const n=10+((Math.random()*12)|0),f=800+Math.random()*350;for(let i=0;i<n;i++){const s=noiseSrc(t,.018),b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=f*(.9+Math.random()*.2);b.Q.value=7;s.connect(b);const u=i/n;env(b,t,.001,.16+.34*Math.sin(u*Math.PI),.022,eBreathP);t+=.032+Math.random()*.022+(Math.random()<.08?.18:0)}}
+function eCrack(){if(!AC||!eStepP)return;const t=AC.currentTime;sealNoise(t,.17,205,.7,.27,eStepP,.014);sealNoise(t+.065,.24,385,.8,.15,eStepP,.036)}
+// 목에서 나는 무거운 걸림. 전자 버튼처럼 연속으로 짧게 울리지 않는다.
+function eThroat(){if(!AC||!eBreathP||EN.st==='off'||EN.st==='hang')return;const t=AC.currentTime;sealNoise(t,.28,175,.7,.15,eBreathP,.065);sealNoise(t+.17,.32,285,.85,.095,eBreathP,.075)}
 // 정찰 중 들리는 짧은 배기음도 실제 운전자 위치에서만 들린다.
 function eValveTick(){if(AC&&eBreathP)valvePair(AC.currentTime+.05,eBreathP,.7)}
 // 발걸음을 멈춰도 직전의 박자가 한두 걸음 더 이어진다. 실제 발자국 위치만 사용한다.

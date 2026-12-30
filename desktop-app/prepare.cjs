@@ -98,3 +98,5 @@ lab=replace(lab,'let pausedMs=0,backgroundAt=null;',`let pausedMs=0,backgroundAt
 queueMicrotask(()=>top.pcLabReady?.())`)
 fs.writeFileSync('web/lab/index.html',lab)
 fs.copyFileSync('../lab/operator27.js','web/lab/operator27.js')
+fs.copyFileSync('../lab/threat33.js','web/lab/threat33.js')
+fs.copyFileSync('../lab/THREAT33-CREDITS.md','web/lab/THREAT33-CREDITS.md')

@@ -64,7 +64,29 @@ if(layoutSeed3){
  console.log('PASS core sectors, zone fog, torch cut-off and drop contact')
 }
 
-assert.equal(FIELD3.length,8);
+assert.equal(FIELD3.length,9);
+// The two new mouths belong to the entrance wing only, and create a
+// physically navigable loop north of the original B2. All anchors use the
+// actual quarter-metre collision grid, not a schematic cell layout.
+{
+ const start=[44*S,20*S],finish=[46*S,20*S],a=gj(start[1])*GW+gi(start[0]),end=gj(finish[1])*GW+gi(finish[0]);
+ assert(free(...start)&&free(...finish));assert.equal(MAP[20][45],'#','original group-photo wall stays closed');
+ const queue=[a],seen=new Set(queue);let j=0;
+ while(j<queue.length&&!seen.has(end)){
+  const k=queue[j++],x=k%GW,z=Math.floor(k/GW);
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const i=x+dx,l=z+dz,n=l*GW+i;if(seen.has(n)||NAV[n])continue;
+   const [wx,wz]=cellXZ(n);if(wx<108.8||wx>133.9||wz<33.8||wz>50.18)continue;
+   seen.add(n);queue.push(n)
+  }
+ }
+ assert(seen.has(end)&&seen.size>180,'real annex loop without going through the old room');
+ for(const [r,c] of ANNEX47.way){assert(free(c*S,r*S),'patrol anchor free');const path=fpath(111.2,55,c*S,r*S);assert(path.length,'enemy can navigate annex')}
+ const obs=FIELD3.find(o=>o.id==='FD9');assert(obs&&obs.zone==='b2'&&obs.pos.z<50&&obs.pos.x>108.75);
+ assert.equal(clueAll().length,40);
+ console.log('PASS new optional annex with two independent entrances',seen.size,'real nav cells, old photo wall, free patrol and 40 main records');
+}
+
 const list=[...items,...PIECES,...NOTES,lockItem,consoleItem,...EAST.items,...WING.hides,...BX.acts,bLock,...FIELD3];
 for(const g of Object.values(ZN.g))g.visible=true;
 assert(sightBins.size);

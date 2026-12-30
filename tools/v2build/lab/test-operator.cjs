@@ -24,8 +24,8 @@ const stub=`
  const ctex=()=>null,ftex=x=>x;
 `
 for(const fps of [15,30,60,120]){
- const {r,e,pose,ent}=vm.runInNewContext(setup+stub+model+motion+
-  ';({r:operatorRig,e:EN,pose,ent})',{T,G,window,HQ:fps>30})
+ const {r,e,pose,ent,operatorRoar28,roarPose28}=vm.runInNewContext(setup+stub+model+motion+
+  ';({r:operatorRig,e:EN,pose,ent,operatorRoar28,roarPose28})',{T,G,window,HQ:fps>30})
  assert.equal(r.boots.length,2);assert.equal(r.claws.length,15);assert.equal(r.links.length,9);assert(r.tag&&r.regulator)
  for(const b of r.boots)assert.equal(b.children.length,3)
  let t=0,high=0,min=Infinity
@@ -80,5 +80,15 @@ for(const fps of [15,30,60,120]){
  assert(r.burst>.95&&r.wind<.03);
  e.rush=0;for(let i=0;i<fps;i++){t+=dt;pose(t,dt,0,false,8,0,8,true)}
  assert(r.burst<.01);assert(Number.isFinite(r.tag.rotation.x)&&Number.isFinite(r.regulator.rotation.x));
- console.log('PASS asymmetric model pivots, foot contact, brace, rush and recovery',fps,'fps')
+ const e0=roarPose28('spawn',.8),e1=roarPose28('see',.45);assert(e0.mouth>.7&&e1.mouth>.8);assert.equal(roarPose28('spawn',5.3).mouth,0);assert.equal(roarPose28('see',2.55).lean,0);
+ assert(r.chest&&r.aperture&&r.shrouds.length===6);
+ let jaw=0,expansion=0,minClaw=Infinity,lowFeet=Infinity;
+ e.st='patrol';assert(operatorRoar28('spawn',t));assert(!operatorRoar28('spawn',t+.1));
+ for(let i=0;i<fps*6;i++){t+=dt;pose(t,dt,dt,false,8,0,8,true);ent.updateMatrixWorld(true);jaw=Math.min(jaw,r.jaw.rotation.x);expansion=Math.max(expansion,r.chest.scale.z);for(const q of r.claws){const p=new T.Vector3(0,q.j===2?-.115:-.105,0).applyMatrix4(q.o.matrixWorld);minClaw=Math.min(minClaw,p.y)}lowFeet=Math.min(lowFeet,...r.boots.map(b=>new T.Vector3(0,-.138,0).applyMatrix4(b.matrixWorld).y))}
+ assert(jaw<-.55&&expansion>1.13&&lowFeet>-.002);
+ assert(operatorRoar28('see',t));e.st='chase';
+ for(let i=0;i<fps*3;i++){t+=dt;pose(t,dt,3*dt,false,8,0,8,true);ent.updateMatrixWorld(true);for(const q of r.claws){const p=new T.Vector3(0,q.j===2?-.115:-.105,0).applyMatrix4(q.o.matrixWorld);minClaw=Math.min(minClaw,p.y)}}
+ assert(r.cry.mouth===0&&r.cry.lean===0);assert(minClaw>-.025,'claw penetration '+minClaw);
+ console.log('PASS asymmetric model pivots, planted feet, roar expansion and recovery',fps,'fps','claw clearance',minClaw.toFixed(3))
+
 }

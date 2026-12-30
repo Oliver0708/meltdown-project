@@ -15,7 +15,7 @@ let starts=0,stops=0;const node=()=>({gain:{value:0},frequency:{value:0},Q:{valu
 const AC={currentTime:40,decodeAudioData(bytes,done){assert(bytes.byteLength>1000);done({duration:1})},createBufferSource:node,createGain:node,createBiquadFilter:node};
 const E={x:2,z:3,st:'chase'},P={x:0,z:0},foley=node(),document={hidden:false};
 const api=new Function('AC','window','document','EN','P','FOLEY','eStepP','eBreathP','atob',`
- let caught=false,ended=false;const caption16=()=>{},panner=()=>({disconnect(){}}),dreadCue25=()=>{throw Error('unexpected synthesized fallback')};
+ let caught=false,ended=false;const operatorRoar28=()=>true,now=()=>AC.currentTime;const caption16=()=>{},panner=()=>({disconnect(){}}),dreadCue25=()=>{throw Error('unexpected synthesized fallback')};
  ${code}
  return {REC27,actorInit27,actorPlay27,actorPick27,actorStop27,actorBreath27,actorVoice27,playCue25}
 `)(AC,win,document,E,P,foley,foley,foley,atob);

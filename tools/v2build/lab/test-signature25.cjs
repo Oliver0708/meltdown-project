@@ -5,7 +5,7 @@ const events=[],node=()=>({gain:{value:0},frequency:{value:0},Q:{value:0},connec
 const AC={currentTime:1,createBuffer:(ch,n,sr)=>({data:new Float32Array(n),getChannelData(){return this.data}}),createGain:node,createBiquadFilter:node,createBufferSource:node};
 const FOLEY={},window={},document={hidden:false},EN={x:13,z:25},P={x:1,z:2};
 const run=new Function('AC','FOLEY','document','EN','P','events','window',`
-let caught=false,ended=false;
+let caught=false,ended=false;const operatorRoar28=()=>true,now=()=>AC.currentTime;
 const panner=(x,y,z,ref,roll,dest)=>{events.push(['pan',x,y,z,ref,roll,dest]);return {disconnect(){}}};
 const caption16=(...a)=>events.push(['caption',...a]);
 ${code}

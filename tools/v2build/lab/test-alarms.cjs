@@ -53,7 +53,7 @@ function trial(it,x,z,action,count=24){
   assert(it.lock?d>=16&&d<=22:d>=8&&d<=15,it.id+' distance '+d);
   if(n===0&&!it.n){
    const pos=[EN.x,EN.z];puzzleAlarm();assert.deepEqual([EN.x,EN.z],pos);
-   target=items[0];interact();assert(reading);msAdvance(20);tick();assert.deepEqual([EN.x,EN.z],pos);assert.equal(EN.alarmT,it.lock?10:8);closeRead()
+   target=items[0];interact();assert(reading);for(let k=0;k<5;k++){msAdvance(20);tick()}assert(reading);assert(EN.alarmT<(it.lock?10:8),'active pursuit keeps running while reading');assert(Math.hypot(EN.x-pos[0],EN.z-pos[1])<.5);closeRead()
   }
   let frames=0;
   while(eDist()>1.8&&frames++<(it.lock?490:390)){msAdvance(20);if(it.lock&&n===0)tick();else{if(it.fn===bLocker)tickLockers(.02);updateEntity(now(),.02)}}

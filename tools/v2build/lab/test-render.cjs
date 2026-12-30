@@ -84,6 +84,31 @@ assert(acousticReach39(false,true,true,false,barrier,false)<wd);
 assert.deepEqual(acousticPoint39(wb[0]+.22,wb[1]-.18,false),wb);
 assert(wr.length>1&&wd<routeMeters(...wa,wr));
 console.log('PASS actual concrete partition transmits walking/running, quiet crouch, traversable indirect search');
+// Reproduce the user's premature-close case: a search behind a real
+// partition is within seven metres, but the record must stay visible.
+{
+ const old={x:P.x,z:P.z,ex:EN.x,ez:EN.z,st:EN.st,target,rg:RG.cur};
+ const clue=clueAll().find(o=>o.title==='암실 문 안쪽 쪽지')||items[0],was=clue.read,oldFound=clue.foundT;
+ P.x=wb[0];P.z=wb[1];EN.x=wa[0];EN.z=wa[1];EN.st='search';target=clue;
+ interact();assert.equal(reading,clue);assert(clue.read);
+ const stamp=now();assert(!readCloseAction40(stamp+.06)&&reading===clue);
+ for(let i=0;i<160;i++)readThreatTick40(stamp+i/60);
+ assert(reading===clue&&$('read').style.display==='flex','actual wall protects reading even while search is active');
+ assert(enemyRunsWhileReading40());
+ // The moment the actual enemy approaches on the reader side, the panel
+ // can be interrupted with clear feedback after a brief grace.
+ EN.x=P.x;EN.z=P.z-.7;EN.st='chase';EN.visible=true;
+ // For the model/guard itself we use a real LOS-connected point if a
+ // desk blocks the immediate offset.
+ if(!los(EN.x,EN.z,P.x,P.z)||crossesLocker(EN.x,EN.z,P.x,P.z)){EN.x=P.x;EN.z=P.z}
+ assert(!readThreatTick40(stamp+3));
+ assert(readThreatTick40(stamp+3.6));assert(!reading&&$('read').style.display==='none');
+ assert($('btoast').textContent.includes('단서를 내려놓았다'));
+ bookOpen(clue);assert.equal(BOOK.sel,clue);closeRead();assert(clue.read);
+ clue.read=was;clue.foundT=oldFound;target=old.target;P.x=old.x;P.z=old.z;EN.x=old.ex;EN.z=old.ez;EN.st=old.st;regSet(old.rg,true);
+ console.log('PASS actual note stays open across wall, duplicate action guard, imminent danger interruption and notebook');
+}
+
 console.log('views',256,'mesh submissions',sum,'triangles',total)
 assert(sum>0&&total>0)
 if(touch){assert(total<7000000);assert(sum<27200)}

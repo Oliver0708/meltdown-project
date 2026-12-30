@@ -3973,7 +3973,7 @@ function haptic(p){if(!touch||!navigator.vibrate)return;try{navigator.vibrate(p)
 function catchPlayer(t){
  if(caught)return;
  CT.take=hidden?2:(shift13.channel+shift13.deaths)%2;shift13.deaths++;
- $('trace13').style.opacity=0;leaveHide(true);setCrouch(false);caught=true;caughtT=t;operatorAudioSilent();haptic([90,40,240]);shock=CT.take===0?1.2:.65;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
+ $('trace13').style.opacity=0;leaveHide(true);setCrouch(false);caught=true;caughtT=t;if(reading)closeRead();operatorAudioSilent();haptic([90,40,240]);shock=CT.take===0?1.2:.65;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
  dreadMute3(.07);ctStart();
  const seq=CT.seq;setTimeout(()=>{if(!caught||CT.seq!==seq)return;$('fp').textContent=`${['운영자 신호가 끊겼습니다.','카메라에는 당신이 쓰러지기 전에 출입증부터 떨어졌다.','문을 열어 본 기록은 없다. 안쪽 손잡이에만 지문이 남았다.'][CT.take]} 찾은 단서 ${clueN()}/${clueAll().length}개는 그대로 남아 있어요.`;$('fail').style.display='flex';if(!touch)$('retry').focus()},2900)}
 $('retry').onclick=()=>{$('fail').style.display='none';ctReset();RG.warp=null;leaveHide(true);setCrouch(false);if(ev.cp){P.x=ev.cp[0];P.z=ev.cp[1];ev.m7=0;EAST.E6.black=0;if(!EAST.E6.solved){EAST.E6.seq=[];EAST.L.forEach(q=>q.arm.rotation.z=0)}}else if(ev.labAt){P.x=17.5;P.z=45}else{P.x=41.25;P.z=100}if(crouch&&!lowAt(P.x,P.z))crouch=false;camFY=floorAt(P.x,P.z);yaw=ev.cp?.[2]||0;pitch=0;
@@ -5304,6 +5304,30 @@ function siren(){if(!AC||sirenG)return;sirenG=AC.createGain();sirenG.gain.value=
 const OB=[[15,3.6,20,4.8],[12.3,1.9,22.7,2.5],[4.1,33.9,5.9,35.3],[3.3,16.1,5.1,17.1],[29.5,17,30.5,19],[1.25,18.2,1.75,19.8],[7.8,19,9.4,19.8],[32.1,18.6,32.6,20.2],[14.2,42.7,16,44.6],[8.8,36.2,9.6,37],[2.1,23.7,3.1,25.5]];
 const key={};let yaw=0,pitch=0,state='intro',running=false,reading=null,ended=false,crouch=false,crouchK=0,eyeH=EYE;
 let hidden=null,hideSeen=false;
+// Modal ownership and threat-aware reading. A search on the other side of
+// masonry is not imminent danger, and one input may not open AND close.
+const READ40={item:null,opened:-Infinity,nearSince:null};
+function markRead40(t=now()){READ40.item=reading;READ40.opened=t;READ40.nearSince=null;DREAD3.readAt=0}
+function resetRead40(){READ40.item=null;READ40.opened=-Infinity;READ40.nearSince=null;DREAD3.readAt=0}
+function readCloseAction40(t=now()){
+ if(!reading)return false;
+ if(READ40.item!==reading)markRead40(t);
+ if(t-READ40.opened<.22)return false;
+ closeRead();return true
+}
+function readThreatTick40(t){
+ if(!reading||state!=='play'||auto||RG.load||hidden||caught||ended||document.hidden){READ40.nearSince=null;return false}
+ if(READ40.item!==reading)markRead40(t);
+ const d=eDist(),threshold=EN.st==='chase'?4.15:EN.st==='search'?2.55:0;
+ const danger=threshold>0&&d<threshold&&los(EN.x,EN.z,P.x,P.z)&&!crossesLocker(EN.x,EN.z,P.x,P.z);
+ if(!danger){READ40.nearSince=null;return false}
+ if(READ40.nearSince===null)READ40.nearSince=t;
+ // Only interrupt when the enemy actually approaches the reader on this
+ // side of the obstruction. Briefly leave room for a deliberate close.
+ if(t-READ40.opened<.90||t-READ40.nearSince<.52)return false;
+ closeRead();bToast(tr16('위험이 가까워 단서를 내려놓았다.'));caption16('발걸음이 가까워진다',EN.x,EN.z,3);return true
+}
+function enemyRunsWhileReading40(){return EN.st==='chase'||EN.st==='search'}
 // 사물함에 숨기: 문틈 사이로만 보인다. 들어가는 걸 들켰거나 손전등 빛이 새면 찾아온다
 function enterHide(h){
  if(hidden||RG.load||caught||ended||h.off?.())return;
@@ -5429,7 +5453,7 @@ function pad16(){
   if(press[1]||press[3]){closeRead();return}
   if(reading.lock)menu($('kg'),3);
   else if(reading===BOOK){if(step||press[4]||press[5])bookStep(step||(press[4]?-1:1));if(press[0]&&!$('bflip').hidden)$('bflip').click()}
-  else if(press[0])closeRead();
+  else if(press[0])readCloseAction40();
   if(!reading)return;const box=document.querySelector(reading===BOOK?'#book .br':'#read .p');if(box)box.scrollTop+=axis(3)*dt*390;
   return
  }
@@ -5451,6 +5475,7 @@ words16['무거운 발소리']=['Heavy footsteps','重い足音'];
 words16['물 밟는 발소리']=['Footsteps in water','水を踏む足音'];
 words16['중압감 음악']=['Dread score','緊張感のある音楽'];words16['숨이 차오른다']=['Out of breath','息が上がった'];words16['숨을 고르는 중']=['Catching breath','息を整えている'];words16['발걸음이 가까워진다']=['Footsteps are approaching','足音が近づく'];
 words16['방독면의 거친 숨소리']=['Ragged respirator breathing','防毒マスクの荒い息'];
+words16['위험이 가까워 단서를 내려놓았다.']=['Danger is close; the record was lowered.','危険が迫り、記録を置いた。'];
 words16['바닥의 울림']=['Floor vibrations','床の振動'];words16['철판의 떨림']=['Metal panel vibrating','鉄板の震え'];
 words16['쇠문이 울리고 숨이 막힌다']=['Metal door rings; breath catches','鉄扉が響き、息が詰まる'];
 words16['방독면의 포효와 충격음']=['Respirator roar and impact','防毒マスクの咆哮と衝撃音'];
@@ -5553,7 +5578,7 @@ function showGraphics(){
 addEventListener('keydown',e=>{
  if(gfxStart!==null){if(e.code==='F2'&&!e.repeat){e.preventDefault();$('gfxPanel').close()}return}
  if(e.code==='F2'){e.preventDefault();if(!e.repeat)showGraphics();return}
- key[e.code]=true;
+ const wasDown=!!key[e.code];key[e.code]=true;
  if(state==='play'&&(e.ctrlKey||e.metaKey)&&['KeyS','KeyD','KeyF','KeyA','KeyE','KeyC'].includes(e.code))e.preventDefault();
  if(state!=='play')return;
  if(caught)return;
@@ -5561,7 +5586,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyF'&&!e.repeat)toggleTorch();
  if((e.code==='ControlLeft'||e.code==='ControlRight')&&!e.repeat)ctrlHint();
  if(e.code==='KeyC'&&!e.ctrlKey&&!e.metaKey&&!e.repeat){e.preventDefault();if(!reading&&!hidden)setCrouch(!crouch)}
- if(e.code==='KeyE'&&!e.repeat){if(reading)closeRead();else useFocused()}
+ if(e.code==='KeyE'&&!e.repeat&&!wasDown){if(reading)readCloseAction40();else useFocused()}
  if((e.code==='KeyJ'||e.code==='KeyQ')&&!e.repeat&&!(reading&&reading.lock)){if(reading===BOOK)closeRead();else if(!reading)bookOpen(e.code==='KeyQ'?POCKET:null)}
  if(reading===BOOK&&(e.code==='ArrowUp'||e.code==='ArrowDown')){e.preventDefault();bookStep(e.code==='ArrowUp'?-1:1)}
  if(e.code==='Escape'&&reading)closeRead()});
@@ -5590,7 +5615,7 @@ if(touch){$('tc').style.display='block';$('jh').style.display='block';$('help').
   if(e.cancelable)e.preventDefault()},{passive:false});
  const endT=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;joy.run=false;$('jb').classList.remove('run');$('jb').style.display='none';$('jk').style.transform=''}if(t.identifier===lk.id)lk.id=null}};
  addEventListener('touchend',endT);addEventListener('touchcancel',endT);
- $('ab').onclick=()=>{if(state!=='play'||caught)return;if(reading)closeRead();else useFocused()};
+ $('ab').onclick=()=>{if(state!=='play'||caught)return;if(reading)readCloseAction40();else useFocused()};
  $('rb').onclick=()=>{running=!running;$('rb').classList.toggle('on',running);if(running)setCrouch(false)};$('cb').onclick=()=>{if(!hidden)setCrouch(!crouch)};
  $('fb').onclick=toggleTorch;$('qb').onclick=()=>{if(state!=='play'||caught)return;if(reading)closeRead();else bookOpen()};
 }
@@ -5718,7 +5743,7 @@ const POCKET={title:'소지품',text:`작업복 ─ 시 송전 관리소. 가슴
 
 접힌 종이 ─ 물에 번졌다. 수식 같은 줄이 몇 개 남았고,
 부호 자리마다 볼펜으로 동그라미가 쳐져 있다.`};
-function openPocket(){if(state!=='play'||caught||ended||hidden)return;blip(240);reading=POCKET;$('rt').textContent=POCKET.title;$('rx').textContent=POCKET.text;$('rh').textContent=touch?'':'Q 또는 ESC로 닫기';$('read').style.display='flex';$('read').querySelector('.p').scrollTop=0}
+function openPocket(){if(state!=='play'||caught||ended||hidden)return;blip(240);reading=POCKET;markRead40();$('rt').textContent=POCKET.title;$('rx').textContent=POCKET.text;$('rh').textContent=touch?'':'Q 또는 ESC로 닫기';$('read').style.display='flex';$('read').querySelector('.p').scrollTop=0}
 
 // ───────── 새 맵 5~7: 동쪽 복도 끝 철문 → 냉각수 구역(5) → 송전 제어실(6) → CORE-13 노심실(7)
 // 미로 동쪽 빈 자리(열 27~40)에 놓았다. 앞 맵 배치가 흔들리지 않게 난수 상태를 아꼈다가 되돌린다
@@ -6764,12 +6789,12 @@ function useFocused(){
  if(RG.load||auto||!target||target!==findTarget())return;
  interact()
 }
-function interact(){try{interactNow()}finally{if(active11)persist11()}}
+function interact(){const before=reading;try{interactNow()}finally{if(reading&&reading!==before)markRead40();if(active11)persist11()}}
 function interactNow(){if(!target||ended)return;if(target.hide){if(hidden)leaveHide();else if(findTarget()===target)enterHide(target);target=null;return}if(target.use){if(target.off&&target.off())return;target.fn(target);return}blip(target.console?120:200);if(target.console){if(target.core){if(!BX.done)coreDeny();else runEnding()}else labConsole();return}if(target.valve!==undefined){useValve(target);return}if(target.lever){useLever(target);return}if(target.lock){if(target===lockItem)useLock();else useLock2(target);return}
  $('read').classList.add('record');reading=target;$('rt').textContent=target.title;$('rx').textContent=target.text;bImg('rimg',target.photo);$('rh').textContent=touch?'':'E 또는 ESC로 닫기';$('read').style.display='flex';$('read').querySelector('.p').scrollTop=0;
  if(target.id==='B'&&!ev.memo)ev.memo=1;
  if(!target.read){target.read=true;target.foundT=now();target.newB=1;target.glow.material.opacity=.18;target.glow.children[0].visible=false;clueUpd();bToast('수첩에 적었다 · '+(touch?'수첩 버튼':'J'));if(target.note)return;if(target.piece){codeUpd();return}if(!EAST.open&&LOCK.unlocked)$('goal').textContent='제어 홀 단말 찾기'}}
-function closeRead(){DREAD3.readAt=0;relKeys();$('read').classList.remove('record');if(BKV.tgt){BKV.tgt=0;bookSnd(0)}reading=null;const ri=$('rimg');if(ri)ri.style.display='none';$('read').style.display='none';$('book').style.display='none';$('kp').style.display='none';if(document.body.classList)document.body.classList.remove('kpo');relock()}
+function closeRead(){resetRead40();relKeys();$('read').classList.remove('record');if(BKV.tgt){BKV.tgt=0;bookSnd(0)}reading=null;const ri=$('rimg');if(ri)ri.style.display='none';$('read').style.display='none';$('book').style.display='none';$('kp').style.display='none';if(document.body.classList)document.body.classList.remove('kpo');relock()}
 // 마우스 고정: 기록을 읽는 동안에도 풀지 않고, 풀렸으면 닫을 때 다시 잡는다
 function relock(){if(touch||state!=='play'||caught||ended||document.pointerLockElement)return;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 
@@ -7567,7 +7592,7 @@ function bookShow(it,quiet){
  $('folio').textContent=String(found.indexOf(it)+1).padStart(2,'0')+' / '+String(found.length).padStart(2,'0');
  if(page&&!quiet&&it!==BOOK.sel){page.classList.remove('turn');void page.offsetWidth;page.classList.add('turn')}
  BOOK.sel=it;it.newB=0;bookEvidence(it);bookThreads(it,found);$('bt').textContent=it===POCKET?'소지품':(it.title||it.name);$('bx').textContent=it.text;$('bm').textContent=memoOf(it);bookList();if(!quiet)pageSnd();const r=$('bx').parentNode;if(r)r.scrollTop=0}
-function bookOpen(sel){if(state!=='play'||caught||ended||hidden)return;if(reading)closeRead();reading=BOOK;$('book').style.display='flex';BKV.tgt=1;bookSnd(1);
+function bookOpen(sel){if(state!=='play'||caught||ended||hidden)return;if(reading)closeRead();reading=BOOK;markRead40();$('book').style.display='flex';BKV.tgt=1;bookSnd(1);
  const f=bookFound();bookShow(sel||(f.length>1?f.slice(1).reduce((a,b)=>b.foundT>=a.foundT?b:a):POCKET),1);
  if(!touch&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
 function bookStep(d){const f=bookFound();let i=f.indexOf(BOOK.sel);i=clamp(i+d,0,f.length-1);if(f[i]!==BOOK.sel)bookShow(f[i])}
@@ -7891,8 +7916,8 @@ function tick(stamp){requestAnimationFrame(tick);const t=now();
  if(caught){capturePose36(t,dt);shk=0}
  shk*=motion16;cam.position.set(P.x+Math.cos(bob*.5)*bobA*.45+(Math.random()-.5)*shk,camFY+eyeH+Math.sin(bob)*bobA+idle+(Math.random()-.5)*shk,P.z);const hh=motion16*(.0016+exert*.003)*(state==='play'?1:.4),hx=(Math.sin(t*1.13)+Math.sin(t*2.71+1.3)*.55+Math.sin(t*5.3+.4)*.18)*hh,hy=(Math.sin(t*.91+2)+Math.sin(t*2.23)*.5+Math.sin(t*4.7+1)*.2)*hh;cam.rotation.set(pitch+Math.sin(bob)*bobA*.05+hx,yaw+hy,roll*motion16+Math.cos(bob*.5)*bobA*.1+hx*.4);if(caught)ctCam(t,dt);
  if(AC){const L=AC.listener,fx2=-Math.sin(yaw),fz2=-Math.cos(yaw);if(L.positionX){L.positionX.value=P.x;L.positionY.value=camFY+eyeH;L.positionZ.value=P.z;L.forwardX.value=fx2;L.forwardY.value=0;L.forwardZ.value=fz2;L.upX.value=0;L.upY.value=1;L.upZ.value=0}else{L.setPosition(P.x,camFY+EYE,P.z);L.setOrientation(fx2,0,fz2,0,1,0)}}
- if(state==='play'&&reading&&!auto&&!RG.load&&!hidden&&!caught&&(EN.st==='chase'||EN.st==='search'&&eDist()<7)){if(!DREAD3.readAt)DREAD3.readAt=t;if(t-DREAD3.readAt>.45){closeRead();caption16('발걸음이 가까워진다',EN.x,EN.z,3)}}else DREAD3.readAt=0;
- if(state==='play'&&!reading&&!caught)updateEntity(t,dt);else operatorAudioSilent();dreadTick3(t,dt);if(ent.visible)eTwUpd();
+ readThreatTick40(t);
+ if(state==='play'&&!caught&&(!reading||enemyRunsWhileReading40()))updateEntity(t,dt);else operatorAudioSilent();dreadTick3(t,dt);if(ent.visible)eTwUpd();
  hand.position.set(vmHX()+Math.cos(bob*.5)*bobA*.25+swX*.3,-.3+Math.sin(bob)*bobA*.3+swY*.3,-.48);hand.visible=state==='play'&&!(caught&&CT.s>0);vmTick(dt);if(caught){const g=captureEase36(.11,.60,t-caughtT);hand.position.x+=.16*g;hand.position.y-=.24*g;hand.rotation.z+=.36*g;bookVM.visible=false}lensMat.color.setScalar(.15+.85*torchLv);
  // 대상
  if(state==='play'&&!reading&&!auto&&!caught){target=findTarget();const pr=$('prompt');if(target){const hint16=(touch?'':'E · ')+(target.hide?(hidden?hidden.name+'에서 나가기'+(torchOn?' · 손전등 빛이 샌다':''):target.name+'에 숨기'):target.console?'노심 콘솔에 접속':target.lock?(target.kpName||'출입문 키패드')+' 누르기':target.use?vb(target):target.name+(target.photo?' 보기':' 읽기'));if(pr.dataset?.hint16!==hint16){pr.textContent=tr16(hint16);if(pr.dataset)pr.dataset.hint16=hint16}pr.style.display='block';if(touch){$('ab').style.display='block';const act16=target.hide?(hidden?'나가기':'숨기'):target.console?'접속':target.use?(target.ab||'사용'):target.lock?'누르기':'읽기';if($('ab').textContent!==tr16(act16))$('ab').textContent=tr16(act16)}}else{pr.style.display='none';if(touch)$('ab').style.display=reading?'block':'none'}}

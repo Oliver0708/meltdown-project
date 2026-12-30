@@ -115,6 +115,7 @@ if(touch){assert(total<7000000);assert(sum<27200)}
 assert(perfHUD&&R.info.autoReset===false)
 for(let i=0;i<60;i++)samplePerf(1/60,performance.now())
 assert(perfHUD.textContent.includes('peak 16.7 ms')&&perfHUD.textContent.includes('60.0 FPS')&&perfHUD.textContent.includes('calls 15'))
+assert(graphicsPrefs({perf:true}).perf&&!graphicsPrefs({}).perf);setPerf55(false);assert(!perfHUD&&R.info.autoReset===true);setPerf55(true);assert(perfHUD&&R.info.autoReset===false);console.log('PASS optional performance HUD toggle and graphics preference');
 for(const hz of [60,90,120,144]){
  nextDraw=lastPeriod=0;let n=0
  for(let i=0;i<hz*10;i++)if(drawDue(i/hz+(i%2)*.0004,1/60))n++
